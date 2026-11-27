@@ -14,6 +14,7 @@
 - /healthz             ヘルスチェック
 """
 import os
+import re
 
 from flask import Flask, send_file, render_template, request
 
@@ -87,9 +88,23 @@ def join_us():
     return render_template("join_us.html")
 
 
+# ご用件（2026-11-27 社長「作って」＝AI経営のご相談・登壇のご依頼の受付をここにまとめる。
+# ⛔ 社外に出す受付の住所は www.jgaia.org。railway.app の住所を案内しない）
+CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', 'その他のお問い合わせ')
+
+
+def _lead_from(v):
+    v = (v or '').strip().lower()
+    return v if re.match(r'^[a-z][a-z0-9_]{1,19}$', v) else ''
+
+
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
     if request.method == "POST":
+        purpose = (request.form.get("purpose") or "").strip()
+        if purpose not in CONTACT_PURPOSES:
+            purpose = CONTACT_PURPOSES[-1]
+        lead_from = _lead_from(request.form.get("from"))
         name = (request.form.get("name") or "").strip()
         email = (request.form.get("email") or "").strip()
         company = (request.form.get("company") or "").strip()
@@ -105,7 +120,7 @@ def contact():
         })
         if spam:
             app.logger.info('[contact] スパムとして遮断: %s', spam)
-            return render_template("contact.html", sent=True)
+            return render_template("contact.html", sent=True, purposes=CONTACT_PURPOSES)
 
         # ⛔ メールより先に保存する。メール送信が唯一の記録手段だと、
         #    枠切れ・障害のときに問い合わせが痕跡ごと消える。
@@ -113,7 +128,8 @@ def contact():
             try:
                 from inquiry_store import save_inquiry
                 save_inquiry('contact', {'name': name, 'email': email,
-                                         'company': company, 'message': message})
+                                         'company': company, 'message': message,
+                                         'purpose': purpose, 'from': lead_from})
             except Exception:
                 app.logger.exception('[contact] 保存に失敗しました')
 
@@ -123,6 +139,7 @@ def contact():
                 resend.api_key = RESEND_API_KEY
 
                 body_lines = [
+                    f"ご用件: {purpose}",
                     f"氏名: {name}",
                     f"メール: {email}",
                 ]
@@ -130,6 +147,8 @@ def contact():
                     body_lines.append(f"会社名: {company}")
                 if message:
                     body_lines.append(f"お問い合わせ内容:\n{message}")
+                if lead_from:
+                    body_lines.append(f"どこから: {lead_from}")
                 body_html = "<br>".join(
                     line.replace("\n", "<br>") for line in body_lines
                 )
@@ -137,7 +156,7 @@ def contact():
                 # 宛先は mail_targets で1か所に決める（協会の窓口＋代表者Cc）
                 from mail_targets import notify_payload
                 resend.Emails.send(notify_payload(
-                    f"【JGAIA】お問い合わせ: {name}様",
+                    f"【JGAIA {purpose}】{name}様",
                     reply_to=email,
                     html=('<html><head><meta charset="utf-8"></head><body>'
                           f"{body_html}</body></html>"),
@@ -162,10 +181,15 @@ def contact():
                     ),
                 })
             except Exception:
-                pass
+                # ⛔ 握り潰さない。申込は保存済み＝SoloOS の見張りが拾って予備の経路で知らせる
+                app.logger.exception('[contact] 通知メールを送れませんでした（申込は保存済み）')
 
-        return render_template("contact.html", sent=True)
-    return render_template("contact.html", sent=False)
+        return render_template("contact.html", sent=True, purposes=CONTACT_PURPOSES)
+    purpose = request.args.get("purpose") or ''
+    if purpose not in CONTACT_PURPOSES:
+        purpose = CONTACT_PURPOSES[0]
+    return render_template("contact.html", sent=False, purposes=CONTACT_PURPOSES,
+                           purpose=purpose)
 
 
 @app.route("/gpu-guide")

@@ -25,6 +25,13 @@
 
             <form class="contact-form" method="POST" action="/contact">
                 <div>
+                    <label>ご用件 <span class="required">*必須</span></label>
+                    <select name="purpose" required>
+                        {% for p in purposes %}<option value="{{ p }}"{% if p == purpose %} selected{% endif %}>{{ p }}</option>{% endfor %}
+                    </select>
+                </div>
+                <input type="hidden" name="from" id="lead_from" value="">
+                <div>
                     <label>お名前 <span class="required">*必須</span></label>
                     <input type="text" name="name" required placeholder="山田 太郎">
                 </div>
@@ -52,5 +59,11 @@
 
         </div>
     </div>
+    <script>
+    // どこから来たか：リンクの印 ?from=… を送信内容に添える（画面には出さない）
+    (function(){try{var q=(new URLSearchParams(location.search).get('from')||'').trim().toLowerCase();
+      if(/^[a-z][a-z0-9_]{1,19}$/.test(q)){sessionStorage.setItem('lead_from',q);}else{q=sessionStorage.getItem('lead_from')||'';}
+      var el=document.getElementById('lead_from');if(el){el.value=q;}}catch(e){}})();
+    </script>
 </main>
 {% endblock %}
