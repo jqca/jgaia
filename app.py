@@ -10,6 +10,7 @@
 - /contact             お問い合わせ
 - /tokutei             特定商取引法に基づく表記
 - /vibe-coding         バイブコーディング講座LP（1ページ完結）
+- /yt/<key>            YouTube 各回の無料配布物（メールアドレスと引き換え）
 - /api/inquiry         問い合わせ受信（Resend）
 - /healthz             ヘルスチェック
 """
@@ -24,6 +25,7 @@ from vibe_coding_kids import register_vibe_coding_kids_routes
 from vibe_coding_industry import register_vibe_coding_industry_routes
 from solo_ceo import register_solo_ceo_routes
 from booking_routes import register_booking_routes
+from yt_gift import register_yt_gift_routes
 
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 FROM_EMAIL = "info@jgaia.org"
@@ -51,6 +53,8 @@ register_vibe_coding_kids_routes(app)
 register_booking_routes(app)
 register_vibe_coding_industry_routes(app)
 register_solo_ceo_routes(app)
+# YouTube 各回の無料配布物（/yt/<key>）。中身は yt_gifts/<key>.json
+register_yt_gift_routes(app)
 
 # 運営用：全講座について「いま予約できるか」を1枚で見る画面（/admin/booking-check）
 # ⛔ register_booking_routes より後に読むこと（url_for('book_course') を使う）
