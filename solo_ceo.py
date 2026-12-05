@@ -43,7 +43,7 @@ COURSES = {
         "price": "49,800",
         "price_num": 49800,
         "target": "一人会社経営者・フリーランス・副業経営者",
-        "format": "会場＋オンライン同時開催",
+        "format": "オンライン開催（会場開催も可・諸経費別途）",
         "capacity": "20名",
         "schedule": "10:00〜17:00（昼休憩1時間）",
         # 開催日はここに書かない。講師のカレンダー（booking.open_days）が
@@ -94,7 +94,7 @@ COURSES = {
         "price": "128,000",
         "price_num": 128000,
         "target": "一人会社経営者・スタートアップ創業者",
-        "format": "会場開催",
+        "format": "オンライン開催（会場開催も可・諸経費別途）",
         "capacity": "15名",
         "schedule": "毎週土曜 10:00〜17:00（昼休憩1時間）・全3回",
         "subsidy": False,
@@ -144,7 +144,7 @@ COURSES = {
         "price": "68,000",
         "price_num": 68000,
         "target": "本業を持ちながら一人会社を立ち上げたい方・副業経営者",
-        "format": "オンライン（Zoom）",
+        "format": "オンライン開催（会場開催も可・諸経費別途）",
         "capacity": "30名",
         "schedule": "毎週水曜 19:00〜21:30（全5回）",
         "subsidy": False,
@@ -210,7 +210,7 @@ _booking.apply_exam(COURSES.values())
 SERIES_PRICE = 49800
 SERIES_BUNDLE = {3: 128000, 4: 168000}
 SERIES_DURATION = "1日（6時間・10:00〜17:00）"
-SERIES_FORMAT = "会場＋オンライン同時開催"
+SERIES_FORMAT = _booking.delivery_label()  # ⛔ 手打ちしない（2026-12-06 掲載の食い違いを直した）
 # ⛔ 対外ページなので、機種名・モデル名・ソフト名・費用・社内の作り・
 #    社内の成績・取引先名を書かないこと（手の内を見せない）。
 SERIES = [

@@ -287,8 +287,8 @@
       時点で開催が確定します（お席は{{ verify_ttl }}時間お取り置きします）。<br>
       {# ⛔ 開催方法と諸経費を書かないまま決済させないこと。受講者は
          どこへ行くのか・追加費用が出るのかを知らないまま払うことになる #}
-      <strong>開催方法</strong>：<strong>オンライン（Zoom）</strong>が既定です。
-      会場開催をご希望の場合はお申し込み前に info@jgaia.org までご連絡ください
+      <strong>開催方法</strong>：<strong>{{ delivery_forms['online'] }}</strong>が既定です。
+      会場開催をご希望の場合は、下の「開催形式のご希望」で「{{ delivery_forms['venue'] }}」をお選びください
       （{{ extra_cost_note }}）<br>
       <strong>キャンセル</strong>：{{ cancel_policy }}<br>
       <strong>販売事業者</strong>：{{ seller['name'] }}（{{ seller['brand'] }} 認定講座）
