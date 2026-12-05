@@ -621,6 +621,31 @@ def register_booking_routes(app):
         return {'ok': True, 'id': booking_id, '状態': rec.get('状態'),
                 'コース': rec.get('コース'), '希望日': rec.get('希望日')}
 
+    @app.route('/api/booking/<booking_id>/reassign', methods=['POST'])
+    def api_booking_reassign(booking_id):
+        """運営が申込の担当講師を付け替える（社長ご指示 2026-12-05）。
+
+        ⛔ 受講者にも講師にもメールを出さないこと。講師が替わったことの
+           ご連絡は、人が文面を確かめてから別に送る。
+        """
+        ok = _admin_ok()
+        if ok is None:
+            return {'error': 'disabled',
+                    'message': '管理用の合言葉が未設定のため無効です。'}, 503
+        if not ok:
+            return {'error': 'forbidden'}, 403
+        data = request.get_json(silent=True) or {}
+        rec, old, err = booking.reassign_booking(
+            booking_id, data.get('instructor_id') or '',
+            data.get('reason') or '')
+        if err:
+            return {'error': err}, 400
+        app.logger.info('[booking] 担当付け替え %s: %s → %s',
+                        booking_id, old, rec.get('担当講師'))
+        return {'ok': True, 'id': booking_id, '状態': rec.get('状態'),
+                '元の講師': old, '担当講師': rec.get('担当講師'),
+                '担当講師id': rec.get('担当講師id'), 'メール': '送っていません'}
+
     @app.route('/admin/booking/<booking_id>/certificate')
     def admin_certificate(booking_id):
         """受講証明書（参考様式2）に転記する項目を出す。

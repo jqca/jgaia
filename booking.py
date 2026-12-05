@@ -2569,6 +2569,62 @@ def cancel_booking(booking_id, reason=''):
     return hit
 
 
+def reassign_booking(booking_id, instructor_id, reason=''):
+    """運営が申込の担当講師を付け替える（社長ご指示 2026-12-05）。
+
+    戻り値: (申込, 元の講師名, エラー文 or None)
+
+    ⛔ 2026-12-05 まで、この口がどこにも無かった。動作確認用のテスト講師に
+       本物のお申込み（12/26 GA）が割り当たったとき、運営には「取り消す」しか
+       手段が無く、取り消すとお客様に取消のご連絡が要る＝講師の付け替えの
+       ためにお客様との約束を壊すしかなかった。
+    ⛔ 受講者・講師へのメールはここでは出さないこと。講師が替わったことを
+       お客様にどう伝えるかは、人が文面を確かめてから送る。
+    ⛔ 公開してよい講師（承認＋メール確認済み）で、その講座を承認されていて、
+       その日を開始日として最後まで担当できる人にしか付け替えないこと
+       （担当できない人に付け替えると、当日誰も来ない）。
+    ⛔ 同じ回（同じ講座・同じ開始日）を元の講師のまま受けている申込が他に
+       あるときは付け替えないこと。1つの回が2人の講師に割れて二重開催になる。
+    ⛔ 行を作り直さないこと（確認鍵・請求額・入金の記録がそのまま残る）。
+    """
+    rows = bookings()
+    hit = next((r for r in rows if r.get('id') == booking_id), None)
+    if not hit or not is_live(hit):
+        return None, None, 'その申込が見つからないか、取り消されています'
+    new = next((i for i in approved_instructors()
+                if i.get('id') == instructor_id), None)
+    if not new:
+        return None, None, ('その講師は公開されていません'
+                            '（承認とメールの確認が済んだ講師だけに付け替えられます）')
+    if hit.get('担当講師id') == instructor_id:
+        return None, None, 'すでにその講師が担当しています'
+    code, start = hit.get('コース'), hit.get('希望日')
+    if code not in approved_courses(new):
+        return None, None, f'{new.get("氏名")}さんは {code} を承認されていません'
+    if not instructor_can_start(new, date.fromisoformat(start), code,
+                                occupied_days(new['id']), registered_days(new)):
+        return None, None, (f'{new.get("氏名")}さんは {start} から {code} を'
+                            '担当できる日として登録していません')
+    old_id = hit.get('担当講師id')
+    same = [r for r in rows if r is not hit and is_live(r)
+            and r.get('担当講師id') == old_id
+            and r.get('コース') == code and r.get('希望日') == start]
+    if same:
+        return None, None, ('同じ回を元の講師のまま受けている申込が他に{}件あります。'
+                            '回が2人の講師に割れるため付け替えません'.format(len(same)))
+    old_name = hit.get('担当講師')
+    hit.setdefault('担当変更履歴', []).append({
+        '日時': now_jst().strftime('%Y-%m-%d %H:%M'),
+        '元の講師': old_name, '元の講師id': old_id,
+        '新しい講師': new.get('氏名'), '新しい講師id': new['id'],
+        '理由': (reason or '').strip()})
+    hit['担当講師'] = new.get('氏名')
+    hit['担当講師id'] = new['id']
+    hit.pop('担当交代待ち', None)        # 代わりが立った
+    _save('bookings.json', rows)
+    return hit, old_name, None
+
+
 def mark_unpaid(session_id):
     """決済されずに終わった申込を取り消して、席を解放する。
 

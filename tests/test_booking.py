@@ -3724,6 +3724,105 @@ class Test申込を取り消せる(unittest.TestCase):
         self.assertEqual(r.status_code, 404)
 
 
+class Test担当講師を付け替えられる(unittest.TestCase):
+    """2026-12-05 社長ご指示。動作確認用のテスト講師に本物の申込が入ったが、
+    運営には取り消す手段しか無かった（取り消すとお客様に取消の連絡が要る）。
+
+    固定している事故の型:
+      ・合言葉なしで付け替えられる
+      ・付け替えでお客様・講師にメールが自動で出る
+      ・担当できない（未承認・未登録の日）講師に付け替えられる
+      ・付け替えで申込が作り直され、状態・確認鍵・請求額が変わる
+      ・1つの回が2人の講師に割れる
+    """
+
+    def setUp(self):
+        _clear()
+        app.logger.disabled = True
+        self.c = app.test_client()
+        booking.register_instructor('仮', 'k@example.com', '', ['SP-A'], '',
+                                    _days_all())
+        self.old = booking.instructors()[0]
+        booking.set_state(self.old['id'], '承認')
+        booking.verify_email(self.old['鍵'])
+        self.day = _far_day()
+        self.rec, inst = booking.add_booking('SP-A', self.day, 'A',
+                                             'a@example.com', '', 1, '')
+        self.assertEqual(inst['id'], self.old['id'])
+        booking.register_instructor('本', 'h@example.com', '', ['SP-A'], '',
+                                    _days_all())
+        self.new = [i for i in booking.instructors()
+                    if i['氏名'] == '本'][0]
+        import booking_routes
+        self._orig_send = booking_routes._send
+        self.sent = []
+        booking_routes._send = lambda *a, **k: self.sent.append(a) or True
+
+    def tearDown(self):
+        import booking_routes
+        booking_routes._send = self._orig_send
+
+    def _post(self, iid, token='test-admin'):
+        h = {'X-Admin-Token': token} if token else {}
+        return self.c.post('/api/booking/%s/reassign' % self.rec['id'],
+                           json={'instructor_id': iid, 'reason': '仮の講師から'},
+                           headers=h)
+
+    def _approve_new(self):
+        booking.set_state(self.new['id'], '承認')
+        booking.verify_email(self.new['鍵'])
+
+    def test_合言葉が無いと付け替えられない(self):
+        self._approve_new()
+        self.assertEqual(self._post(self.new['id'], token=None).status_code, 403)
+        self.assertEqual(booking.bookings()[0]['担当講師id'], self.old['id'])
+
+    def test_承認されていない講師には付け替えない(self):
+        r = self._post(self.new['id'])
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(booking.bookings()[0]['担当講師id'], self.old['id'])
+
+    def test_その日を登録していない講師には付け替えない(self):
+        self._approve_new()
+        booking.set_day_courses(self.new['鍵'], self.day, [])
+        r = self._post(self.new['id'])
+        self.assertEqual(r.status_code, 400, r.get_data(as_text=True))
+        self.assertEqual(booking.bookings()[0]['担当講師id'], self.old['id'])
+
+    def test_付け替えても申込はそのまま残りメールは出ない(self):
+        self._approve_new()
+        before = dict(booking.bookings()[0])
+        r = self._post(self.new['id'])
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        rows = booking.bookings()
+        self.assertEqual(len(rows), 1)
+        b = rows[0]
+        self.assertEqual(b['担当講師id'], self.new['id'])
+        self.assertEqual(b['担当講師'], '本')
+        for k in ('id', '状態', '確認鍵', '請求額_円', '希望日', '連絡先'):
+            self.assertEqual(b.get(k), before.get(k), k)
+        self.assertEqual(b['担当変更履歴'][0]['元の講師id'], self.old['id'])
+        self.assertEqual(self.sent, [])
+        # 元の講師を見送りにしても、申込は残り担当も変わらない
+        self.assertEqual(self.c.post(
+            '/api/instructor/decide',
+            json={'id': self.old['id'], 'state': '見送り'},
+            headers={'X-Admin-Token': 'test-admin'}).status_code, 200)
+        b = booking.bookings()[0]
+        self.assertEqual(b['状態'], before['状態'])
+        self.assertEqual(b['担当講師id'], self.new['id'])
+        self.assertTrue(booking.is_live(b))
+
+    def test_同じ回を2人の講師に割らない(self):
+        booking.add_booking('SP-A', self.day, 'B', 'b@example.com', '', 1, '')
+        self._approve_new()
+        self.assertEqual(
+            [b['担当講師id'] for b in booking.bookings()],
+            [self.old['id'], self.old['id']])
+        r = self._post(self.new['id'])
+        self.assertEqual(r.status_code, 400)
+
+
 class Test研修ごとに申し込める(unittest.TestCase):
     """社長ご指示 2026-08-17「20万円未満だと現場の担当者の決裁権限の内側」。
 
