@@ -420,6 +420,8 @@ def register_booking_routes(app):
                                pay_methods=booking.PAY_METHODS,
                                seller=booking.SELLER,
                                extra_cost_note=booking.EXTRA_COST_NOTE,
+                               delivery_forms=booking.DELIVERY_FORMS,
+                               join_url_note=booking.JOIN_URL_NOTE,
                                subsidy=booking.subsidy_for(code),
                                subsidy_lead=booking.SUBSIDY['lead_days'],
                                # ⛔ 助成金が使える最も近い日を出すこと。「45日前まで」
@@ -468,7 +470,9 @@ def register_booking_routes(app):
                 verify=not want_card,
                 # ⛔ ここで丸めないこと。booking.normalize_sessions が
                 #    1〜全研修数に必ず収める（金額の出どころを1か所にする）
-                sessions=data.get('sessions'))
+                sessions=data.get('sessions'),
+                # 開催形式の希望（2026-12-05）。⛔ 値の検査は booking 側の1か所
+                delivery=data.get('delivery'))
         except ValueError as e:
             return {'error': str(e)}, 400
         except Exception:
@@ -548,7 +552,8 @@ def register_booking_routes(app):
             rows.append(dict(
                 b,
                 席を押さえている=booking.is_live(b),
-                証明書=url_for('admin_certificate', booking_id=b.get('id'))))
+                証明書=url_for('admin_certificate', booking_id=b.get('id')),
+                領収書=url_for('admin_receipt', booking_id=b.get('id'))))
         # 新しいものを上に（運営が見るのは直近の申込）
         rows.sort(key=lambda r: r.get('申込日時') or '', reverse=True)
         return {'ok': True, '件数': len(rows), 'rows': rows}
@@ -570,6 +575,32 @@ def register_booking_routes(app):
         if err:
             return {'error': err}, 400
         return data
+
+    @app.route('/admin/booking/<booking_id>/receipt')
+    def admin_receipt(booking_id):
+        """領収書（社長ご指示 2026-12-05）。既定は PDF、?format=json で項目だけ。
+
+        ⛔ 入金の記録より前に出さないこと（受け取っていないお金の領収書になる）。
+        ⛔ お客様へ自動で送らないこと。運営が中身を確かめてから送る。
+        """
+        ok = _admin_ok()
+        if ok is None:
+            return {'error': 'disabled',
+                    'message': '管理用の合言葉が未設定のため無効です。'}, 503
+        if not ok:
+            return {'error': 'forbidden'}, 403
+        data, err = booking.receipt_data(booking_id)
+        if err:
+            return {'error': err}, 400
+        if (request.args.get('format') or '').lower() == 'json':
+            return data
+        import docs_pdf
+        from flask import Response
+        pdf = docs_pdf.receipt_pdf(data)
+        return Response(pdf, mimetype='application/pdf', headers={
+            'Content-Disposition':
+                'inline; filename="receipt_{}.pdf"'.format(data['領収書番号']),
+            'Cache-Control': 'no-store'})
 
     @app.route('/api/booking/<booking_id>/paid', methods=['POST'])
     def api_booking_paid(booking_id):
@@ -914,6 +945,7 @@ def _notify_booking(app, rec, inst):
             f"メール: {rec['連絡先']}",
             f"会社名: {rec['会社名']}" if rec['会社名'] else '',
             f"人数: {rec['人数']}名",
+            f"開催形式: {booking.booking_delivery_label(rec)}",
             # ⛔ 分割掲載の講座は「全何研修のうち何研修」を必ず出すこと。
             #    出さないと、運営も講師も全回来る前提で準備してしまう
             (f"研修数: 全{rec['全研修数']}研修のうち {rec['研修数']}研修"
@@ -933,6 +965,9 @@ def _notify_booking(app, rec, inst):
             f"お申し込みありがとうございます。以下の内容で承りました。\n\n"
             f"■ コース: {rec['コース']} {rec['コース名']}\n"
             f"■ 開催希望日: {日程}\n"
+            # 開催時間・開催形式（社長ご指示 2026-12-05）。⛔ 手で書かないこと
+            f"■ 開催時間: {booking.schedule_note(rec['コース'])}\n"
+            f"■ 開催形式: {booking.booking_delivery_label(rec)}\n"
             f"■ 人数: {rec['人数']}名\n"
             # ⛔ 何研修ぶんのお申し込みかを書かずに金額だけ出さないこと
             + (f"■ 研修数: 全{rec['全研修数']}研修のうち {rec['研修数']}研修"
@@ -949,6 +984,11 @@ def _notify_booking(app, rec, inst):
             #    1人目の申込者には定義上100%その文面が届く＝いちばん申込を止める
             f"【開催について】\n"
             f"お一人からでも開催いたします。上記の日程で開催が確定しています。\n"
+            + f"\n【開催形式について】\n{booking.DELIVERY_NOTE}\n"
+            + (f"{booking.VENUE_NOTE}\n"
+               if booking.normalize_delivery(rec.get('開催形式')) == 'venue'
+               else '')
+            + f"{booking.JOIN_URL_NOTE}\n"
             + f"\n【キャンセルについて】\n{booking.CANCEL_POLICY}\n\n"
             + booking.seller_footer())
         resend.Emails.send({'from': f'JGAIA <{FROM_EMAIL}>', 'to': [rec['連絡先']],

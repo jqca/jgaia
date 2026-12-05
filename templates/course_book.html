@@ -224,6 +224,21 @@
        ⛔ 請求書払いと銀行振込を1つにまとめないこと（社長ご指示 2026-08-17）。
           振込先へお振込みいただく点は同じでも、お金をいただく順番が違う
           （後払い／前払い）。文言は booking.PAY_METHODS の1か所から。 #}
+    {# 開催形式の希望（社長ご指示 2026-12-05）。既定はオンライン。
+       ⛔ 表示名を手打ちしないこと（booking.DELIVERY_FORMS の1か所から）。
+       ⛔ 会場を選んだ方に諸経費が別途であることを、押す前に見せること。 #}
+    <label class="f">開催形式のご希望</label>
+    <div class="pay">
+      <label><input type="radio" name="delivery" value="online" checked>
+        <span>{{ delivery_forms['online'] }}（既定）
+          <small style="display:block;font-weight:400;color:#64748b">
+            {{ join_url_note }}</small></span></label>
+      <label><input type="radio" name="delivery" value="venue">
+        <span>{{ delivery_forms['venue'] }}
+          <small style="display:block;font-weight:400;color:#64748b">
+            {{ extra_cost_note }}</small></span></label>
+    </div>
+
     <label class="f">お支払い方法</label>
     <div class="pay">
       {% if card_enabled %}
@@ -345,6 +360,9 @@
       // 分割掲載の講座だけ出る欄。⛔ 無いときは送らない（サーバーは省略＝全部）
       sessions: (document.getElementById('bk-sessions') || {}).value,
       message: document.getElementById('bk-message').value.trim(),
+      // 開催形式の希望。⛔ 選ばれていなければ既定（オンライン）
+      delivery: (document.querySelector('input[name="delivery"]:checked') || {}).value
+                || 'online',
       // ⛔ 選択肢が出ていないときは 'invoice' を送ること。既定の 'card' を
       //    送ると、鍵が無い環境でサーバー側の分岐と食い違う
       pay: (document.querySelector('input[name="pay"]:checked') || {}).value

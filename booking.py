@@ -972,6 +972,90 @@ def seller_footer():
             '{email} / https://www.jgaia.org/\n'.format(**SELLER))
 
 
+# ── 帳票（領収書・受講証明書・請求書）の発行者名義（社長ご指示 2026-12-05）
+# 名義は 2026-12-05 社長ご判断で ZebraQuantum に確定（＝販売事業者 SELLER のまま・
+# ISSUER_OVERRIDE は空でよい）。
+# ⛔ 名義を替えるときは **ISSUER_OVERRIDE の1か所だけ** を書き換えること。
+#    帳票ごとに名義を書くと、領収書と請求書と受講証明書で発行者が食い違う。
+#    例: ISSUER_OVERRIDE = {'name': '一般社団法人日本生成AI協会',
+#                           'officer': '代表理事 高野 秀隆',
+#                           'address': '〒104-0061 …', 'invoice_no': ''}
+# ⛔ 登録番号（invoice_no）は名義の法人のものだけ。替えた先が未登録なら ''
+#    にすること（他の法人の番号を借りて書くと虚偽の適格請求書になる）。
+# ⛔ 特定商取引法の「販売業者」（SELLER・seller_footer）はここでは替わらない。
+#    売主そのものを替えるなら SELLER を直す（別の判断）。
+ISSUER_OVERRIDE = {}
+
+
+def issuer():
+    """帳票の発行者（名称・代表・所在地・登録番号・連絡先・看板）。"""
+    d = dict(SELLER)
+    d.update(ISSUER_OVERRIDE)
+    return d
+
+
+# ── 開催形式（社長ご指示 2026-12-05）。既定はオンライン（ONLINE_DEFAULT）。
+# ⛔ 表示名を画面・メール・受講証明書で別々に書かないこと（ここの1か所から）。
+DELIVERY_FORMS = {
+    'online': 'オンライン（同時双方向）',
+    'venue': '会場開催',
+}
+DEFAULT_DELIVERY = 'online'
+JOIN_URL_NOTE = '参加用URLは開催の前日までにお送りします。'
+VENUE_NOTE = ('会場開催のご希望を承りました。会場費・機材費・講師の交通費および'
+              '宿泊費は受講料に含まれません。会場と諸経費のお見積りを別途お送りします。')
+
+
+def normalize_delivery(v):
+    """画面から来た開催形式を、知っている値に収める（⛔知らない値は既定に）。"""
+    v = (v or '').strip()
+    return v if v in DELIVERY_FORMS else DEFAULT_DELIVERY
+
+
+def booking_delivery_label(rec):
+    """申込の開催形式の表示名。⛔ 欄の無い古い申込はオンライン（既定）。"""
+    return DELIVERY_FORMS[normalize_delivery((rec or {}).get('開催形式'))]
+
+
+def _span_hours(hours):
+    m = re.search(r'(\d{1,2}):(\d{2})\s*[〜~～-]\s*(\d{1,2}):(\d{2})', hours or '')
+    if not m:
+        return None
+    a = int(m.group(1)) * 60 + int(m.group(2))
+    b = int(m.group(3)) * 60 + int(m.group(4))
+    return (b - a) / 60 if b > a else None
+
+
+def _fmt_h(h):
+    return '%g' % h
+
+
+def schedule_note(course_code):
+    """開催時間を1行にする（例「10:00〜17:00（研修6時間・昼休憩1時間）」）。
+
+    ⛔ 研修時間を開催時間から引き算で作らないこと（TRAINING_HOURS の説明）。
+       逆に、TRAINING_HOURS と開催時間の差を昼休憩として書く。
+    ⛔ 1日あたりで書くこと（全3回の講座に「研修18時間」と書くと1日18時間に読める）。
+    """
+    c = COURSE_BY_CODE.get(course_code) or {}
+    hours = c.get('hours') or ''
+    total = TRAINING_HOURS.get(course_code)
+    days = int(c.get('days') or 1)
+    span = _span_hours(hours)
+    if total is None or not span:
+        return hours
+    per = round(total / days, 2)
+    rest = round(span - per, 2)
+    if days > 1:
+        inner = '1回あたり研修{}時間・全{}回で計{}時間'.format(
+            _fmt_h(per), days, _fmt_h(total))
+    else:
+        inner = '研修{}時間'.format(_fmt_h(per))
+    if rest > 0:
+        inner += '・昼休憩{}時間'.format(_fmt_h(rest))
+    return '{}（{}）'.format(hours, inner)
+
+
 # ────────────────────────────── 保存先
 def _dir():
     d = os.environ.get('INQUIRY_LOG_DIR') or os.path.join(
@@ -2149,7 +2233,8 @@ def booked_days_for_instructor(instructor_id):
 
 
 def add_booking(course_code, day, name, email, company, people, message,
-                pending=False, sessions=None, pay='invoice', verify=False):
+                pending=False, sessions=None, pay='invoice', verify=False,
+                delivery=None):
     """申込を1件受ける。戻り値: (申込, 割り当てた講師 or None)
 
     pending=True … カード決済の画面へ送る前に席を押さえる（状態＝お支払い待ち）。
@@ -2200,6 +2285,8 @@ def add_booking(course_code, day, name, email, company, people, message,
         '開催日': course_dates(course_code, day)[:n_take],
         '氏名': name, '連絡先': email, '会社名': company,
         '人数': want, 'ご要望': message,
+        # 開催形式の希望（2026-12-05）。⛔ 知らない値は既定（オンライン）に収める
+        '開催形式': normalize_delivery(delivery),
         '担当講師': inst['氏名'], '担当講師id': inst['id'],
         '研修数': n_take, '全研修数': n_all,
         '受講料_円': fee,
@@ -2310,8 +2397,16 @@ def certificate_data(booking_id):
         '支払方法': rec.get('支払方法'),
         '助成対象': s.get('eligible', False),
         '対象外の理由': '' if s.get('eligible') else s.get('reason', ''),
-        '教育機関': SELLER['name'],
-        '発行者': SELLER['officer'],
+        # 開催時間・開催形式（2026-12-05 社長ご指示）。⛔ 手で書かないこと
+        '開催時間': schedule_note(code),
+        '開催形式': booking_delivery_label(rec),
+        # 支払日（入金日）。⛔ 入金の記録が無いのに日付を入れないこと
+        '支払日': (paid_info(rec) or {}).get('日付'),
+        '支払日の注記': ('' if paid_info(rec) else
+                     '入金の記録がまだありません（入金を記録すると入ります）'),
+        '教育機関': issuer()['name'],
+        '発行者': issuer()['officer'],
+        '発行者所在地': issuer()['address'],
         # ⛔ カード払い・個人払いは助成の対象外。証明書を出す前に気づけるようにする
         '注意': ('' if rec.get('支払方法') != 'card' else
                  '受講料がクレジットカードで支払われています。助成金は'
@@ -2421,16 +2516,10 @@ def invoice_data(booking_id):
         return None, ('お振込先が未登録のため請求書を発行できません'
                       '（環境変数 SELLER_BANK をご設定ください）')
     total = int(rec.get('請求額_円') or 0)
-    tax_rate = SUBSIDY['tax_rate']
-    # 税込から税抜と消費税を割り戻す。⛔ float で割らないこと（1円ずれる）
-    net = int((Decimal(total) / (Decimal(1) + Decimal(str(tax_rate)))
-               ).quantize(Decimal('1'), rounding=ROUND_DOWN))
-    n_all = int(rec.get('全研修数') or 1)
-    n_take = int(rec.get('研修数') or n_all)
-    name = '{} {}'.format(rec.get('コース'), rec.get('コース名'))
-    if n_all > 1:
-        name += '（全{}研修のうち{}研修）'.format(n_all, n_take)
+    net, tax, tax_rate = split_tax(total)
+    name = course_label(rec)
     method = rec.get('支払方法') or 'invoice'
+    iss = issuer()
     issued = today_jst()
     if method == 'bank':
         first = (rec.get('開催日') or [rec.get('希望日')])[0]
@@ -2450,22 +2539,119 @@ def invoice_data(booking_id):
         '数量': int(rec.get('人数') or 1),
         '単価_円': int(rec.get('受講料_円') or 0),
         '小計_税抜_円': net,
-        '消費税_円': total - net,
+        '消費税_円': tax,
         '税率': '{}%'.format(int(tax_rate * 100)),
         '合計_税込_円': total,
         '支払方法': pay_label(method),
         '振込先': bank,
-        '発行者': SELLER['name'],
-        '発行者代表': SELLER['officer'],
-        '発行者住所': SELLER['address'],
-        '発行者連絡先': SELLER['email'],
-        '看板': SELLER['brand'],
-        '登録番号': SELLER.get('invoice_no') or '',
+        '発行者': iss['name'],
+        '発行者代表': iss['officer'],
+        '発行者住所': iss['address'],
+        '発行者連絡先': iss['email'],
+        '看板': iss['brand'],
+        '登録番号': iss.get('invoice_no') or '',
         # ⛔ 未登録なら黙らず、その旨を請求書に書く
-        '注記': ('' if SELLER.get('invoice_no') else
+        '注記': ('' if iss.get('invoice_no') else
                  'この請求書は適格請求書ではありません'
                  '（適格請求書発行事業者の登録番号がないため）。'),
         '入金': rec.get('入金'),
+    }, None
+
+
+def split_tax(total):
+    """税込金額を (税抜, 消費税, 税率) に割り戻す。
+
+    ⛔ float で割らないこと（1円ずれる）。請求書と領収書で同じ式を使う。
+    """
+    total = int(total or 0)
+    rate = SUBSIDY['tax_rate']
+    net = int((Decimal(total) / (Decimal(1) + Decimal(str(rate)))
+               ).quantize(Decimal('1'), rounding=ROUND_DOWN))
+    return net, total - net, rate
+
+
+def course_label(rec):
+    """帳票に書く講座名（分割掲載なら「全N研修のうちM研修」まで）。"""
+    n_all = int(rec.get('全研修数') or 1)
+    n_take = int(rec.get('研修数') or n_all)
+    name = '{} {}'.format(rec.get('コース'), rec.get('コース名'))
+    if n_all > 1:
+        name += '（全{}研修のうち{}研修）'.format(n_all, n_take)
+    return name
+
+
+def paid_info(rec):
+    """実際にお支払いいただいた記録 {'日付','金額_円'}。無ければ None。
+
+    ⛔ 「申込を受けた」「請求書を出した」を支払いと見なさないこと。
+       振込は運営が通帳で確かめて記録した入金（mark_transfer_paid）だけ、
+       カードは決済の成立（mark_paid が付けた決済日時）だけを数える。
+    """
+    if not rec or rec.get('状態') == '取消':
+        return None
+    p = rec.get('入金')
+    if p and p.get('日付'):
+        return {'日付': p['日付'],
+                '金額_円': int(p.get('金額_円') or rec.get('請求額_円') or 0)}
+    if (rec.get('支払方法') == 'card' and rec.get('決済日時')
+            and rec.get('状態') != PENDING):
+        return {'日付': rec['決済日時'][:10],
+                '金額_円': int(rec.get('請求額_円') or 0)}
+    return None
+
+
+def receipt_number(rec):
+    """領収書番号。⛔ 出すたびに変えないこと（同じ入金の領収書が二重に見える）。"""
+    return invoice_number(rec).replace('JG-', 'JGR-', 1)
+
+
+def receipt_data(booking_id):
+    """領収書に載せる項目一式（社長ご指示 2026-12-05）。
+
+    載せるもの: ①支払日（入金日）②金額（税込・内訳）③講座名 ④支払者氏名
+    ⑤発行者の正式名称 ⑥所在地（＋登録番号）。
+    ⛔ 入金の記録より前に出さないこと。受け取っていないお金の領収書になる。
+    ⛔ 金額は入金として記録した額（請求額を計算し直さない）。
+    ⛔ 発行者は issuer() から（名義の差し替えは ISSUER_OVERRIDE の1か所）。
+    """
+    rec = _find_booking(booking_id)
+    if not rec:
+        return None, '申込が見つかりません'
+    if rec.get('状態') == '取消':
+        return None, 'この申込は取り消されています'
+    paid = paid_info(rec)
+    if not paid:
+        return None, ('入金の記録がまだありません。通帳で入金を確かめて'
+                      '記録してから発行してください')
+    total = paid['金額_円']
+    net, tax, rate = split_tax(total)
+    iss = issuer()
+    name = course_label(rec)
+    company = (rec.get('会社名') or '').strip()
+    return {
+        '領収書番号': receipt_number(rec),
+        '発行日': today_jst().isoformat(),
+        '支払日': paid['日付'],
+        '支払者氏名': rec.get('氏名'),
+        '支払者会社名': company,
+        '金額_税込_円': total,
+        '小計_税抜_円': net,
+        '消費税_円': tax,
+        '税率': '{}%'.format(int(rate * 100)),
+        '但し書き': '{} 受講料として'.format(name),
+        '講座名': name,
+        '開催日': rec.get('開催日') or [rec.get('希望日')],
+        '人数': int(rec.get('人数') or 1),
+        '支払方法': pay_label(rec.get('支払方法') or 'invoice'),
+        '発行者': iss['name'],
+        '発行者代表': iss.get('officer') or '',
+        '発行者所在地': iss['address'],
+        '発行者連絡先': iss.get('email') or '',
+        '登録番号': iss.get('invoice_no') or '',
+        '看板': iss.get('brand') or '',
+        '注記': ('' if iss.get('invoice_no') else
+                 '適格請求書発行事業者の登録番号がないため、'
+                 'この領収書は適格簡易請求書ではありません。'),
     }, None
 
 
