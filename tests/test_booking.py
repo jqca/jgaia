@@ -3708,6 +3708,9 @@ class Test申込を取り消せる(unittest.TestCase):
         row = j['rows'][0]
         self.assertEqual(row['id'], self.rec['id'])
         self.assertTrue(row['席を押さえている'])
+        # 掲載価格から出し直した額（2026-12-06 SoloOS の申込の見張りが請求額と突き合わせる）
+        self.assertEqual(row['掲載単価_円'], booking.unit_price_of(row['コース']))
+        self.assertEqual(row['掲載額_円'], row['請求額_円'])
         r2 = self.c.get(row['証明書'] + '?token=test-admin')
         self.assertEqual(r2.status_code, 200)
         # 取り消しても一覧からは消さない（何件失ったかが残る）

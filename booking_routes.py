@@ -549,8 +549,15 @@ def register_booking_routes(app):
             return {'error': 'forbidden'}, 403
         rows = []
         for b in booking.bookings():
+            # 掲載価格から出し直した額（2026-12-06 申込の見張り）。SoloOS が請求額と
+            # 突き合わせ、違えば社長へ警報を出す。⛔ ここで請求額を書き換えないこと
+            unit = booking.unit_price_of(b.get('コース'))
+            listed = (unit * int(b.get('研修数') or 1) * int(b.get('人数') or 1)
+                      if unit else None)
             rows.append(dict(
                 b,
+                掲載単価_円=unit,
+                掲載額_円=listed,
                 席を押さえている=booking.is_live(b),
                 証明書=url_for('admin_certificate', booking_id=b.get('id')),
                 領収書=url_for('admin_receipt', booking_id=b.get('id'))))
