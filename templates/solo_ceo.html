@@ -262,6 +262,9 @@
     <h2>まずは無料で相談する</h2>
     <p>コース選びに迷ったら、お気軽にご相談ください。<br>営業電話は一切いたしません。</p>
 
+    {# 講演会場のQR（?course=ai-office）から来た人にだけ出す見出し。下のscriptで出し入れする #}
+    <p id="aiOfficeLead" style="display:none;font-weight:700;font-size:1.1em;">
+        自社にAI社長室を。法人向け全4回の導入支援について相談する</p>
     <div class="sc-form-wrap" id="inquiryForm">
         <form id="soloInquiryForm" onsubmit="return submitSoloInquiry(event)">
             <label for="fi-name">お名前 <span style="color:#f87171;">*</span></label>
@@ -276,6 +279,8 @@
                 <option value="SP-A: AI経営 入門1日">SP-A: AI経営 入門1日（{{ '{:,}'.format(prices['SP-A']) }}）</option>
                 <option value="SP-B: AI経営 実践3日間">SP-B: AI経営 実践3日間マスター（{{ '{:,}'.format(prices['SP-B']) }}）</option>
                 <option value="SP-C: AI経営 夜間5回">SP-C: AI経営 夜間マスター全5回（{{ '{:,}'.format(prices['SP-C']) }}）</option>
+                {# 値段は書かない（個別にご案内・社長決定 2026-12-05） #}
+                <option value="AI社長室の導入支援（法人・全4回）">AI社長室の導入支援（法人向け・全4回）</option>
                 <option value="法人研修">法人向けカスタマイズ研修</option>
                 <option value="まだ決めていない">まだ決めていない</option>
             </select>
@@ -317,6 +322,17 @@
 
 {% block extra_js %}
 <script>
+// 講演会場のQRから来た人は、AI社長室の導入支援を選んだ状態で開く
+(function () {
+    var q = new URLSearchParams(location.search);
+    if (q.get('course') !== 'ai-office') return;
+    var sel = document.getElementById('fi-course');
+    for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value.indexOf('AI社長室') === 0) { sel.selectedIndex = i; break; }
+    }
+    var lead = document.getElementById('aiOfficeLead');
+    if (lead) lead.style.display = 'block';
+})();
 function submitSoloInquiry(e) {
     e.preventDefault();
     var btn = document.getElementById('submitBtn');
