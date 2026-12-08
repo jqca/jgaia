@@ -26,6 +26,7 @@ from vibe_coding_industry import register_vibe_coding_industry_routes
 from solo_ceo import register_solo_ceo_routes
 from booking_routes import register_booking_routes
 from yt_gift import register_yt_gift_routes
+from robot_kit import register_robot_kit_routes
 
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 FROM_EMAIL = "info@jgaia.org"
@@ -55,6 +56,8 @@ register_vibe_coding_industry_routes(app)
 register_solo_ceo_routes(app)
 # YouTube 各回の無料配布物（/yt/<key>）。中身は yt_gifts/<key>.json
 register_yt_gift_routes(app)
+# 子ども向け 声で動かすロボットキットの予約受付（/kids/robot-kit）
+register_robot_kit_routes(app)
 
 # 運営用：全講座について「いま予約できるか」を1枚で見る画面（/admin/booking-check）
 # ⛔ register_booking_routes より後に読むこと（url_for('book_course') を使う）
