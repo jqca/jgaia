@@ -77,13 +77,15 @@ _CSP = "; ".join([
     "form-action 'self'",
     "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com "
     "https://cdn.jsdelivr.net https://ajax.googleapis.com "
-    "https://js.hcaptcha.com https://*.hcaptcha.com",
+    "https://js.hcaptcha.com https://*.hcaptcha.com "
+    "https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
     "https://unpkg.com https://*.hcaptcha.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com",
     "connect-src 'self' https://www.google-analytics.com "
-    "https://region1.google-analytics.com https://*.hcaptcha.com",
+    "https://region1.google-analytics.com https://*.hcaptcha.com "
+    "https://cloudflareinsights.com",
     "frame-src https://*.hcaptcha.com",
 ])
 
