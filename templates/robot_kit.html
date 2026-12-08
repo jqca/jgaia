@@ -291,6 +291,19 @@
   .steps li{counter-increment:s;position:relative;padding:18px 0 18px 56px;border-bottom:1px solid var(--border);font-size:0.95rem;color:var(--text-s);line-height:1.8}
   .steps li::before{content:counter(s);position:absolute;left:0;top:16px;width:36px;height:36px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
   .steps li b{color:var(--text)}
+  .hero-visual{margin:48px auto 0;max-width:920px}
+  .hero-visual img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,0.45)}
+  .img-note{font-size:11px;color:rgba(255,255,255,0.55);margin-top:10px;text-align:center}
+  .feat-rows{margin-top:56px;display:flex;flex-direction:column;gap:72px}
+  .feat-row{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center}
+  .feat-row.rev .feat-img{order:2}
+  .feat-img img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--border-l)}
+  .feat-img .cap{font-size:11px;color:var(--text-m);margin-top:8px}
+  .feat-num{font-size:12px;font-weight:700;letter-spacing:.15em;color:#6366f1;margin-bottom:10px}
+  .feat-txt h3{font-size:1.45rem;font-weight:800;color:var(--text);line-height:1.4;margin-bottom:14px}
+  .feat-txt p{font-size:0.95rem;color:var(--text-s);line-height:1.9}
+  .feat-txt ul{margin-top:12px;padding-left:1.2em;list-style:disc;font-size:0.92rem;color:var(--text-s);line-height:1.9}
+  @media(max-width:900px){.feat-row{grid-template-columns:1fr;gap:20px}.feat-row.rev .feat-img{order:0}}
 {% endblock %}
 
 {% block content %}
@@ -308,6 +321,10 @@
       <div class="hero-stat"><div class="num">&yen;{{ '{:,}'.format(plans['home']['price']) }}</div><div class="label">予定価格（税込・1台）</div></div>
       <div class="hero-stat"><div class="num">0円</div><div class="label">ご予約時のお支払い</div></div>
     </div>
+    <figure class="hero-visual">
+      <img src="/static/img/robot-kit/hero.jpg" width="1200" height="800" alt="タブレットの画面に並んだプログラムのブロックのとおりに、机の上を走る小さなロボット" fetchpriority="high">
+      <figcaption class="img-note">画像は開発中の製品のイメージです。実際の製品とは形や色が異なることがあります。</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -320,10 +337,19 @@
       <h2 class="sec-title">遊びながら、プログラミングまで進む</h2>
       <p class="sec-desc">声で遊ぶところから始めて、ブロックを並べ替え、最後は文字のコードへ。同じロボットで段階的に進めます。</p>
     </div>
-    <div class="make-grid">
-      <div class="make-card"><div class="make-icon">{{ icon('speech', 40) }}</div><h3>声がコードに見える</h3><p>話した言葉が、タブレットの画面にプログラムのブロックとして並びます。何を言えばどう動くのかが目で分かります。</p></div>
-      <div class="make-card"><div class="make-icon">{{ icon('palette', 40) }}</div><h3>車体を自分で作れる</h3><p>3Dプリンター用の車体データを同梱。形を変えたり、自分で設計した外装を印刷して付け替えたりできます。</p></div>
-      <div class="make-card"><div class="make-icon">{{ icon('school', 40) }}</div><h3>学校の端末で動く</h3><p>GIGAスクールの1人1台端末（タブレット・Chromebook）のブラウザで動かす設計です。専用アプリのインストールは要りません。</p></div>
+    <div class="feat-rows">
+      <div class="feat-row">
+        <div class="feat-img"><img src="/static/img/robot-kit/kid.jpg" width="1200" height="800" alt="教室でタブレットに話しかけると、机の上のロボットが動き出す" loading="lazy"><div class="cap">イメージ</div></div>
+        <div class="feat-txt"><div class="feat-num">01　話す</div><h3>声がコードに見える</h3><p>「まっすぐ3歩すすんで」と話すと、タブレットの画面にその言葉がプログラムのブロックとして並び、ロボットがそのとおりに動きます。何を言えばどう動くのかが目で分かります。</p><p>GIGAスクールの1人1台端末（タブレット・Chromebook）のブラウザで動かす設計です。専用アプリのインストールは要りません。</p></div>
+      </div>
+      <div class="feat-row rev">
+        <div class="feat-img"><img src="/static/img/robot-kit/shells.jpg" width="1200" height="800" alt="ねこ・レーシングカー・恐竜の形の外装を付けた3台のロボット" loading="lazy"><div class="cap">イメージ</div></div>
+        <div class="feat-txt"><div class="feat-num">02　つくる</div><h3>車体を自分で作れる</h3><p>外装は付け替えられます。3Dプリンター用のデータを同梱しているので、ねこ・車・恐竜など、自分で考えた形を印刷して、自分だけのロボットにできます。</p><p>3Dプリンターが無くても、印刷済みの車体が付いているのでそのまま遊べます。</p></div>
+      </div>
+      <div class="feat-row">
+        <div class="feat-img"><img src="/static/img/robot-kit/kit.jpg" width="1200" height="800" alt="キットの中身。3Dプリントの車体、モーター2個とタイヤ、制御基板、乾電池ケース、ねじ、ドライバー、絵の組み立て説明書" loading="lazy"><div class="cap">イメージ</div></div>
+        <div class="feat-txt"><div class="feat-num">03　組み立てる</div><h3>自分の手で組み立てる</h3><p>絵だけの説明書を見ながら、ドライバー1本で組み立てられます。中身が見えるので、ロボットがどう動いているのかも学べます。</p><ul><li>3Dプリントの車体・外装</li><li>モーター2個とタイヤ</li><li>制御基板（技適取得の無線部品）</li><li>乾電池ケース・ねじ・ドライバー</li><li>組み立て説明書</li></ul></div>
+      </div>
     </div>
   </div>
 </section>
