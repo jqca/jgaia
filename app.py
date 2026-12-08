@@ -62,6 +62,42 @@ from booking_check import register_booking_check_routes  # noqa: E402
 register_booking_check_routes(app)
 
 
+# セキュリティヘッダ（全レスポンス共通）。自社の健全性自己診断[低]指摘の是正（2026-12-08）。
+# CSPの外部読込元は本番の実読込（Google Fonts / unpkg css-reset / jsdelivr particles.js /
+# GTM(GA) / hCaptcha / ajax.googleapis / fonts.gstatic）に合わせて限定している。
+# ⛔ 外部読込元を足すときは、必ず本番の実ブラウザ巡回でCSP違反ゼロを確認してから。
+_CSP = "; ".join([
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'self'",
+    "form-action 'self'",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com "
+    "https://cdn.jsdelivr.net https://ajax.googleapis.com "
+    "https://js.hcaptcha.com https://*.hcaptcha.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
+    "https://unpkg.com https://*.hcaptcha.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com",
+    "connect-src 'self' https://www.google-analytics.com "
+    "https://region1.google-analytics.com https://*.hcaptcha.com",
+    "frame-src https://*.hcaptcha.com",
+])
+
+
+@app.after_request
+def _set_security_headers(resp):
+    resp.headers.setdefault("Strict-Transport-Security",
+                            "max-age=31536000; includeSubDomains")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Permissions-Policy",
+                            "geolocation=(), microphone=(), camera=()")
+    resp.headers.setdefault("Content-Security-Policy", _CSP)
+    return resp
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
