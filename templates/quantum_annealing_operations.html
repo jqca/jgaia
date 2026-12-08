@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}量子アニーリングで一人会社を経営する｜AI社員の仕事の割り振り最適化（実証）{% endblock %}
-{% block description %}一人会社でAI社員に仕事を任せるとき、限られたAIの利用枠・品質・期限をどう両立するか。JGAIAは仕事の割り振りを組み合わせ最適化（QUBO／Potts）として定式化し、疑似量子アニーリングで毎朝解く実証を自らの運営で進めています。実測値と品質の守り方を公開します。{% endblock %}
+{% block description %}一人会社でAI社員に仕事を任せるとき、限られたAIの利用枠・品質・期限をどう両立するか。JGAIAは仕事の割り振りを組み合わせ最適化として捉え、疑似量子アニーリングで毎朝解く実証を自らの運営で進めています。実測値と品質の守り方を公開します。{% endblock %}
 {% block canonical %}https://www.jgaia.org/quantum-annealing-operations{% endblock %}
 {% block og_url %}https://www.jgaia.org/quantum-annealing-operations{% endblock %}
 
@@ -12,12 +12,6 @@
         display:inline-block; margin-top:0.4em; padding:6px 16px; border-radius:999px;
         background:#eef2fb; color:#123a8c; font-size:0.85rem; font-weight:700;
     }
-    .qao .formula {
-        background:#0b1f4b; color:#e8f0ff; border-radius:12px; padding:18px 20px;
-        font-family:Menlo,Consolas,monospace; font-size:0.9rem; line-height:1.9;
-        overflow-x:auto; margin:1.2em 0;
-    }
-    .qao .formula sub { font-size:0.8em; }
     .qao table.qao-table { width:100%; border-collapse:collapse; margin-top:1em;
         background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(16,40,90,.07); }
     .qao .qao-table th, .qao .qao-table td { padding:0.9em 1em; border-bottom:1px solid #e6ecf5; text-align:left; font-size:0.95rem; }
@@ -74,17 +68,12 @@
             </div>
 
             <h2 class="section-title">組み合わせ最適化として捉える</h2>
-            <p class="lead">未処理の仕事 <em>i</em> を、担い手 <em>w</em>（高性能AI・別の高性能AI・無料のローカルAI・社長の判断）のどれに回すかを決める問題として定式化しました。各仕事は「誰に回すか」という状態 <em>z<sub>i</sub></em> を持ちます。</p>
-            <div class="formula">
-                E(z) = Σ<sub>i</sub> C[i, z<sub>i</sub>]  +  B · Σ<sub>w</sub> max(0, L<sub>w</sub>(z) − cap<sub>w</sub>)²<br>
-                &nbsp;&nbsp;C[i, w] … 仕事 i を担い手 w に回したときの費用（高性能AIの利用量の実測値、無料AIは「誤り率×やり直しの費用＋最終点検の費用」）<br>
-                &nbsp;&nbsp;L<sub>w</sub>(z) … 担い手 w の負荷　cap<sub>w</sub> … 1日に使える利用枠
-            </div>
+            <p class="lead">未処理の仕事それぞれを、担い手（高性能AI・別の高性能AI・無料のローカルAI・社長の判断）のどれに回すかを決める問題として定式化しました。高性能AIの利用量の実測値や、無料AIに回したときの品質の危うさを費用として数え、1日に使える利用枠を守りながら、全体の費用が最も小さくなる割り振りを探します。</p>
             <p class="lead">出来ない組み合わせ（社長の判断が必要な仕事をAIに回す、特定の端末でしか出来ない仕事を別のAIに回す等）は、はじめから選択肢に入れません。</p>
 
             <h2 class="section-title">疑似量子アニーリングで解く</h2>
-            <p class="lead">この問題を、量子アニーリングの考え方を古典コンピュータ上で模擬する<strong>疑似量子アニーリング（SQA：経路積分モンテカルロ法、鈴木・トロッター分解）</strong>で解いています。各仕事の選択肢を直接扱う <strong>Potts型</strong> の定式化にすることで、「1件は1人だけ」という制約を罰則項で表す必要がなくなり、大規模でも解の質が保てるようになりました。</p>
-            <p class="note">※ 現在は量子コンピュータの実機ではなく、一般的なコンピュータ（ノートPC 1台）で計算しています。同じ問題はQUBO形式でも表せるため、量子アニーリング実機での比較検証を予定しています。</p>
+            <p class="lead">この問題を、量子アニーリングの考え方を古典コンピュータ上で模擬する<strong>疑似量子アニーリング</strong>で解いています。独自の定式化の工夫により、仕事の数が1万件規模になっても解の質が保てるようになりました。</p>
+            <p class="note">※ 現在は量子コンピュータの実機ではなく、一般的なコンピュータ（ノートPC 1台）で計算しています。同じ問題は量子アニーリング実機でも解ける形にできるため、実機での比較検証を予定しています。</p>
             <table class="qao-table">
                 <thead><tr><th>問題の規模</th><th>計算時間</th><th>厳密解との差</th></tr></thead>
                 <tbody>
@@ -93,7 +82,7 @@
                     <tr><td>同じ形の問題 10,000件</td><td>約138秒</td><td class="qao-num">0.29%</td></tr>
                 </tbody>
             </table>
-            <p class="note">2026年12月8日 実測。厳密解は動的計画法で別に求め、毎回自動で照合しています。3,000件・10,000件は実際の仕事の種類の比率に合わせて生成した問題です。</p>
+            <p class="note">2026年12月8日 実測。厳密解は別の方法で求め、毎回自動で照合しています。3,000件・10,000件は実際の仕事の種類の比率に合わせて生成した問題です。</p>
 
             <h2 class="section-title">品質の守り方</h2>
             <p class="lead">費用を下げても品質が下がっては意味がありません。安いAIに仕事を回すかどうかは、人の勘ではなく測った誤り率で決めます。</p>
