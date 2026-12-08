@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Webサイト健全性診断（無破壊・固定料金）{% endblock %}
+{% block description %}一般社団法人日本生成AI協会（JGAIA）のWebサイト健全性診断。無破壊・固定料金で、企業サイトの基本的な安全性を点検し、報告書1通でお渡しします。{% endblock %}
+{% block canonical %}https://www.jgaia.org/security-diagnosis{% endblock %}
+{% block og_url %}https://www.jgaia.org/security-diagnosis{% endblock %}
+
+{% block extra_head %}
+<style>
+    .secdiag .lead {
+        font-size: clamp(1rem, 1.3vw, 1.2rem);
+        line-height: 1.9;
+        color: #333;
+    }
+    .secdiag .section-title {
+        font-size: 1.5rem;
+        color: #041f4e;
+        margin: 2.4em 0 1em;
+        padding-bottom: 0.4em;
+        border-bottom: 2px solid #041f4e;
+    }
+    .secdiag .steps {
+        counter-reset: step;
+        list-style: none;
+        margin: 1.5em 0;
+        padding: 0;
+    }
+    .secdiag .steps li {
+        position: relative;
+        padding: 0.4em 0 1.2em 3em;
+        line-height: 1.8;
+        color: #333;
+    }
+    .secdiag .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0; top: 0.1em;
+        width: 2em; height: 2em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+    .secdiag .price-note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.8em;
+    }
+    .secdiag .promise {
+        background: #f7f8fc;
+        border-left: 4px solid #041f4e;
+        border-radius: 12px;
+        padding: 1.5em 1.8em;
+        margin: 1.2em 0;
+        line-height: 1.9;
+        color: #333;
+    }
+    .secdiag .cta {
+        text-align: center;
+        margin-top: 2.5em;
+    }
+    .secdiag .cta a {
+        display: inline-block;
+        padding: 0.9em 3em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 2em;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.05rem;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .secdiag .cta a:hover { background: #0a3a8a; transform: translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Webサイト健全性診断</h1>
+        <div class="page-hero__sub">無破壊・固定料金 ― まず「大丈夫か」を確かめる</div>
+    </div>
+
+    <div class="page-section secdiag">
+        <div class="panel panel-rounded">
+
+            <p class="lead">
+                「自社サイトは最低限の安全対策ができているだろうか」――
+                はっきり答えられる企業は多くありません。JGAIAのWebサイト健全性診断は、
+                サイトを<strong>壊さず・止めず</strong>に、通信の暗号化・セキュリティヘッダ・
+                入力フォームの基本対策など、<strong>よくある落とし穴</strong>を外側から点検し、
+                結果と直し方を<strong>報告書1通</strong>にまとめてお渡しします。
+            </p>
+
+            <h2 class="section-title">3つの特徴</h2>
+            <div class="benefit-grid">
+                <div class="benefit-card">
+                    <h4>無破壊で安全</h4>
+                    <p>サイトを攻撃・改変しません。公開情報と通常の閲覧の範囲で点検するため、
+                    運用中のサイトでも安心してご依頼いただけます。</p>
+                </div>
+                <div class="benefit-card">
+                    <h4>固定料金で安心</h4>
+                    <p>診断範囲と料金を事前に固定。「やってみないと分からない」追加費用は発生しません。
+                    中小企業でも予算化しやすい料金です。</p>
+                </div>
+                <div class="benefit-card">
+                    <h4>報告書1通ですぐ共有</h4>
+                    <p>専門用語に頼らず、見つかった点・影響・直し方を1通の報告書に。
+                    経営・制作・情シスの誰が読んでも次の一手が分かります。</p>
+                </div>
+            </div>
+
+            <h2 class="section-title">料金</h2>
+            <table class="fee-table">
+                <thead>
+                    <tr><th>プラン</th><th>対象</th><th>料金（税抜）</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ライト診断</td>
+                        <td>トップ中心の基本チェック（通信暗号化・主要ヘッダ・代表フォーム）</td>
+                        <td>50,000円</td>
+                    </tr>
+                    <tr>
+                        <td>標準診断</td>
+                        <td>主要ページ一式の点検（複数フォーム・設定不備・情報露出の確認を含む）</td>
+                        <td>150,000円</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="price-note">※ 対象サイトの規模・構成により範囲を事前にすり合わせます。見積りは無料です。</p>
+
+            <h2 class="section-title">診断の流れ</h2>
+            <ol class="steps">
+                <li>お申し込み・対象サイトと範囲のすり合わせ（無料見積り）</li>
+                <li>無破壊での点検実施（サイトは止めません）</li>
+                <li>報告書の作成（見つかった点・影響・直し方・優先度）</li>
+                <li>報告書のお渡しとご説明。必要に応じて改善のご相談</li>
+            </ol>
+
+            <h2 class="section-title">自社でも実践しています</h2>
+            <p class="lead">
+                JGAIAは、本診断と同じ手順を自分たちの公開サイトにも実施し、
+                見つかった改善点に対処しています。
+                「まず自分たちで確かめ、直す」を前提に、同じ目線でお手伝いします。
+                （安全のため、具体的な指摘内容や手口は公開しません。）
+            </p>
+
+            <h2 class="section-title">安心のお約束</h2>
+            <div class="promise">
+                ・<strong>無破壊</strong>：攻撃・改変・サービス停止を伴う行為は行いません。<br>
+                ・<strong>許可の範囲内</strong>：ご依頼者ご自身が管理するサイトに限り、合意した範囲でのみ実施します。<br>
+                ・<strong>秘密保持</strong>：診断で知り得た情報・結果は第三者に開示しません。
+            </div>
+
+            <div class="cta">
+                <a href="/contact?purpose=Webサイト健全性診断&amp;from=secdiag">この診断について問い合わせる</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

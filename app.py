@@ -94,7 +94,7 @@ def join_us():
 
 # ご用件（2026-11-27 社長「作って」＝AI経営のご相談・登壇のご依頼の受付をここにまとめる。
 # ⛔ 社外に出す受付の住所は www.jgaia.org。railway.app の住所を案内しない）
-CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', 'その他のお問い合わせ')
+CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', 'Webサイト健全性診断', 'その他のお問い合わせ')
 
 
 def _lead_from(v):
@@ -194,6 +194,11 @@ def contact():
         purpose = CONTACT_PURPOSES[0]
     return render_template("contact.html", sent=False, purposes=CONTACT_PURPOSES,
                            purpose=purpose)
+
+
+@app.route("/security-diagnosis")
+def security_diagnosis():
+    return render_template("security_diagnosis.html")
 
 
 @app.route("/gpu-guide")
