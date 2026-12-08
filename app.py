@@ -201,6 +201,11 @@ def security_diagnosis():
     return render_template("security_diagnosis.html")
 
 
+@app.route("/quantum-annealing-operations")
+def quantum_annealing_operations():
+    return render_template("quantum_annealing_operations.html")
+
+
 @app.route("/gpu-guide")
 def gpu_guide():
     return render_template("gpu_guide.html")
