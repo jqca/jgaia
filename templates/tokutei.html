@@ -155,10 +155,12 @@
             <h2 style="font-size:1.25rem;color:#041f4e;margin:0 0 1em;">
                 診断・導入・運用保守（AI社員の割り振り最適化／Webサイト健全性診断）について</h2>
             <table class="info-table">
-                <tr><th>販売業者名</th><td>一般社団法人日本生成AI協会</td></tr>
-                <tr><th>運営統括責任者</th><td>代表理事 高野 秀隆</td></tr>
-                <tr><th>所在地</th><td>〒104-0061 東京都中央区銀座1-22-11 銀座大竹ビジデンス2F</td></tr>
-                <tr><th>メールアドレス</th><td><a href="mailto:info@jgaia.org" style="color:#041f4e;font-weight:600;">info@jgaia.org</a></td></tr>
+                {# 2026-12-09 社長決定：診断・導入・運用保守とロボットキットの売り手は ZebraQuantum。出どころは booking.SELLER #}
+                <tr><th>販売業者名</th><td>{{ seller['name'] }}<br>
+                    <span style="font-size:.9em;color:#5b6472;">{{ seller['brand'] }} の看板で、{{ seller['name'] }} が提供・販売しています。</span></td></tr>
+                <tr><th>運営統括責任者</th><td>{{ seller['officer'] }}</td></tr>
+                <tr><th>所在地</th><td>{{ seller['address'] }}</td></tr>
+                <tr><th>メールアドレス</th><td><a href="mailto:{{ seller['email'] }}" style="color:#041f4e;font-weight:600;">{{ seller['email'] }}</a></td></tr>
                 <tr><th>電話番号</th><td>メールにてお問い合わせください</td></tr>
                 <tr><th>料金</th><td>AI社員の割り振り診断 50,000円（税抜・固定）／導入の支援 300,000円〜（税抜・お見積りのうえ確定）／運用と保守 月額50,000円〜（税抜）<br>
                     Webサイト健全性診断 ライト50,000円・標準150,000円（税抜・固定）</td></tr>
@@ -177,10 +179,12 @@
             <h2 style="font-size:1.25rem;color:#041f4e;margin:0 0 1em;">
                 声で動かすロボットキット（ご予約）について</h2>
             <table class="info-table">
-                <tr><th>販売業者名</th><td>一般社団法人日本生成AI協会</td></tr>
-                <tr><th>運営統括責任者</th><td>代表理事 高野 秀隆</td></tr>
-                <tr><th>所在地</th><td>〒104-0061 東京都中央区銀座1-22-11 銀座大竹ビジデンス2F</td></tr>
-                <tr><th>メールアドレス</th><td><a href="mailto:info@jgaia.org" style="color:#041f4e;font-weight:600;">info@jgaia.org</a></td></tr>
+                {# 2026-12-09 社長決定：診断・導入・運用保守とロボットキットの売り手は ZebraQuantum。出どころは booking.SELLER #}
+                <tr><th>販売業者名</th><td>{{ seller['name'] }}<br>
+                    <span style="font-size:.9em;color:#5b6472;">{{ seller['brand'] }} の看板で、{{ seller['name'] }} が提供・販売しています。</span></td></tr>
+                <tr><th>運営統括責任者</th><td>{{ seller['officer'] }}</td></tr>
+                <tr><th>所在地</th><td>{{ seller['address'] }}</td></tr>
+                <tr><th>メールアドレス</th><td><a href="mailto:{{ seller['email'] }}" style="color:#041f4e;font-weight:600;">{{ seller['email'] }}</a></td></tr>
                 <tr><th>電話番号</th><td>メールにてお問い合わせください</td></tr>
                 <tr><th>販売価格</th><td>現在はご予約の受付のみです。正式な価格は発売時に決め、ご予約の方へ購入前にお知らせします。</td></tr>
                 <tr><th>代金の支払時期</th><td>ご予約の時点ではお支払いはありません。</td></tr>
