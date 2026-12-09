@@ -24,7 +24,7 @@ PAGES = [
     '/vibe-coding/course-gc', '/vibe-coding/course-gd', '/vibe-coding/course-ge',
     '/vibe-coding/manufacturing', '/vibe-coding/healthcare', '/vibe-coding/finance',
     '/vibe-coding/logistics', '/vibe-coding/construction',
-    '/solo-ceo', '/solo-ceo/series',
+    '/solo-ceo', '/solo-ceo/series', '/solo-ceo/ai-secretary',
     '/solo-ceo/course-spa', '/solo-ceo/course-spb', '/solo-ceo/course-spc',
     '/llms.txt',
 ]
