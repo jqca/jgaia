@@ -163,6 +163,7 @@
 
 {% block content %}
 {{ page_content|safe }}
+{% include "_cancel_note.html" %}
 {% endblock %}
 
 {# ⛔ footer ブロックを上書きしないこと＝base.html の協会フッターをそのまま使う。

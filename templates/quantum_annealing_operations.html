@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}量子アニーリングで一人会社を経営する｜AI社員の仕事の割り振り最適化（実証）{% endblock %}
-{% block description %}一人会社でAI社員に仕事を任せるとき、限られたAIの利用枠・品質・期限をどう両立するか。JGAIAは仕事の割り振りを組み合わせ最適化として捉え、疑似量子アニーリングで毎朝解く実証を自らの運営で進めています。実測値と品質の守り方を公開します。{% endblock %}
+{% block title %}量子アニーリングで一人会社を経営する｜AI社員の仕事の割り振り最適化サービス{% endblock %}
+{% block description %}一人会社でAI社員に仕事を任せるとき、限られたAIの利用枠・品質・期限をどう両立するか。JGAIAは仕事の割り振りを組み合わせ最適化として捉え、疑似量子アニーリングで毎朝解く仕組みを自らの運営で稼働させています。同じ仕組みを、診断・導入・月額の運用保守としてご提供します。{% endblock %}
 {% block canonical %}https://www.jgaia.org/quantum-annealing-operations{% endblock %}
 {% block og_url %}https://www.jgaia.org/quantum-annealing-operations{% endblock %}
 
@@ -30,6 +30,10 @@
     .qao .cta { text-align:center; margin-top:1.5em; }
     .qao .cta a { display:inline-block; padding:0.9em 3em; background:#041f4e; color:#fff;
         border-radius:2em; text-decoration:none; font-weight:700; font-size:1.05rem; transition:background 0.2s, transform 0.1s; }
+    .qao .flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:1em; }
+    .qao .flow .benefit-card { border-top:4px solid #1f6fd1; }
+    .qao .price { display:inline-block; margin-top:0.6em; padding:3px 10px; border-radius:6px; background:#eaf1fc; color:#0b1f4b; font-size:0.85rem; font-weight:700; }
+    .qao .cta a.ghost { background:#fff; color:#041f4e; border:2px solid #041f4e; margin-left:0.6em; }
     .qao .cta a:hover { background:#0a3a8a; transform:translateY(-1px); }
 </style>
 {% endblock %}
@@ -42,13 +46,26 @@
         <p style="max-width:760px;margin:1em auto 0;line-height:1.9;opacity:0.95;">
             AI社員に仕事を任せると、社長の指示は増え続け、AIの利用枠はすぐに足りなくなります。<br>
             「どの仕事を、どのAIに、いつ任せるか」は、まさに組み合わせ最適化の問題です。<br>
-            JGAIAは、一人会社AI経営の実践として、この問題を量子アニーリングの手法で毎朝解く実証を進めています。
+            JGAIAは、この問題を量子アニーリングの手法で毎朝解く仕組みを自らの事務局で動かし、同じ仕組みをサービスとしてご提供します。
         </p>
-        <div style="text-align:center;"><span class="hero-badge">実証中・2026年12月8日開始（数値は実測のみ掲載）</span></div>
+        <div style="text-align:center;"><span class="hero-badge">JGAIA事務局で毎日稼働中（数値は実測のみ掲載）</span></div>
     </div>
 
     <div class="page-section qao">
         <div class="panel panel-rounded">
+
+            <div class="cta" style="margin-top:0;">
+                <a href="/contact?purpose=AI社員の割り振り診断・導入&amp;from=qao">無料相談・診断を申し込む</a><a href="#offer" class="ghost">ご提供内容を見る</a>
+            </div>
+
+            <h2 class="section-title">AI社員を使う一人会社・小規模事業者の皆さまへ</h2>
+            <p class="lead">JGAIAは、自社で実践しているこの仕組みを、同じ悩みを持つ事業者の皆さまにお届けします。「AIが利用上限で止まる」「無料のAIに任せたいが品質が心配」という状態を、次の3段階で解消します。</p>
+            <div class="flow">
+                <div class="benefit-card"><h4>1. 診断</h4><p>今の仕事とAIの使い方をうかがい、どの仕事をどのAIに任せられるか、どこで詰まっているかを計算してお見せします。</p><span class="price">50,000円（税抜・固定）</span></div>
+                <div class="benefit-card"><h4>2. 導入</h4><p>毎朝の自動割り振り・利用量の実測・品質の抜き取り検査を、お客様の環境に組み込みます。</p><span class="price">300,000円〜（税抜）</span></div>
+                <div class="benefit-card"><h4>3. 運用と保守</h4><p>仕事の種類や量の変化に合わせて、割り振りの条件と品質の基準を毎月見直します。</p><span class="price">月額 50,000円〜（税抜）</span></div>
+            </div>
+            <p class="note">30分の初回相談は無料です。診断は範囲を先に確認して料金を固定し、後から追加の費用は出ません。導入費は仕事の量と環境により、お見積りのうえ確定します。生成AIの利用料は、お客様ご自身のご契約分が別にかかります。以下では、JGAIA自身での実践の中身と実測値を公開しています。</p>
 
             <h2 class="section-title">一人会社が直面した課題</h2>
             <p class="lead">JGAIAの事務局は、少人数の人間と複数の「AI社員」で動いています。指示のスピードを落とさずに仕事を回すため、AIに任せる範囲を広げた結果、次の3つが同時に起きました。</p>
@@ -94,23 +111,41 @@
                 <li><strong>毎朝の報告</strong>：利用量と並べて、種類ごとの誤り率を毎朝確認します。</li>
             </ol>
 
-            <h2 class="section-title">実証の進み具合</h2>
+            <h2 class="section-title">JGAIA事務局での稼働状況</h2>
             <table class="qao-table">
                 <thead><tr><th>項目</th><th>状態</th></tr></thead>
                 <tbody>
                     <tr><td>仕事の割り振りの定式化と疑似量子アニーリングによる求解</td><td><span class="status status--done">稼働中</span></td></tr>
                     <tr><td>毎朝の自動計算と、AIの利用量の実測</td><td><span class="status status--done">稼働中</span></td></tr>
-                    <tr><td>無料のAIの品質の抜き取り検査</td><td><span class="status status--wip">開始・測定中</span></td></tr>
+                    <tr><td>無料のAIの品質の抜き取り検査</td><td><span class="status status--done">稼働中</span>　基準に届かない種類の仕事は、無料のAIに回しません</td></tr>
                     <tr><td>実際の割り振りへの適用と、利用量の削減効果の実測</td><td><span class="status status--wip">品質の基準を満たした種類から順に適用予定</span></td></tr>
                     <tr><td>量子アニーリング実機との比較</td><td><span class="status status--wip">予定</span></td></tr>
                 </tbody>
             </table>
             <p class="note">削減効果などの数値は、実測できたものから順にこのページで公開します。見込みの数値は掲載しません。</p>
 
-            <h2 class="section-title">自社の業務にも使えるか、相談したい方へ</h2>
-            <p class="lead">AI社員の活用と量子アニーリングによる業務最適化、一人会社AI経営について、JGAIA事務局がご相談をお受けします。</p>
+            <h2 class="section-title" id="offer">ご提供できること・料金</h2>
+            <table class="qao-table">
+                <thead><tr><th>料金</th><th>金額（税抜）</th></tr></thead>
+                <tbody>
+                    <tr><td>初回相談</td><td class="qao-num">無料</td></tr>
+                    <tr><td>業務の割り振り診断</td><td class="qao-num">50,000円（固定）</td></tr>
+                    <tr><td>導入の支援</td><td class="qao-num">300,000円〜</td></tr>
+                    <tr><td>運用と保守</td><td class="qao-num">月額 50,000円〜</td></tr>
+                    <tr><td>講座・共同実証</td><td>お見積り</td></tr>
+                </tbody>
+            </table>
+            <p class="note">生成AIの利用料は、お客様ご自身のご契約分が別にかかります。</p>
+            <p class="note">【キャンセルについて】<br>
+                ・業務の割り振り診断：作業の着手前は無料です。着手後は料金の全額を申し受けます。<br>
+                ・導入の支援：作業の着手前は無料です。着手後は、それまでに終えた作業の分を申し受けます。<br>
+                ・運用と保守（月額）：いつでも解約できます。前月の末日までにお申し出いただくと、翌月分から止まります。<br>
+                ・当方の都合で提供できなくなった場合は、まだ提供していない分の料金を全額お返しします。</p>
+
+            <h2 class="section-title">診断・導入のご相談</h2>
+            <p class="lead">初回相談は、この仕組みを自ら設計・運用している担当者が直接お話しします。フォームの内容欄に「業種・人数・お使いのAI・お困りのこと」をお書きいただくと、相談の時間を有効に使えます。日程の候補は、2営業日以内にメールでお送りします。</p>
             <div class="cta">
-                <a href="/contact?purpose=AI経営のご相談&amp;from=qao">AI経営の相談をする</a>
+                <a href="/contact?purpose=AI社員の割り振り診断・導入&amp;from=qao">申込・相談フォームへ</a>
             </div>
 
         </div>

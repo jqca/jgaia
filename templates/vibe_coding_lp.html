@@ -780,6 +780,7 @@
 {# ⛔ 下端のボタンから「お申し込み」を名乗って問い合わせ欄へ送らないこと。
    申し込みたい方はコース一覧（→詳細→開催日）へ送る #}
 <div class="mobile-cta"><a href="#courses">¥{{ '{:,}'.format(prices['GA']) }}〜 コースを見る・お申し込み →</a></div>
+{% include "_cancel_note.html" %}
 {% endblock %}
 
 {% block extra_js %}
