@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AI秘書講座 AI秘書講座 経理編（/solo-ceo/ai-secretary/accounting）の紹介ページと申込。
+"""AI秘書講座 部門別編 経理編（/solo-ceo/ai-secretary/accounting）の紹介ページと申込。
 
 2026-12-11 社長ご判断「両方いっぺんに」で、AI秘書講座の続きとして新設。
 確かめること（tests/test_ai_secretary.py と同じ観点）：
@@ -25,7 +25,7 @@ os.environ.setdefault('SECRET_KEY', 'test-secret')
 os.environ.setdefault('INQUIRY_ADMIN_TOKEN', 'test-admin')
 
 KEY = 'accounting'
-PATH = '/solo-ceo/ai-secretary/' + KEY
+PATH = "/solo-ceo/series/" + KEY
 
 
 class AiSecretaryAccountingPageTest(unittest.TestCase):
@@ -41,10 +41,10 @@ class AiSecretaryAccountingPageTest(unittest.TestCase):
     def test_page_opens(self):
         self.assertEqual(self.client.get(PATH).status_code, 200)
         self.assertIn(self.c['name'], self.body)
-        self.assertEqual(self.c['name'], 'AI秘書講座 経理編')
+        self.assertEqual(self.c['name'], '部門別編 経理編')
 
     def test_unknown_sequel_is_404(self):
-        self.assertEqual(self.client.get('/solo-ceo/ai-secretary/no-such-course').status_code, 404)
+        self.assertEqual(self.client.get('/solo-ceo/series/no-such-course').status_code, 404)
 
     def test_price_capacity_format_come_from_one_place(self):
         import booking
@@ -57,8 +57,8 @@ class AiSecretaryAccountingPageTest(unittest.TestCase):
         self.assertIn(booking.delivery_label(), self.body)
         self.assertIn('var AS_PRICE = {};'.format(solo_ceo.SECRETARY_PRICE), self.body)
         # 3講座まとめて＝部門別編の「3編まとめて」と同じ値（手打ちしない）
-        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, solo_ceo.SERIES_BUNDLE[3])
-        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, 128000)
+        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, solo_ceo.SERIES_BUNDLE[4])
+        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, 168000)  # 4編すべて
         self.assertIn('¥{:,}'.format(solo_ceo.SECRETARY_SET_PRICE), self.body)
         self.assertIn('var AS_SET_PRICE = {};'.format(solo_ceo.SECRETARY_SET_PRICE), self.body)
         # 単位は手打ちしない（部門別編と同じ決まり）
@@ -84,7 +84,7 @@ class AiSecretaryAccountingPageTest(unittest.TestCase):
     def test_faq_separates_from_series(self):
         # 部門別編（その部門をAIでどう回すか）と、こちら（手順をこなす自分の秘書を作る）の違いを書く
         qa = [q + a for q, a in self.c['faq']]
-        self.assertTrue(any('部門別編' in t and '秘書を組み上げる' in t for t in qa))
+        self.assertFalse(any("バックオフィス編" in t for t in qa))  # 2026-12-11 部門別編の1編になった
         self.assertIn('href="/solo-ceo/series"', self.body)
 
     def test_form_posts_to_shared_inquiry_api_and_asks_dates(self):
@@ -102,9 +102,9 @@ class AiSecretaryAccountingPageTest(unittest.TestCase):
         before = len(read_inquiries())
         payload = {
             'name': '試験 太郎', 'email': 'secretary-accounting-test@example.com',
-            'course': 'AI秘書講座 経理編 申込: 1日版（個人で受講）', 'company': '',
-            'message': '【希望日】第1 2027-01-20\n【範囲】AI秘書講座 経理編のみ\n【人数】1名\n【受講方法】オンライン\n'
-                       '【お見積りの目安】AI秘書講座 経理編（1日版）× 1名 = ¥49,800（税込）',
+            'course': '部門別編 経理編 申込: 1日版（個人で受講）', 'company': '',
+            'message': '【希望日】第1 2027-01-20\n【範囲】部門別編 経理編のみ\n【人数】1名\n【受講方法】オンライン\n'
+                       '【お見積りの目安】部門別編 経理編（1日版）× 1名 = ¥49,800（税込）',
             antispam.HONEYPOT_FIELD: '',
             'ts': antispam.issue_token(now=time.time() - 6),
         }
@@ -116,15 +116,15 @@ class AiSecretaryAccountingPageTest(unittest.TestCase):
         self.assertNotEqual(r.get_json().get('mail_sent'), 'deferred', 'スパムとして落とされた')
         rows = read_inquiries()
         self.assertEqual(len(rows), before + 1)
-        self.assertTrue(any(row.get('course', '').startswith('AI秘書講座 経理編') for row in rows))
+        self.assertTrue(any(row.get('course', '').startswith('部門別編 経理編') for row in rows))
 
     def test_reachable_from_secretary_page_menu_and_llms(self):
-        sec = self.client.get('/solo-ceo/ai-secretary').get_data(as_text=True)
-        self.assertIn('続けて受ける講座', sec)
+        sec = self.client.get("/solo-ceo/series/secretary").get_data(as_text=True)
+        self.assertIn("部門別編のほかの編", sec)
         self.assertIn('href="%s"' % PATH, sec)
         self.assertIn('href="%s"' % PATH, self.client.get('/').get_data(as_text=True))
         self.assertIn(PATH, self.client.get('/llms.txt').get_data(as_text=True))
-        self.assertIn('href="/solo-ceo/ai-secretary"', self.body)
+        self.assertIn('href="/solo-ceo/series/secretary"', self.body)
 
     def test_no_forbidden_words_on_public_page(self):
         text = re.sub(r'<script.*?</script>', '', self.body, flags=re.S)

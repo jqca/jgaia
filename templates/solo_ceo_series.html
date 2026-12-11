@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
 {% block title %}一人会社AI経営講座 部門別編{% endblock %}
-{% block description %}一人会社AI経営講座の部門別編。バックオフィス編・発信編・開発編・営業編で、部門ごとにAI社員を1人ずつ自社に置いていく講座シリーズ。申込受付中。JGAIA認定。{% endblock %}
+{% block description %}一人会社AI経営講座の部門別編。工程管理編・秘書編・経理編・営業編で、部門ごとの詳細を語り、AI社員を1人ずつ自社に置いていく講座シリーズ。申込受付中。JGAIA認定。{% endblock %}
 
 {% block extra_head %}
 <meta property="og:title" content="一人会社AI経営講座 部門別編 | JGAIA 日本生成AI協会">
-<meta property="og:description" content="部門ごとにAI社員を1人ずつ。バックオフィス編・発信編・開発編・営業編。1編49,800円、ご希望の日に合わせて開催します。">
+<meta property="og:description" content="全ての業務の土台になる工程管理編から、秘書編・経理編・営業編へ。1編49,800円、ご希望の日に合わせて開催します。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.jgaia.org/solo-ceo/series">
 <link rel="canonical" href="https://www.jgaia.org/solo-ceo/series">
@@ -82,9 +82,9 @@
 
 {% block content %}
 {% set colors = {
-    'backoffice': 'linear-gradient(135deg, #1e3a5f, #2563eb)',
-    'outreach':   'linear-gradient(135deg, #7c2d12, #ea580c)',
-    'dev':        'linear-gradient(135deg, #312e81, #4f46e5)',
+    'process':    'linear-gradient(135deg, #1e3a5f, #2563eb)',
+    'secretary':  'linear-gradient(135deg, #78350f, #d97706)',
+    'accounting': 'linear-gradient(135deg, #312e81, #4f46e5)',
     'sales':      'linear-gradient(135deg, #0f766e, #0d9488)',
 } %}
 <main>
@@ -109,14 +109,14 @@
         <div class="sc-section-head">
             <div class="sec-eyebrow">CONCEPT</div>
             <h2>総論から、部門別の実装へ</h2>
-            <p>編を重ねるほど、あなたの会社ができあがっていきます。どの編からでも受講できます。</p>
+            <p>総論で全体を、部門別編で各部門の詳細を語ります。土台は工程管理編。どの編からでも受講できます。</p>
         </div>
         <div class="sr-flow">
             <div class="step base"><b>総論</b>一人会社AI経営の全体像（入門・実践・夜間）</div>
-            <div class="step"><b>バックオフィス編</b>AI事務局を置く</div>
-            <div class="step"><b>発信編</b>発信を仕組みにする</div>
-            <div class="step"><b>開発編</b>業務アプリを作る</div>
-            <div class="step"><b>営業編</b>商談と追客を任せる</div>
+            <div class="step base"><b>工程管理編</b>全ての業務の土台</div>
+            <div class="step"><b>秘書編</b>社長の時間を守る</div>
+            <div class="step"><b>経理編</b>お金の段取りを任せる</div>
+            <div class="step"><b>営業編</b>次の一手を持たせる</div>
         </div>
         <div class="sc-pain-grid" style="margin-top:36px;">
             <div class="sc-pain-card">
@@ -164,6 +164,7 @@
                         {% endfor %}
                     </ul>
                     <div class="sr-take"><b>持ち帰れるもの：</b>{{ s.takeaway }}</div>
+                    <a href="{{ s.url }}" class="sr-apply">{{ s.label }}の詳しい内容を見る →</a><br>
                     <a href="#inquiry" class="sr-apply" data-pick="{{ s.label }}">{{ s.label }}を申し込む（¥{{ '{:,}'.format(price) }}）→</a>
                 </div>
             </article>
@@ -184,7 +185,7 @@
         <div class="sc-faq-list">
             <details class="sc-faq-item">
                 <summary>総論を受けていなくても受講できますか？</summary>
-                <div class="faq-answer">はい、どの編からでも受講できます。全体像を先につかみたい方には、総論（入門1日）を先に受けることをおすすめしています。</div>
+                <div class="faq-answer">はい、どの編からでも受講できます。全体像を先につかみたい方には総論（入門1日）を、部門別編の中では土台になる工程管理編を先に受けることをおすすめしています。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>開催日はどう決まりますか？</summary>
@@ -196,7 +197,7 @@
             </details>
             <details class="sc-faq-item">
                 <summary>プログラミングの経験は要りますか？</summary>
-                <div class="faq-answer">要りません。開発編も、コードを書かずにAIへの指示で作る講座です。</div>
+                <div class="faq-answer">要りません。どの編も、AIへの指示はすべて日本語で書きます。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>法人研修として実施できますか？</summary>

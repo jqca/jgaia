@@ -23,7 +23,7 @@ os.environ.setdefault('INQUIRY_LOG_DIR', tempfile.mkdtemp(prefix='jgaia-secretar
 os.environ.setdefault('SECRET_KEY', 'test-secret')
 os.environ.setdefault('INQUIRY_ADMIN_TOKEN', 'test-admin')
 
-PATH = '/solo-ceo/ai-secretary'
+PATH = "/solo-ceo/series/secretary"
 
 
 class AiSecretaryPageTest(unittest.TestCase):
@@ -36,7 +36,7 @@ class AiSecretaryPageTest(unittest.TestCase):
 
     def test_page_opens(self):
         self.assertEqual(self.client.get(PATH).status_code, 200)
-        self.assertIn('AI秘書講座', self.body)
+        self.assertIn("秘書編", self.body)
 
     def test_price_capacity_format_come_from_one_place(self):
         import booking
@@ -64,7 +64,7 @@ class AiSecretaryPageTest(unittest.TestCase):
         self.assertIn("fetch('/api/solo-inquiry'", self.body)
         for i in ('fi-d1', 'fi-d2', 'fi-d3'):
             self.assertIn('id="%s"' % i, self.body)
-        self.assertIn("'AI秘書講座 申込: '", self.body)
+        self.assertIn("'部門別編 秘書編 申込: '", self.body)
 
     def test_inquiry_is_saved(self):
         import time
@@ -74,9 +74,9 @@ class AiSecretaryPageTest(unittest.TestCase):
         before = len(read_inquiries())
         payload = {
             'name': '試験 太郎', 'email': 'secretary-test@example.com',
-            'course': 'AI秘書講座 申込: 1日版（個人で受講）', 'company': '',
+            'course': '部門別編 秘書編 申込: 1日版（個人で受講）', 'company': '',
             'message': '【希望日】第1 2027-01-20\n【人数】1名\n【受講方法】オンライン\n'
-                       '【お見積りの目安】AI秘書講座（1日版）× 1名 = ¥49,800（税込）',
+                       '【お見積りの目安】部門別編 秘書編（1日版）× 1名 = ¥49,800（税込）',
             antispam.HONEYPOT_FIELD: '',
             'ts': antispam.issue_token(now=time.time() - 6),
         }
@@ -88,13 +88,13 @@ class AiSecretaryPageTest(unittest.TestCase):
         self.assertNotEqual(r.get_json().get('mail_sent'), 'deferred', 'スパムとして落とされた')
         rows = read_inquiries()
         self.assertEqual(len(rows), before + 1)
-        self.assertTrue(any(row.get('course', '').startswith('AI秘書講座') for row in rows))
+        self.assertTrue(any(row.get('course', '').startswith("部門別編 秘書編") for row in rows))
 
     def test_reachable_from_overview_menu_and_llms(self):
         top = self.client.get('/solo-ceo').get_data(as_text=True)
-        self.assertIn('href="/solo-ceo/ai-secretary"', top)
-        self.assertIn('href="/solo-ceo/ai-secretary"', self.client.get('/').get_data(as_text=True))
-        self.assertIn('/solo-ceo/ai-secretary', self.client.get('/llms.txt').get_data(as_text=True))
+        self.assertIn('href="/solo-ceo/series/secretary"', top)
+        self.assertIn('href="/solo-ceo/series/secretary"', self.client.get('/').get_data(as_text=True))
+        self.assertIn("/solo-ceo/series/secretary", self.client.get("/llms.txt").get_data(as_text=True))
 
     def test_no_forbidden_words_on_public_page(self):
         text = re.sub(r'<script.*?</script>', '', self.body, flags=re.S)
