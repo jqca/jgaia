@@ -135,7 +135,7 @@ def join_us():
 
 # ご用件（2026-11-27 社長「作って」＝AI経営のご相談・登壇のご依頼の受付をここにまとめる。
 # ⛔ 社外に出す受付の住所は www.jgaia.org。railway.app の住所を案内しない）
-CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', 'Webサイト健全性診断', 'AI社員の割り振り診断・導入', 'その他のお問い合わせ')
+CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', '生成AI 導入評価サービス', 'Webサイト健全性診断', 'AI社員の割り振り診断・導入', 'その他のお問い合わせ')
 
 
 def _lead_from(v):
@@ -243,7 +243,7 @@ def security_diagnosis():
 
 
 # 2026-12-11 社長「JQCAやJGAIAは技術評価機関になる」＝売る側でなくお客様の側に立つ中立の評価。
-# ⛔ 料金は社長が決めるまで「お問い合わせください」。数字を書かない。
+# 料金＝2026-12-11 12:09 社長決定「初回のご相談（30分）は無料／評価は内容に応じてお見積り」。数字を推測で足さない。
 @app.route("/ai-evaluation")
 def ai_evaluation():
     return render_template("ai_evaluation.html")
