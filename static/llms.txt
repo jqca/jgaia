@@ -21,11 +21,11 @@
 - [資格・認定講座](https://www.jgaia.org/course): 生成AIジェネラリスト検定／生成AIエンジニア認定の位置づけ、認定証、学習プラットフォーム QAI-Zen の案内。
 - [バイブコーディング講座](https://www.jgaia.org/vibe-coding): 全コースの一覧・料金・助成金・FAQ。
 - [一人会社AI経営講座](https://www.jgaia.org/solo-ceo): 一人で会社を運営する経営者向け。AI組織設計、AI秘書・経理の構築、営業・マーケティングの自動化、経営ダッシュボード、セキュリティ・法務を扱う（入門1日／実践3日間／夜間全5回の3コース）。
-- [部門別編 工程管理編](https://www.jgaia.org/solo-ceo/series/process): 全ての業務の土台。見込み客から受注・納品・入金まで仕事を1件1行の流れで持ち、次の一手と期日、止まっている仕事の見回り、「済」の確かめ方までをAI社員に任せる形を組み上げる。1名49,800円。
-- [部門別編 秘書編](https://www.jgaia.org/solo-ceo/series/secretary): 予定・メール・返事待ち・相談事項・声での指示を、一人社長の1日を6時間で早回しで体験しながら秘書に任せる。1名49,800円。
-- [部門別編 経理編](https://www.jgaia.org/solo-ceo/series/accounting): 銀行明細と請求書の突き合わせ、売掛金・買掛金、領収書、月次の報告、申告の材料集め。1名49,800円。
-- [部門別編 営業編](https://www.jgaia.org/solo-ceo/series/sales): 会った日の見込み客登録、次の一手、お礼と議事メモ、逆算の計画、提案とフォロー。1名49,800円。
-- [部門別編 研究開発編](https://www.jgaia.org/solo-ceo/series/research): 新しい生成AIをその日に自社の仕事で試して記録する、業務改善の案を毎日出して良いものだけ残す、試作アプリと紹介動画、失敗の原因調査と再発防止を決まりと仕組みにする。1名49,800円。
+- [部門別編 工程管理編](https://www.jgaia.org/solo-ceo/series/process): 全ての業務の土台。見込み客から受注・納品・入金まで仕事を1件1行の流れで持ち、次の一手と期日、止まっている仕事の見回り、「済」の確かめ方までをAI社員に任せる形を組み上げる。1名79,800円。
+- [部門別編 秘書編](https://www.jgaia.org/solo-ceo/series/secretary): 予定・メール・返事待ち・相談事項・声での指示を、一人社長の1日を6時間で早回しで体験しながら秘書に任せる。1名79,800円。
+- [部門別編 経理編](https://www.jgaia.org/solo-ceo/series/accounting): 銀行明細と請求書の突き合わせ、売掛金・買掛金、領収書、月次の報告、申告の材料集め。1名79,800円。
+- [部門別編 営業編](https://www.jgaia.org/solo-ceo/series/sales): 会った日の見込み客登録、次の一手、お礼と議事メモ、逆算の計画、提案とフォロー。1名79,800円。
+- [部門別編 研究開発編](https://www.jgaia.org/solo-ceo/series/research): 新しい生成AIをその日に自社の仕事で試して記録する、業務改善の案を毎日出して良いものだけ残す、試作アプリと紹介動画、失敗の原因調査と再発防止を決まりと仕組みにする。1名79,800円。
 - [GPU・計算環境ガイド](https://www.jgaia.org/gpu-guide): 生成AIを動かす計算環境の選び方。
 - [協会員一覧](https://www.jgaia.org/member) / [協会員募集](https://www.jgaia.org/join-us)
 - [お問い合わせ](https://www.jgaia.org/contact)

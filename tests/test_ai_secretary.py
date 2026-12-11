@@ -41,7 +41,7 @@ class AiSecretaryPageTest(unittest.TestCase):
     def test_price_capacity_format_come_from_one_place(self):
         import booking
         import solo_ceo
-        self.assertEqual(solo_ceo.SECRETARY_PRICE, 49800)
+        self.assertEqual(solo_ceo.SECRETARY_PRICE, 79800)
         # 総論の入門1日・部門別編1編と同じ「6時間」の値段にそろえてある
         self.assertEqual(solo_ceo.SECRETARY_PRICE, solo_ceo.SERIES_PRICE)
         self.assertEqual(solo_ceo.SECRETARY_FORMAT, booking.delivery_label())
@@ -76,7 +76,7 @@ class AiSecretaryPageTest(unittest.TestCase):
             'name': '試験 太郎', 'email': 'secretary-test@example.com',
             'course': '部門別編 秘書編 申込: 1日版（個人で受講）', 'company': '',
             'message': '【希望日】第1 2027-01-20\n【人数】1名\n【受講方法】オンライン\n'
-                       '【お見積りの目安】部門別編 秘書編（1日版）× 1名 = ¥49,800（税込）',
+                       '【お見積りの目安】部門別編 秘書編（1日版）× 1名 = ¥79,800（税込）',
             antispam.HONEYPOT_FIELD: '',
             'ts': antispam.issue_token(now=time.time() - 6),
         }

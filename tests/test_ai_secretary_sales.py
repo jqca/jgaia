@@ -50,7 +50,7 @@ class AiSecretarySalesPageTest(unittest.TestCase):
         import booking
         import solo_ceo
         # 受講料・定員・形式は AI秘書講座と同じ値を使う（別に持たない）
-        self.assertEqual(solo_ceo.SECRETARY_PRICE, 49800)
+        self.assertEqual(solo_ceo.SECRETARY_PRICE, 79800)
         self.assertEqual(solo_ceo.SECRETARY_FORMAT, booking.delivery_label())
         self.assertIn('¥{:,}'.format(solo_ceo.SECRETARY_PRICE), self.body)
         self.assertIn('定員{}名'.format(solo_ceo.SECRETARY_CAPACITY), self.body)
@@ -58,7 +58,7 @@ class AiSecretarySalesPageTest(unittest.TestCase):
         self.assertIn('var AS_PRICE = {};'.format(solo_ceo.SECRETARY_PRICE), self.body)
         # 3講座まとめて＝部門別編の「3編まとめて」と同じ値（手打ちしない）
         self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, solo_ceo.SERIES_BUNDLE[5])
-        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, 200000)  # 5編すべて
+        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, 318000)  # 5編すべて
         self.assertIn('¥{:,}'.format(solo_ceo.SECRETARY_SET_PRICE), self.body)
         self.assertIn('var AS_SET_PRICE = {};'.format(solo_ceo.SECRETARY_SET_PRICE), self.body)
         # 単位は手打ちしない（部門別編と同じ決まり）
@@ -104,7 +104,7 @@ class AiSecretarySalesPageTest(unittest.TestCase):
             'name': '試験 太郎', 'email': 'secretary-sales-test@example.com',
             'course': '部門別編 営業編 申込: 1日版（個人で受講）', 'company': '',
             'message': '【希望日】第1 2027-01-20\n【範囲】部門別編 営業編のみ\n【人数】1名\n【受講方法】オンライン\n'
-                       '【お見積りの目安】部門別編 営業編（1日版）× 1名 = ¥49,800（税込）',
+                       '【お見積りの目安】部門別編 営業編（1日版）× 1名 = ¥79,800（税込）',
             antispam.HONEYPOT_FIELD: '',
             'ts': antispam.issue_token(now=time.time() - 6),
         }
