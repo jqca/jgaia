@@ -173,7 +173,13 @@ def get_header_html():
                     <li class="nav-menu-list__item"><a href="/gpu-guide"><strong>GPU Guide</strong><span>GPU・計算環境</span></a></li>
                     <li class="nav-menu-list__item"><a href="/member"><strong>Association Members</strong><span>協会員一覧</span></a></li>
                     <li class="nav-menu-list__item"><a href="/join-us"><strong>JoinUs</strong><span>協会員募集</span></a></li>
-                    <li class="nav-menu-list__item"><a href="/security-diagnosis"><strong>Diagnosis</strong><span>健全性診断</span></a></li>
+                    <li class="nav-menu-list__item dropdown">
+                        <a href="/ai-evaluation"><strong>Services</strong><span>評価・診断</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/ai-evaluation">生成AI 導入評価サービス</a></li>
+                            <li><a href="/security-diagnosis">Webサイト健全性診断</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-menu-list__item"><a href="/contact"><strong>Contact</strong><span>お問い合わせ</span></a></li>
                 </ul>
                 <div class="nav-profile">
@@ -195,6 +201,7 @@ def get_header_html():
             <li class="mobile-nav-item"><a href="/gpu-guide">GPU・計算環境 <span>GPU Guide</span></a></li>
             <li class="mobile-nav-item"><a href="/member">協会員一覧 <span>Association Members</span></a></li>
             <li class="mobile-nav-item"><a href="/join-us">協会員募集 <span>JoinUs</span></a></li>
+            <li class="mobile-nav-item"><a href="/ai-evaluation">生成AI 導入評価サービス <span>Evaluation</span></a></li>
             <li class="mobile-nav-item"><a href="/security-diagnosis">Webサイト健全性診断 <span>Diagnosis</span></a></li>
             <li class="mobile-nav-item"><a href="/contact">お問い合わせ <span>Contact</span></a></li>
             <li class="mobile-log-item">

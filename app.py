@@ -242,6 +242,13 @@ def security_diagnosis():
     return render_template("security_diagnosis.html")
 
 
+# 2026-12-11 社長「JQCAやJGAIAは技術評価機関になる」＝売る側でなくお客様の側に立つ中立の評価。
+# ⛔ 料金は社長が決めるまで「お問い合わせください」。数字を書かない。
+@app.route("/ai-evaluation")
+def ai_evaluation():
+    return render_template("ai_evaluation.html")
+
+
 @app.route("/quantum-annealing-operations")
 def quantum_annealing_operations():
     return render_template("quantum_annealing_operations.html")

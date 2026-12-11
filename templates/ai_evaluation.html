@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}生成AI 導入評価サービス（中立の立場で提案を評価）{% endblock %}
+{% block description %}一般社団法人日本生成AI協会（JGAIA）の生成AI 導入評価サービス。生成AI・AIエージェントの導入提案を、お客様の側に立って中立に評価します。{% endblock %}
+{% block canonical %}https://www.jgaia.org/ai-evaluation{% endblock %}
+{% block og_url %}https://www.jgaia.org/ai-evaluation{% endblock %}
+
+{% block extra_head %}
+<style>
+    .aieval .lead {
+        font-size: clamp(1rem, 1.3vw, 1.2rem);
+        line-height: 1.9;
+        color: #333;
+    }
+    .aieval .section-title {
+        font-size: 1.5rem;
+        color: #041f4e;
+        margin: 2.4em 0 1em;
+        padding-bottom: 0.4em;
+        border-bottom: 2px solid #041f4e;
+    }
+    .aieval .steps {
+        counter-reset: step;
+        list-style: none;
+        margin: 1.5em 0;
+        padding: 0;
+    }
+    .aieval .steps li {
+        position: relative;
+        padding: 0.4em 0 1.2em 3em;
+        line-height: 1.8;
+        color: #333;
+    }
+    .aieval .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0; top: 0.1em;
+        width: 2em; height: 2em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+    .aieval .price-note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.8em;
+    }
+    .aieval .promise {
+        background: #f7f8fc;
+        border-left: 4px solid #041f4e;
+        border-radius: 12px;
+        padding: 1.5em 1.8em;
+        margin: 1.2em 0;
+        line-height: 1.9;
+        color: #333;
+    }
+    .aieval .figure { margin: 1.8em 0 0.6em; }
+    .aieval .figure img { width: 100%; height: auto; display: block; }
+    .aieval .points { line-height: 2; color: #333; padding-left: 1.4em; }
+    .aieval .points li { margin-bottom: 0.5em; }
+    .aieval .cta {
+        text-align: center;
+        margin-top: 2.5em;
+    }
+    .aieval .cta a {
+        display: inline-block;
+        padding: 0.9em 3em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 2em;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.05rem;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .aieval .cta a:hover { background: #0a3a8a; transform: translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>生成AI 導入評価サービス</h1>
+        <div class="page-hero__sub">そのAI導入、本当に効果が出ますか。</div>
+    </div>
+
+    <div class="page-section aieval">
+        <div class="panel panel-rounded">
+
+            <p class="lead">
+                生成AIやAIエージェントの導入提案が急増しています。一方で、効果の見込みや費用の根拠があいまいなまま、
+                高額な契約を勧められる例も出てきました。日本生成AI協会（JGAIA）は、導入を検討する
+                <strong>お客様の側に立って</strong>、提案の中身を<strong>中立に評価</strong>します。
+            </p>
+
+            <div class="figure">
+                <img src="{{ url_for('static', filename='img/ai_evaluation_compare.svg') }}"
+                     alt="左は売る側の説明（AIで業務が半分になります・年間契約は3,000万円です・精度は使いながら上がります）で、比べる相手と根拠が書かれていない。右は中立の評価で、今のやり方・提案の生成AI・既存ツールと試行を精度・時間・費用で解き比べ、根拠と費用の総額を確かめる。">
+            </div>
+
+            <h2 class="section-title">評価すること</h2>
+            <ol class="points">
+                <li>その業務は、本当にAIで改善できるのか（今のやり方・既存のツールとの比較）</li>
+                <li>提案されているAIの精度・速さ・安全性の主張に、根拠があるか</li>
+                <li>導入・運用・社内教育にかかる費用の総額と、効果が出るまでの期間</li>
+                <li>情報漏えい・著作権・誤った出力への備え</li>
+                <li>小さく試してから広げるなど、ほかの選び方はないか</li>
+            </ol>
+
+            <h2 class="section-title">進め方</h2>
+            <ol class="steps">
+                <li>お問い合わせ（提案書・見積書をお預かりします）</li>
+                <li>課題と提案内容の聞き取り</li>
+                <li>評価（必要に応じて、同じ課題をAIと従来の方法で実際に試し比べます）</li>
+                <li>評価報告書のお渡しとご説明</li>
+            </ol>
+
+            <h2 class="section-title">中立性のお約束</h2>
+            <div class="promise">
+                ・評価にあたる者は、その提案を出している企業と利害関係を持ちません。<br>
+                ・利害関係がある場合は、事前にお知らせし、その評価から外れます。<br>
+                ・評価の方法と根拠を報告書に明記します。<br>
+                ・お預かりした資料は、評価以外の目的に使いません。
+            </div>
+
+            <h2 class="section-title">料金</h2>
+            <p class="lead">お問い合わせください。</p>
+
+            <div class="cta">
+                <a href="/contact?purpose=生成AI 導入評価サービス&amp;from=aieval">導入評価サービスについて問い合わせる</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}
