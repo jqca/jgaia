@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Vibe Studio Kids（バイブスタジオ キッズ）| 学校・教室向け 子どものAIコーディング環境 | JGAIA{% endblock %}
+{% block description %}子どもが声や文字でAIにお願いするだけで、その場で動くアプリができる授業用システム。合言葉と席番号だけで使え、子どもの個人情報はいりません。学校・自治体・プログラミング教室向け。{% endblock %}
+
+{% block extra_css %}
+  :root{--t:#1a1a2e;--s:#4a5568;--m:#64748b;--o:#ff8a3d;--b:#4aa8ff;--g:#2fbf71;--bd:#e2e8f0;--bg:#fff8ee}
+  body{background:#fff !important;color:var(--t);-webkit-font-smoothing:antialiased}
+  .particles-background,.polygon-background{display:none !important}
+  .header-nav{background:#09090b}
+  .vsk{max-width:1080px;margin:0 auto;padding:150px 24px 80px;font-family:'Noto Sans JP',sans-serif}
+  .vsk h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.35;margin:0 0 18px;font-weight:900}
+  .vsk h1 small{display:block;font-size:.45em;color:var(--o);letter-spacing:.12em;font-weight:700;margin-bottom:10px}
+  .vsk .lead{font-size:1.1rem;line-height:1.9;color:var(--s);max-width:760px}
+  .vsk h2{font-size:1.5rem;margin:72px 0 20px;padding-left:14px;border-left:6px solid var(--o)}
+  .shot{border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12);width:100%;height:auto;display:block;margin:28px 0 8px}
+  .cap{font-size:.85rem;color:var(--m);margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:var(--bg);border-radius:16px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:1.1rem}
+  .card p{margin:0;color:var(--s);line-height:1.8;font-size:.95rem}
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+  .num{border:2px solid var(--bd);border-radius:16px;padding:20px;text-align:center}
+  .num b{display:block;font-size:2.2rem;color:var(--o)}
+  .num span{font-size:.9rem;color:var(--s)}
+  ol.flow{counter-reset:f;list-style:none;padding:0}
+  ol.flow li{counter-increment:f;position:relative;padding:14px 0 14px 56px;border-bottom:1px dashed var(--bd);line-height:1.8}
+  ol.flow li::before{content:counter(f);position:absolute;left:0;top:12px;width:38px;height:38px;border-radius:50%;background:var(--o);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+  table.price{width:100%;border-collapse:collapse;margin-top:8px}
+  table.price th,table.price td{border:1px solid var(--bd);padding:14px;text-align:left;vertical-align:top;line-height:1.7}
+  table.price th{background:var(--bg);width:28%}
+  .note{font-size:.85rem;color:var(--m);line-height:1.8}
+  .cta{margin-top:56px;text-align:center;background:var(--bg);border-radius:20px;padding:40px 20px}
+  .cta a{display:inline-block;background:var(--o);color:#fff;font-weight:900;padding:16px 36px;border-radius:40px;text-decoration:none;font-size:1.1rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  @media(max-width:760px){.two{grid-template-columns:1fr}.vsk{padding-top:120px}}
+{% endblock %}
+
+{% block content %}
+<main class="vsk">
+  <h1><small>VIBE STUDIO KIDS</small>子どもが「こんなアプリを作って」と言うだけで、<br>その場で動くアプリができる授業用AI環境</h1>
+  <p class="lead">Vibe Studio Kids（バイブスタジオ キッズ）は、一般社団法人 日本生成AI協会（JGAIA）が学校・自治体・プログラミング教室のために作った、子ども向けのAIコーディング環境です。子どもは文字か声でAIにお願いするだけ。できたアプリは右の画面ですぐに動き、「色を変えて」「消しゴムをつけて」と話しながら育てていけます。</p>
+
+  <img class="shot" src="{{ url_for('static', filename='vsk/studio.png') }}" alt="Vibe Studio Kidsの実際の画面。左でAIにお願いし、右に作ったドット絵アプリが動いている" width="1366" height="820">
+  <p class="cap">実際の画面です。左で「ドット絵でハートが作れるアプリを作って」とお願いすると、右にアプリができて、すぐに遊べます。</p>
+
+  <h2>学校で使いやすい理由</h2>
+  <div class="grid">
+    <div class="card"><h3>子どもの個人情報がいらない</h3><p>入るときに使うのは、クラスの「あいことば」と席の番号だけ。名前もメールアドレスも、子どものアカウント作成もいりません。</p></div>
+    <div class="card"><h3>ブラウザだけで動く</h3><p>Chromebookなど学校の端末で、URLを開くかQRコードを読むだけ。インストールはいりません。</p></div>
+    <div class="card"><h3>声でもお願いできる</h3><p>🎤ボタンで話せば、まだ文字入力が苦手な子でも使えます。AIの返事は、ひらがな多めの短い文で、読みあげることもできます。</p></div>
+    <div class="card"><h3>使いすぎを自動で止める</h3><p>席ごと・1時間ごとに使える回数の上限があり、使いすぎると「少し休けいしよう」と声をかけます。AIの利用料が青天井になりません。</p></div>
+    <div class="card"><h3>先生の画面で様子がわかる</h3><p>どの席が何をお願いしたか、先生の画面で一覧できます。授業のふり返りや、次の授業の準備に使えます。</p></div>
+    <div class="card"><h3>1クラス全員が同時に使える</h3><p>最大40席。全員が同時に「おくる」を押しても順番待ちにならないように作ってあります。</p></div>
+  </div>
+
+  <h2>授業での実績</h2>
+  <p class="lead">2026年12月、埼玉県内の公立小学校の6年生の授業（2コマ）で使いました。班ごとに1台で使った記録です。</p>
+  <div class="nums">
+    <div class="num"><b>7</b><span>使った班（端末）の数</span></div>
+    <div class="num"><b>168</b><span>子どもがAIにお願いした回数</span></div>
+    <div class="num"><b>99%</b><span>そのうち正しく返事できた割合（168/169）</span></div>
+    <div class="num"><b>約22秒</b><span>お願いしてからアプリができるまで（中央値）</span></div>
+  </div>
+  <p class="note">子どもたちのお願いの例：「クイズができるアプリを作って」「押したボタンに色をつけて」「マス目に色をつけるアプリを作って」「消しゴムの機能をつけて」。</p>
+
+  <h2>授業の流れ（例：2コマ）</h2>
+  <ol class="flow">
+    <li>講師が「AIにお願いするとアプリができる」ところを、大きな画面で見せる。</li>
+    <li>子どもが「設計図シート」に、作りたいアプリとAIへのお願いを書く。</li>
+    <li>QRコードから開き、あいことばと席の番号を入れる。</li>
+    <li>お願いを送る。できたアプリを動かして、「ここを変えて」と何度も直す。</li>
+    <li>班ごとに、作ったアプリを発表する。</li>
+  </ol>
+
+  <div class="two">
+    <div>
+      <h2 style="margin-top:40px">入るのは、あいことばと席の番号だけ</h2>
+      <p class="lead">先生がその日のあいことばを伝えるだけで、すぐに授業を始められます。</p>
+    </div>
+    <img class="shot" src="{{ url_for('static', filename='vsk/login.png') }}" alt="Vibe Studio Kidsの入口の画面。あいことばと席の番号を入れる" width="1366" height="820">
+  </div>
+
+  <h2>ご利用料金</h2>
+  <p class="lead">授業1回分（1クラス・最大40席）<b>70,000円（税別）</b>から。AIの利用料・サーバー代・先生の画面を含みます。</p>
+  <p><a href="/vibe-studio-kids/pricing" style="color:var(--o);font-weight:900">料金のご案内（2クラス目・年間プラン・お支払い）を見る →</a></p>
+
+  <div class="cta">
+    <p class="lead" style="margin:0 auto 20px">授業での使い方のご相談、デモのご依頼をお待ちしています。</p>
+    <a href="/contact">お問い合わせ</a>
+  </div>
+</main>
+{% endblock %}

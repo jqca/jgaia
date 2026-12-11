@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}料金のご案内 | Vibe Studio Kids（バイブスタジオ キッズ）| JGAIA{% endblock %}
+{% block description %}Vibe Studio Kids の料金。授業1回分（1クラス・最大40席）70,000円（税別）から。同じ日の2クラス目、年間プラン、お支払い方法、取り消しの扱い。{% endblock %}
+
+{% block extra_css %}
+  :root{--t:#1a1a2e;--s:#4a5568;--m:#64748b;--o:#ff8a3d;--bd:#e2e8f0;--bg:#fff8ee}
+  body{background:#fff !important;color:var(--t);-webkit-font-smoothing:antialiased}
+  .particles-background,.polygon-background{display:none !important}
+  .header-nav{background:#09090b}
+  .vp{max-width:1000px;margin:0 auto;padding:150px 24px 80px;font-family:'Noto Sans JP',sans-serif}
+  .vp h1{font-size:clamp(1.7rem,3.6vw,2.5rem);margin:0 0 14px;font-weight:900}
+  .vp h1 small{display:block;font-size:.45em;color:var(--o);letter-spacing:.12em;margin-bottom:10px}
+  .vp .lead{font-size:1.05rem;line-height:1.9;color:var(--s)}
+  .vp h2{font-size:1.4rem;margin:60px 0 18px;padding-left:14px;border-left:6px solid var(--o)}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:28px}
+  .plan{border:2px solid var(--bd);border-radius:18px;padding:26px;display:flex;flex-direction:column}
+  .plan.main{border-color:var(--o);background:var(--bg)}
+  .plan h3{margin:0 0 6px;font-size:1.15rem}
+  .plan .who{font-size:.88rem;color:var(--m);margin:0 0 16px}
+  .plan .yen{font-size:2.1rem;font-weight:900;color:var(--o)}
+  .plan .yen small{font-size:.9rem;color:var(--s);font-weight:600}
+  .plan ul{padding-left:1.2em;line-height:1.9;color:var(--s);font-size:.95rem;margin:14px 0 0}
+  table.t{width:100%;border-collapse:collapse}
+  table.t th,table.t td{border:1px solid var(--bd);padding:14px;text-align:left;vertical-align:top;line-height:1.75}
+  table.t th{background:var(--bg);width:30%}
+  .ex{background:var(--bg);border-radius:16px;padding:22px;line-height:1.9}
+  .note{font-size:.85rem;color:var(--m);line-height:1.8}
+  .cta{margin-top:56px;text-align:center;background:var(--bg);border-radius:20px;padding:40px 20px}
+  .cta a{display:inline-block;background:var(--o);color:#fff;font-weight:900;padding:16px 36px;border-radius:40px;text-decoration:none;font-size:1.1rem;margin:6px}
+  .cta a.sub{background:#fff;color:var(--o);border:2px solid var(--o)}
+{% endblock %}
+
+{% block content %}
+<main class="vp">
+  <h1><small>VIBE STUDIO KIDS ｜ PRICING</small>料金のご案内</h1>
+  <p class="lead">料金はすべて税別です。AIの利用料・サーバー代は料金に含まれており、授業のあとに追加で請求することはありません。</p>
+
+  <div class="plans">
+    <div class="plan main">
+      <h3>授業1回プラン</h3>
+      <p class="who">出前授業・単発の授業・イベントに</p>
+      <div class="yen">70,000円<small>／1回</small></div>
+      <ul>
+        <li>1クラス最大40席</li>
+        <li>授業の当日、朝8時から夜8時まで使えます</li>
+        <li>その日のあいことばを発行</li>
+        <li>先生の画面（各席のお願いの記録）</li>
+        <li>前日までの接続確認（オンライン30分）</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <h3>同じ日の2クラス目から</h3>
+      <p class="who">学年全体で行うときに</p>
+      <div class="yen">35,000円<small>／1クラス追加</small></div>
+      <ul>
+        <li>授業1回プランと同じ日・同じ学校で使う場合</li>
+        <li>1クラス最大40席</li>
+        <li>クラスごとに別のあいことばを発行</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <h3>年間プラン</h3>
+      <p class="who">学校・教室で続けて使うときに</p>
+      <div class="yen">600,000円<small>／年</small></div>
+      <ul>
+        <li>1年間で授業12回まで（1回1クラス）</li>
+        <li>1回あたり50,000円</li>
+        <li>授業の日は、事前にお知らせいただきます</li>
+        <li>13回目からは1回50,000円</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>料金の例</h2>
+  <div class="ex">
+    ・小学校1クラスで、出前授業を1回 ＝ <b>70,000円</b><br>
+    ・6年生3クラスで、同じ日に授業 ＝ 70,000円 ＋ 35,000円 × 2 ＝ <b>140,000円</b><br>
+    ・プログラミング教室で、毎月1回の授業 ＝ 年間プラン <b>600,000円</b>
+  </div>
+
+  <h2>料金に含まれるもの・含まれないもの</h2>
+  <table class="t">
+    <tr><th>含まれるもの</th><td>AIの利用料、サーバー代、あいことばの発行、先生の画面、前日までの接続確認、当日の不具合への対応</td></tr>
+    <tr><th>含まれないもの</th><td>講師の派遣、教材（設計図シートなど）の作成、端末・ネット回線の用意、交通費<br>※ 講師の派遣・教材づくりは、別にお見積りします。</td></tr>
+  </table>
+
+  <h2>お申し込みとお支払い</h2>
+  <table class="t">
+    <tr><th>お申し込み</th><td>授業の日の14日前までに、お問い合わせからご連絡ください。</td></tr>
+    <tr><th>お支払い</th><td>授業の後に請求書をお送りします。月末締め・翌月末までに銀行振込でお支払いください。学校・自治体の書式での見積書・請求書にも対応します。</td></tr>
+    <tr><th>日程の変更・取り消し</th><td>授業の日の7日前までは、無料で変更・取り消しができます。6日前からの取り消しは、料金の50％を申し受けます。</td></tr>
+  </table>
+  <p class="note">使える回数には、1席・1時間あたりの上限があります（使いすぎを防ぐため）。授業の中身に合わせて、上限は相談のうえで変えられます。</p>
+
+  <div class="cta">
+    <a href="/contact">お見積り・お問い合わせ</a>
+    <a class="sub" href="/vibe-studio-kids">Vibe Studio Kids の紹介に戻る</a>
+  </div>
+</main>
+{% endblock %}
