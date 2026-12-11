@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.1 生産スケジュールの最適化｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.tabs button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+.scroll{overflow-x:auto}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.scroll table.t{min-width:640px}#gantt-wrap svg{min-width:640px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--gray);margin:4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+tr.best td{background:#f0faf4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.big{font-size:20px;font-weight:800;color:var(--navy)}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.1</span>
+  <h1>生産スケジュールの最適化（注文の割り振りと順番決め）</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：注文の数が増えたとき、今のやり方・従来の最適化・量子方式で納期遅れと費用がどう変わり、どこから量子方式を「試す価値」が出てくるか。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-input"><h2><span class="step">1</span>条件を決める</h2>
+      <div class="controls">
+        <label><span>注文の数（1週間分）：<span class="val" id="nv">20</span> 件</span>
+          <input type="range" id="n" min="8" max="60" step="1" value="20"></label>
+        <label><span>機械の台数：<span class="val" id="mv">4</span> 台</span>
+          <input type="range" id="m" min="2" max="6" step="1" value="4"></label>
+        <button class="btn" id="run">3つの方法で計算する</button>
+        <button class="btn sub" id="reseed">別のサンプル工場で試す</button>
+      </div>
+      <p class="note" id="factory-note"></p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="tabs" id="tabs">
+        <button data-k="edd">今のやり方（納期順）</button>
+        <button data-k="ls">従来の最適化手法</button>
+        <button data-k="qa" class="on">量子方式（模擬）</button>
+      </div>
+      <div class="legend"><span><i style="background:#1f5fbf"></i>納期に間に合う注文</span><span><i style="background:#c62f3a"></i>納期に遅れる注文</span><span><i style="background:#eef1f6;border:1px solid #ccd"></i>1日＝2交代16時間の区切り</span></div>
+      <div id="gantt-wrap" class="scroll"><svg class="chart" id="gantt" viewBox="0 0 800 220"></svg></div>
+      <div class="scroll" id="cmp-wrap"><table class="t" id="cmp"></table></div>
+      <p class="note">計算時間はこのパソコンのブラウザで実際に測った値です。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。1回の費用は仮定値です（クラウドの量子アニーリングや量子インスパイアード（疑似量子）の利用料は契約形態で大きく変わります）。</p>
+      <div class="verdict" id="verdict">…</div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">3</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>納期遅れ1時間あたりの損失（円）<input type="number" id="pen" value="5000" step="1000" min="0"></label>
+        <label>計画の引き直し（回／月）<input type="number" id="runs" value="22" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果＝（今のやり方の遅れ時間 − その方法の遅れ時間）× 損失単価 × 4.3週。初期費用・月額・人件費はすべて架空の仮定です。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">4</span>小さく試す道</h2>
+      <div class="trial" id="trial"></div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+(function(){
+const $ = id => document.getElementById(id);
+const fmt = x => Math.round(x).toLocaleString('ja-JP');
+const f1 = x => (Math.round(x*10)/10).toLocaleString('ja-JP');
+const MN = ['A','B','C','D','E','F'];
+const DAY = 16; // 2交代で1日16時間稼働
+let seed = 7, state = null, view = 'qa';
+
+function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ---- 架空の工場データ ----
+function makeFactory(n, m, sd){
+  const r = rng(sd*1000 + n*7 + m);
+  const speed = []; for(let i=0;i<m;i++) speed.push(0.7 + r()*0.9);
+  const jobs = [];
+  let load = 0;
+  for(let j=0;j<n;j++){
+    const base = 2 + Math.floor(r()*8); // 2〜9時間
+    let el = []; for(let i=0;i<m;i++) if(r()<0.6) el.push(i);
+    if(el.length===0) el.push(Math.floor(r()*m));
+    const p = speed.map(s => Math.max(1, Math.round(base*s*2)/2));
+    jobs.push({id:j, base, el, p});
+    load += base;
+  }
+  const L = load / m;
+  jobs.forEach(J => { J.d = Math.round((0.08 + r()*0.8) * L + J.base); });
+  return {n, m, jobs, speed};
+}
+
+// ---- 評価：機械ごとの並び（配列の配列）から遅れと終了時刻を出す ----
+function evaluate(F, seqs){
+  let tard=0, late=0, mk=0; const bars=[];
+  seqs.forEach((q,i)=>{ let t=0; q.forEach(j=>{ const J=F.jobs[j]; const s=t; t+=J.p[i]; const lt=Math.max(0,t-J.d); tard+=lt; if(lt>0) late++; bars.push({i,j,s,e:t,late:lt>0}); }); mk=Math.max(mk,t); });
+  return {tard, late, mk, bars};
+}
+const cost = (F,seqs) => { const e=evaluate(F,seqs); return e.tard + e.mk*0.001; };
+
+// (a) 今のやり方：納期の早い順に、空きが早い機械へ
+function solveEDD(F){
+  const order = F.jobs.map(J=>J.id).sort((a,b)=>F.jobs[a].d-F.jobs[b].d);
+  const free = new Array(F.m).fill(0), seqs = Array.from({length:F.m},()=>[]);
+  order.forEach(j=>{ const J=F.jobs[j]; let best=J.el[0]; J.el.forEach(i=>{ if(free[i]<free[best]) best=i; }); seqs[best].push(j); free[best]+=J.p[best]; });
+  return seqs;
+}
+
+// (b) 従来の最適化手法：入れ替えを繰り返す局所探索（直前に動かした注文はしばらく動かさない＝タブー）
+function solveLS(F, init){
+  const r = rng(seed*31+F.n);
+  let cur = init.map(q=>q.slice()), cc = cost(F,cur);
+  let best = cur.map(q=>q.slice()), bc = cc;
+  const tabu = new Map(); const iters = 3000 + F.n*250;
+  for(let it=0; it<iters; it++){
+    let cand=null, candC=Infinity, mj=-1;
+    for(let k=0;k<6;k++){
+      const t = cur.map(q=>q.slice());
+      let moved;
+      if(r()<0.5){ // 1件を別の機械・位置へ
+        const i=Math.floor(r()*F.m); if(!t[i].length) continue;
+        const pos=Math.floor(r()*t[i].length); const j=t[i][pos]; const J=F.jobs[j];
+        const i2=J.el[Math.floor(r()*J.el.length)]; t[i].splice(pos,1);
+        t[i2].splice(Math.floor(r()*(t[i2].length+1)),0,j); moved=j;
+      } else { // 同じ機械の中で隣どうし入れ替え
+        const i=Math.floor(r()*F.m); if(t[i].length<2) continue;
+        const pos=Math.floor(r()*(t[i].length-1)); const a=t[i][pos]; t[i][pos]=t[i][pos+1]; t[i][pos+1]=a; moved=a;
+      }
+      if((tabu.get(moved)||-1) > it) continue;
+      const c = cost(F,t); if(c<candC){ cand=t; candC=c; mj=moved; }
+    }
+    if(!cand) continue;
+    if(candC <= cc || r()<0.02){ cur=cand; cc=candC; tabu.set(mj, it+5); }
+    if(cc < bc){ best=cur.map(q=>q.slice()); bc=cc; }
+  }
+  return best;
+}
+
+// (c) 量子方式：QUBO（0か1の変数 x[注文,機械,順番枠]）に直し、アニーリングで解く（パソコン上の模擬）
+// エネルギー＝Σ 重み×終了時刻（急ぐ注文ほど重い）＋ 制約違反の罰則。
+// 「1注文に1枠」「1枠に1注文」「使えない機械に置かない」の制約は、守ったまま入れ替える操作で満たす。
+function solveQA(F){
+  // 量子アニーリングと同じく、何回か解いて（読み出して）一番よい答えを使う
+  let best=null; for(let rd=0; rd<5; rd++){ const q=solveQA1(F, rd); const e=evaluate(F,q.seqs).tard; if(!best||e<best.e) best={...q,e}; }
+  return best;
+}
+function solveQA1(F, rd){
+  const r = rng(seed*97+F.n*3+F.m+rd*7919);
+  const S = Math.ceil(F.n/F.m)+2; // 機械ごとの順番枠
+  const w = F.jobs.map(J=>100/Math.pow(Math.max(J.d - J.base*0.5, 1),1.5));
+  const slot = Array.from({length:F.m},()=>new Array(S).fill(-1));
+  const where = [];
+  // 初期：ランダムに置く（使える機械の空き枠）
+  F.jobs.forEach(J=>{ let ok=false; for(let tr=0;tr<200&&!ok;tr++){ const i=J.el[Math.floor(r()*J.el.length)], k=Math.floor(r()*S); if(slot[i][k]<0){ slot[i][k]=J.id; where[J.id]=[i,k]; ok=true; } } if(!ok){ for(const i of J.el){ const k=slot[i].indexOf(-1); if(k>=0){ slot[i][k]=J.id; where[J.id]=[i,k]; ok=true; break; } } } if(!ok){ const i=J.el[0]; slot[i].push(J.id); where[J.id]=[i,slot[i].length-1]; } });
+  const eM = i => { let t=0,e=0; for(const j of slot[i]) if(j>=0){ t+=F.jobs[j].p[i]; e+=w[j]*t; } return e; };
+  let E = 0; const em=[]; for(let i=0;i<F.m;i++){ em[i]=eM(i); E+=em[i]; }
+  const iters = 30000 + F.n*1500;
+  let T0 = 0; { let s=0; for(let k=0;k<50;k++) s+= Math.abs(w[Math.floor(r()*F.n)]*8); T0 = s/50*F.n/F.m; }
+  const T1 = T0*0.0005;
+  for(let it=0; it<iters; it++){
+    const T = T0*Math.pow(T1/T0, it/iters);
+    const j = Math.floor(r()*F.n), J=F.jobs[j], [i1,k1]=where[j];
+    const i2 = J.el[Math.floor(r()*J.el.length)], k2 = Math.floor(r()*slot[i2].length);
+    if(i1===i2 && k1===k2) continue;
+    const o = slot[i2][k2];
+    if(o>=0 && !F.jobs[o].el.includes(i1)) continue;
+    slot[i1][k1]=o; slot[i2][k2]=j;
+    const n1=eM(i1), n2 = i2===i1? n1 : eM(i2);
+    const dE = (i1===i2) ? n1-em[i1] : (n1+n2-em[i1]-em[i2]);
+    if(dE<=0 || r()<Math.exp(-dE/T)){ em[i1]=n1; em[i2]=n2; E+=dE; where[j]=[i2,k2]; if(o>=0) where[o]=[i1,k1]; }
+    else { slot[i1][k1]=j; slot[i2][k2]=o; }
+  }
+  const seqs = slot.map(q=>q.filter(j=>j>=0));
+  const V = F.n*F.m*S;
+  return {seqs, V, S};
+}
+
+const QCOST = 3000; // 量子クラウド1回あたり（仮定）
+function solveAll(){
+  const n=+$('n').value, m=+$('m').value;
+  const F = makeFactory(n,m,seed);
+  let t=performance.now(); const eddS=solveEDD(F); const tE=performance.now()-t;
+  t=performance.now(); const lsS=solveLS(F,eddS); const tL=performance.now()-t;
+  t=performance.now(); const q=solveQA(F); const tQ=performance.now()-t;
+  state = {F, res:{
+    edd:{name:'今のやり方（納期順の手作業ルール）', ...evaluate(F,eddS), ms:tE, yen:0, yenTxt:'0円（手作業・紙とExcel）'},
+    ls:{name:'従来の最適化手法（入れ替えの繰り返し）', ...evaluate(F,lsS), ms:tL, yen:0, yenTxt:'ほぼ0円（今あるパソコン）'},
+    qa:{name:'量子方式（QUBO＋アニーリングを模擬）', ...evaluate(F,q.seqs), ms:tQ, yen:QCOST, yenTxt:'約3,000円（クラウド利用の仮定）'}
+  }, V:q.V, S:q.S};
+  render();
+}
+
+function gantt(){
+  const {F,res} = state, R = res[view];
+  const rowH = 34, top = 24, left = 58, W = 800, right = 10;
+  const H = top + F.m*rowH + 22;
+  const mk = Math.max(res.edd.mk, res.ls.mk, res.qa.mk);
+  const sx = x => left + x/mk*(W-left-right);
+  let s = '';
+  for(let d=DAY; d<mk; d+=DAY){ s+=`<line x1="${sx(d)}" y1="${top-4}" x2="${sx(d)}" y2="${top+F.m*rowH}" stroke="#ccd3df" stroke-dasharray="3 3"/><text x="${sx(d)}" y="${top-8}" font-size="11" fill="#5d6573" text-anchor="middle">${d/DAY}日目</text>`; }
+  for(let i=0;i<F.m;i++){ const y=top+i*rowH; s+=`<rect x="${left}" y="${y+3}" width="${W-left-right}" height="${rowH-6}" fill="${i%2?'#f7f9fc':'#eef1f6'}"/><text x="${left-8}" y="${y+rowH/2+4}" font-size="13" fill="#041f4e" text-anchor="end" font-weight="700">機械${MN[i]}</text>`; }
+  R.bars.forEach(b=>{ const x=sx(b.s), w=Math.max(1,sx(b.e)-sx(b.s)-1), y=top+b.i*rowH+6;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${rowH-12}" rx="3" fill="${b.late?'#c62f3a':'#1f5fbf'}"><title>注文${b.j+1}：${f1(b.s)}〜${f1(b.e)}時間（納期 ${F.jobs[b.j].d}時間）</title></rect>`;
+    if(w>22) s+=`<text x="${x+w/2}" y="${y+(rowH-12)/2+4}" font-size="10.5" fill="#fff" text-anchor="middle">${b.j+1}</text>`; });
+  s+=`<text x="${left}" y="${H-4}" font-size="11" fill="#5d6573">0時間</text><text x="${W-right}" y="${H-4}" font-size="11" fill="#5d6573" text-anchor="end">${fmt(mk)}時間</text>`;
+  const g=$('gantt'); g.setAttribute('viewBox',`0 0 ${W} ${H}`); g.innerHTML=s;
+}
+
+function verdictInfo(){
+  const {F,res} = state;
+  const a=res.edd.tard, b=res.ls.tard, c=res.qa.tard;
+  const gap = a>0 ? (a-b)/a : 0;
+  const qVsL = b>0 ? (c-b)/b : (c>0?1:0);
+  const qTxt = c < b*0.97 ? `今回は量子方式が従来法より${fmt((b-c)/Math.max(b,1)*100)}%少ない遅れでしたが、1回の結果だけで優位とは言えません` :
+               c <= b*1.05 ? '今回は量子方式と従来法がほぼ同じ結果でした' :
+               `今回は従来法の方が遅れが${fmt((c-b))}時間少なく、量子方式の優位は確認できません`;
+  let level, head;
+  if(F.n<=15 || a<1){ level=0; head=`注文${F.n}件のこの規模なら、今のやり方や従来法で十分です。量子方式を使う理由はありません。`; }
+  else if(F.n<40 || gap<0.15){ level=1; head=`注文${F.n}件では従来法で遅れが${fmt(gap*100)}%減ります。まず従来法の導入が先で、量子方式はまだ不要です。`; }
+  else { level=2; head=`注文${F.n}件になると、今のやり方と最適化の差が${fmt(gap*100)}%まで開き、手作業での見直しも難しくなります。条件がさらに増える・計算時間の制限が厳しい現場なら、量子方式を「試す価値が出てくる目安」です。`; }
+  return {level, head, qTxt, gap};
+}
+
+function render(){
+  const {F,res} = state;
+  $('nv').textContent=F.n; $('mv').textContent=F.m;
+  const tot = F.jobs.reduce((s,J)=>s+J.base,0);
+  $('factory-note').textContent = `架空のサンプル工場：注文${F.n}件（加工時間 合計${fmt(tot)}時間）／機械${F.m}台（機械ごとに速さが違い、注文ごとに使える機械が決まっています）／作業者は1台に1名・2交代で1日16時間稼働。`;
+  const best = Math.min(res.edd.tard,res.ls.tard,res.qa.tard);
+  const cls = x => x===best ? 'good' : (x>best*1.5+1 ? 'bad':'warn');
+  $('kpis').innerHTML = ['edd','ls','qa'].map(k=>`<div class="kpi ${cls(res[k].tard)}"><div class="k">${['今のやり方','従来の最適化手法','量子方式（模擬）'][['edd','ls','qa'].indexOf(k)]}の納期遅れ合計</div><div class="v">${fmt(res[k].tard)}<small> 時間</small></div></div>`).join('');
+  $('cmp').innerHTML = `<tr><th>方法</th><th class="num">納期遅れ合計</th><th class="num">遅れた注文</th><th class="num">全部終わる時刻</th><th class="num">計算時間（実測）</th><th class="num">1回の計算費用</th></tr>` +
+    ['edd','ls','qa'].map(k=>{ const R=res[k]; return `<tr class="${R.tard===best?'best':''}"><td>${R.name}</td><td class="num">${fmt(R.tard)}時間</td><td class="num">${R.late}件</td><td class="num">${fmt(R.mk)}時間</td><td class="num">${R.ms<1?'1ミリ秒未満':fmt(R.ms)+'ミリ秒'}</td><td class="num">${R.yenTxt}</td></tr>`; }).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.k===view));
+  gantt();
+  const V = verdictInfo();
+  const vd=$('verdict'); vd.className = 'verdict' + (V.level===2?' warn':''); vd.innerHTML = `${V.head}<br><span style="font-weight:500">${V.qTxt}。</span>`;
+  costs(V);
+  setEval(1, ['この規模では不要<br>（今のやり方・従来法で十分）','まだ不要<br>（従来法の導入が先）','「試す価値」が出てくる目安<br>（ただし優位は未確認）'][V.level]);
+  setEval(2, `遅れ合計：今のやり方 ${fmt(res.edd.tard)}時間 → 従来法 ${fmt(res.ls.tard)}時間（${fmt(V.gap*100)}%減）／量子方式 ${fmt(res.qa.tard)}時間`);
+  setEval(3, `量子方式はパソコン上の模擬で実測（${fmt(res.qa.ms)}ミリ秒）。遅れの式は近似してQUBO化（0か1の変数 ${fmt(state.V)}個）`);
+}
+
+function costs(V){
+  const {res} = state; const pen=+$('pen').value||0, runs=+$('runs').value||1;
+  const plans = {
+    ls:{name:'従来の最適化手法', init:1200000, mon:20000, use:0, labor:40000},
+    qa:{name:'量子方式', init:2500000, mon:40000, use:QCOST*runs, labor:40000}
+  };
+  let rows = `<tr><th>方法</th><th class="num">初期費用</th><th class="num">月額（保守）</th><th class="num">計算の利用料／月</th><th class="num">人件費／月</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>`;
+  const pay = {};
+  for(const k of ['ls','qa']){ const P=plans[k];
+    const gain = Math.max(0,res.edd.tard-res[k].tard)*pen*4.3;
+    const net = gain - P.mon - P.use - P.labor;
+    const months = net>0 ? Math.ceil(P.init/net) : null; pay[k]=months;
+    const first = P.init + (P.mon+P.use+P.labor)*12;
+    rows += `<tr><td>${P.name}<div class="note">1年目の総額 約${fmt(first/10000)}万円</div></td><td class="num">${fmt(P.init)}円</td><td class="num">${fmt(P.mon)}円</td><td class="num">${fmt(P.use)}円</td><td class="num">${fmt(P.labor)}円</td><td class="num">${fmt(gain)}円</td><td class="num"><span class="big" style="font-size:16px">${months?months+'か月':'回収できない'}</span></td></tr>`;
+  }
+  $('cost').innerHTML = rows;
+  const tx = k => pay[k] ? `約${pay[k]}か月` : '回収できない';
+  setEval(4, `従来法：${tx('ls')}で回収／量子方式：${tx('qa')}（初期250万円＋利用料 月${fmt(QCOST*runs/10000)}万円の仮定）`);
+  const trialQ = V.level===2;
+  $('trial').innerHTML = `<b>おすすめ：1ライン・2週間分の実データで、今のやり方と並べて比べる</b>
+   <ol><li>対象を1ラインに絞り、2週間分の注文・納期・機械の実データを集める（約1週間）</li>
+   <li>今のやり方の計画と、従来の最適化手法の計画を同じ条件で並べ、遅れ時間を比べる</li>
+   ${trialQ?'<li>差が大きく、計算時間に制限がある場合だけ、量子方式をクラウドで20回ほど試して並べる</li>':'<li>量子方式は、この規模では試さなくてよい（従来法で足りるかを先に確認）</li>'}
+   <li>効果が確認できたら、対象ラインを広げる判断をする</li></ol>
+   <p style="margin:8px 0 0">概算費用：<span class="big">${trialQ?'約36万円':'約30万円'}</span>（データ整備10万円＋計算と比較15万円＋報告5万円${trialQ?'＋量子クラウド利用 20回×3,000円＝6万円':''}・仮定）／期間：約1か月</p>`;
+  setEval(5, `1ライン・2週間分の実データで今のやり方と並べて比較（概算${trialQ?'36':'30'}万円・約1か月）`);
+}
+
+let tmr=null;
+function schedule(){ $('nv').textContent=$('n').value; $('mv').textContent=$('m').value; clearTimeout(tmr); tmr=setTimeout(solveAll,250); }
+$('n').addEventListener('input',schedule); $('m').addEventListener('input',schedule);
+$('run').addEventListener('click',solveAll);
+$('reseed').addEventListener('click',()=>{ seed++; solveAll(); });
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; view=b.dataset.k; render(); });
+['pen','runs'].forEach(id=>$(id).addEventListener('input',()=>{ if(state) costs(verdictInfo()); }));
+window.__setSize = (n,m)=>{ $('n').value=n; $('m').value=m; solveAll(); };
+window.__setView = k=>{ view=k; render(); };
+solveAll();
+})();
+
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+window.demoTour = [
+  {say:'このアプリは、架空の工場で、注文をどの機械にどの順番で流すかを決める、生産スケジュールの最適化を比べるものです。', hl:'#sec-input', run:()=>{ window.__setSize(20,4); }},
+  {say:'まず注文が八件の小さな規模です。どの方法でも差は数時間で、量子方式を使う理由はないと分かります。', hl:'#sec-result', run:async()=>{ window.__setSize(8,3); await wait(50); }},
+  {say:'線表では、機械ごとの作業の並びが見えます。納期に遅れる注文は赤い色で表示されます。', hl:'#gantt-wrap', run:()=>{ window.__setView('edd'); }},
+  {say:'注文を六十件に増やすと、今のやり方の遅れが大きくなり、従来の最適化手法との差が大きく開いていきます。', hl:'#kpis', run:async()=>{ window.__setSize(60,5); await wait(50); }},
+  {say:'量子方式はパソコン上での模擬です。遅れの時間に加えて、計算時間と一回あたりの費用も並べて正直に比べます。', hl:'#cmp-wrap', run:()=>{ window.__setView('qa'); }},
+  {say:'遅れ一時間あたりの損失を入れると、費用の総額と、元が取れるまでに何か月かかるかが計算されます。', hl:'#sec-cost', run:()=>{}},
+  {say:'いきなり全面導入せず、一つのラインの二週間分の実データで、今のやり方と並べて比べるのがおすすめです。', hl:'#sec-trial', run:()=>{}},
+  {say:'導入評価サービスでは、本当に量子が要るか、根拠、費用と期間、小さく試す道など五つの点を中立に確かめます。', hl:'#eval-panel', run:()=>{}}
+];
+</script>
+</body>
+</html>

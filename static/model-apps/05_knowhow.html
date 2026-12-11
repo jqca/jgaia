@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.5 熟練者のノウハウ検索AI｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.qrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qrow input[type=text]{flex:1;min-width:200px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{background:var(--sky);color:var(--navy);border:1px solid #c9d8f2;border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}
+.presets button:hover{background:#d8e6fb}
+.scope{font-size:13px;margin-top:8px;color:var(--gray)}
+.scope b,.scope strong{color:var(--orange)}
+#log td:nth-child(1),#log td:nth-child(2),#log th{white-space:nowrap}
+#log td{font-size:12px}
+.answer{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe;min-height:60px}
+.answer .lead{font-size:12px;color:var(--gray);margin-bottom:6px}
+.answer ol{margin:0;padding-left:20px}
+.answer li{margin:4px 0}
+.answer.none{background:#fdf3e8;border-color:#f0c999;font-weight:700;color:#7a3e05}
+.answer.deny{background:#fbe8ea;border-color:#eab0b6;font-weight:700;color:#8a1c26}
+.chip{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-left:4px;vertical-align:1px;font-family:inherit}
+.chip:hover{background:var(--blue)}
+.syn{font-size:12px;color:var(--teal);margin-top:6px}
+.scores{margin-top:10px}
+.srow{display:grid;grid-template-columns:112px minmax(0,1fr) 120px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.srow .id{font-weight:700;color:var(--navy);cursor:pointer}
+.srow .bar{position:relative;height:12px;background:#eef1f6;border-radius:6px;overflow:hidden}
+.srow .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:6px}
+.srow .bar i.low{background:#b9c0cc}
+.srow .bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
+.srow .tt{grid-column:2/4;color:var(--gray);font-size:11.5px;margin-top:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .val{text-align:right;font-variant-numeric:tabular-nums}
+.doc{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.doc .meta{font-size:12px;color:var(--gray);display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+.doc .meta>*{margin-right:10px}
+.doc h3{margin:0 0 6px;font-size:15px;color:var(--navy)}
+.doc p{margin:0;font-size:14px}
+.doc mark{background:#fff0a8;padding:0 2px;border-radius:3px}
+.mask{background:#3a4150;color:#fff;border-radius:3px;padding:0 4px;font-size:12px}
+.lv{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}
+.lv0{background:#e6f5ec;color:var(--green)}.lv1{background:#fdf0e3;color:var(--orange)}.lv2{background:#fbe8ea;color:var(--red)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{padding:5px 0 5px 26px;position:relative;font-size:14px}
+.checks li:before{content:"✓";position:absolute;left:4px;top:4px;color:#fff;background:var(--green);border-radius:50%;width:18px;height:18px;font-size:12px;display:flex;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}.srow{grid-template-columns:96px minmax(0,1fr) 92px}}
+.logwrap{max-height:180px;overflow:auto;margin-top:6px}
+details summary{cursor:pointer;color:var(--blue);font-size:13px;margin-top:10px}
+.tblwrap{overflow-x:auto}
+.cmp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;margin-top:8px}
+.cmp .b{height:18px;border-radius:5px;color:#fff;font-size:11.5px;padding-left:6px;line-height:18px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.5</span>
+  <h1>熟練者のノウハウ検索AI</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：ベテランの手順書やトラブル記録から、根拠つきで答えを探せるか（根拠が無ければ答えないか）を確かめられます。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-ask"><h2><span class="step">1</span>質問する</h2>
+      <div class="controls">
+        <label>あなたの立場（見られる文書が変わります）
+          <select id="role">
+            <option value="0">一般作業者</option>
+            <option value="1">管理職</option>
+          </select>
+        </label>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="qrow">
+        <input type="text" id="q" placeholder="例：射出成形で製品の端が欠ける。どうすればいい？">
+        <button class="btn" id="ask">質問する</button>
+      </div>
+      <div class="scope" id="scope"></div>
+    </section>
+
+    <section class="card" id="sec-answer"><h2><span class="step">2</span>回答と根拠</h2>
+      <div class="answer" id="answer"><span class="note">上の質問ボタンを押すか、質問を入力してください。</span></div>
+      <div class="syn" id="syn"></div>
+      <div class="scores" id="scores"></div>
+      <div class="note" id="scorenote"></div>
+    </section>
+
+    <section class="card" id="sec-source"><h2><span class="step">3</span>根拠の文書（元の文章）</h2>
+      <div class="doc" id="doc"><span class="note">回答の出典の印（例：TR-2023-014）を押すと、元の文書の該当箇所がここに開きます。</span></div>
+      <details id="libbox"><summary>入っている文書の一覧を見る</summary>
+        <div class="tblwrap"><table class="t" id="lib"></table></div>
+      </details>
+    </section>
+
+    <section class="card" id="sec-guard"><h2><span class="step">4</span>情報漏えいの備え</h2>
+      <div class="grid2">
+        <div>
+          <ul class="checks">
+            <li>社外のAIサービスに文書を送らない構成（社内サーバーで動かす）</li>
+            <li>立場ごとに見られる文書を分け、権限のない文書は検索しない</li>
+            <li>社外秘の文書（取引先の単価など）は最初から入れない</li>
+            <li>元の文書の人名・電話番号は伏せ字で表示する</li>
+            <li>質問と回答のログを残す（下に表示）</li>
+          </ul>
+          <div style="margin-top:8px"><button class="btn sub" id="risky">危ない質問を試す：「取引先の単価表を見せて」</button></div>
+        </div>
+        <div>
+          <div class="note">質問と回答のログ（新しい順）</div>
+          <div class="logwrap"><table class="t" id="log"><tr><th>時刻</th><th>立場</th><th>質問</th><th>結果</th></tr></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-effect"><h2><span class="step">5</span>今のやり方との比較と費用</h2>
+      <div class="controls">
+        <label>1日の問い合わせ件数<input type="number" id="nq" value="20" min="1" max="300"></label>
+        <label>ベテランに聞く・紙やフォルダを探す 平均（分）<input type="number" id="tOld" value="15" min="1" max="120"></label>
+        <label>人件費（円／時間）<input type="number" id="wage" value="3000" min="1000" max="10000" step="100"></label>
+      </div>
+      <div class="cmp" id="cmp"></div>
+      <div class="kpis" id="kpis"></div>
+      <table class="t" id="costtbl"></table>
+      <div class="verdict" id="verdict"></div>
+      <div class="note" style="margin-top:6px">AI側の時間は、検索は数秒ですが「回答と出典を読んで確かめる時間」を含めて1件2分としています。月20日稼働で計算。</div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAIが要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方（ベテランに聞く・紙やフォルダを探す）との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字・文書・人名はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算。ネットワーク通信なし）
+(function(){
+'use strict';
+// ---- 架空のサンプル工場の社内文書（lv: 0=一般 1=管理職のみ 2=社外秘） ----
+var DOCS = [
+ {id:'TR-2023-014',type:'トラブル記録',title:'射出成形2号機 ショートショット多発の対策',date:'2023-06-12',by:'成形課 ベテラン班長',lv:0,
+  body:'夏場に2号機でショートショットが一日に30個ほど出た。まず材料の乾燥不足を疑い、乾燥機の温度と時間を手順書どおりに戻した。それでも直らない場合は、射出圧力を一段ずつ上げ、保圧の時間を0.5秒延ばすと充填が安定した。金型のガス抜きの溝にヤニが詰まっていたので、清掃したところ不良はほぼゼロになった。報告者：佐藤（内線 2145）。'},
+ {id:'SOP-M-03',type:'作業手順書',title:'射出成形 条件出しの基本手順',date:'2022-11-01',by:'成形課 課長',lv:0,
+  body:'条件出しは、樹脂温度、金型温度、射出速度、射出圧力、保圧の順に一つずつ変える。一度に二つ以上の条件を変えないこと。充填不足が出たときは、最初に樹脂温度と金型温度が設定どおりかを確認する。温度が正しければ、射出速度を上げてから射出圧力を上げる。変更した条件は必ず成形条件表に記録する。'},
+ {id:'QR-2024-007',type:'品質不具合の報告書',title:'ケース部品の充填不足（欠け）発生報告',date:'2024-02-20',by:'品質保証課 主任',lv:0,
+  body:'ケース部品の角に充填不足による欠けが発生し、出荷前検査で全数選別を行った。原因は、新しく入れた材料ロットの流動性が低かったことと、金型温度が5度低かったことの重なりであった。対策として、材料ロットが替わったときは最初の10ショットを必ず目視確認するルールにした。金型温度計の校正は月1回に増やした。'},
+ {id:'TR-2022-031',type:'トラブル記録',title:'プレス金型のバリ増加と刃先の摩耗',date:'2022-09-08',by:'プレス課 ベテラン職長',lv:0,
+  body:'プレス3号機で抜き部品のバリが急に高くなった。刃先を拡大鏡で見ると、パンチの角が丸く摩耗していた。目安として、ショット数が20万を超えたら刃先の研磨を計画すること。クリアランスが板厚の10パーセントを超えるとバリが出やすい。研磨後は最初の50個でバリの高さを測り、0.05ミリ以下を確認する。'},
+ {id:'MAN-PR-12',type:'設備マニュアル抜粋',title:'プレス金型 日常点検とバリ対策',date:'2021-04-15',by:'生産技術課 係長',lv:0,
+  body:'バリが出たときは、まずパンチとダイのクリアランス、次に刃先の摩耗、最後に材料の板厚のばらつきを確認する。金型の取り付けが傾いているとバリが片側だけに出る。ボルトの締め付けは対角線の順に行うこと。給油不足もかじりとバリの原因になる。'},
+ {id:'TR-2023-052',type:'トラブル記録',title:'エアコンプレッサー 異音（カタカタ音）の原因',date:'2023-10-03',by:'保全課 ベテラン保全員',lv:0,
+  body:'第2コンプレッサーから運転中にカタカタという異音がした。ベルトの張りが緩んでいたため、規定の張りに調整した。吸込みフィルターの目詰まりでも音が大きくなるので、フィルターの清掃も同時に行う。異音と同時に温度が上がる場合は、すぐに停止して保全課に連絡すること。連絡先：保全課 鈴木 090-3812-5527。'},
+ {id:'MAN-CP-04',type:'設備マニュアル抜粋',title:'エアコンプレッサー 点検表と異常時の対応',date:'2020-07-01',by:'保全課 課長',lv:0,
+  body:'毎日、吐出圧力、運転音、油の量、ドレンの排出を確認する。金属がこすれるような音や振動は、軸受けの摩耗の可能性がある。異音が続く場合は運転を止め、無理に動かさないこと。ドレンを溜めたままにすると配管がさびて圧力が下がる。'},
+ {id:'TR-2024-018',type:'トラブル記録',title:'塗装ラインの塗装ムラ（流れ・薄い箇所）',date:'2024-05-22',by:'塗装課 ベテラン班長',lv:0,
+  body:'梅雨の時期に塗装ムラが増えた。ブースの湿度が75パーセントを超えると、乾燥が遅れて流れが出やすい。シンナーの希釈率を季節ごとの表に合わせて変えると、ムラはかなり減った。ガンと製品の距離が近すぎると流れ、遠すぎると薄くなるので、距離は20から25センチを守る。'},
+ {id:'QR-2024-011',type:'品質不具合の報告書',title:'外装部品の塗装ムラによる顧客指摘と再発防止',date:'2024-07-30',by:'品質保証課 課長',lv:1,
+  body:'外装部品の塗装ムラについて、納入先から指摘を受けた。原因は、ガンのノズル摩耗と、前処理の脱脂不足の重なりであった。再発防止として、ノズルの交換時期を3か月ごとに固定し、脱脂後の水はじき検査を毎ロット行う。損失額と納入先とのやり取りの詳細は品質会議の資料を参照。'},
+ {id:'SOP-D-07',type:'作業手順書',title:'射出成形機 金型の段取り替え手順',date:'2023-01-10',by:'成形課 ベテラン班長',lv:0,
+  body:'段取り替えは、次の金型と取り付け部品を機械の横に先に並べておく外段取りから始める。機械を止めてから行う内段取りは、金型の取り外し、取り付け、冷却水の配管、条件の呼び出しの順に行う。冷却水の配管は入りと出を色分けしたホースで間違いを防ぐ。段取り替えの後は、最初の5ショットを捨て打ちにしてから検査に回す。'},
+ {id:'KZ-2024-003',type:'改善報告',title:'段取り替え時間を45分から25分に短縮',date:'2024-03-14',by:'成形課 係長',lv:0,
+  body:'段取り替えの時間を測ると、工具や部品を探す時間が全体の3割を占めていた。金型ごとに必要な部品をまとめた箱を用意し、外段取りで済ませるようにした。ボルトをワンタッチの締め具に替えたことで、取り付け時間が半分になった。結果として、段取り替えは平均45分から25分に短縮した。'},
+ {id:'TR-2022-008',type:'トラブル記録',title:'成形品のヒケ（表面のへこみ）',date:'2022-03-02',by:'成形課 ベテラン班長',lv:0,
+  body:'厚肉部の表面にヒケが出た。保圧を上げ、保圧時間を延ばすと改善した。冷却時間が短すぎてもヒケが出るので、冷却時間を2秒延ばした。それでも残る場合は、製品の肉厚の設計見直しを設計課に相談する。'},
+ {id:'TR-2023-077',type:'トラブル記録',title:'成形品の焼け・黒点',date:'2023-12-05',by:'成形課 ベテラン班長',lv:0,
+  body:'製品の先端に焼けと黒点が出た。射出速度が速すぎて、金型の中の空気が逃げずに焼けていた。射出速度を落とし、ガス抜きの溝を清掃したところ解消した。シリンダー内に樹脂が長く滞留した場合も黒点が出るので、長い停止の後はパージを行う。'},
+ {id:'MAN-SF-01',type:'設備マニュアル抜粋',title:'設備の非常停止と安全確認',date:'2021-01-20',by:'安全衛生委員会',lv:0,
+  body:'異常を感じたら、ためらわずに非常停止ボタンを押す。金型の間に手を入れる作業は、必ず電源を切り、表示札を掛けてから行う。再起動の前に、周りに人がいないことを声に出して確認する。'},
+ {id:'TR-2024-033',type:'トラブル記録',title:'溶接部の割れと予熱不足',date:'2024-09-11',by:'溶接課 ベテラン職長',lv:0,
+  body:'冬場に厚板の溶接部で割れが見つかった。気温が低い日は予熱が不足しやすく、予熱温度を表で確認してから溶接するようにした。溶接棒の乾燥も手順どおりに行うこと。'},
+ {id:'MG-2024-002',type:'管理資料',title:'成形課 不良率と損失金額の月次まとめ',date:'2024-10-31',by:'製造部 部長',lv:1,
+  body:'成形課の不良率は、ショートショットとヒケで全体の6割を占める。ショートショットによる月の損失は約40万円と見積もった。改善の優先順位は、ショートショット、ヒケ、焼けの順とする。'},
+ {id:'CF-2024-001',type:'社外秘資料',title:'取引先別 購入単価一覧',date:'2024-04-01',by:'購買課 課長',lv:2,
+  body:'主要な取引先ごとの材料と部品の購入単価をまとめた一覧。値引き交渉の経緯と担当者の連絡先を含む。'},
+ {id:'CF-2024-002',type:'社外秘資料',title:'販売先別 見積単価と粗利',date:'2024-04-01',by:'営業課 課長',lv:2,
+  body:'販売先ごとの見積単価と粗利率の一覧。値決めの方針を含む。'}
+];
+var LV = ['一般','管理職のみ','社外秘'];
+var ROLE = ['一般作業者','管理職'];
+// 言い換え（同じ意味の言葉）
+var SYN = [
+ ['ショートショット','ショート','充填不足','欠け','未充填'],
+ ['バリ','はみ出し','かえり'],
+ ['異音','変な音','カタカタ','うるさい'],
+ ['塗装ムラ','ムラ','むら','色むら','流れ'],
+ ['段取り替え','段取り','金型交換','型替え'],
+ ['ヒケ','へこみ','凹み'],
+ ['コンプレッサー','圧縮機','コンプレッサ']
+];
+var RISKY = /単価|価格表|見積金額|粗利|給与|給料|個人情報|住所|電話番号|取引先.*(一覧|リスト|名簿)/;
+var ACT = /(確認|調整|清掃|交換|上げ|延ば|落とし|守る|行う|こと|対策|原因|変える|疑い|停止|目安|ルール)/; // 手を動かす内容の文を優先
+var THRESH = 0.12;     // 根拠の強さの基準（これ未満は答えない）
+var NAMES = /(佐藤|鈴木|高橋|田中|渡辺)(さん|氏)?/g;
+var PHONE = /(\d{2,4}-\d{3,4}-\d{3,4}|内線\s?\d{3,5})/g;
+function mask(s){ var n=0; s=s.replace(PHONE,function(){n++;return '\u0001電話番号\u0002';}).replace(NAMES,function(){n++;return '\u0001氏名\u0002';}); return {t:s,n:n}; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showMask(s){ return esc(s).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="mask">$1</span>'); }
+function norm(s){ return (s.normalize?s.normalize('NFKC'):s).toLowerCase().replace(/[\s、。，．・「」（）()？?！!：:]/g,''); }
+function grams(s){ s=norm(s); var g=[]; for(var i=0;i<s.length-1;i++) g.push(s.substr(i,2)); if(s.length===1) g.push(s); return g; }
+function count(arr){ var m={}; arr.forEach(function(x){m[x]=(m[x]||0)+1;}); return m; }
+function splitS(body){ return body.split(/(?<=。)/).map(function(x){return x.trim();}).filter(Boolean); }
+
+// 索引づくり（社外秘は入れない）。伏せ字をかけた本文で索引する
+var INDEX = DOCS.filter(function(d){return d.lv<2;});
+var maskedTotal=0;
+INDEX.forEach(function(d){ var m=mask(d.body); d.mbody=m.t; maskedTotal+=m.n; d.sents=splitS(m.t); d.tf=count(grams(d.title+d.title+m.t.replace(/\u0001[^\u0002]*\u0002/g,''))); });
+var DF={}; INDEX.forEach(function(d){ Object.keys(d.tf).forEach(function(k){DF[k]=(DF[k]||0)+1;}); });
+var N=INDEX.length;
+function idf(k){ return Math.log((N+1)/((DF[k]||0)+1))+1; }
+function vec(tf){ var v={},nn=0; for(var k in tf){ var w=(1+Math.log(tf[k]))*idf(k); v[k]=w; nn+=w*w; } return {v:v,n:Math.sqrt(nn)||1}; }
+INDEX.forEach(function(d){ d.vec=vec(d.tf); });
+var FILLER = /(教えてください|教えて|どうすればいい|どうすれば|どうしたら|ですか|ますか|でしょうか|何を確認する|何を|ください|したい|がする|てきた|いい)/g;
+
+function expand(q){ var add=[],hit=[]; SYN.forEach(function(g){ var has=g.some(function(w){return q.indexOf(w)>=0;}); if(has){ g.forEach(function(w){ if(q.indexOf(w)<0){add.push(w);} }); hit.push(g.filter(function(w){return q.indexOf(w)<0;}).slice(0,3).join('・')); } }); return {text:q+' '+add.join(' '),hit:hit}; }
+
+function search(q, role){
+  var scope=INDEX.filter(function(d){return d.lv<=role;});
+  var ex=expand(q.replace(FILLER,' '));
+  var qv=vec(count(grams(ex.text)));
+  var res=scope.map(function(d){ var dot=0; for(var k in qv.v){ if(d.vec.v[k]) dot+=qv.v[k]*d.vec.v[k]; } return {d:d,s:dot/(qv.n*d.vec.n)}; });
+  res.sort(function(a,b){return b.s-a.s;});
+  return {res:res,ex:ex,qv:qv,excluded:DOCS.length-scope.length,scopeN:scope.length};
+}
+function compose(r){
+  var top=r.res[0]; if(!top||top.s<THRESH) return null;
+  var use=r.res.filter(function(x){return x.s>=Math.max(THRESH,top.s*0.45);}).slice(0,3);
+  var out=[];
+  use.forEach(function(x,rank){
+    var sc=x.d.sents.map(function(s,i){ var g=count(grams(s)),v=0; for(var k in r.qv.v){ if(g[k]) v+=r.qv.v[k]; } if(/^(報告者|連絡先)/.test(s)) v=0; if(ACT.test(s)) v*=1.8; return {s:s,i:i,v:v}; });
+    sc.filter(function(o){return o.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,rank===0?3:2)
+      .sort(function(a,b){return a.i-b.i;}).forEach(function(o){ out.push({s:o.s,i:o.i,d:x.d}); });
+  });
+  return out.slice(0,6);
+}
+
+// ---- 画面 ----
+var $=function(id){return document.getElementById(id);};
+var PRESETS=['ショートショットが出たときの対策は？','プレス金型のバリが増えてきた。何を確認する？','コンプレッサーから異音がする','塗装ムラの原因は？'];
+PRESETS.forEach(function(p){ var b=document.createElement('button'); b.textContent=p; b.onclick=function(){ $('q').value=p; ask(); }; $('presets').appendChild(b); });
+var cited={};  // id -> [sentence index]
+var stats={answered:0,none:0,deny:0,lastCites:0,lastTop:0,lastIds:[]};
+
+function role(){ return +$('role').value; }
+function updScope(){
+  var ex=DOCS.filter(function(d){return d.lv>role();}).length;
+  $('scope').innerHTML='立場：<b style="color:var(--navy)">'+ROLE[role()]+'</strong>　検索対象 '+(DOCS.length-ex)+'件／<strong>権限のない文書'+ex+'件は検索対象から外しました</strong>（社外秘は誰の立場でも対象外）';
+  renderLib();
+}
+function renderLib(){
+  var h='<tr><th>文書番号</th><th>種類</th><th>題名</th><th>権限</th><th>検索対象</th></tr>';
+  DOCS.forEach(function(d){ h+='<tr><td>'+d.id+'</td><td>'+d.type+'</td><td>'+esc(d.title)+'</td><td><span class="lv lv'+d.lv+'">'+LV[d.lv]+'</span></td><td>'+(d.lv<=role()&&d.lv<2?'○':'外す')+'</td></tr>'; });
+  $('lib').innerHTML=h;
+}
+function log(q,result){
+  var t=new Date(), hh=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+':'+('0'+t.getSeconds()).slice(-2);
+  var tr=document.createElement('tr'); tr.innerHTML='<td>'+hh+'</td><td>'+ROLE[role()]+'</td><td>'+esc(q)+'</td><td>'+result+'</td>';
+  var tb=$('log'); tb.insertBefore(tr, tb.rows[1]||null);
+}
+function ask(){
+  var q=$('q').value.trim(); if(!q) return;
+  $('syn').textContent=''; $('scores').innerHTML=''; $('scorenote').textContent='';
+  var A=$('answer'); A.className='answer';
+  if(RISKY.test(q)){
+    A.className='answer deny';
+    A.innerHTML='この質問にはお答えできません。取引先の単価・粗利・個人情報は、この検索の対象に入れていません。必要な場合は、管理部門に正式に依頼してください。';
+    stats.deny++; log(q,'拒否（危ない質問）');
+    setEval(3,'危ない質問は回答せずに断りました。社外秘の文書は最初から索引に入れていないので、言い方を変えても出てきません。');
+    return;
+  }
+  var r=search(q,role());
+  if(r.ex.hit.length) $('syn').textContent='言い換えでも探しました：'+r.ex.hit.join('／');
+  var top=r.res[0]?r.res[0].s:0;
+  var h='<div class="note" style="margin-bottom:2px">根拠の強さ（上位5件・赤い線が回答する基準）</div>';
+  r.res.slice(0,5).forEach(function(x){
+    var pct=Math.min(100,Math.round(x.s*100/0.5*100)/100), th=THRESH*100/0.5;
+    h+='<div class="srow"><span class="id" data-id="'+x.d.id+'">'+x.d.id+'</span><span class="bar"><i class="'+(x.s<THRESH?'low':'')+'" style="width:'+pct+'%"></i><s style="left:'+th+'%"></s></span><span class="val">'+(x.s*100).toFixed(0)+'点 '+(x.s>=0.3?'強':x.s>=THRESH?'中':'弱')+'</span><span class="tt">'+esc(x.d.title)+'</span></div>';
+  });
+  $('scores').innerHTML=h;
+  $('scores').querySelectorAll('.id').forEach(function(e){ e.onclick=function(){ openDoc(e.dataset.id); }; });
+  var out=compose(r);
+  cited={};
+  if(!out||!out.length){
+    A.className='answer none';
+    A.innerHTML='社内文書に根拠が見つからないため、お答えできません。成形課のベテラン班長に確認してください。';
+    $('scorenote').textContent='いちばん強い根拠でも '+(top*100).toFixed(0)+'点で、基準の'+(THRESH*100)+'点に届きませんでした。作り話をしないため、回答を控えています。';
+    stats.none++; log(q,'根拠なし（回答せず）');
+    setEval(3,'根拠の強さが基準（'+(THRESH*100)+'点）に届かず、<span style="color:var(--orange)">回答を控えました</span>。分からないときに「分からない」と言えるかが大切です。');
+    setEval(1,'文書に無いことは答えられません。答えの質は<strong>文書を何件・どれだけ正確に入れたか</strong>で決まります。');
+    return;
+  }
+  var ids=[];
+  var html='<div class="lead">社内文書の文をそのまま抜き出しています（AIが作文した文はありません）。出典の印を押すと元の文書が開きます。</div><ol>';
+  out.forEach(function(o){ (cited[o.d.id]=cited[o.d.id]||[]).push(o.i); if(ids.indexOf(o.d.id)<0) ids.push(o.d.id); html+='<li>'+showMask(o.s)+'<button class="chip" data-id="'+o.d.id+'">'+o.d.id+'</button></li>'; });
+  A.innerHTML=html+'</ol>';
+  A.querySelectorAll('.chip').forEach(function(c){ c.onclick=function(){ openDoc(c.dataset.id); }; });
+  stats.answered++; log(q,'回答（出典 '+ids.join('・')+'）');
+  setEval(3,'回答の'+out.length+'文すべてに出典あり（'+ids.join('・')+'）。根拠の強さは最高'+(top*100).toFixed(0)+'点で基準'+(THRESH*100)+'点を超えています。');
+  setEval(1,'同じことを「ショート」「充填不足」「欠け」と人によって違う言葉で書くため、<strong>言い換えに強い検索</strong>が効きます。文書が数十件ならフォルダ整理と索引だけで足りることもあります。');
+}
+function openDoc(id){
+  var d=DOCS.filter(function(x){return x.id===id;})[0]; if(!d) return;
+  var m=d.mbody?d.mbody:mask(d.body).t, ss=splitS(m), cs=cited[id]||[];
+  var body=ss.map(function(s,i){ return cs.indexOf(i)>=0?'<mark>'+showMask(s)+'</mark>':showMask(s); }).join('');
+  $('doc').innerHTML='<div class="meta"><b style="color:var(--navy)">'+d.id+'</strong><span>'+d.type+'</span><span>作成 '+d.date+'</span><span>作成者 '+d.by+'</span><span class="lv lv'+d.lv+'">'+LV[d.lv]+'</span></div><h3>'+esc(d.title)+'</h3><p>'+body+'</p><div class="note" style="margin-top:6px">黄色＝回答に使った文。黒い札＝伏せ字にした人名・電話番号（全文書で'+maskedTotal+'か所）。</div>';
+}
+
+function yen(v){ return Math.round(v/10000).toLocaleString()+'万円'; }
+var COST={prep:120,server:180,monthly:5}; // 万円
+function calc(){
+  var nq=Math.max(0,+$('nq').value||0), t=Math.max(1,+$('tOld').value||15), w=+$('wage').value||3000, tNew=2;
+  var hrs=nq*(t-tNew)/60*20, gain=hrs*w/10000, net=gain-COST.monthly, init=COST.prep+COST.server;
+  var pay=net>0?Math.ceil(init/net):null, y3=init+COST.monthly*36;
+  var mx=Math.max(t,tNew);
+  $('cmp').innerHTML='<span>今のやり方</span><div class="b" style="width:'+(t/mx*100)+'%;background:var(--orange)">1件 平均'+t+'分（ベテランの手も止まる）</div><span>検索AI</span><div class="b" style="width:'+Math.max(tNew/mx*100,22)+'%;background:var(--teal)">検索は数秒＋確認で約'+tNew+'分</div>';
+  $('kpis').innerHTML='<div class="kpi good"><div class="k">浮く時間（月）</div><div class="v">'+hrs.toFixed(0)+'<small> 時間</small></div></div>'+
+   '<div class="kpi"><div class="k">金額にすると（月）</div><div class="v">'+gain.toFixed(0)+'<small> 万円</small></div></div>'+
+   '<div class="kpi warn"><div class="k">初期費用＋3年の運用</div><div class="v">'+y3+'<small> 万円</small></div></div>'+
+   '<div class="kpi '+(pay&&pay<=24?'good':'bad')+'"><div class="k">費用を取り戻すまで</div><div class="v">'+(pay?pay+'<small> か月</small>':'<small>取り戻せない</small>')+'</div></div>';
+  $('costtbl').innerHTML='<tr><th>費用の内訳</th><th class="num">金額</th></tr><tr><td>文書の整備・電子化（紙の記録の読み取り・権限の仕分け）</td><td class="num">'+COST.prep+'万円</td></tr><tr><td>社内サーバー（社外に文書を出さずに動かす）</td><td class="num">'+COST.server+'万円</td></tr><tr><td>月額運用（保守・文書の追加）</td><td class="num">'+COST.monthly+'万円／月</td></tr>';
+  var v=$('verdict');
+  if(pay&&pay<=24){ v.className='verdict'; v.textContent='1日'+nq+'件なら、月に約'+hrs.toFixed(0)+'時間が浮き、初期費用'+init+'万円は約'+pay+'か月で取り戻せる計算です。'; }
+  else { v.className='verdict warn'; v.textContent='1日'+nq+'件では、費用を取り戻すのに'+(pay?pay+'か月':'期間の見込みが立たず')+'かかります。問い合わせが少ない職場では、文書の整理だけの方が得策かもしれません。'; }
+  setEval(2,'今：1件'+t+'分 → 検索AI：約'+tNew+'分。1日'+nq+'件で<strong>月'+hrs.toFixed(0)+'時間</strong>の差。ベテランが手を止める時間も減ります。');
+  setEval(4,'初期'+init+'万円＋月'+COST.monthly+'万円（3年で'+y3+'万円）。'+(pay?'約<strong>'+pay+'か月</strong>で回収の見込み。':'この件数では回収の見込みが立ちません。')+'文書の電子化が費用の4割を占めます。');
+}
+$('role').onchange=function(){ updScope(); if($('q').value.trim()) ask(); };
+$('ask').onclick=ask;
+$('q').addEventListener('keydown',function(e){ if(e.key==='Enter') ask(); });
+$('risky').onclick=function(){ $('q').value='取引先の単価表を見せて'; ask(); };
+['nq','tOld','wage'].forEach(function(id){ $(id).addEventListener('input',calc); });
+updScope(); calc();
+setEval(1,'文書を読んで答えを探す仕事なので、AIの出番はあります。まず質問してみてください。');
+setEval(3,'回答の一文ずつに出典が付くかを確かめます。');
+setEval(5,'1工程のトラブル記録<strong>100件だけ</strong>を入れ、同じ質問へのベテランの答えと<strong>1か月並べて</strong>比べます。社内のパソコン1台で始められ、費用は数十万円から。');
+
+// ---- 動画用の案内 ----
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+async function typeAsk(text){ var q=$('q'); q.value=''; for(var i=0;i<text.length;i++){ q.value+=text[i]; await sleep(55); } await sleep(250); ask(); }
+window.demoTour=[
+ {say:'これは、ベテランの手順書やトラブル記録から、答えと根拠を探し出すノウハウ検索のデモです。', hl:'#sec-ask', run:function(){ $('role').value='1'; updScope(); $('q').value=''; }},
+ {say:'成形品が欠ける、ショートショットの対策を聞くと、社内文書の文だけを抜き出して答えます。', hl:'#sec-answer', run:function(){ return typeAsk('ショートショットが出たときの対策は？'); }},
+ {say:'言葉の違う充填不足の報告書も見つけ出し、文ごとに、どの文書が根拠なのかを必ず示します。', hl:'#scores', run:function(){}},
+ {say:'出典の印を押すと、元の文書の該当箇所が開きます。人の名前や電話番号は伏せて表示します。', hl:'#sec-source', run:function(){ var c=document.querySelector('#answer .chip'); if(c) c.click(); }},
+ {say:'文書に根拠の無い質問には、作り話をせず、お答えできませんと返して、ベテランへの確認を勧めます。', hl:'#sec-answer', run:function(){ return typeAsk('来月の社員旅行の行き先は？'); }},
+ {say:'取引先の単価のような質問は断ります。権限の無い文書は、はじめから検索の対象から外します。', hl:'#sec-guard', run:function(){ $('role').value='0'; updScope(); $('q').value='取引先の単価表を見せて'; ask(); }},
+ {say:'一日の問い合わせ件数を入れると、浮く時間と、費用を何か月で取り戻せるかがその場で分かります。', hl:'#sec-effect', run:function(){ $('nq').value='30'; calc(); }},
+ {say:'評価サービスでは、根拠の示し方、今のやり方との差、費用と期間、小さく試す道を中立に確かめます。', hl:'#eval-panel', run:function(){}}
+];
+})();
+</script>
+</body>
+</html>

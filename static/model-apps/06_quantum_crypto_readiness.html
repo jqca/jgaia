@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.6 工場の暗号「量子時代への備え」診断｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.r{background:var(--red)}.pill.a{background:var(--orange)}.pill.g{background:var(--green)}.pill.k{background:#8a93a6}
+.tw{overflow-x:auto}
+.app-wrap>main,.app-wrap>aside{min-width:0}
+table.t td{vertical-align:top}
+.bar{position:relative;height:14px;background:#eef2fa;border-radius:7px;min-width:140px;margin-top:3px}
+.bar span{position:absolute;left:0;top:0;height:14px;border-radius:7px}
+.bar i{position:absolute;top:-3px;width:2px;height:20px;background:#1d2433}
+.cmp td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:8px 10px 8px 44px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;font-weight:700;line-height:24px}
+.q{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.q button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:13px}
+.q button.on{background:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.6</span>
+  <h1>工場の暗号「量子時代への備え」診断（耐量子暗号・量子鍵配送）</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：工場の通信のどれを、いつ、何で守り直すべきか。多くの工場はまず耐量子暗号への移行計画から、量子鍵配送は特に重要な拠点間だけを検討します。</div>
+<div class="app-wrap">
+  <main>
+<!-- ▼ 模範アプリ6 導入部分「工場を止めるのは地震だけではない」（K-2811-2・家永 5ac06e166aec）
+     置き場所：<main> の先頭（「1 通信を一覧にする」の前）。common.css の変数を使う。外部ライブラリなし。
+     実在の会社名は出さない（社長指示 12/11）。 -->
+<style>
+#sec-why .why-lead{font-size:15px;margin:0 0 10px}
+#sec-why .why-cases{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+#sec-why .why-case{border-radius:10px;padding:10px 12px;font-size:13.5px}
+#sec-why .why-case .h{display:block;font-weight:800;font-size:14px;margin-bottom:2px}
+#sec-why .why-case.quake{background:#f0f3f8;border-left:5px solid var(--gray)}
+#sec-why .why-case.cyber{background:#fbe8ea;border-left:5px solid var(--red)}
+#sec-why .why-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+#sec-why .why-chain span{background:var(--sky);color:var(--navy);border-radius:16px;padding:4px 10px;font-weight:700}
+#sec-why .why-chain i{font-style:normal;color:var(--gray)}
+#sec-why svg .flow{stroke-dasharray:8 6;animation:whyflow 1.2s linear infinite}
+@keyframes whyflow{to{stroke-dashoffset:-28}}
+@media (max-width:640px){#sec-why .why-cases{grid-template-columns:1fr}}
+</style>
+<section class="card" id="sec-why">
+  <h2><span class="step">0</span>工場を止めるのは、地震だけではありません</h2>
+  <p class="why-lead">「止まらない工場」の備えというと、まず地震や水害を思い浮かべます。ところが最近は、<b>サイバー攻撃で生産が止まる</b>例が国内でも出ています。</p>
+  <div class="why-cases">
+    <div class="why-case quake"><span class="h">自然災害</span>大きな地震で設備が被災し、生産の再開まで数か月かかった工場があります。</div>
+    <div class="why-case cyber"><span class="h">サイバー攻撃</span>国内の大手飲料メーカーで、サイバー攻撃により<b>国内の工場の生産・受注・出荷が止まった</b>例があります。</div>
+  </div>
+  <svg class="chart" id="why-itot" viewBox="0 0 820 300" role="img" aria-label="事務のネットワークと工場の機械のネットワークがつながっていると、攻撃が生産停止まで広がる図">
+    <defs>
+      <marker id="wa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c62f3a"/></marker>
+    </defs>
+    <!-- 左：事務・受発注のネットワーク（IT） -->
+    <rect x="20" y="30" width="300" height="230" rx="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+    <text x="170" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#041f4e">事務・受発注のネットワーク</text>
+    <text x="170" y="78" text-anchor="middle" font-size="12" fill="#5d6573">（情報系・IT）</text>
+    <g font-size="14" fill="#041f4e" text-anchor="middle">
+      <rect x="45" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="105" y="121">メール</text>
+      <rect x="175" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="235" y="121">受注・出荷</text>
+      <rect x="45" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="105" y="176">取引先との連絡</text>
+      <rect x="175" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="235" y="176">クラウド</text>
+    </g>
+    <!-- 侵入 -->
+    <g>
+      <circle cx="80" cy="228" r="16" fill="#c62f3a"/><text x="80" y="234" text-anchor="middle" font-size="18" fill="#fff" font-weight="800">!</text>
+      <text x="104" y="233" font-size="13" fill="#c62f3a" font-weight="700">攻撃者が侵入</text>
+    </g>
+    <!-- 中央：つなぎ目 -->
+    <rect x="338" y="118" width="144" height="64" rx="10" fill="#fdf0e3" stroke="#e07a1f" stroke-width="2"/>
+    <text x="410" y="145" text-anchor="middle" font-size="14" font-weight="800" fill="#e07a1f">つなぎ目</text>
+    <text x="410" y="165" text-anchor="middle" font-size="12" fill="#5d6573">遠隔保守・データ連携</text>
+    <!-- 右：工場の機械のネットワーク（OT） -->
+    <rect x="500" y="30" width="300" height="230" rx="14" fill="#fbe8ea" stroke="#c62f3a" stroke-width="2"/>
+    <text x="650" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#041f4e">工場の機械のネットワーク</text>
+    <text x="650" y="78" text-anchor="middle" font-size="12" fill="#5d6573">（制御系・OT）</text>
+    <g font-size="14" fill="#041f4e" text-anchor="middle">
+      <rect x="525" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="585" y="121">生産管理</text>
+      <rect x="655" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="715" y="121">機械の制御盤</text>
+      <rect x="525" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="585" y="176">充填・包装ライン</text>
+      <rect x="655" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="715" y="176">遠隔操作</text>
+    </g>
+    <rect x="560" y="210" width="180" height="36" rx="18" fill="#c62f3a"/>
+    <text x="650" y="234" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">生産が止まる</text>
+    <!-- 広がる矢印 -->
+    <path class="flow" d="M160,212 C200,200 290,190 322,152" fill="none" stroke="#c62f3a" stroke-width="4"/>
+    <path class="flow" d="M322,150 L336,150" fill="none" stroke="#c62f3a" stroke-width="4" marker-end="url(#wa)"/>
+    <path class="flow" d="M484,150 L520,150" fill="none" stroke="#c62f3a" stroke-width="4" marker-end="url(#wa)"/>
+    <text x="410" y="285" text-anchor="middle" font-size="13" fill="#5d6573">事務の側の被害が、つなぎ目を通って工場の機械の側まで広がる</text>
+  </svg>
+  <div class="verdict warn">事務のネットワークと工場の機械がつながっていると、片方の被害が<b>生産停止</b>まで広がります。そのつなぎ目を守っているのが「暗号」です。</div>
+  <div class="why-chain"><span>暗号の棚卸し</span><i>→</i><span>守る年数で色分け</span><i>→</i><span>耐量子暗号への移行計画</span><i>＝</i><b style="color:var(--navy)">「止まらない工場」の備え</b></div>
+  <p class="note">いま盗まれた通信は、将来の量子計算機で解かれるおそれがあります。地震への備えと同じく、暗号も「壊れる前に」計画しておくものです。下の1から順に、架空の工場で確かめます。</p>
+</section>
+<!-- ▲ ここまで -->
+
+    <section class="card" id="sec-input"><h2><span class="step">1</span>通信を一覧にして、仮定を決める</h2>
+      <div class="controls">
+        <label>量子計算機が今の暗号を破れるまで（仮定）<span><input type="range" id="z" min="5" max="20" value="10"> <b id="zv"></b></span></label>
+        <label>暗号の入れ替えにかかる年数（仮定）<span><input type="range" id="y" min="1" max="8" value="3"> <b id="yv"></b></span></label>
+      </div>
+      <p class="note">量子計算機がいつ今の暗号を破れるようになるかは、誰にも断言できません。だから年数は「仮定」として動かせるようにしています。</p>
+    </section>
+    <section class="card" id="sec-result"><h2><span class="step">2</span>「いま盗んで後で解く」危険を色分けする</h2>
+      <div class="kpis" id="sum"></div>
+      <div class="tw"><table class="t">
+        <thead><tr><th>通信</th><th>いま使っている暗号</th><th>守る年数</th><th>守る年数＋入れ替え年数（縦線＝破られるまで）</th><th>判定</th><th>まずやること</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="verdict" id="verdict"></div>
+      <p class="note">暗号化された通信を今のうちに盗んで保存し、将来の量子計算機で解く攻撃があります。<b>守る年数＋入れ替え年数が、破られるまでの年数を超える通信</b>は、もう備え始める必要があります（モスカの考え方）。共通鍵の暗号（AES-256）は、量子計算機の影響が比較的小さいとされます。</p>
+    </section>
+    <section class="card" id="sec-compare"><h2><span class="step">3</span>移る先を比べる：耐量子暗号と量子鍵配送</h2>
+      <div class="tw"><table class="t cmp">
+        <thead><tr><th></th><th>耐量子暗号（PQC）</th><th>量子鍵配送（QKD）</th></tr></thead>
+        <tbody>
+          <tr><td>しくみ</td><td>量子計算機でも解きにくい数学に基づく新しい暗号。今の機器・ソフトの中で入れ替える</td><td>光の量子の性質で鍵を配り、盗み見を検知する。専用の装置と光ファイバー回線を使う</td></tr>
+          <tr><td>入れ替える物</td><td>ソフト・機器の設定や更新（古い機器は買い替えが要る場合あり）</td><td>送る側・受ける側の専用装置一式と専用回線</td></tr>
+          <tr><td>費用の目安</td><td>小〜中。機器の更新時期に合わせれば追加費用を抑えやすい</td><td>大。装置・回線・保守が拠点の組ごとにかかる</td></tr>
+          <tr><td>工期の目安</td><td>棚卸しから計画まで数か月、全体の移行は数年がかり</td><td>回線の手配・設置・検証を含め、拠点の組ごとに個別の工事</td></tr>
+          <tr><td>届く範囲</td><td>インターネット・社内網・クラウドなど、どこでも</td><td>光ファイバーで結べる拠点間。距離が長いと中継が要る</td></tr>
+          <tr><td>向く場面</td><td>工場の通信のほぼすべて（取引先・クラウド・在宅接続・機器の署名）</td><td>長期間の機密を大量にやり取りする、特に重要な拠点間</td></tr>
+          <tr><td>注意点</td><td>新しい方式のため、当面は今の暗号と併用（ハイブリッド）して試すのが一般的</td><td>鍵を配るだけで、相手が本物かの確認（認証）は別の仕組みが要る</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="card" id="sec-judge"><h2><span class="step">4</span>判断の手順（売り込みに流されないために）</h2>
+      <ol class="steps">
+        <li><b>棚卸し</b>：どの通信に、どの暗号で、何年守るべきデータが流れているかを一覧にする（2の表）。</li>
+        <li><b>今日の穴をふさぐ</b>：暗号のない工場内の通信や古い遠隔保守の入口は、量子より先の課題。最優先で対策する。</li>
+        <li><b>耐量子暗号への移行計画</b>：赤の通信（設計図・クラウドの生産データ・機器の署名）から、機器の更新時期に合わせて順番を決める。</li>
+        <li><b>量子鍵配送は一部だけ</b>：特に重要な拠点間で、専用回線を引ける場合に限り、費用と効果を比べて検討する。</li>
+      </ol>
+      <div id="qa">
+        <div>10年以上守るべき設計情報を、拠点間でやり取りしていますか？</div>
+        <div class="q" data-k="a"><button data-v="1">はい</button><button data-v="0">いいえ</button></div>
+        <div>その拠点間に、専用の光ファイバー回線を引けますか（予算を含めて）？</div>
+        <div class="q" data-k="b"><button data-v="1">はい</button><button data-v="0">いいえ・分からない</button></div>
+        <div>暗号のない工場内の通信や、更新していない遠隔保守の入口がありますか？</div>
+        <div class="q" data-k="c"><button data-v="1">ある・分からない</button><button data-v="0">ない</button></div>
+      </div>
+      <div class="verdict" id="advice">3問に答えると、あなたの工場の最初の一歩が出ます。</div>
+    </section>
+    <section class="card" id="sec-learn"><h2><span class="step">5</span>学ぶ・相談する</h2>
+      <p style="margin:0">JQCAでは「<b>量子暗号通信講座－認定試験対応－ エントリーコース</b>」「<b>同 アドバンスコース</b>」と認定試験で、社内で暗号の移行を判断できる人を育てます。導入の要否そのものを中立に見立てる「量子技術 導入評価サービス」もご利用いただけます。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当に量子が要るか</b><span class="live">脅威は量子計算機でも、対策の主役は普通のソフトで動く耐量子暗号。量子の装置（量子鍵配送）が要るのはごく一部の拠点間。</span></li>
+        <li data-eval="2"><b>② 今のやり方との比較</b><span class="live">今の暗号／耐量子暗号／量子鍵配送を、守れる範囲・費用・工期で並べて比べる。</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">米国の標準機関が2024年8月に耐量子暗号の標準3本を公表。今の公開鍵暗号を2030年に非推奨・2035年に使用不可とする案も示した。到来時期は仮定として扱う。</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">耐量子暗号は機器の更新時期に合わせれば追加費用を抑えやすいが、全体の移行は数年。量子鍵配送は装置・回線・保守の総額で判断。</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">2〜4週間の棚卸し → クラウドへの生産データ送信など1経路で今の暗号と耐量子暗号の併用を試験 → 全体計画へ。</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a>　｜　<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a></footer>
+<script src="common.js"></script>
+<script>
+const R=[
+ {n:"設計図（CAD）の拠点間送受信",c:"TLS 1.2・鍵交換 RSA-2048",x:15,t:"pk",d:"長期の機密。耐量子暗号の併用試験を最優先"},
+ {n:"取引先との受発注・見積",c:"TLS 1.2・楕円曲線（P-256）",x:7,t:"pk",d:"取引先と時期を合わせて移行計画へ"},
+ {n:"クラウドへの生産データ送信",c:"TLS 1.3・楕円曲線（X25519）",x:10,t:"pk",d:"小さく試す1経路に最適（併用方式の試験）"},
+ {n:"設備ベンダーの遠隔保守",c:"IPsec VPN・RSA認証（古い機器）",x:5,t:"pk",d:"まず入口の更新と多要素認証（今日の攻撃の入口）"},
+ {n:"在宅勤務の社内接続",c:"SSL-VPN・RSA-2048",x:3,t:"pk",d:"機器の更新時期に耐量子暗号対応品へ"},
+ {n:"設備ファームウェアの署名",c:"RSA-2048 署名",x:20,t:"pk",d:"機器の寿命が長い。署名方式の更新を調達条件に"},
+ {n:"工場内の制御通信",c:"暗号なし（平文）",x:0,t:"none",d:"量子以前の課題。網の分離と監視を最優先"},
+ {n:"生産データのバックアップ",c:"AES-256（共通鍵）",x:10,t:"sym",d:"影響は比較的小さい。鍵の管理を点検"}
+];
+const $=id=>document.getElementById(id);
+function judge(r,y,z){ if(r.t==="none")return["k","今日の課題"]; if(r.t==="sym")return["g","影響小"];
+ const s=r.x+y; if(s>z)return["r","今すぐ備える"]; if(s>z-3)return["a","計画に入れる"]; return["g","様子見でよい"]; }
+function draw(){
+ const z=+$("z").value,y=+$("y").value; $("zv").textContent=z+"年"; $("yv").textContent=y+"年";
+ const c={r:0,a:0,g:0,k:0}, M=30;
+ $("rows").innerHTML=R.map(r=>{const[j,l]=judge(r,y,z);c[j]++;
+  const col=j==="r"?"var(--red)":j==="a"?"var(--orange)":"var(--green)";
+  const b=r.t==="pk"?`<span class="note">${r.x}＋${y}＝${r.x+y}年／破られるまで${z}年</span><div class="bar"><span style="width:${Math.min(100,(r.x+y)/M*100)}%;background:${col}"></span><i style="left:${z/M*100}%"></i></div>`
+   :`<span class="note">${r.t==="none"?"暗号がない＝量子以前に今日の危険":"共通鍵は鍵が十分長ければ影響が比較的小さい"}</span>`;
+  return `<tr><td>${r.n}</td><td>${r.c}</td><td>${r.x?r.x+"年":"—"}</td><td>${b}</td><td><span class="pill ${j}">${l}</span></td><td>${r.d}</td></tr>`}).join("");
+ $("sum").innerHTML=`<div class="kpi bad"><div class="k">今すぐ備える</div><div class="v">${c.r}<small> 件</small></div></div><div class="kpi warn"><div class="k">計画に入れる</div><div class="v">${c.a}<small> 件</small></div></div><div class="kpi good"><div class="k">影響小・様子見</div><div class="v">${c.g}<small> 件</small></div></div><div class="kpi"><div class="k">量子以前の課題</div><div class="v">${c.k}<small> 件</small></div></div>`;
+ $("verdict").innerHTML=`仮定「破られるまで${z}年・入れ替え${y}年」では、<b>${c.r}件</b>が今すぐ備える通信です。量子の装置ではなく、耐量子暗号への移行計画で対応できます。`;
+ setEval(1, c.r? `赤の${c.r}件も、対策の主役は普通のソフトで動く耐量子暗号。量子の装置（量子鍵配送）が要るのはごく一部の拠点間。` : `この仮定では急ぐ通信はなし。対策の主役は耐量子暗号で、量子の装置は要らない。`);
+}
+$("z").oninput=draw; $("y").oninput=draw; draw();
+const A={};
+document.querySelectorAll(".q").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");A[g.dataset.k]=+b.dataset.v;advise();}));
+function advise(){ if(Object.keys(A).length<3)return; const m=[];
+ if(A.c)m.push("まず、暗号のない工場内の通信と遠隔保守の入口をふさぐ（量子より先の課題です）。");
+ m.push(A.a?"10年以上守る設計情報があるので、その通信から耐量子暗号の併用試験を始め、移行計画を作る。":"守る年数が短めなので、機器の更新時期に合わせて耐量子暗号へ移る計画で十分です。");
+ m.push(A.a&&A.b?"特に重要な拠点間に限り、量子鍵配送の費用と効果を比べる価値があります（ほかは耐量子暗号で）。":"量子鍵配送は今は検討不要です。売り込みがあっても、まず耐量子暗号の計画を優先してください。");
+ $("advice").innerHTML=m.map((s,i)=>`${i+1}. ${s}`).join("<br>");
+ setEval(5, A.a&&A.b?"棚卸し → 設計図の1経路で耐量子暗号の併用試験 → 量子鍵配送は重要拠点の1区間だけ費用比較。":"2〜4週間の棚卸し → クラウドへの生産データ送信など1経路で併用試験 → 全体計画へ。");
+}
+function pick(k,v){const b=document.querySelector(`.q[data-k="${k}"] button[data-v="${v}"]`); if(b) b.click();}
+window.demoTour = [
+  {say:'工場を止めるのは地震だけではありません。国内の大手飲料メーカーでも、サイバー攻撃で工場の生産が止まった例があります。', hl:'#sec-why .why-cases'},
+  {say:'事務のネットワークと工場の機械がつながっていると、片方の被害が生産停止まで広がります。暗号の棚卸しと耐量子暗号への移行は、止まらない工場の備えです。', hl:'#why-itot'},
+  {say:'架空の工場の通信を8つ並べ、使っている暗号と、データを守るべき年数を一覧にしました。', hl:'#sec-result'},
+  {say:'いま盗んで、後で量子計算機で解く。守る年数と入れ替えの年数の合計が、破られるまでの年数を超えたら赤です。', hl:'#rows'},
+  {say:'破られるまでを十五年と楽観しても、設計図や機器の署名はまだ赤のままです。', hl:'#sec-input', run:()=>{ $("z").value=15; draw(); }},
+  {say:'十年に戻します。暗号のない工場内の通信は、量子より先に、今日ふさぐべき穴です。', hl:'#rows', run:()=>{ $("z").value=10; draw(); }},
+  {say:'移る先は二つ。ソフトで入れ替える耐量子暗号と、専用の装置と回線を使う量子鍵配送です。費用も届く範囲も大きく違います。', hl:'#sec-compare'},
+  {say:'三つの質問に答えると、最初の一歩が出ます。多くの工場は、まず耐量子暗号への移行計画からです。', hl:'#sec-judge', run:()=>{ pick('a',1); pick('b',0); pick('c',1); }},
+  {say:'評価のポイントです。量子の装置が本当に要るのは一部だけ。売り込みに流されない判断を、私たちが中立に確かめます。', hl:'#eval-panel'}
+];
+</script>
+</body>
+</html>

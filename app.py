@@ -17,7 +17,7 @@
 import os
 import re
 
-from flask import Flask, send_file, render_template, request
+from flask import Flask, send_file, render_template, request, redirect
 
 from vibe_coding import register_vibe_coding_routes
 from vibe_coding_courses import register_vibe_coding_course_routes
@@ -247,6 +247,13 @@ def security_diagnosis():
 @app.route("/ai-evaluation")
 def ai_evaluation():
     return render_template("ai_evaluation.html")
+
+
+@app.route("/model-apps")
+@app.route("/model-apps/")
+def model_apps():
+    """模範アプリの例（製造現場）＝導入評価サービスのお披露目用デモ集（static/model-apps/）。"""
+    return redirect("/static/model-apps/index.html")
 
 
 @app.route("/quantum-annealing-operations")

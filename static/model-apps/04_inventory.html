@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.4 部品在庫・発注の最適化｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap table.t{min-width:600px}
+.eval li .live strong{color:var(--navy)}
+.cons{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:10px;color:var(--navy)}
+.cons span{background:#f0f3f8;border-radius:6px;padding:3px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--gray);margin:6px 0 2px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.mA{color:#7d8696}.mB{color:var(--blue)}.mC{color:var(--orange)}
+tr.rowC td{background:#fff8ef}
+.val{font-weight:700;color:var(--navy)}
+.sub-h{font-size:14px;font-weight:700;color:var(--navy);margin:16px 0 4px}
+ol.trial{margin:6px 0 0;padding-left:20px;font-size:14px}
+ol.trial li{margin:3px 0}
+details summary{cursor:pointer;color:var(--blue);font-size:13px;margin-top:8px}
+@media (max-width:600px){.controls input[type=range]{width:100%}.controls label{width:100%}.kpi .v{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.4</span>
+  <h1>部品在庫・発注の最適化（AI×量子）</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：部品の発注を「今のルール」「従来の最適化」「量子方式」で半年分まねして比べ、量子方式が本当に要る条件を確かめます。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-input"><h2><span class="step">1</span>条件を決める</h2>
+      <div class="controls">
+        <label><span>部品の数：<span class="val" id="nPartsV">24</span>点</span><input type="range" id="nParts" min="10" max="40" step="2" value="24"></label>
+        <label><span>棚・予算・送料のきつさ：<span class="val" id="tightV">ふつう</span></span><input type="range" id="tight" min="0" max="100" step="5" value="50"></label>
+        <label><span>欠品をどれだけ許すか：<span class="val" id="slV">5%まで</span></span><input type="range" id="sl" min="0" max="4" step="1" value="1"></label>
+      </div>
+      <div class="cons" id="cons"></div>
+      <p class="note">同じ仕入先に同じ日に発注すれば、送料は1回分で済みます（まとめ発注）。棚には「届く予定の分」も含めて置き場が要るものとして計算します。</p>
+      <details><summary>部品の一覧を見る（架空）</summary><div class="tbl-wrap"><table class="t" id="partsTbl"></table></div></details>
+    </section>
+    <section class="card" id="sec-result"><h2><span class="step">2</span>半年分の結果を比べる</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="tbl-wrap"><table class="t" id="resTbl"></table></div>
+      <div class="verdict" id="verdict">計算中…</div>
+    </section>
+    <section class="card" id="sec-chart"><h2><span class="step">3</span>部品ごとの在庫の動き</h2>
+      <div class="controls"><label>部品を選ぶ<select id="partSel"></select></label></div>
+      <div class="legend"><span><i style="background:#9aa2b1"></i>今の発注ルール</span><span><i style="background:#1f5fbf"></i>従来の最適化</span><span><i style="background:#e07a1f"></i>量子方式</span><span><b style="color:#c62f3a">▼</b> 欠品した日</span></div>
+      <svg class="chart" id="invChart" viewBox="0 0 800 280"></svg>
+    </section>
+    <section class="card" id="sec-trade"><h2><span class="step">4</span>在庫金額と欠品の折り合い</h2>
+      <p class="note">欠品を許す度合いを5段階に変えて計算し直した結果です。左下ほど良い（在庫が少なく欠品も少ない）。太い丸が今の設定です。</p>
+      <svg class="chart" id="tradeChart" viewBox="0 0 800 300"></svg>
+    </section>
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>費用の総額と、元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>在庫の持ち費用（年・在庫金額に対する%）<input type="number" id="rate" value="20" min="1" max="60" step="1"></label>
+        <label>欠品1回あたりの損失（円）<input type="number" id="loss" value="20000" min="0" step="1000"></label>
+        <label>量子方式の初期費用（万円）<input type="number" id="initC" value="300" min="0" step="10"></label>
+        <label>量子方式の月額＋運用（万円）<input type="number" id="monC" value="10" min="0" step="1"></label>
+        <label>従来の最適化の初期費用（万円）<input type="number" id="initB" value="50" min="0" step="10"></label>
+        <label>従来の最適化の月額＋運用（万円）<input type="number" id="monB" value="1" min="0" step="1"></label>
+      </div>
+      <div class="tbl-wrap"><table class="t" id="costTbl"></table></div>
+      <p class="note">効果＝在庫金額の削減×持ち費用の率＋欠品の減少×1回あたりの損失＋送料の削減（今のルールとの差・年に直した値）。</p>
+      <div class="sub-h">小さく試すなら</div>
+      <ol class="trial">
+        <li>欠品が多い部品を20点だけ選ぶ</li>
+        <li>過去半年の出庫データ（日ごとの出庫数）と、納期・単価・仕入先を集める</li>
+        <li>今のルールと、従来の最適化・量子方式を机の上で比べる（システム導入は不要）</li>
+        <li>上乗せが小さければ従来の最適化だけで始める。大きければ量子方式を試験導入</li>
+      </ol>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当に量子（AI）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方（今の発注ルール）との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+// 量子方式＝その日の「どの部品を・どれだけ発注するか」を0か1かの組み合わせ問題（QUBO）にして、
+// 焼きなまし法で解く。量子アニーリングの計算方式をパソコン上で模擬したもので、量子の実機は使っていない。
+// ===== 計算エンジン =====
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const DAYS=180, PLAN_RATE=0.20; let FEE=4000;
+const SUPPLIERS=['仕入先A','仕入先B','仕入先C','仕入先D','仕入先E'];
+const PART_BASE=[
+ ['六角ボルト M8',12,400,0.3,4,0.02],['ナット M8',6,420,0.3,4,0.01],['平ワッシャー',3,500,0.35,4,0.005],
+ ['深溝ベアリング',380,60,0.4,7,0.15],['オイルシール',150,80,0.45,6,0.05],['Oリング',40,150,0.4,5,0.01],
+ ['樹脂ペレット(袋)',4800,6,0.5,10,6],['銅線(巻)',9000,3,0.5,12,5],['制御基板',12000,8,0.6,14,1.2],
+ ['小型モーター',6500,10,0.5,12,1.5],['リレー',900,30,0.5,9,0.1],['コネクター',120,200,0.4,8,0.02],
+ ['ゴム脚',30,120,0.4,5,0.02],['ステンレス板',3500,12,0.5,10,4],['アルミ押出材',2800,15,0.45,9,3],
+ ['結束バンド(袋)',250,40,0.6,3,0.1],['潤滑グリス(缶)',1800,4,0.7,6,0.8],['段ボール箱',90,180,0.35,3,0.6],
+ ['ラベル(巻)',600,20,0.5,4,0.2],['センサー',4200,12,0.6,13,0.3],['ヒューズ',60,90,0.5,6,0.01],
+ ['スプリング',35,250,0.4,7,0.01],['ギア',700,40,0.45,10,0.12],['プーリー',1100,25,0.45,10,0.3],
+ ['ベルト',1500,18,0.5,8,0.25],['ヒートシンク',800,30,0.5,11,0.2],['電源ユニット',7800,7,0.6,14,1.4],
+ ['ファン',1300,22,0.5,9,0.35],['ケーブル',450,60,0.4,6,0.08],['パッキン',70,160,0.4,5,0.01],
+ ['ねじ込み継手',520,45,0.45,8,0.06],['ホース(m)',300,70,0.5,6,0.15],['塗料(缶)',3200,5,0.7,7,2],
+ ['接着剤',1400,10,0.6,5,0.3],['フィルター',2100,9,0.55,8,0.9],['ブッシュ',180,90,0.4,7,0.03],
+ ['キャスター',650,30,0.5,9,0.4],['ハンドル',900,14,0.5,9,0.5],['表示パネル',9800,6,0.6,14,0.9],['スイッチ',350,50,0.45,8,0.03]];
+function makeWorld(nParts, tight, seed){
+  const r=rng(seed); const fee=Math.round((200+5800*Math.pow(tight,1.4))/100)*100; FEE=fee;
+  const parts=PART_BASE.slice(0,nParts).map((b,i)=>{
+    const mu=b[2]*(0.8+0.4*r()), cv=b[3];
+    return {id:i,name:b[0],cost:b[1],mu,sd:mu*cv,lt:b[4],vol:b[5],sup:(i*3+Math.floor(r()*2))%SUPPLIERS.length,
+      h:b[1]*PLAN_RATE/365};
+  });
+  // 需要（全方式で同じもの）
+  const dem=parts.map(p=>{const a=[];for(let d=0;d<DAYS+30;d++){let x=p.mu+p.sd*gauss(r);if(r()<0.03)x+=p.mu*2*r();a.push(Math.max(0,Math.round(x)));}return a;});
+  parts.forEach(p=>{p.Q=Math.max(1,Math.round(Math.sqrt(2*p.mu*365*FEE/(p.h*365))));p.Q=Math.min(p.Q,Math.round(p.mu*45));p.Q=Math.max(p.Q,Math.round(p.mu*3));});
+  // 自然な棚使用量（従来の最適化・95%で制約なし）を目安に容量を決める
+  const nat=parts.reduce((s,p)=>s+p.vol*p.mu*(p.lt+40),0);
+  const f=1.1-0.6*tight;        // tight 0→1.6倍（ゆるい）, 1→0.65倍（きつい）
+  const shelf=nat*f;
+  const spend=parts.reduce((s,p)=>s+p.mu*30*p.cost,0);
+  const budget=spend*(1.7-0.62*tight);
+  return {parts,dem,shelf,budget,nat,fee};
+}
+function normLoss(z){const pdf=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);const cdf=0.5*(1+erf(z/Math.SQRT2));return pdf-z*(1-cdf);}
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function zOf(sl){// 逆正規（近似）
+  const p=sl;const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],dd=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  const q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((dd[0]*q+dd[1])*q+dd[2])*q+dd[3])*q+1);}
+// method: 'a' 今のルール, 'b' 従来の最適化, 'c' 量子方式
+function simulate(W, method, sl, seed, keepTrace){
+  FEE=W.fee;
+  const P=W.parts, n=P.length;
+  const on=P.map(p=>Math.round(p.mu*(p.lt+5)));
+  const pipe=P.map(()=>[]); // {day,q}
+  let shelfUsed=0; P.forEach((p,i)=>shelfUsed+=p.vol*on[i]);
+  let invVal=0, so=0, orders=0, fees=0, spentM=0, purchase=0;
+  const trace=keepTrace?P.map(()=>({inv:[],so:[]})):null;
+  const z=zOf(sl);
+  const r=rng(seed*7+3);
+  for(let d=0;d<DAYS;d++){
+    if(d%30===0) spentM=0;
+    // 入荷
+    for(let i=0;i<n;i++){const pl=pipe[i];while(pl.length&&pl[0].day<=d){on[i]+=pl[0].q;pl.shift();}}
+    // 出庫
+    for(let i=0;i<n;i++){const x=W.dem[i][d];if(on[i]>=x){on[i]-=x;}else{on[i]=0;so++;if(trace)trace[i].so.push(d);}}
+    shelfUsed=0;let v=0;
+    for(let i=0;i<n;i++){const pp=pipe[i].reduce((s,o)=>s+o.q,0);shelfUsed+=P[i].vol*(on[i]+pp);v+=on[i]*P[i].cost;if(trace)trace[i].inv.push(on[i]);}
+    invVal+=v;
+    // 発注を決める
+    const ip=P.map((p,i)=>on[i]+pipe[i].reduce((s,o)=>s+o.q,0));
+    let want=[];
+    if(method==='a'){
+      for(let i=0;i<n;i++){const p=P[i];if(ip[i]<p.mu*(p.lt+10))want.push({i,q:Math.round(p.mu*30),pri:i});}
+    }else if(method==='b'){
+      for(let i=0;i<n;i++){const p=P[i];const rop=p.mu*p.lt+z*p.sd*Math.sqrt(p.lt);if(ip[i]<rop)want.push({i,q:Math.max(p.Q,Math.round(rop-ip[i]+p.mu)),pri:ip[i]/p.mu-p.lt});}
+      want.sort((x,y)=>x.pri-y.pri);
+    }else{
+      want=annealDay(W,ip,shelfUsed,W.budget-spentM,sl,r,d%30);
+    }
+    const supDay={};
+    for(const w of want){
+      const p=P[w.i];let q=w.q;
+      const roomS=(W.shelf-shelfUsed)/p.vol, roomB=(W.budget-spentM)/p.cost;
+      q=Math.floor(Math.min(q,roomS,roomB));
+      if(q<Math.max(1,p.mu*1))continue; // 入らない＝見送り
+      pipe[w.i].push({day:d+p.lt,q});shelfUsed+=p.vol*q;spentM+=p.cost*q;purchase+=p.cost*q;orders++;
+      if(!supDay[p.sup]){supDay[p.sup]=1;fees+=FEE;}
+    }
+  }
+  return {avgInv:invVal/DAYS,so,orders,fees,trace};
+}
+// 量子方式：その日の「どの部品を・どれだけ」を0/1の組み合わせ（QUBO）にして、焼きなまし法で解く
+function annealDay(W,ip,shelfUsed,budgetLeft,sl,r,dom){
+  const P=W.parts,n=P.length;
+  const opts=[0,0.25,0.5,0.75,1,1.5];
+  const z=zOf(sl), K=FEE*(1+sl/(1-sl))/2;
+  const cost=[],qty=[];
+  for(let i=0;i<n;i++){const p=P[i];const rop=p.mu*p.lt+z*p.sd*Math.sqrt(p.lt);
+    const H=p.lt+1,m=p.mu*H,s=p.sd*Math.sqrt(H);
+    const need=ip[i]<rop, near=ip[i]<rop+p.mu*Math.min(6,FEE/1000);
+    cost.push([]);qty.push([]);
+    for(const o of opts){
+      const q=Math.round(o*p.Q);let c;
+      if(o===0){c=need?K*(1-0.5*(1+erf((ip[i]-m)/s/Math.SQRT2)))+K*0.3:0;}
+      else if(!near){c=1e12;}
+      else{const lot=(p.h*q/2+FEE*p.mu/q)*p.Q/p.mu; const early=need?0:p.h*q*(ip[i]-rop)/p.mu-FEE*0.3; c=lot+early-(p.h*p.Q/2+FEE*p.mu/p.Q)*p.Q/p.mu;}
+      cost[i].push(c);qty[i].push(q);}
+  }
+  const shelfRoom=W.shelf-shelfUsed, bud=budgetLeft;
+  const lamS=K/Math.max(1,W.shelf*0.01)**2, lamB=K/Math.max(1,W.budget*0.01)**2;
+  const x=new Array(n).fill(0);
+  for(let i=0;i<n;i++){let best=0;for(let k=1;k<opts.length;k++)if(cost[i][k]<cost[i][best])best=k;x[i]=best;}
+  const supCnt=new Array(SUPPLIERS.length).fill(0);
+  let vs=0,vb=0;for(let i=0;i<n;i++){if(x[i]){supCnt[P[i].sup]++;vs+=P[i].vol*qty[i][x[i]];vb+=P[i].cost*qty[i][x[i]];}}
+  const pen=(v,room,lam)=>{const e=v-room;return e>0?lam*e*e:0;};
+  const pace=Math.max(0,budgetLeft-W.budget*0.7*(29-dom)/30), lamP=K/Math.max(1,W.budget*0.05)**2;
+  const penB=(v)=>pen(v,bud,lamB)+pen(v,pace,lamP);
+  const iters=n*80;const T0=K;
+  for(let t=0;t<iters;t++){
+    const T=T0*Math.pow(0.0005,t/iters);
+    const i=Math.floor(r()*n), k=Math.floor(r()*opts.length);if(k===x[i])continue;
+    const p=P[i],old=x[i];
+    let dE=cost[i][k]-cost[i][old];if(!isFinite(dE)||dE>1e11)continue;
+    const dv=p.vol*(qty[i][k]-qty[i][old]), db=p.cost*(qty[i][k]-qty[i][old]);
+    if(old===0&&k>0&&supCnt[p.sup]===0)dE+=FEE;
+    if(old>0&&k===0&&supCnt[p.sup]===1)dE-=FEE;
+    dE+=pen(vs+dv,shelfRoom,lamS)-pen(vs,shelfRoom,lamS)+penB(vb+db)-penB(vb);
+    if(dE<=0||r()<Math.exp(-dE/T)){
+      if(old===0&&k>0)supCnt[p.sup]++;if(old>0&&k===0)supCnt[p.sup]--;
+      x[i]=k;vs+=dv;vb+=db;
+    }
+  }
+  const out=[];for(let i=0;i<n;i++)if(x[i])out.push({i,q:qty[i][x[i]],pri:-cost[i][0]});
+  out.sort((a,b)=>a.pri-b.pri);
+  return out;
+}
+// ===== 画面 =====
+const SEED=7, SLS=[0.90,0.95,0.98,0.99,0.995];
+const $=id=>document.getElementById(id);
+const man=x=>{const v=x/1e4;if(Math.abs(v)<0.05)return '0円';return (Math.abs(v)>=100?Math.round(v).toLocaleString():v.toFixed(1))+'万円';};
+const yen=x=>Math.round(x).toLocaleString()+'円';
+let S={};
+function tightLabel(t){return t<0.3?'ゆるい':t<0.65?'ふつう':'きつい';}
+function costOf(r,rate,loss){return r.avgInv*rate*DAYS/365+r.fees+r.so*loss;}
+function compute(){
+  const n=+$('nParts').value, t=+$('tight').value/100, sl=SLS[+$('sl').value];
+  $('nPartsV').textContent=n; $('tightV').textContent=tightLabel(t)+'（'+Math.round(t*100)+'）';
+  $('slV').textContent=((1-sl)*100).toFixed(1).replace('.0','')+'%まで（目標の充足率'+(sl*100).toFixed(1).replace('.0','')+'%）';
+  const W=makeWorld(n,t,SEED);
+  const res={a:simulate(W,'a',sl,SEED,true),b:simulate(W,'b',sl,SEED,true),c:simulate(W,'c',sl,SEED,true)};
+  const curve={b:[],c:[]};
+  SLS.forEach(s=>{curve.b.push(s===sl?res.b:simulate(W,'b',s,SEED));curve.c.push(s===sl?res.c:simulate(W,'c',s,SEED));});
+  S={W,res,curve,n,t,sl};
+  $('cons').innerHTML=`<span>棚の容量：${Math.round(W.shelf).toLocaleString()} 枠</span><span>月の発注予算：${man(W.budget)}</span><span>1回の送料：${yen(W.fee)}</span><span>仕入先：5社</span>`;
+  $('partsTbl').innerHTML='<tr><th>部品</th><th class="num">単価</th><th class="num">1日の出庫（平均）</th><th class="num">納期</th><th>仕入先</th></tr>'+
+    W.parts.map(p=>`<tr><td>${p.name}</td><td class="num">${yen(p.cost)}</td><td class="num">${p.mu.toFixed(1)}</td><td class="num">${p.lt}日</td><td>${SUPPLIERS[p.sup]}</td></tr>`).join('');
+  const sel=$('partSel'), prev=sel.value;
+  sel.innerHTML=W.parts.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  if(prev!==''&&+prev<n) sel.value=prev; else sel.value=String(pickPart());
+  render();
+}
+function pickPart(){const r=S.res;let best=0,bv=-1;r.a.trace.forEach((tr,i)=>{const v=tr.so.length+r.b.trace[i].so.length;if(v>bv){bv=v;best=i;}});return best;}
+function render(){
+  const {res}=S, rate=(+$('rate').value||0)/100, loss=+$('loss').value||0;
+  const ann=365/DAYS;
+  const C={a:costOf(res.a,rate,loss),b:costOf(res.b,rate,loss),c:costOf(res.c,rate,loss)};
+  const gainB=(C.a-C.b)*ann, gainC=(C.a-C.c)*ann;
+  // 判定は「それぞれ一番良い欠品の許し方」どうしで比べる（設定の当たり外れで有利不利を作らない）
+  const bestB=Math.min(...S.curve.b.map(r=>costOf(r,rate,loss))), bestC=Math.min(...S.curve.c.map(r=>costOf(r,rate,loss)));
+  const extra=(bestB-bestC)*ann, gainBest=(C.a-bestB)*ann;
+  const names={a:'今の発注ルール',b:'従来の最適化',c:'量子方式（模擬）'}, cls={a:'mA',b:'mB',c:'mC'};
+  $('resTbl').innerHTML='<tr><th>やり方</th><th class="num">平均在庫金額</th><th class="num">欠品（部品×日）</th><th class="num">発注回数</th><th class="num">送料</th><th class="num">今のルールより安く（年）</th></tr>'+
+    ['a','b','c'].map(m=>`<tr class="${m==='c'?'rowC':''}"><td class="${cls[m]}"><b>${names[m]}</b></td><td class="num">${man(res[m].avgInv)}</td><td class="num">${res[m].so}回</td><td class="num">${res[m].orders}回</td><td class="num">${man(res[m].fees)}</td><td class="num">${m==='a'?'―':man((C.a-C[m])*ann)}</td></tr>`).join('');
+  const ratio=gainBest>0?extra/gainBest:(extra>0?1:0);
+  const kind=(ratio>=0.35||extra>=1e6)?'c':(ratio<0.15&&extra<8e5)?'b':'mid';
+  $('kpis').innerHTML=
+   `<div class="kpi"><div class="k">在庫金額の削減（従来の最適化）</div><div class="v">${man(res.a.avgInv-res.b.avgInv)}</div></div>`+
+   `<div class="kpi good"><div class="k">従来の最適化で安くなる額（年）</div><div class="v">${man(gainB)}</div></div>`+
+   `<div class="kpi ${kind==='c'?'good':'warn'}"><div class="k">量子方式の上乗せ（年・最良の設定どうし）</div><div class="v">${man(extra)} <small>（${Math.round(ratio*100)}%）</small></div></div>`+
+   `<div class="kpi"><div class="k">欠品（今→従来→量子）</div><div class="v">${res.a.so}→${res.b.so}→${res.c.so}<small>回</small></div></div>`;
+  const v=$('verdict');
+  if(kind==='b'){v.className='verdict';v.innerHTML=`判定：この条件では<b>従来の最適化で十分</b>です。量子方式の上乗せは年${man(Math.max(0,extra))}で、従来の最適化の効果の${Math.round(Math.max(0,ratio)*100)}%にとどまります。まず発注点と発注量の見直しから。`;}
+  else if(kind==='mid'){v.className='verdict warn';v.innerHTML=`判定：<b>まず従来の最適化、その上で量子方式を検討</b>する価値があります。上乗せは年${man(extra)}（従来の効果の${Math.round(ratio*100)}%）。棚・予算・まとめ発注の制約が効き始めています。`;}
+  else {v.className='verdict';v.innerHTML=`判定：<b>量子方式を小さく試す価値があります</b>。部品の数と、棚・予算・まとめ発注の制約が絡み合うため、全部品を同時に決める方式の上乗せが年${man(extra)}（従来の効果の${Math.round(ratio*100)}%）あります。`;}
+  v.innerHTML+='<div class="note" style="font-weight:400;margin-top:4px">※ 上乗せは、3つのやり方それぞれが一番良い「欠品の許し方」を選んだときどうしで比べています。</div>';
+  drawInv(); drawTrade(rate,loss);
+  // 費用と回収
+  const mo=k=>{const r=res[k];return ((res.a.avgInv-r.avgInv)*rate*DAYS/365+(res.a.so-r.so)*loss+(res.a.fees-r.fees))*ann/12;};
+  const iB=(+$('initB').value||0)*1e4, mB=(+$('monB').value||0)*1e4, iC=(+$('initC').value||0)*1e4, mC=(+$('monC').value||0)*1e4;
+  const pay=(init,mon,ben)=>ben-mon<=0?null:init/(ben-mon);
+  const pB=pay(iB,mB,mo('b')), pC=pay(iC,mC,mo('c'));
+  const ptxt=p=>(p===null||p>120)?'元が取れない（10年超）':'約'+(p<1?'1':Math.ceil(p))+'か月';
+  $('costTbl').innerHTML='<tr><th>やり方</th><th class="num">効果（月）</th><th class="num">初期費用</th><th class="num">月額＋運用</th><th class="num">1年目の総額</th><th class="num">元が取れるまで</th></tr>'+
+    `<tr><td class="mB"><b>従来の最適化</b></td><td class="num">${man(mo('b'))}</td><td class="num">${man(iB)}</td><td class="num">${man(mB)}</td><td class="num">${man(iB+mB*12)}</td><td class="num">${ptxt(pB)}</td></tr>`+
+    `<tr class="rowC"><td class="mC"><b>量子方式</b></td><td class="num">${man(mo('c'))}</td><td class="num">${man(iC)}</td><td class="num">${man(mC)}</td><td class="num">${man(iC+mC*12)}</td><td class="num">${ptxt(pC)}</td></tr>`;
+  // 評価のポイント
+  const tl=tightLabel(S.t);
+  setEval(1, kind==='b'?`部品${S.n}点・制約「${tl}」：上乗せは年${man(Math.max(0,extra))}だけ。<br>→ 量子は要りません。従来の最適化で足ります`
+    : kind==='mid'?`部品${S.n}点・制約「${tl}」：上乗せ年${man(extra)}（従来の${Math.round(ratio*100)}%）。<br>→ 従来の最適化が先。量子は次の候補`
+    : `部品${S.n}点・制約「${tl}」：上乗せ年${man(extra)}（従来の${Math.round(ratio*100)}%）。<br>→ 制約が絡み合う所で量子方式が効きます`);
+  setEval(2, `今の発注ルールより年<strong>${man(gainB)}</strong>（従来の最適化）、年<strong>${man(gainC)}</strong>（量子方式）安くなる計算です。欠品は${res.a.so}回→${res.b.so}回→${res.c.so}回`);
+  setEval(3, `同じ半年分の出庫データ（架空・乱数の種${SEED}）で3つのやり方を同じ条件で模擬。量子方式は量子アニーリングの計算方式をパソコン上で模擬したもので、実機の結果ではありません`);
+  setEval(4, `量子方式：初期${man(iC)}＋月${man(mC)}。元が取れる時期は<strong>${ptxt(pC)}</strong>（従来の最適化なら${ptxt(pB)}）`);
+  setEval(5, `欠品が多い部品20点・過去半年の出庫データで、今のルールと机の上で比べる（システム導入なし・数週間）`);
+}
+function drawInv(){
+  const i=+$('partSel').value, R=S.res, p=S.W.parts[i];
+  const W=800,H=280,L=60,Rr=16,T=14,B=36;
+  const series=['a','b','c'].map(m=>R[m].trace[i]);
+  const maxY=Math.max(1,...series.flatMap(s=>s.inv))*1.08;
+  const X=d=>L+(W-L-Rr)*d/(DAYS-1), Y=v=>T+(H-T-B)*(1-v/maxY);
+  let g='';
+  for(let k=0;k<=4;k++){const v=maxY*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6eaf1"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5d6573">${Math.round(v).toLocaleString()}</text>`;}
+  for(let d=0;d<=180;d+=30){g+=`<text x="${X(Math.min(d,DAYS-1))}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#5d6573">${d}日</text>`;}
+  g+=`<text x="${L}" y="${H-4}" font-size="11" fill="#5d6573">在庫の数（${p.name}・納期${p.lt}日・単価${yen(p.cost)}）</text>`;
+  const col={a:'#9aa2b1',b:'#1f5fbf',c:'#e07a1f'};
+  ['a','b','c'].forEach((m,j)=>{const s=R[m].trace[i];g+=`<polyline fill="none" stroke="${col[m]}" stroke-width="${m==='a'?1.6:2}" points="${s.inv.map((v,d)=>X(d).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+    s.so.forEach(d=>{const x=X(d),y=H-B-4-j*9;g+=`<path d="M${x-4},${y-7} L${x+4},${y-7} L${x},${y}Z" fill="#c62f3a" stroke="${col[m]}" stroke-width="1.2"/>`;});});
+  $('invChart').innerHTML=g;
+}
+function drawTrade(rate,loss){
+  const W=800,H=300,L=74,Rr=20,T=30,B=42, cv=S.curve, a=S.res.a;
+  const pts=[...cv.b,...cv.c,a];
+  const maxX=Math.max(5,...pts.map(r=>r.so))*1.1, maxY=Math.max(...pts.map(r=>r.avgInv))*1.1;
+  const X=v=>L+(W-L-Rr)*v/maxX, Y=v=>T+(H-T-B)*(1-v/maxY);
+  let g='';
+  for(let k=0;k<=4;k++){const v=maxY*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6eaf1"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5d6573">${man(v)}</text>`;}
+  for(let k=0;k<=4;k++){const v=maxX*k/4;g+=`<text x="${X(v)}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#5d6573">${Math.round(v)}回</text>`;}
+  g+=`<text x="${(L+W)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#5d6573">欠品（部品×日・半年）</text><text x="${L}" y="14" font-size="12" fill="#5d6573">↑ 平均在庫金額</text>`;
+  const cur=+$('sl').value, col={b:'#1f5fbf',c:'#e07a1f'};
+  ['b','c'].forEach(m=>{g+=`<polyline fill="none" stroke="${col[m]}" stroke-width="2.2" points="${cv[m].map(r=>X(r.so).toFixed(1)+','+Y(r.avgInv).toFixed(1)).join(' ')}"/>`;
+    cv[m].forEach((r,k)=>{g+=`<circle cx="${X(r.so)}" cy="${Y(r.avgInv)}" r="${k===cur?8:4}" fill="${k===cur?col[m]:'#fff'}" stroke="${col[m]}" stroke-width="2"/>`;});});
+  g+=`<rect x="${X(a.so)-6}" y="${Y(a.avgInv)-6}" width="12" height="12" fill="#9aa2b1"/><text x="${Math.min(X(a.so)+10,W-150)}" y="${Y(a.avgInv)+16}" font-size="12" fill="#5d6573">今の発注ルール</text>`;
+  const lb=cv.b[0], lc=cv.c[0];
+  g+=`<text x="${Math.min(X(lb.so)+8,W-120)}" y="${Y(lb.avgInv)-10}" font-size="12" fill="#1f5fbf" font-weight="700">従来の最適化</text>`;
+  g+=`<text x="${Math.min(X(lc.so)+8,W-120)}" y="${Y(lc.avgInv)+20}" font-size="12" fill="#e07a1f" font-weight="700">量子方式</text>`;
+  $('tradeChart').innerHTML=g;
+}
+let tm=null;
+function later(){clearTimeout(tm);tm=setTimeout(compute,120);}
+['nParts','tight','sl'].forEach(id=>$(id).addEventListener('input',later));
+['rate','loss','initC','monC','initB','monB'].forEach(id=>$(id).addEventListener('input',render));
+$('partSel').addEventListener('change',drawInv);
+compute();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function setv(id,v){$(id).value=v;compute();}
+window.demoTour=[
+ {say:'これは部品の在庫と発注を見直すデモです。架空の工場の部品で、半年分の発注を三つのやり方で比べます。',hl:'.app-sub',run:()=>{$('nParts').value=24;$('tight').value=50;$('sl').value=1;compute();scrollTo(0,0);}},
+ {say:'決める条件は三つです。部品の数、棚と予算と送料のきつさ、そして欠品をどこまで許すかです。',hl:'#sec-input'},
+ {say:'部品が少なく制約もゆるいときは、従来の最適化だけで効果のほとんどが出ます。量子方式の上乗せはわずかです。',hl:'#sec-result',run:async()=>{setv('nParts',12);await wait(300);setv('tight',15);}},
+ {say:'部品が増えて、棚や予算やまとめ発注の制約がきつくなると、全部品を同時に決める量子方式の上乗せが大きくなります。',hl:'#sec-result',run:async()=>{setv('nParts',40);await wait(300);setv('tight',100);}},
+ {say:'部品ごとの在庫の動きです。赤い印は欠品した日で、在庫を減らしながら欠品をどう抑えたかを確かめられます。',hl:'#sec-chart'},
+ {say:'欠品を許す度合いを変えると、在庫金額と欠品の関係が線で見えます。どこで折り合うかは工場の判断です。',hl:'#sec-trade',run:async()=>{setv('sl',3);}},
+ {say:'費用は初期と月額と運用を足した総額で見て、在庫と欠品の削減から何か月で元が取れるかを計算します。',hl:'#sec-cost'},
+ {say:'評価サービスでは、量子が本当に要るか、今のやり方との差、根拠、費用と期間、小さく試す道の五つを確かめます。',hl:'#eval-panel'}
+];
+</script>
+</body>
+</html>

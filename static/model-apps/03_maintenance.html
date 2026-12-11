@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.3 設備の予知保全｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.tbl-wrap{overflow-x:auto}
+.app-wrap>main,.app-wrap>aside{min-width:0}
+#mtable{min-width:560px}#vtable{min-width:600px}
+table.t td:first-child{white-space:nowrap}
+#mtable tbody tr{cursor:pointer}
+#mtable tbody tr:hover{background:#f3f7fe}
+#mtable tbody tr.sel{background:var(--sky);box-shadow:inset 4px 0 0 var(--blue)}
+.badge{display:inline-block;border-radius:12px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.ok{background:#e6f5ec;color:var(--green)}
+.badge.warn{background:#fdf0e3;color:var(--orange)}
+.badge.bad{background:#fbe8ea;color:var(--red)}
+.badge.gray{background:#eef0f4;color:var(--gray)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--gray);margin:4px 0}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.formula{background:#fff8e6;border:1px solid #f1d9a0;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.formula b{color:var(--navy)}
+.formula .big{font-size:20px;font-weight:800;color:var(--orange);white-space:nowrap}
+.controls input[type=number]{width:130px}
+.rv{font-weight:700;color:var(--navy)}
+.cmp td.hit{color:var(--green);font-weight:700}
+.cmp td.miss{color:var(--red);font-weight:700}
+@media (max-width:600px){
+  .app-header h1{font-size:17px}
+  .controls{gap:10px 14px}
+  .controls input[type=number]{width:120px}
+  table.t{font-size:12.5px}
+  table.t th,table.t td{padding:5px 5px}
+  .kpi .v{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.3</span>
+  <h1>設備の予知保全（壊れる前に気づく）</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：設備の振動と温度から故障の予兆が何日前に分かるか、そして「止まった時の損失 × 当たる確率」で本当に元が取れるか。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-machines"><h2><span class="step">1</span>設備を選ぶ</h2>
+      <p class="note" style="margin:0 0 8px">架空の工場の6台に、振動と温度のセンサーを付けたと仮定しています。行を押すと、その設備の直近90日を表示します。</p>
+      <div class="tbl-wrap"><table class="t" id="mtable">
+        <thead><tr><th>設備</th><th>直近90日の状態</th><th class="num">予兆が分かった日</th><th>単純な決まりで足りるか</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="controls" style="margin-top:12px">
+        <label>警報の基準（ふだんとのずれ）<input type="range" id="th" min="1.5" max="6" step="0.1" value="3"><span>ふだんの <span class="rv" id="thv">3.0</span> 倍のずれで警報</span></label>
+        <span class="note" style="max-width:360px">基準を下げると早く気づけますが、空振り（誤警報）が増えます。上げると空振りは減りますが、見逃しが増えます。</span>
+      </div>
+    </section>
+
+    <section class="card" id="sec-chart"><h2><span class="step">2</span>予兆の見え方（<span id="mname">-</span>）</h2>
+      <div class="kpis">
+        <div class="kpi" id="k-alert"><div class="k">警報が出た日</div><div class="v" id="v-alert">-</div></div>
+        <div class="kpi" id="k-fail"><div class="k">実際に故障した日</div><div class="v" id="v-fail">-</div></div>
+        <div class="kpi" id="k-lead"><div class="k">何日前に分かったか</div><div class="v" id="v-lead">-</div></div>
+        <div class="kpi" id="k-simple"><div class="k">単純な決まり（上限値）なら</div><div class="v" id="v-simple">-</div></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#1f5fbf"></i>振動（mm/s）</span>
+        <span><i style="background:#0f8a7e"></i>温度（℃）</span>
+        <span><i style="background:#e07a1f"></i>異常の度合い（予測モデル）</span>
+        <span><i style="background:#c62f3a;height:2px"></i>実際の故障</span>
+        <span><i style="background:#9aa3b2;height:2px"></i>単純な決まりの上限値</span>
+      </div>
+      <svg class="chart" id="tschart" viewBox="0 0 800 430"></svg>
+      <div class="verdict" id="verdict-chart">-</div>
+    </section>
+
+    <section class="card" id="sec-valid"><h2><span class="step">3</span>当たり具合を正直に見る（過去2年の故障で検証）</h2>
+      <div class="kpis">
+        <div class="kpi good"><div class="k">当たる確率（検知率）</div><div class="v" id="v-rate">-</div></div>
+        <div class="kpi warn"><div class="k">空振り（誤警報）</div><div class="v" id="v-fa">-</div></div>
+        <div class="kpi"><div class="k">平均で何日前に分かるか</div><div class="v" id="v-avglead">-</div></div>
+        <div class="kpi bad"><div class="k">見逃した故障</div><div class="v" id="v-miss">-</div></div>
+      </div>
+      <div class="tbl-wrap"><table class="t cmp" id="vtable">
+        <thead><tr><th>設備</th><th class="num">過去の故障</th><th class="num">予測モデルで検知</th><th class="num">誤警報/月</th><th class="num">単純な決まりで検知</th><th class="num">誤警報/月</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">検証のしかた：過去2年分のデータに同じ計算を当て、故障の2〜30日前に警報が出ていれば「検知」と数えました（前日の警報では修理の段取りが間に合わないため、検知に数えません）。故障に結びつかなかった警報は「空振り」です。<br>予測モデルの中身：直近の値を、2〜7週間前（まだ健康だった頃）の同じ曜日の平均と比べ、ふだんのばらつきの何倍ずれているかを見るだけの、説明できる簡単な計算です。</p>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">4</span>費用対効果（年間・工場全体）</h2>
+      <div class="controls">
+        <label>1時間止まった時の損失（円）<input type="number" id="c-loss" value="300000" step="10000" min="0"></label>
+        <label>1回の平均停止時間（時間）<input type="number" id="c-hours" value="8" step="1" min="0"></label>
+        <label>年間の故障回数（工場全体）<input type="number" id="c-n" value="8" step="1" min="0"></label>
+        <label>突発故障の修理費（1回・円）<input type="number" id="c-rep" value="600000" step="50000" min="0"></label>
+        <label>当たる確率（検知率）<input type="range" id="c-rate" min="0" max="100" step="1" value="80"><span><span class="rv" id="c-ratev">80</span>%（検証値 <span id="c-ratebase">-</span>%）</span></label>
+        <label>誤警報1回の点検費（円）<input type="number" id="c-fa" value="30000" step="5000" min="0"></label>
+        <label>比べる相手（今のやり方）<select id="c-base"><option value="run">壊れてから直す</option><option value="tbm">定期交換</option></select></label>
+      </div>
+      <div class="formula">
+        <b>中心になる式：</b> 止まった時の損失 × 当たる確率 ＝ 年<span id="f-n">-</span>回 × <span id="f-h">-</span>時間 × <span id="f-l">-</span> × <span id="f-r">-</span> ＝ <span class="big" id="f-val">-</span>
+        <div class="note">これが「予兆に気づいて止まる時間を減らせる」金額の上限です。ここから空振りの点検費と運用費を差し引いて判断します。</div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#c62f3a"></i>止まった損失</span>
+        <span><i style="background:#e07a1f"></i>修理・交換の費用</span>
+        <span><i style="background:#8c6bc8"></i>空振りの点検費</span>
+        <span><i style="background:#1f5fbf"></i>仕組みの費用（初期費用の5年割＋月々）</span>
+      </div>
+      <svg class="chart" id="barchart" viewBox="0 0 800 230"></svg>
+      <div class="verdict" id="verdict-cost">-</div>
+      <p class="note">前提（架空）：予兆に気づけた故障は休み時間に計画修理するため、停止は2時間・修理費は半分。定期交換は6台×年2回×20万円で、突発故障は半分に減るとしています。</p>
+    </section>
+
+    <section class="card" id="sec-total"><h2><span class="step">5</span>費用の総額と、元が取れるまで</h2>
+      <div class="controls">
+        <label>センサー（1台あたり・円）<input type="number" id="i-sensor" value="150000" step="10000" min="0"></label>
+        <label>対象の台数<input type="number" id="i-units" value="6" step="1" min="1"></label>
+        <label>データの置き場（初期・円）<input type="number" id="i-platform" value="500000" step="50000" min="0"></label>
+        <label>予測モデルづくり（円）<input type="number" id="i-model" value="2000000" step="100000" min="0"></label>
+        <label>月々の運用費（円）<input type="number" id="i-ops" value="80000" step="10000" min="0"></label>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">初期費用の合計</div><div class="v" id="v-init">-</div></div>
+        <div class="kpi"><div class="k">1年目の総額（初期＋12か月）</div><div class="v" id="v-y1">-</div></div>
+        <div class="kpi good" id="k-saving"><div class="k">今のやり方より浮く額（年）</div><div class="v" id="v-saving">-</div></div>
+        <div class="kpi" id="k-payback"><div class="k">元が取れるまで</div><div class="v" id="v-payback">-</div></div>
+      </div>
+      <div class="verdict" id="verdict-total">-</div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAIが要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方（定期保全・壊れてから直す）との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+(function(){
+'use strict';
+var PAST = 730, WIN = 90, TOTAL = PAST + WIN;
+var WIN_START = new Date(2026, 8, 1); // 表示の1日目＝2026年9月1日
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){var u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+// 架空の設備6台（fails は 0〜729 日目＝過去2年の故障、now は表示90日の中の故障日）
+var MACH = [
+ {name:'プレス機1号', v:2.0, vsd:0.10, t:42, tsd:0.6, sea:3, wk:0, twk:0, deg:1.1, tdeg:3, ramp:28, fails:[170,400,610], now:78, spike:0, seed:11,
+  why:'振動がじわじわ素直に上がる型'},
+ {name:'射出成形機2号', v:3.0, vsd:0.12, t:55, tsd:0.6, sea:6, wk:1, twk:4, deg:0.25, tdeg:5, ramp:30, pw:1.2, fails:[180,320,480,650], now:70, spike:0, seed:22,
+  why:'曜日ごとの生産量と季節で温度が大きく動き、故障の兆しはその中に埋もれる型'},
+ {name:'コンプレッサー', v:1.5, vsd:0.08, t:60, tsd:0.6, sea:3, wk:0, twk:0, deg:0.5, tdeg:6, ramp:35, fails:[200,520,705], now:84, spike:0, seed:33,
+  why:'温度と振動が両方ゆっくり上がる型'},
+ {name:'搬送コンベア', v:1.0, vsd:0.06, t:35, tsd:0.5, sea:3, wk:0, twk:0, deg:0.35, tdeg:2, ramp:20, fails:[350], now:null, spike:0, seed:44,
+  why:'故障が少なく、ほぼ安定している設備'},
+ {name:'研削盤3号', v:2.5, vsd:0.12, t:48, tsd:0.6, sea:3, wk:0, twk:0, deg:1.4, tdeg:3, ramp:2, fails:[190,330,560], now:62, spike:0, seed:55,
+  why:'前触れがほとんど無く突然壊れる型'},
+ {name:'冷却ポンプ', v:1.2, vsd:0.07, t:30, tsd:0.5, sea:3, wk:0, twk:0, deg:0.5, tdeg:2, ramp:25, fails:[450], now:null, spike:0.03, seed:66,
+  why:'時々一瞬だけ値が跳ねる（異物の噛み込み）型'}
+];
+var WFAC = [0.55,1,1,1,1,1,0.8]; // 日曜〜土曜の生産量（射出成形機だけ大きく効く）
+function dow(d){ var dt=new Date(WIN_START.getTime()+(d-PAST)*86400000); return dt.getDay(); }
+function dateOf(d){ var dt=new Date(WIN_START.getTime()+(d-PAST)*86400000); return (dt.getMonth()+1)+'月'+dt.getDate()+'日'; }
+
+function gen(m){
+  var r = mulberry32(m.seed*7919+1), V=[], T=[], fails = m.fails.slice();
+  if(m.now!=null) fails.push(PAST+m.now);
+  for(var d=0; d<TOTAL; d++){
+    var w = m.wk ? WFAC[dow(d)] : 1;
+    var sea = m.sea*Math.cos(2*Math.PI*(d-338)/365);
+    var vv = m.v*(m.wk? (0.6+0.4*w) : 1) + m.vsd*gauss(r);
+    var tt = m.t + sea + m.twk*(w-0.85)/0.15*0.5 + m.tsd*gauss(r);
+    for(var i=0;i<fails.length;i++){ var f=fails[i]; if(d>=f-m.ramp && d<f){ var x=(d-(f-m.ramp)+1)/m.ramp; var g=Math.pow(x,m.pw||2); vv+=m.deg*g; tt+=m.tdeg*g; } }
+    if(m.spike && r()<m.spike){ vv += m.v*0.9*(0.7+0.6*r()); }
+    V.push(vv); T.push(tt);
+  }
+  return {V:V, T:T, fails:fails};
+}
+
+// 予測モデル：2〜7週間前（まだ健康だった頃）の同じ曜日の平均と比べ、ばらつきの何倍ずれたか（直近3日の平均）
+function modelScore(s){
+  var S = new Array(TOTAL).fill(null);
+  function resid(X, d){ var sum=0,n=0; for(var k=1;k<=6;k++){ var j=d-7*k-14; if(j>=0){sum+=X[j];n++;} } return X[d]-sum/n; }
+  for(var d=140; d<TOTAL; d++){
+    var zs=[];
+    [s.V, s.T].forEach(function(X){
+      var rs=[]; for(var j=d-49;j<=d-15;j++) rs.push(resid(X,j));
+      var mu=rs.reduce(function(a,b){return a+b;},0)/rs.length;
+      var sd=Math.sqrt(rs.reduce(function(a,b){return a+(b-mu)*(b-mu);},0)/rs.length)||1e-6;
+      var cur=(resid(X,d)+resid(X,d-1)+resid(X,d-2))/3;
+      zs.push((cur-mu)/sd);
+    });
+    S[d] = Math.max(0, zs[0], zs[1]);
+  }
+  return S;
+}
+// 単純な決まり：メーカーの目安のような固定の上限値（振動は平常の1.25倍、温度は平常＋8℃）
+function simpleLimits(m){ return {v:m.v*1.25, t:m.t+8}; }
+
+function alarms(flagFn, s){ // 10日の間を空けて1回と数える。故障直後3日は数えない
+  var out=[], last=-99;
+  for(var d=140; d<TOTAL; d++){
+    var justRepaired = s.fails.some(function(f){return d>=f && d<=f+3;});
+    if(justRepaired) continue;
+    if(flagFn(d) && d-last>=10){ out.push(d); last=d; }
+  }
+  return out;
+}
+function evaluate(al, fails, from, to){ // [from,to) の範囲で数える
+  var det=0, n=0, leads=[], used={};
+  fails.forEach(function(f){
+    if(f<from||f>=to) return; n++;
+    var hit = al.filter(function(a){return a>=f-30 && a<=f-2;});
+    al.forEach(function(a){ if(a>=f-30 && a<=f-1) used[a]=1; });
+    if(hit.length){ det++; leads.push(f-hit[0]); }
+  });
+  var fa = al.filter(function(a){return a>=from && a<to && !used[a];}).length;
+  return {n:n, det:det, leads:leads, fa:fa};
+}
+
+var DATA = MACH.map(function(m){ var s=gen(m); s.S=modelScore(s); s.lim=simpleLimits(m); return s; });
+window.__maintData = DATA;
+var state = {sel:0, th:3.0, rateTouched:false};
+var RES = [];
+
+function yen(x){ var a=Math.abs(x); var s; if(a>=1e8) s=(x/1e8).toFixed(2)+'億円'; else if(a>=1e4) s=Math.round(x/1e4).toLocaleString()+'万円'; else s=Math.round(x).toLocaleString()+'円'; return s; }
+function num(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)?v:0; }
+
+function computeAll(){
+  RES = MACH.map(function(m,i){
+    var s=DATA[i];
+    var am = alarms(function(d){return s.S[d]!=null && s.S[d]>state.th;}, s);
+    var as = alarms(function(d){return s.V[d]>s.lim.v || s.T[d]>s.lim.t;}, s);
+    return {am:am, as:as, mPast:evaluate(am, s.fails, 0, PAST), sPast:evaluate(as, s.fails, 0, PAST),
+            mNow:evaluate(am, s.fails, PAST, TOTAL), sNow:evaluate(as, s.fails, PAST, TOTAL)};
+  });
+}
+function simpleEnough(i){ var r=RES[i]; return r.sPast.det>=r.mPast.det && r.sPast.fa/24<=0.5; }
+
+function renderTable(){
+  var tb=document.querySelector('#mtable tbody'); tb.innerHTML='';
+  MACH.forEach(function(m,i){
+    var s=DATA[i], r=RES[i], st, when='—';
+    var f = m.now!=null ? PAST+m.now : null;
+    var hit = f!=null ? r.am.filter(function(a){return a>=f-30&&a<=f-2;}) : [];
+    if(f==null){ var fa=r.am.filter(function(a){return a>=PAST;}).length; st = fa? '<span class="badge warn">安定（空振り'+fa+'回）</span>' : '<span class="badge ok">安定</span>'; }
+    else if(hit.length){ st='<span class="badge bad">故障あり（予兆あり）</span>'; when=dateOf(hit[0])+'（'+(f-hit[0])+'日前）'; }
+    else { st='<span class="badge bad">故障あり（前触れなし）</span>'; when='間に合わず'; }
+    var se = simpleEnough(i) ? '<span class="badge ok">足りる</span>' : (r.mPast.det>r.sPast.det||r.sPast.fa>r.mPast.fa ? '<span class="badge warn">AIが役立つ</span>' : '<span class="badge gray">どちらも難しい</span>');
+    if(r.mPast.det===0 && r.sPast.det===0) se='<span class="badge gray">どちらも難しい</span>';
+    var tr=document.createElement('tr'); if(i===state.sel) tr.className='sel';
+    tr.innerHTML='<td><b>'+m.name+'</b></td><td>'+st+'</td><td class="num">'+when+'</td><td>'+se+'</td>';
+    tr.addEventListener('click', function(){ selectMachine(i); });
+    tb.appendChild(tr);
+  });
+}
+
+function renderChart(){
+  var i=state.sel, m=MACH[i], s=DATA[i], r=RES[i], svg=document.getElementById('tschart');
+  var L=56, R=788, W=R-L, x=function(d){return L+(d-PAST)/(WIN-1)*W;};
+  var panels=[{y:8,h:110,X:s.V,c:'#1f5fbf',lab:'振動',lim:s.lim.v,u:'mm/s'},{y:138,h:110,X:s.T,c:'#0f8a7e',lab:'温度',lim:s.lim.t,u:'℃'},{y:268,h:120,X:s.S,c:'#e07a1f',lab:'異常の度合い',lim:state.th,u:'倍'}];
+  var h='';
+  panels.forEach(function(p,pi){
+    var vals=[]; for(var d=PAST;d<TOTAL;d++) if(p.X[d]!=null) vals.push(p.X[d]);
+    var lo=Math.min.apply(null,vals.concat([p.lim])), hi=Math.max.apply(null,vals.concat([p.lim]));
+    if(pi===2){lo=0;} var pad=(hi-lo)*0.08||1; lo-= pi===2?0:pad; hi+=pad;
+    var y=function(v){return p.y+p.h-(v-lo)/(hi-lo)*p.h;};
+    h+='<rect x="'+L+'" y="'+p.y+'" width="'+W+'" height="'+p.h+'" fill="#fafbfd" stroke="#d9dee7"/>';
+    h+='<text x="'+(L-6)+'" y="'+(p.y+14)+'" text-anchor="end" font-size="12" fill="#5d6573">'+(pi===2?hi.toFixed(0):hi.toFixed(1))+'</text>';
+    h+='<text x="'+(L-6)+'" y="'+(p.y+p.h)+'" text-anchor="end" font-size="12" fill="#5d6573">'+(pi===2?'0':lo.toFixed(1))+'</text>';
+    h+='<text x="'+(L+8)+'" y="'+(p.y+16)+'" font-size="13" font-weight="700" fill="'+p.c+'">'+p.lab+'（'+p.u+'）</text>';
+    var ly=y(p.lim);
+    h+='<line x1="'+L+'" x2="'+R+'" y1="'+ly+'" y2="'+ly+'" stroke="'+(pi===2?'#e07a1f':'#9aa3b2')+'" stroke-dasharray="6 4" stroke-width="1.5"/>';
+    h+='<text x="'+(R-4)+'" y="'+(ly-4)+'" text-anchor="end" font-size="11" fill="'+(pi===2?'#e07a1f':'#5d6573')+'">'+(pi===2?'警報の基準（'+state.th.toFixed(1)+'倍）':'単純な決まりの上限値')+'</text>';
+    var pts=[]; for(var d=PAST;d<TOTAL;d++){ if(p.X[d]==null) continue; pts.push(x(d).toFixed(1)+','+y(p.X[d]).toFixed(1)); }
+    h+='<polyline fill="none" stroke="'+p.c+'" stroke-width="2" points="'+pts.join(' ')+'"/>';
+  });
+  // 単純な決まりの警報（灰色の三角）と予測モデルの警報（橙の丸）
+  r.as.filter(function(a){return a>=PAST;}).forEach(function(a){ var xx=x(a); h+='<path d="M'+(xx-6)+',398 L'+(xx+6)+',398 L'+xx+',388 Z" fill="#9aa3b2"/>'; });
+  var amNow=r.am.filter(function(a){return a>=PAST;});
+  // 縦軸の値に合わせた丸の位置
+  (function(){ var vals=[]; for(var d=PAST;d<TOTAL;d++) if(s.S[d]!=null) vals.push(s.S[d]); var hi=Math.max.apply(null,vals.concat([state.th])); hi+=hi*0.08||1;
+    amNow.forEach(function(a){ var yy=268+120-s.S[a]/hi*120; h+='<circle cx="'+x(a).toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="6" fill="#fff" stroke="#e07a1f" stroke-width="3"/>'; }); })();
+  if(m.now!=null){ var fx=x(PAST+m.now); h+='<line x1="'+fx+'" x2="'+fx+'" y1="8" y2="388" stroke="#c62f3a" stroke-width="2"/><text x="'+(fx-4)+'" y="'+(m.now>60?262:262)+'" text-anchor="end" font-size="12" font-weight="700" fill="#c62f3a">故障 '+dateOf(PAST+m.now)+'</text>'; }
+  // 横軸（月の区切り）
+  for(var d=PAST; d<TOTAL; d++){ var dt=new Date(WIN_START.getTime()+(d-PAST)*86400000); if(dt.getDate()===1){ h+='<line x1="'+x(d)+'" x2="'+x(d)+'" y1="388" y2="394" stroke="#5d6573"/><text x="'+(x(d)+3)+'" y="414" font-size="12" fill="#5d6573">'+(dt.getMonth()+1)+'月</text>'; } }
+  h+='<text x="'+R+'" y="428" text-anchor="end" font-size="11" fill="#5d6573">▲＝単純な決まりの警報　○＝予測モデルの警報</text>';
+  svg.innerHTML=h;
+}
+
+function renderMachineKpis(){
+  var i=state.sel, m=MACH[i], r=RES[i];
+  document.getElementById('mname').textContent=m.name;
+  var f = m.now!=null? PAST+m.now : null;
+  var hitM = f!=null? r.am.filter(function(a){return a>=f-30&&a<=f-2;}) : [];
+  var hitS = f!=null? r.as.filter(function(a){return a>=f-30&&a<=f-2;}) : [];
+  var faM = r.am.filter(function(a){return a>=PAST && (f==null || a<f-30 || a>=f);}).length;
+  var faS = r.as.filter(function(a){return a>=PAST && (f==null || a<f-30 || a>=f);}).length;
+  var kl=document.getElementById('k-lead');
+  document.getElementById('v-fail').textContent = f!=null? dateOf(f) : '故障なし';
+  if(f==null){
+    document.getElementById('v-alert').innerHTML = faM? '空振り'+faM+'回' : '出ていない';
+    document.getElementById('v-lead').innerHTML='—'; kl.className='kpi';
+  } else if(hitM.length){
+    document.getElementById('v-alert').textContent = dateOf(hitM[0]);
+    document.getElementById('v-lead').innerHTML = (f-hitM[0])+'<small>日前</small>'; kl.className='kpi good';
+  } else {
+    document.getElementById('v-alert').textContent='間に合わず';
+    document.getElementById('v-lead').innerHTML='見逃し'; kl.className='kpi bad';
+  }
+  var sv = f!=null ? (hitS.length? (f-hitS[0])+'<small>日前に警報</small>' : '<small>見逃し</small>') : '';
+  if(faS) sv += (sv?'<br>':'')+'<small>空振り'+faS+'回</small>';
+  if(!sv) sv='<small>警報なし</small>';
+  document.getElementById('v-simple').innerHTML=sv;
+  var vt, cls='verdict';
+  var rp=r.mPast, sp=r.sPast;
+  if(m.ramp<=5){ vt=m.name+'は前触れがほとんど無く突然壊れる型です。どんな計算でも予兆はつかみにくく、予備品の用意など別の手当てが現実的です。'; cls+=' warn'; }
+  else if(simpleEnough(i)){ vt=m.name+'は'+m.why+'です。上限値を決めるだけの単純な決まりでも過去'+sp.n+'件中'+sp.det+'件に気づけており、AIを入れる必要はあまりありません。'; }
+  else if(f==null){ vt=m.name+'は'+m.why+'です。'+(faM||faS? '空振りの点検費がかかる点に注意が要ります。' : '大きな異常はありません。'); }
+  else { vt=m.name+'は'+m.why+'です。単純な決まりでは過去'+sp.n+'件中'+sp.det+'件・空振り月'+(sp.fa/24).toFixed(1)+'回ですが、曜日や季節の癖を差し引く予測モデルなら'+rp.det+'件・月'+(rp.fa/24).toFixed(1)+'回です。ここはAIが役立つ設備です。'; }
+  var v=document.getElementById('verdict-chart'); v.className=cls; v.textContent=vt;
+}
+
+var VAL={};
+function renderValidation(){
+  var tb=document.querySelector('#vtable tbody'); tb.innerHTML='';
+  var N=0,D=0,FA=0,LE=[],sN=0,sD=0,sFA=0, missNames=[];
+  MACH.forEach(function(m,i){
+    var a=RES[i].mPast, b=RES[i].sPast;
+    N+=a.n; D+=a.det; FA+=a.fa; LE=LE.concat(a.leads); sD+=b.det; sFA+=b.fa;
+    if(a.det<a.n) missNames.push(m.name+(a.n-a.det)+'件');
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+m.name+'</td><td class="num">'+a.n+'件</td><td class="num '+(a.det===a.n?'hit':'miss')+'">'+a.det+'件</td><td class="num">'+(a.fa/24).toFixed(1)+'</td><td class="num '+(b.det===b.n?'hit':'miss')+'">'+b.det+'件</td><td class="num">'+(b.fa/24).toFixed(1)+'</td>';
+    tb.appendChild(tr);
+  });
+  var tr=document.createElement('tr'); tr.style.fontWeight='700';
+  tr.innerHTML='<td>合計</td><td class="num">'+N+'件</td><td class="num">'+D+'件</td><td class="num">'+(FA/24).toFixed(1)+'</td><td class="num">'+sD+'件</td><td class="num">'+(sFA/24).toFixed(1)+'</td>'; tb.appendChild(tr);
+  VAL={N:N,D:D,rate:N?D/N:0,faMonth:FA/24,avgLead:LE.length?LE.reduce(function(x,y){return x+y;},0)/LE.length:0,sD:sD,sFaMonth:sFA/24,miss:missNames};
+  document.getElementById('v-rate').innerHTML=Math.round(VAL.rate*100)+'<small>%（'+N+'件中'+D+'件）</small>';
+  document.getElementById('v-fa').innerHTML=VAL.faMonth.toFixed(1)+'<small>回/月（工場全体）</small>';
+  document.getElementById('v-avglead').innerHTML=VAL.avgLead.toFixed(0)+'<small>日前</small>';
+  document.getElementById('v-miss').innerHTML=(N-D)+'<small>件</small>';
+  document.getElementById('c-ratebase').textContent=Math.round(VAL.rate*100);
+  if(!state.rateTouched){ document.getElementById('c-rate').value=Math.round(VAL.rate*100); }
+}
+
+var COST={};
+function renderCost(){
+  var Lh=num('c-loss'), H=num('c-hours'), N=num('c-n'), Rep=num('c-rep'), R=num('c-rate')/100, Cfa=num('c-fa');
+  document.getElementById('c-ratev').textContent=Math.round(R*100);
+  var units=num('i-units'), init=num('i-sensor')*units+num('i-platform')+num('i-model'), ops=num('i-ops');
+  var faYear=VAL.faMonth*12*(units/6);
+  var tbmParts=units*2*200000;
+  var A={name:'壊れてから直す', loss:N*H*Lh, rep:N*Rep, fa:0, sys:0};
+  var B={name:'定期交換', loss:N*0.5*H*Lh, rep:N*0.5*Rep+tbmParts, fa:0, sys:0};
+  var C={name:'予知保全（AI）', loss:N*R*2*Lh+N*(1-R)*H*Lh, rep:N*R*Rep*0.5+N*(1-R)*Rep, fa:faYear*Cfa, sys:init/5+ops*12};
+  [A,B,C].forEach(function(o){o.total=o.loss+o.rep+o.fa+o.sys;});
+  var core=N*H*Lh*R;
+  document.getElementById('f-n').textContent=N; document.getElementById('f-h').textContent=H;
+  document.getElementById('f-l').textContent=yen(Lh); document.getElementById('f-r').textContent=Math.round(R*100)+'%';
+  document.getElementById('f-val').textContent='年'+yen(core);
+  // 棒グラフ（積み上げ・横向き）
+  var svg=document.getElementById('barchart'), L=150, Wd=520, max=Math.max(A.total,B.total,C.total)||1, h='';
+  var cols=[['loss','#c62f3a'],['rep','#e07a1f'],['fa','#8c6bc8'],['sys','#1f5fbf']];
+  [A,B,C].forEach(function(o,k){
+    var y=18+k*68, x=L;
+    h+='<text x="'+(L-10)+'" y="'+(y+26)+'" text-anchor="end" font-size="15" font-weight="700" fill="#041f4e">'+o.name+'</text>';
+    cols.forEach(function(c){ var w=o[c[0]]/max*Wd; if(w>0){ h+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="40" fill="'+c[1]+'"/>'; x+=w; } });
+    h+='<text x="'+(x+8).toFixed(1)+'" y="'+(y+26)+'" font-size="15" font-weight="800" fill="#041f4e">'+yen(o.total)+'</text>';
+  });
+  svg.innerHTML=h;
+  var base = document.getElementById('c-base').value==='tbm'? B : A;
+  var saving = base.total - C.total;
+  var monthlyNet = (base.total - (C.total - init/5))/12; // 初期費用を除いた月々の差
+  var payback = monthlyNet>0 ? init/monthlyNet : Infinity;
+  COST={A:A,B:B,C:C,base:base,saving:saving,payback:payback,init:init,ops:ops,core:core};
+  var vc=document.getElementById('verdict-cost');
+  if(saving>0){ vc.className='verdict'; vc.textContent='予知保全は「'+base.name+'」より年'+yen(saving)+'安くなる見込みです（仕組みの費用・空振りの点検費を差し引いた後）。'; }
+  else { vc.className='verdict warn'; vc.textContent='この条件では、予知保全は「'+base.name+'」より年'+yen(-saving)+'高くつきます。損失の小さい設備まで広げず、止まると困る設備に絞るのが筋です。'; }
+  // ⑤ 総額
+  document.getElementById('v-init').textContent=yen(init);
+  document.getElementById('v-y1').textContent=yen(init+ops*12);
+  document.getElementById('v-saving').textContent=(saving>=0?'':'−')+yen(Math.abs(saving));
+  document.getElementById('k-saving').className='kpi '+(saving>0?'good':'bad');
+  document.getElementById('v-payback').innerHTML= isFinite(payback)? payback.toFixed(1)+'<small>か月</small>' : '<small>取れない</small>';
+  document.getElementById('k-payback').className='kpi '+(isFinite(payback)&&payback<=24?'good':'warn');
+  var vt=document.getElementById('verdict-total');
+  if(isFinite(payback)){ vt.className='verdict'+(payback>24?' warn':''); vt.textContent='初期費用'+yen(init)+'と月々'+yen(ops)+'に対し、「'+base.name+'」と比べて約'+payback.toFixed(1)+'か月で元が取れる計算です。'+(payback>24?'2年を超えるので、対象を絞って小さく始めるのが安全です。':''); }
+  else { vt.className='verdict warn'; vt.textContent='この条件では元が取れません。対象設備を絞るか、損失の大きい設備だけで試してください。'; }
+}
+
+function trialMachine(){ var best=-1,bi=0; MACH.forEach(function(m,i){ if(simpleEnough(i)||m.ramp<=5) return; var sc=m.fails.length; if(sc>best){best=sc;bi=i;} }); return bi; }
+
+function renderEval(){
+  var i=state.sel, m=MACH[i], r=RES[i];
+  var ai=[], simple=[];
+  MACH.forEach(function(mm,k){ if(mm.ramp<=5) return; if(simpleEnough(k)) simple.push(mm.name); else if(RES[k].mPast.n>0) ai.push(mm.name); });
+  var t1 = simpleEnough(i) ? m.name+'は単純な上限値の決まりでも過去'+r.sPast.n+'件中'+r.sPast.det+'件を検知。<b>AIは不要</b>です。'
+         : m.ramp<=5 ? m.name+'は前触れが無く、AIでも予兆はつかめません。'
+         : m.name+'は単純な決まりだと'+r.sPast.det+'件検知・空振り月'+(r.sPast.fa/24).toFixed(1)+'回。癖を差し引く予測モデルが要ります。';
+  setEval(1, t1+'<br><span style="font-weight:400;color:#1d2433">6台中、単純な決まりで足りる：'+(simple.join('・')||'なし')+'／AIが役立つ：'+(ai.join('・')||'なし')+'</span>');
+  var C=COST;
+  setEval(2, '年間の総費用：壊れてから直す '+yen(C.A.total)+'／定期交換 '+yen(C.B.total)+'／予知保全 '+yen(C.C.total)+'。「'+C.base.name+'」より'+(C.saving>=0?'年'+yen(C.saving)+'安い':'年'+yen(-C.saving)+'高い')+'。');
+  setEval(3, '過去2年の故障'+VAL.N+'件で検証し、'+VAL.D+'件を検知（'+Math.round(VAL.rate*100)+'%）。平均'+VAL.avgLead.toFixed(0)+'日前。空振りは月'+VAL.faMonth.toFixed(1)+'回。見逃し：'+(VAL.miss.join('・')||'なし')+'。');
+  setEval(4, '初期'+yen(C.init)+'＋月'+yen(C.ops)+'（1年目の総額'+yen(C.init+C.ops*12)+'）。'+(isFinite(C.payback)?'約'+C.payback.toFixed(1)+'か月で元が取れる見込み。':'この条件では元が取れません。'));
+  var tm=MACH[trialMachine()], trial=num('i-sensor')+3*20000+300000;
+  setEval(5, '止まると一番困る設備1台（例：'+tm.name+'）にセンサーを付け、3か月データを集めて過去の故障記録と照合。費用は約'+yen(trial)+'。当たる確率が7割を超えたら台数を広げます。');
+}
+
+function renderAll(){ computeAll(); renderTable(); renderChart(); renderMachineKpis(); renderValidation(); renderCost(); renderEval(); }
+function selectMachine(i){ state.sel=i; renderTable(); renderChart(); renderMachineKpis(); renderEval(); }
+window.selectMachine=selectMachine;
+
+document.getElementById('th').addEventListener('input', function(e){ state.th=parseFloat(e.target.value); document.getElementById('thv').textContent=state.th.toFixed(1); state.rateTouched=false; renderAll(); });
+document.getElementById('c-rate').addEventListener('input', function(){ state.rateTouched=true; renderCost(); renderEval(); });
+['c-loss','c-hours','c-n','c-rep','c-fa','c-base','i-sensor','i-units','i-platform','i-model','i-ops'].forEach(function(id){
+  var el=document.getElementById(id); el.addEventListener('input', function(){ renderCost(); renderEval(); }); el.addEventListener('change', function(){ renderCost(); renderEval(); });
+});
+renderAll();
+
+// 動画用の案内
+function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function setTh(v){ var el=document.getElementById('th'); el.value=v; el.dispatchEvent(new Event('input')); }
+function setVal(id,v){ var el=document.getElementById(id); el.value=v; el.dispatchEvent(new Event('input')); }
+function pressLead(){ var f=PAST+MACH[0].now; var h=RES[0].am.filter(function(a){return a>=f-30&&a<=f-2;}); return h.length? f-h[0] : 0; }
+computeAll(); renderValidation();
+var lead0 = pressLead(), V0 = VAL;
+window.demoTour = [
+  {say:'これは設備の予知保全のデモです。架空の工場の六台の機械について、壊れる前に気づけるかを確かめます。', hl:'#sec-machines', run:function(){ setTh(3); selectMachine(0); window.scrollTo(0,0); }},
+  {say:'プレス機一号では、振動がじわじわ上がり、故障の'+lead0+'日前に警報が出ました。この型なら単純な上限値の決まりでも気づけます。', hl:'#sec-chart', run:function(){ selectMachine(0); }},
+  {say:'射出成形機二号は、曜日や季節で温度が大きく動きます。単純な決まりでは見逃しや空振りが出るので、ここは人工知能の出番です。', hl:'#sec-chart', run:function(){ selectMachine(1); }},
+  {say:'研削盤三号は前触れなく突然壊れるため、どんな計算でも間に合いません。できないことも正直にお見せします。', hl:'#sec-chart', run:function(){ selectMachine(4); }},
+  {say:'過去二年の故障'+V0.N+'件で確かめると、'+V0.D+'件に前もって気づけました。空振りの回数も一緒に示します。', hl:'#sec-valid', run:async function(){ selectMachine(1); await wait(200); }},
+  {say:'警報の基準を厳しくすると空振りは減りますが、見逃しが増えます。この兼ね合いが費用にそのまま響きます。', hl:'#sec-machines', run:async function(){ setTh(4.5); await wait(1500); setTh(3); }},
+  {say:'大事なのは、止まった時の損失かける当たる確率です。今のやり方と年間の費用を比べ、何か月で元が取れるかを出します。', hl:'#sec-cost', run:function(){ setVal('c-base','tbm'); setVal('c-base','run'); }},
+  {say:'評価サービスでは、本当に人工知能が要るか、根拠は確かか、費用と期間、小さく試す道があるかを中立に確かめます。', hl:'#eval-panel', run:function(){ window.scrollTo(0,0); }}
+];
+})();
+</script>
+</body>
+</html>

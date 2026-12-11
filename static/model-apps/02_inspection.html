@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.2 AI外観検査｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.grid24{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:1200px){.grid24{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:600px){.grid24{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
+.tile{border:3px solid #cfe7d8;border-radius:8px;overflow:hidden;background:#fff;font-size:11px;line-height:1.3}
+.tile canvas{width:100%;aspect-ratio:1/1;display:block}
+.tile .cap{padding:3px 4px;display:flex;justify-content:space-between;gap:2px;flex-wrap:wrap}
+.tile .truth{color:var(--gray)}
+.tile .j{font-weight:800}
+.tile.ok .j{color:var(--green)} .tile.ng .j{color:var(--blue)}
+.tile.ng{border-color:#b9cdee}
+.tile.miss{border-color:var(--red);box-shadow:0 0 0 2px rgba(198,47,58,.25)}
+.tile.fa{border-color:var(--orange);box-shadow:0 0 0 2px rgba(224,122,31,.25)}
+.tile.gray{border-style:dashed;border-color:#7d5cc6}
+.tile.miss .j{color:var(--red)} .tile.fa .j{color:var(--orange)} .tile.gray .j{color:#7d5cc6}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--gray);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border:3px solid;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.subh{font-size:13.5px;font-weight:700;color:var(--navy);margin:4px 0}
+.rulebox{border:2px solid var(--navy);border-radius:10px;padding:10px 14px;background:#fafcff}
+.rulebox ol{margin:4px 0 0;padding-left:1.3em}
+.rulebox li{margin:4px 0}
+.rulebox .cnt{color:var(--blue);font-weight:800}
+.valout{font-weight:800;color:var(--navy);font-size:15px}
+.costin{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px}
+.costin label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.costin input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px;width:100%}
+.trial{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.trial div{background:var(--sky);border-radius:10px;padding:8px 10px;font-size:13px}
+.trial b{display:block;color:var(--navy)}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.2</span>
+  <h1>AI外観検査（傷・汚れ・打痕の見つけ方）</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：AIの外観検査が「何枚の画像で」「どこまで見逃さず」「いくらで何か月で元が取れるか」を、人の目視と比べて確かめられます。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-input"><h2><span class="step">1</span>条件を決める</h2>
+      <div class="controls">
+        <label>学習に使う画像の枚数：<span class="valout" id="nOut"></span>
+          <input type="range" id="nSl" min="0" max="1000" step="1"></label>
+        <label>判定のしきい値（この点数以上を不良とする）：<span class="valout" id="thOut"></span>
+          <input type="range" id="thSl" min="5" max="90" step="1" value="35"></label>
+        <label>1日の検査数（個）
+          <input type="number" id="daily" value="8000" min="100" step="100"></label>
+      </div>
+      <p class="note">見本は架空の金属プレート部品です。不良率は2％と仮定しています。点数は0〜100で、高いほど「不良らしい」とAIが見たものです。</p>
+    </section>
+
+    <section class="card" id="sec-grid"><h2><span class="step">2</span>AIの判定結果（見本24枚）</h2>
+      <div class="kpis" id="kpiGrid"></div>
+      <div class="grid24" id="grid"></div>
+      <div class="legend">
+        <span><i style="border-color:#cfe7d8"></i>良品を良品と判定</span>
+        <span><i style="border-color:#b9cdee"></i>不良を正しく発見</span>
+        <span><i style="border-color:var(--red)"></i>見逃し（不良を良品と判定）</span>
+        <span><i style="border-color:var(--orange)"></i>誤検出（良品を不良と判定）</span>
+        <span><i style="border-color:#7d5cc6;border-style:dashed"></i>グレーゾーン（人が再確認）</span>
+      </div>
+      <div class="verdict" id="verGrid"></div>
+    </section>
+
+    <section class="card" id="sec-trade"><h2><span class="step">3</span>しきい値の決め方と、人の目視との比較</h2>
+      <div class="two">
+        <div><div class="subh">見逃し率と誤検出率のかね合い</div>
+          <svg class="chart" id="svgTrade" viewBox="0 0 400 300"></svg>
+          <p class="note">曲線上の青い点が今のしきい値。左下ほど良い。しきい値を下げると見逃しは減り、誤検出が増えます。</p></div>
+        <div><div class="subh">人の目視：勤務時間ごとの見逃し率（仮定）</div>
+          <svg class="chart" id="svgShift" viewBox="0 0 400 300"></svg>
+          <p class="note">仮定：目視の見逃し率は3〜5％。疲れで勤務の後半ほど上がる。AIは時間で変わりません。</p></div>
+      </div>
+      <div class="verdict" id="verTrade"></div>
+    </section>
+
+    <section class="card" id="sec-curve"><h2><span class="step">4</span>学習データが何枚あれば実用か</h2>
+      <svg class="chart" id="svgCurve" viewBox="0 0 800 280"></svg>
+      <div class="verdict" id="verCurve"></div>
+      <p class="note">学習曲線は一般的な傾向をまねた試算です。必要な枚数は品種・照明・不良の種類で大きく変わるため、自社の過去画像で測って確かめます。</p>
+    </section>
+
+    <section class="card" id="sec-rule"><h2><span class="step">5</span>誤判定したときの扱い（運用の決まり）</h2>
+      <div class="rulebox">
+        <ol>
+          <li><b>グレーゾーンは人が再確認：</b>点数が しきい値の前後10点（<span id="grayRange"></span>）のものは、AIだけで決めず人が見直します。1日あたり <span class="cnt" id="cGray"></span>。</li>
+          <li><b>誤検出は再検査ラインへ：</b>不良と判定されたものは捨てずに再検査ラインで人が確かめます。1日あたり <span class="cnt" id="cFlag"></span>（うち誤検出 <span class="cnt" id="cFa"></span>）。</li>
+          <li><b>見逃し対策に抜き取り検査を続ける：</b>良品と判定されたものも1ロットごとに抜き取りで人が確認し、見逃しが増えていないかを毎週見ます。見逃しの見込みは1日 <span class="cnt" id="cMiss"></span>。</li>
+          <li><b>見逃しが見つかったら：</b>その画像を学習データに加え、しきい値を下げて様子を見ます。</li>
+        </ol>
+      </div>
+      <div class="kpis" id="kpiRule"></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">6</span>費用の総額と、元が取れるまでの期間</h2>
+      <div class="costin">
+        <label>カメラ・照明一式（万円）<input type="number" id="cCam" value="350" min="0"></label>
+        <label>AIモデルの構築（万円）<input type="number" id="cModel" value="500" min="0"></label>
+        <label>現場への据え付け・調整（万円）<input type="number" id="cSetup" value="150" min="0"></label>
+        <label>毎月の運用・再学習（万円／月）<input type="number" id="cOps" value="20" min="0"></label>
+        <label>今の目視検査の人数（人）<input type="number" id="cPeople" value="4" min="0" step="0.5"></label>
+        <label>1人あたりの年間人件費（万円）<input type="number" id="cSalary" value="450" min="0"></label>
+        <label>今の流出不良（件／月）<input type="number" id="cOut" value="2" min="0" step="0.5"></label>
+        <label>流出1件あたりの損失（万円）<input type="number" id="cLoss" value="25" min="0"></label>
+      </div>
+      <div class="kpis" id="kpiCost"></div>
+      <table class="t" id="costTbl"></table>
+      <div class="verdict" id="verCost"></div>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">7</span>小さく試す道</h2>
+      <div class="trial">
+        <div><b>対象</b>1品種・1工程だけ</div>
+        <div><b>材料</b>過去に撮りためた画像 <span id="trialN"></span>（不良画像を含む）</div>
+        <div><b>期間</b>2〜4週間</div>
+        <div><b>確かめること</b>見逃し率が目標の1％以下になるか、誤検出で再検査が増えすぎないか</div>
+        <div><b>費用の目安</b>カメラを買う前に、既存の画像だけで判断</div>
+      </div>
+      <div class="verdict" id="verTrial"></div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAIが要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方（人の目視）との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var pct = function(x, d){ return (x*100).toFixed(d==null?1:d) + '％'; };
+
+// ---- 乱数（毎回同じ見本になるよう種つき） ----
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function gauss(r){ var u=r()||1e-9, v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function erf(x){ var s=x<0?-1:1; x=Math.abs(x); var t=1/(1+0.3275911*x); var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y; }
+function Phi(x){ return 0.5*(1+erf(x/Math.SQRT2)); }
+function logit(p){ return Math.log(p/(1-p)); }
+
+// ---- 識別のモデル（架空）：学習枚数で「良品と不良の離れ具合」が伸びる ----
+var PREV = 0.02;               // 不良率
+var HUMAN = {miss:0.04, fa:0.02};
+var SHIFT = [0.030,0.031,0.033,0.036,0.040,0.044,0.050,0.056]; // 1〜8時間目
+var GRAYW = 10;                // グレーゾーンの幅（点）
+function sep(n){ return 0.8 + 4.2*(1-Math.exp(-n/1500)); }
+function latentOfScore(s, d){ return d/2 + logit(Math.min(0.999,Math.max(0.001,s/100)))/1.7; }
+function scoreOfLatent(z, d){ return 100/(1+Math.exp(-1.7*(z-d/2))); }
+function rates(n, th){ var d=sep(n), t=latentOfScore(th,d); return {miss:Phi(t-d), fa:1-Phi(t), d:d}; }
+function grayShare(n, th){
+  var d=sep(n), lo=latentOfScore(Math.max(0.5,th-GRAYW),d), hi=latentOfScore(Math.min(99.5,th+GRAYW),d);
+  var ok=Phi(hi)-Phi(lo), ng=Phi(hi-d)-Phi(lo-d);
+  return (1-PREV)*ok + PREV*ng;
+}
+function needN(th, target){ // 見逃し率が target 以下になる最少枚数
+  for (var n=50;n<=20000;n+=10){ if (rates(n,th).miss<=target) return n; }
+  return null;
+}
+// スライダー（0..1000）→ 50〜5,000枚（対数目盛り）
+function sl2n(v){ var n=50*Math.pow(100, v/1000); return n<500? Math.round(n/10)*10 : Math.round(n/50)*50; }
+function n2sl(n){ return Math.round(1000*Math.log(n/50)/Math.log(100)); }
+
+// ---- 見本24枚 ----
+var rng = mulberry(20261211);
+var defs = [['傷',1.15],['傷',0.85],['傷',0.6],['汚れ',1.1],['汚れ',0.8],['汚れ',0.55],['打痕',1.0],['打痕',0.7]];
+var items = [];
+for (var i=0;i<24;i++) items.push({ng:false, type:'良品', sev:0});
+var pos = [2,5,9,12,14,17,20,22];
+defs.forEach(function(d,k){ items[pos[k]] = {ng:true, type:d[0], sev:d[1]}; });
+var zs = [0.3,-0.4,0.6,0.1,-1.2,0.3,0.2,-0.6,0.5,-1.0,-0.9,1.2,0.8,0.0,-0.4,0.7,1.9,-1.3,-1.4,0.6,0.2,-0.8,-0.7,1.1];
+items.forEach(function(it,i){ it.z = zs[i]; it.seed = 1000+i*77; });
+
+// ---- 製品写真らしい画像を描く ----
+function drawPlate(cv, it){
+  var S=200; cv.width=S; cv.height=S; var c=cv.getContext('2d'); var r=mulberry(it.seed);
+  // 背景（コンベヤーの黒いベルト）
+  var bg=c.createLinearGradient(0,0,0,S); bg.addColorStop(0,'#2a2e35'); bg.addColorStop(1,'#1b1e23'); c.fillStyle=bg; c.fillRect(0,0,S,S);
+  for (var k=0;k<400;k++){ c.fillStyle='rgba(255,255,255,'+(r()*0.04)+')'; c.fillRect(r()*S,r()*S,1,1); }
+  // 部品の位置（少しずつずれる・傾く）
+  var m=16+r()*6, rot=(r()-0.5)*0.06;
+  c.save(); c.translate(S/2,S/2); c.rotate(rot); c.translate(-S/2,-S/2);
+  var x0=m, y0=m, w=S-2*m, h=S-2*m;
+  c.shadowColor='rgba(0,0,0,.6)'; c.shadowBlur=10; c.shadowOffsetY=4;
+  roundRect(c,x0,y0,w,h,10); c.fillStyle='#9aa1a9'; c.fill();
+  c.shadowColor='transparent';
+  c.save(); roundRect(c,x0,y0,w,h,10); c.clip();
+  // 金属の地（斜めの光）
+  var a=r()*0.6, g=c.createLinearGradient(x0,y0,x0+w*Math.cos(a)+w*0.3,y0+h);
+  g.addColorStop(0,'#c9ced4'); g.addColorStop(0.45,'#eef1f4'); g.addColorStop(0.6,'#d6dade'); g.addColorStop(1,'#a8aeb6');
+  c.fillStyle=g; c.fillRect(x0,y0,w,h);
+  // ヘアライン（横の細い筋）
+  for (var y=y0;y<y0+h;y+=1){ c.fillStyle=(r()<0.5?'rgba(255,255,255,':'rgba(60,66,74,')+(0.03+r()*0.07)+')'; c.fillRect(x0,y,w,1); }
+  for (var k2=0;k2<60;k2++){ c.fillStyle='rgba(80,86,94,'+(0.05+r()*0.08)+')'; c.fillRect(x0+r()*w, y0+r()*h, 8+r()*40, 1); }
+  // 粒状の雑音
+  var img=c.getImageData(0,0,S,S), px=img.data;
+  for (var p=0;p<px.length;p+=4){ var nn=(r()-0.5)*14; px[p]+=nn; px[p+1]+=nn; px[p+2]+=nn; }
+  c.putImageData(img,0,0);
+  // 不良
+  if (it.ng) drawDefect(c, it, r, x0, y0, w, h);
+  // 穴（四隅）
+  [[x0+18,y0+18],[x0+w-18,y0+18],[x0+18,y0+h-18],[x0+w-18,y0+h-18]].forEach(function(q){
+    var hg=c.createRadialGradient(q[0]-2,q[1]-2,1,q[0],q[1],8); hg.addColorStop(0,'#15181c'); hg.addColorStop(0.75,'#2b3038'); hg.addColorStop(1,'#7d848d');
+    c.beginPath(); c.arc(q[0],q[1],8,0,7); c.fillStyle=hg; c.fill();
+    c.beginPath(); c.arc(q[0],q[1],9.5,0.6,2.6); c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1.2; c.stroke();
+  });
+  // 面取りの光と影
+  c.lineWidth=3; roundRect(c,x0+1.5,y0+1.5,w-3,h-3,9); c.strokeStyle='rgba(255,255,255,.45)'; c.stroke();
+  c.restore();
+  roundRect(c,x0,y0,w,h,10); c.lineWidth=1.2; c.strokeStyle='rgba(30,34,40,.8)'; c.stroke();
+  c.restore();
+  // 照明のむら（周辺を暗く）
+  var v=c.createRadialGradient(S*0.45,S*0.4,S*0.2,S/2,S/2,S*0.75); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.35)');
+  c.fillStyle=v; c.fillRect(0,0,S,S);
+}
+function roundRect(c,x,y,w,h,rr){ c.beginPath(); c.moveTo(x+rr,y); c.arcTo(x+w,y,x+w,y+h,rr); c.arcTo(x+w,y+h,x,y+h,rr); c.arcTo(x,y+h,x,y,rr); c.arcTo(x,y,x+w,y,rr); c.closePath(); }
+function drawDefect(c, it, r, x0, y0, w, h){
+  var s=it.sev, cx=x0+w*(0.3+r()*0.4), cy=y0+h*(0.3+r()*0.4);
+  if (it.type==='傷'){
+    var len=w*(0.35+0.35*s), ang=(r()-0.5)*1.6+0.6, n=3+Math.round(s*3);
+    for (var j=0;j<n;j++){
+      var off=(j-n/2)*2.2, L=len*(j===0?1:0.25+r()*0.5);
+      var sx=cx-Math.cos(ang)*L/2 - Math.sin(ang)*off, sy=cy-Math.sin(ang)*L/2 + Math.cos(ang)*off;
+      var ex=sx+Math.cos(ang)*L, ey=sy+Math.sin(ang)*L, mx=(sx+ex)/2+(r()-0.5)*6, my=(sy+ey)/2+(r()-0.5)*6;
+      c.beginPath(); c.moveTo(sx,sy); c.quadraticCurveTo(mx,my,ex,ey);
+      c.strokeStyle='rgba(35,38,44,'+(0.35+0.4*s)*(j===0?1:0.6)+')'; c.lineWidth=j===0?1.4+s*0.6:0.8; c.stroke();
+      c.beginPath(); c.moveTo(sx+1,sy+1); c.quadraticCurveTo(mx+1,my+1,ex+1,ey+1);
+      c.strokeStyle='rgba(255,255,255,'+(0.35+0.3*s)+')'; c.lineWidth=0.8; c.stroke();
+    }
+  } else if (it.type==='汚れ'){
+    var R=10+14*s;
+    for (var k=0;k<7;k++){
+      var px=cx+(r()-0.5)*R*1.2, py=cy+(r()-0.5)*R*0.9, rr=R*(0.35+r()*0.5);
+      var g=c.createRadialGradient(px,py,0,px,py,rr);
+      g.addColorStop(0,'rgba(96,70,38,'+(0.18+0.28*s)+')'); g.addColorStop(0.7,'rgba(110,82,45,'+(0.1+0.18*s)+')'); g.addColorStop(1,'rgba(110,82,45,0)');
+      c.fillStyle=g; c.beginPath(); c.ellipse(px,py,rr,rr*(0.6+r()*0.4),r()*3,0,7); c.fill();
+    }
+    for (var q=0;q<10;q++){ c.fillStyle='rgba(70,50,28,'+(0.25*s)+')'; c.beginPath(); c.arc(cx+(r()-0.5)*R*2.2, cy+(r()-0.5)*R*1.6, 0.8+r()*1.8,0,7); c.fill(); }
+  } else {
+    var Rd=5+6*s;
+    var g1=c.createRadialGradient(cx-Rd*0.35,cy-Rd*0.35,0,cx,cy,Rd*1.3);
+    g1.addColorStop(0,'rgba(20,22,26,'+(0.35+0.35*s)+')'); g1.addColorStop(0.6,'rgba(40,44,50,'+(0.2+0.2*s)+')'); g1.addColorStop(1,'rgba(40,44,50,0)');
+    c.fillStyle=g1; c.beginPath(); c.ellipse(cx,cy,Rd*1.3,Rd*1.1,0.4,0,7); c.fill();
+    c.beginPath(); c.ellipse(cx+Rd*0.2,cy+Rd*0.2,Rd,Rd*0.85,0.4,0.2,1.9); c.strokeStyle='rgba(255,255,255,'+(0.45+0.35*s)+')'; c.lineWidth=1.6; c.stroke();
+    c.beginPath(); c.ellipse(cx,cy,Rd*1.5,Rd*1.3,0.4,3.4,5.0); c.strokeStyle='rgba(30,34,40,'+(0.25+0.2*s)+')'; c.lineWidth=1; c.stroke();
+  }
+}
+
+// ---- 画面をつくる ----
+var grid=$('grid');
+items.forEach(function(it,i){
+  var d=document.createElement('div'); d.className='tile';
+  var cv=document.createElement('canvas'); drawPlate(cv,it); d.appendChild(cv);
+  var cap=document.createElement('div'); cap.className='cap';
+  cap.innerHTML='<span class="truth">正解：'+it.type+'</span><span class="j"></span>';
+  d.appendChild(cap); grid.appendChild(d); it.el=d;
+});
+
+var state={n:500, th:35};
+$('nSl').value=n2sl(state.n);
+
+function getNum(id){ var v=parseFloat($(id).value); return isFinite(v)&&v>=0? v:0; }
+
+function update(){
+  state.n=sl2n(+$('nSl').value); state.th=+$('thSl').value;
+  var n=state.n, th=state.th, R=rates(n,th), d=R.d;
+  $('nOut').textContent=fmt(n)+'枚'; $('thOut').textContent=th+'点';
+
+  // 見本24枚
+  var cnt={miss:0,fa:0,gray:0,hit:0,ok:0};
+  items.forEach(function(it){
+    var z=(it.ng? d*(0.5+0.5*it.sev) : 0) + it.z*0.8, s=scoreOfLatent(z,d), sc=Math.round(s);
+    var flag=s>=th, gray=Math.abs(s-th)<GRAYW, cls='tile', j;
+    if (it.ng && !flag){ cls+=' miss'; j='良品と判定（見逃し）'; cnt.miss++; }
+    else if (!it.ng && flag){ cls+=' fa'; j='不良と判定（誤検出）'; cnt.fa++; }
+    else if (it.ng){ cls+=' ng'; j='不良を発見'; cnt.hit++; }
+    else { cls+=' ok'; j='良品'; cnt.ok++; }
+    if (gray){ cls+=' gray'; cnt.gray++; }
+    it.el.className=cls;
+    it.el.querySelector('.j').textContent=sc+'点 '+(flag?'NG':'OK');
+    it.el.title='正解：'+it.type+'／AIの点数：'+sc+'点／'+j+(gray?'／グレーゾーン（人が再確認）':'');
+  });
+  $('kpiGrid').innerHTML=
+    kpi('不良8枚のうち発見', cnt.hit+'<small>枚</small>', cnt.hit===8?'good':'') +
+    kpi('見逃し（赤枠）', cnt.miss+'<small>枚</small>', cnt.miss?'bad':'good') +
+    kpi('誤検出（橙枠）', cnt.fa+'<small>枚</small>', cnt.fa?'warn':'good') +
+    kpi('人が再確認（点線）', cnt.gray+'<small>枚</small>', '');
+  $('verGrid').className='verdict'+(cnt.miss?' warn':'');
+  $('verGrid').textContent = cnt.miss
+    ? '学習画像'+fmt(n)+'枚では、見本の不良8枚のうち'+cnt.miss+'枚を見逃しました。薄い傷や小さな汚れほど見逃しやすい傾向です。'
+    : '学習画像'+fmt(n)+'枚で、見本の不良8枚をすべて見つけました。誤検出は'+cnt.fa+'枚で、再検査ラインで人が確かめます。';
+
+  drawTrade(n,th,R); drawShift(R); drawCurve(n,th);
+
+  // 誤判定の扱い
+  var daily=getNum('daily'), gs=grayShare(n,th);
+  var flagged=(1-PREV)*R.fa + PREV*(1-R.miss);
+  $('grayRange').textContent=Math.max(0,th-GRAYW)+'〜'+Math.min(100,th+GRAYW)+'点';
+  $('cGray').textContent='約'+fmt(daily*gs)+'個（'+pct(gs)+'）';
+  $('cFlag').textContent='約'+fmt(daily*flagged)+'個';
+  $('cFa').textContent='約'+fmt(daily*(1-PREV)*R.fa)+'個';
+  $('cMiss').textContent='約'+(daily*PREV*R.miss).toFixed(1)+'個（人の目視なら約'+(daily*PREV*HUMAN.miss).toFixed(1)+'個）';
+  var recheckSec=(daily*(gs+flagged))*10; // 1個10秒で見直す
+  var needPeople=Math.ceil((recheckSec/25200 + 0.5)*2)/2; // 抜き取り検査に0.5人
+  $('kpiRule').innerHTML=
+    kpi('AIの見逃し率', pct(R.miss,2), R.miss<=0.01?'good':(R.miss<HUMAN.miss?'warn':'bad')) +
+    kpi('AIの誤検出率', pct(R.fa), R.fa<=0.05?'good':'warn') +
+    kpi('人の手で見直す量', '約'+fmt(daily*(gs+flagged))+'<small>個／日</small>', '') +
+    kpi('見直しと抜き取りに要る人数', needPeople+'<small>人</small>', '');
+
+  // 費用
+  var cam=getNum('cCam'), mod=getNum('cModel'), setup=getNum('cSetup'), ops=getNum('cOps');
+  var people=getNum('cPeople'), sal=getNum('cSalary'), out=getNum('cOut'), loss=getNum('cLoss');
+  var init=cam+mod+setup, saved=Math.max(0,people-needPeople);
+  var laborM=saved*sal/12;
+  var outRed=Math.max(0, 1-R.miss/HUMAN.miss);
+  var outM=out*outRed*loss;
+  var net=laborM+outM-ops;
+  var pay= net>0 ? init/net : null;
+  var total3=init+ops*36;
+  $('kpiCost').innerHTML=
+    kpi('はじめの費用', fmt(init)+'<small>万円</small>', '') +
+    kpi('3年間の総額', fmt(total3)+'<small>万円</small>', '') +
+    kpi('毎月の効果（運用費を引いた後）', (net>=0?'':'−')+fmt(Math.abs(net))+'<small>万円</small>', net>0?'good':'bad') +
+    kpi('元が取れるまで', pay?('約'+Math.ceil(pay)+'<small>か月</small>'):'<small>回収できない</small>', pay&&pay<=24?'good':'warn');
+  $('costTbl').innerHTML='<tr><th>項目</th><th class="num">金額</th><th>前提・計算</th></tr>'+
+    row('カメラ・照明一式', fmt(cam)+'万円','はじめに1回')+
+    row('AIモデルの構築', fmt(mod)+'万円','画像の整理・不良の印付け・学習・確認')+
+    row('現場への据え付け・調整', fmt(setup)+'万円','撮影条件の調整・ラインとのつなぎ込み')+
+    row('毎月の運用・再学習', fmt(ops)+'万円／月','見逃し画像の追加学習・機器の点検')+
+    row('浮く人手', '月'+fmt(laborM)+'万円','目視'+people+'人 → 見直し・抜き取り'+needPeople+'人（'+saved+'人分を他の工程へ）')+
+    row('流出不良の減少', '月'+fmt(outM)+'万円','月'+out+'件 × 見逃しの減り方'+pct(outRed,0)+' × '+loss+'万円');
+  $('verCost').className='verdict'+(pay&&pay<=24?'':' warn');
+  $('verCost').textContent = pay
+    ? '今の条件では、はじめの費用'+fmt(init)+'万円を約'+Math.ceil(pay)+'か月で取り戻せる試算です。しきい値を下げすぎると見直しの人手が増え、回収が遅れます。'
+    : '今の条件では毎月の効果が運用費を上回らず、元が取れません。学習画像を増やすか、しきい値を見直してください。';
+
+  // 小さく試す
+  var tgt=needN(th,0.01), tN = tgt? Math.max(500, Math.ceil(tgt*1.2/100)*100) : 3000;
+  $('trialN').textContent='約'+fmt(tN)+'枚';
+  $('verTrial').textContent='まずは1品種・1工程の過去画像 約'+fmt(tN)+'枚で、2〜4週間かけて「見逃し率1％以下」を確かめます。届かなければ、カメラや本番の仕組みにお金をかける前に止められます。';
+
+  // 評価のポイント
+  var meets=R.miss<=0.01;
+  setEval(1, '傷・汚れ・打痕は形が毎回ちがい、寸法で測る従来の画像処理では拾いにくいためAIが向きます。'+(meets?'学習'+fmt(n)+'枚なら人より確実です。':'ただし学習'+fmt(n)+'枚ではまだ人の方が確実です。'));
+  setEval(2, 'AI：見逃し'+pct(R.miss,2)+'・誤検出'+pct(R.fa)+'／人の目視：見逃し約3〜5％（勤務の終盤ほど悪化）');
+  setEval(3, '見本24枚と学習曲線による試算。目標の見逃し1％以下には'+(tgt?'約'+fmt(Math.round(tgt/100)*100)+'枚':'5,000枚超')+'が必要。自社の過去画像で測るまでは確定しません。');
+  setEval(4, 'はじめ'+fmt(init)+'万円＋月'+fmt(ops)+'万円（3年で'+fmt(total3)+'万円）。'+(pay?'約'+Math.ceil(pay)+'か月で回収':'このままでは回収できません'));
+  setEval(5, '1品種・1工程・過去画像 約'+fmt(tN)+'枚・2〜4週間で見逃し率を確かめる');
+}
+function kpi(k,v,cls){ return '<div class="kpi '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'; }
+function row(a,b,c){ return '<tr><td>'+a+'</td><td class="num">'+b+'</td><td>'+c+'</td></tr>'; }
+
+// ---- 図（SVG） ----
+function el(tag,attrs,text){ var s='<'+tag; for(var k in attrs) s+=' '+k+'="'+attrs[k]+'"'; return s+'>'+(text||'')+'</'+tag+'>'; }
+function axes(L,T,W,H,xt,yt,xl,yl){
+  var s='';
+  xt.forEach(function(t){ s+=el('line',{x1:t[0],x2:t[0],y1:T,y2:T+H,stroke:'#eef1f6'}); s+=el('text',{x:t[0],y:T+H+16,'font-size':11,'text-anchor':'middle',fill:'#5d6573'},t[1]); });
+  yt.forEach(function(t){ s+=el('line',{x1:L,x2:L+W,y1:t[0],y2:t[0],stroke:'#eef1f6'}); s+=el('text',{x:L-6,y:t[0]+4,'font-size':11,'text-anchor':'end',fill:'#5d6573'},t[1]); });
+  s+=el('line',{x1:L,x2:L+W,y1:T+H,y2:T+H,stroke:'#9aa3b2'})+el('line',{x1:L,x2:L,y1:T,y2:T+H,stroke:'#9aa3b2'});
+  s+=el('text',{x:L+W/2,y:T+H+34,'font-size':12,'text-anchor':'middle',fill:'#1d2433'},xl);
+  s+=el('text',{x:14,y:T+H/2,'font-size':12,'text-anchor':'middle',fill:'#1d2433',transform:'rotate(-90 14 '+(T+H/2)+')'},yl);
+  return s;
+}
+function drawTrade(n,th,R){
+  var L=56,T=16,W=320,H=228,MX=0.30,MY=0.15;
+  var X=function(v){return L+Math.min(v,MX)/MX*W;}, Y=function(v){return T+H-Math.min(v,MY)/MY*H;};
+  var s=axes(L,T,W,H,[0,.1,.2,.3].map(function(v){return [X(v),Math.round(v*100)+'％'];}),[0,.05,.1,.15].map(function(v){return [Y(v),Math.round(v*100)+'％'];}),'誤検出率（良品を不良とする割合）','見逃し率');
+  var pts=[]; for (var t=2;t<=98;t+=1){ var r=rates(n,t); if(r.fa<=MX*1.02 && r.miss<=MY*1.02) pts.push(X(r.fa).toFixed(1)+','+Y(r.miss).toFixed(1)); }
+  s+=el('polyline',{points:pts.join(' '),fill:'none',stroke:'#1f5fbf','stroke-width':2.5});
+  s+=el('line',{x1:L,x2:L+W,y1:Y(0.01),y2:Y(0.01),stroke:'#1d8a4a','stroke-dasharray':'5 4'});
+  s+=el('text',{x:L+W-4,y:Y(0.01)-5,'font-size':11,'text-anchor':'end',fill:'#1d8a4a'},'目標：見逃し1％');
+  s+=el('circle',{cx:X(HUMAN.fa),cy:Y(HUMAN.miss),r:7,fill:'#e07a1f'});
+  s+=el('text',{x:X(HUMAN.fa)+10,y:Y(HUMAN.miss)-8,'font-size':12,fill:'#e07a1f','font-weight':700},'人の目視（平均）');
+  var off=R.fa>MX||R.miss>MY;
+  s+=el('circle',{cx:X(R.fa),cy:Y(R.miss),r:8,fill:'#1f5fbf',stroke:'#fff','stroke-width':2});
+  s+=el('text',{x:Math.min(X(R.fa)+12,L+W-130),y:Y(R.miss)-12,'font-size':12,fill:'#1f5fbf','font-weight':700,'paint-order':'stroke',stroke:'#fff','stroke-width':4},'AI（しきい値'+th+'点）'+(off?'※枠外':''));
+  $('svgTrade').innerHTML=s;
+  var better = R.miss<HUMAN.miss;
+  $('verTrade').className='verdict'+(better?'':' warn');
+  $('verTrade').textContent='しきい値'+th+'点では、AIの見逃し率は'+pct(R.miss,2)+'、誤検出率は'+pct(R.fa)+'。人の目視（見逃し約4％、後半は5％台）'+(better?'より見逃しが少なくなります。':'より見逃しが多く、まだ任せられません。');
+}
+function drawShift(R){
+  var L=56,T=16,W=320,H=228,MY=0.07;
+  var X=function(i){return L+(i+0.5)/8*W;}, Y=function(v){return T+H-Math.min(v,MY)/MY*H;};
+  var s=axes(L,T,W,H,SHIFT.map(function(_,i){return [X(i),(i+1)+''];}),[0,.02,.04,.06].map(function(v){return [Y(v),Math.round(v*100)+'％'];}),'勤務の経過（何時間目か）','見逃し率');
+  s+=el('rect',{x:L,y:Y(0.05),width:W,height:Y(0.03)-Y(0.05),fill:'rgba(224,122,31,.08)'});
+  SHIFT.forEach(function(v,i){ s+=el('rect',{x:X(i)-13,y:Y(v),width:26,height:T+H-Y(v),fill:'#e07a1f',opacity:.85,rx:3}); });
+  s+=el('text',{x:L+6,y:Y(0.05)-5,'font-size':11,fill:'#e07a1f'},'人の目視 3〜5％の幅');
+  var am=Math.min(R.miss,MY);
+  s+=el('line',{x1:L,x2:L+W,y1:Y(am),y2:Y(am),stroke:'#1f5fbf','stroke-width':3});
+  s+=el('text',{x:L+W-4,y:Y(am)-6,'font-size':12,'text-anchor':'end',fill:'#1f5fbf','font-weight':700,'paint-order':'stroke',stroke:'#fff','stroke-width':4},'AI '+pct(R.miss,2)+'（時間で変わらない）');
+  $('svgShift').innerHTML=s;
+}
+function drawCurve(n,th){
+  var L=60,T=16,W=700,H=210,MY=0.16;
+  var lx=function(v){return L+Math.log(v/50)/Math.log(100)*W;}, Y=function(v){return T+H-Math.min(v,MY)/MY*H;};
+  var s=axes(L,T,W,H,[50,100,200,500,1000,2000,5000].map(function(v){return [lx(v),fmt(v)+'枚'];}),[0,.04,.08,.12,.16].map(function(v){return [Y(v),Math.round(v*100)+'％'];}),'学習に使う画像の枚数（目盛りは対数）','見逃し率');
+  var pts=[]; for (var k=0;k<=200;k++){ var nn=50*Math.pow(100,k/200); pts.push(lx(nn).toFixed(1)+','+Y(rates(nn,th).miss).toFixed(1)); }
+  s+=el('line',{x1:L,x2:L+W,y1:Y(HUMAN.miss),y2:Y(HUMAN.miss),stroke:'#e07a1f','stroke-dasharray':'5 4'});
+  s+=el('text',{x:L+6,y:Y(HUMAN.miss)-5,'font-size':11,fill:'#e07a1f'},'人の目視（平均4％）');
+  s+=el('line',{x1:L,x2:L+W,y1:Y(0.01),y2:Y(0.01),stroke:'#1d8a4a','stroke-width':2,'stroke-dasharray':'6 4'});
+  s+=el('text',{x:L+6,y:Y(0.01)-5,'font-size':11,fill:'#1d8a4a','font-weight':700},'目標：見逃し1％以下');
+  s+=el('polyline',{points:pts.join(' '),fill:'none',stroke:'#1f5fbf','stroke-width':3});
+  var need=needN(th,0.01);
+  if (need && need<=5000){
+    s+=el('line',{x1:lx(need),x2:lx(need),y1:T,y2:T+H,stroke:'#1d8a4a','stroke-dasharray':'3 3'});
+    s+=el('circle',{cx:lx(need),cy:Y(0.01),r:6,fill:'#1d8a4a'});
+    s+=el('text',{x:lx(need)+8,y:T+14,'font-size':12,fill:'#1d8a4a','font-weight':700},'約'+fmt(Math.round(need/100)*100)+'枚で目標に届く');
+  }
+  var cm=rates(n,th).miss;
+  s+=el('circle',{cx:lx(n),cy:Y(cm),r:8,fill:'#1f5fbf',stroke:'#fff','stroke-width':2});
+  s+=el('text',{x:Math.min(lx(n)+10,L+W-150),y:Y(cm)-10,'font-size':12,fill:'#1f5fbf','font-weight':700},'今：'+fmt(n)+'枚・'+pct(cm,2));
+  $('svgCurve').innerHTML=s;
+  $('verCurve').className='verdict'+(cm<=0.01?'':' warn');
+  $('verCurve').textContent = need
+    ? 'しきい値'+th+'点のとき、見逃し1％以下に届くのは学習画像 約'+fmt(Math.round(need/100)*100)+'枚から。今の'+fmt(n)+'枚では'+(cm<=0.01?'目標を満たしています。':'まだ届きません。')
+    : 'しきい値'+th+'点では、5,000枚を超えても見逃し1％以下に届きません。しきい値を下げる必要があります。';
+}
+
+['nSl','thSl','daily','cCam','cModel','cSetup','cOps','cPeople','cSalary','cOut','cLoss'].forEach(function(id){ $(id).addEventListener('input', update); });
+
+// 動画用：スライダーをなめらかに動かす
+function slide(id, to, ms){
+  var e=$(id), from=+e.value, t0=performance.now(); ms=ms||900;
+  return new Promise(function(res){
+    (function step(now){ var k=Math.min(1,(now-t0)/ms); e.value=Math.round(from+(to-from)*(1-Math.pow(1-k,3))); update(); if(k<1) requestAnimationFrame(step); else res(); })(t0);
+  });
+}
+window.__setN=function(n){ $('nSl').value=n2sl(n); update(); };
+
+update();
+
+window.demoTour = [
+  {say:'これは、部品の写真をAIが見て、傷や汚れ、へこみを見つける外観検査のデモです。架空の工場の金属部品で試します。', hl:'#sec-grid',
+   run:function(){ $('thSl').value=35; $('nSl').value=n2sl(500); update(); window.scrollTo(0,0); }},
+  {say:'学習に使った画像が二百枚だけだと、赤い枠の見逃しや、オレンジの枠の誤検出が目立ちます。', hl:'#sec-grid',
+   run:function(){ return slide('nSl', n2sl(200)); }},
+  {say:'学習の画像を三千枚に増やすと、見逃しがほぼなくなりました。画像の枚数で、精度は大きく変わります。', hl:'#sec-grid',
+   run:function(){ return slide('nSl', n2sl(3000), 1400); }},
+  {say:'では何枚あれば実用になるのか。見逃し一パーセント以下という目標の線と交わるのは、およそ二千枚です。', hl:'#sec-curve'},
+  {say:'しきい値を下げると見逃しは減りますが、誤検出が増えます。人の目視の見逃し、三から五パーセントと比べて決めます。', hl:'#sec-trade',
+   run:function(){ return slide('thSl', 25, 1200); }},
+  {say:'点数が中間のものは人が見直し、抜き取り検査も続けます。AIに全部を任せない運用の決まりが大切です。', hl:'#sec-rule'},
+  {say:'カメラや照明、モデル作り、毎月の運用まで含めた総額と、何か月で元が取れるかを計算します。', hl:'#sec-cost'},
+  {say:'評価サービスでは、AIが本当に要るか、根拠と費用、そして小さく試す道まで、中立の立場で確かめます。', hl:'#eval-panel',
+   run:function(){ window.scrollTo(0,0); }}
+];
+})();
+</script>
+</body>
+</html>

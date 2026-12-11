@@ -1,0 +1,59 @@
+/* 模範アプリの例（製造現場）共通の見た目 — JQCA／JGAIA 導入評価サービス */
+:root{
+  --navy:#041f4e; --blue:#1f5fbf; --sky:#e8f0fc; --teal:#0f8a7e; --orange:#e07a1f;
+  --red:#c62f3a; --green:#1d8a4a; --gray:#5d6573; --line:#d9dee7; --bg:#f5f7fb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:#1d2433;background:var(--bg);line-height:1.6;font-size:15px}
+.app-header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.app-header .no{background:#fff;color:var(--navy);font-weight:800;border-radius:8px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.app-header h1{font-size:20px;margin:0;font-weight:700;flex:1;min-width:240px}
+.app-header .tag{font-size:12px;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.app-sub{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;font-size:14px;color:var(--gray)}
+.app-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px 24px;max-width:1400px;margin:0 auto}
+@media (max-width:980px){.app-wrap{grid-template-columns:1fr;padding:12px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h2 .step{background:var(--navy);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.controls label{font-size:13px;color:var(--gray);display:flex;flex-direction:column;gap:4px}
+.controls input[type=range]{width:180px}
+.controls select,.controls input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.sub{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--sky);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--gray)}
+.kpi .v{font-size:22px;font-weight:800;color:var(--navy)}
+.kpi .v small{font-size:13px;font-weight:600}
+.kpi.good{background:#e6f5ec}.kpi.good .v{color:var(--green)}
+.kpi.warn{background:#fdf0e3}.kpi.warn .v{color:var(--orange)}
+.kpi.bad{background:#fbe8ea}.kpi.bad .v{color:var(--red)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.t th{background:#f0f3f8;color:var(--navy);font-weight:700}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+.verdict{border-left:5px solid var(--teal);background:#eaf6f4;padding:10px 14px;border-radius:8px;font-weight:600;margin-top:10px}
+.verdict.warn{border-color:var(--orange);background:#fdf3e8}
+.note{font-size:12px;color:var(--gray)}
+/* 評価のポイント欄 */
+.eval{position:sticky;top:12px;align-self:start}
+.eval .card{border:2px solid var(--navy)}
+.eval h2{font-size:16px}
+.eval ol{list-style:none;margin:0;padding:0}
+.eval li{padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.eval li:last-child{border-bottom:0}
+.eval li b{display:block;color:var(--navy);font-size:13px;margin-bottom:2px}
+.eval li .live{color:var(--blue);font-weight:700}
+.eval .foot{font-size:12px;color:var(--gray);margin-top:8px}
+.eval li.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{background:#fff6c8}100%{background:transparent}}
+canvas,svg.chart{width:100%;display:block}
+.app-footer{text-align:center;font-size:12px;color:var(--gray);padding:16px 24px 28px}
+.app-footer a{color:var(--blue)}
+/* 動画用の字幕と注目の枠 */
+#tour-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:min(1100px,92vw);background:rgba(4,31,78,.93);color:#fff;font-size:22px;font-weight:700;line-height:1.5;padding:12px 24px;border-radius:12px;text-align:center;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}
+.tour-hl{outline:4px solid #f5b400 !important;outline-offset:3px;border-radius:10px;transition:outline .2s}
+.app-wrap>main,.app-wrap>aside{min-width:0}

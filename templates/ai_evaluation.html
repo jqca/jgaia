@@ -78,6 +78,16 @@
         transition: background 0.2s, transform 0.1s;
     }
     .aieval .cta a:hover { background: #0a3a8a; transform: translateY(-1px); }
+    .aieval .models { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.2em; margin:1.2em 0; }
+    .aieval .model { border:1px solid #d9dee7; border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+    .aieval .model video { width:100%; aspect-ratio:16/9; background:#0b1630; display:block; }
+    .aieval .model .mb { padding:0.9em 1.1em 1.1em; display:flex; flex-direction:column; gap:0.4em; flex:1; }
+    .aieval .model h3 { font-size:1.05rem; color:#041f4e; margin:0; }
+    .aieval .model p { font-size:0.92rem; line-height:1.7; color:#333; margin:0; }
+    .aieval .model a { margin-top:auto; font-weight:700; color:#1f5fbf; }
+    .aieval .model .lab { font-size:0.75rem; font-weight:700; border-radius:2em; padding:0.1em 0.8em; align-self:flex-start; background:#e6f5ec; color:#1d8a4a; }
+    .aieval .model .lab.q { background:#e8f0fc; color:#1f5fbf; }
+    .aieval .qlist { line-height:2; padding-left:1.4em; color:#333; }
 </style>
 {% endblock %}
 
@@ -126,6 +136,40 @@
                 ・評価の方法と根拠を報告書に明記します。<br>
                 ・お預かりした資料は、評価以外の目的に使いません。
             </div>
+
+            <h2 class="section-title" id="model-apps">模範アプリの例（製造現場）</h2>
+            <p class="lead">
+                「良いAIアプリとはこういうもの」を、製造現場の例でお見せします。どのアプリも、画面の右側の
+                <strong>「評価のポイント」</strong>に、評価で確かめる5つの観点（本当にAIが要るか／今のやり方との比較／主張の根拠／費用の総額と効果が出るまでの期間／小さく試す道）を示しています。
+                データはすべて架空のサンプル工場のもので、ブラウザだけで動きます。
+            </p>
+            <div class="models">
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/02_inspection.jpg" src="/static/model-apps/video/02_inspection.mp4"></video>
+                    <div class="mb"><span class="lab">AIが中心</span><h3>AI外観検査</h3>
+                    <p>部品の傷・汚れをAIで判定し、見逃し率・誤検出率を人の目視と比べます。学習画像が何枚あれば実用か、誤判定のときの扱いまで示します。</p>
+                    <a href="/static/model-apps/02_inspection.html" target="_blank" rel="noopener">アプリを開く</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/03_maintenance.jpg" src="/static/model-apps/video/03_maintenance.mp4"></video>
+                    <div class="mb"><span class="lab">AIが中心</span><h3>設備の予知保全</h3>
+                    <p>振動・温度のデータから故障の兆しを見つけます。「止まった時の損失 × 当たる確率」で費用対効果を出し、単純な決まりで足りる設備も正直に示します。</p>
+                    <a href="/static/model-apps/03_maintenance.html" target="_blank" rel="noopener">アプリを開く</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/05_knowhow.jpg" src="/static/model-apps/video/05_knowhow.mp4"></video>
+                    <div class="mb"><span class="lab">AIが中心</span><h3>熟練者のノウハウ検索AI</h3>
+                    <p>作業手順書・トラブル記録だけを根拠に答え、根拠の文書を必ず示します。根拠が無ければ答えません。権限による絞り込みなど、情報漏えいの備えも見せます。</p>
+                    <a href="/static/model-apps/05_knowhow.html" target="_blank" rel="noopener">アプリを開く</a></div>
+                </div>
+            </div>
+            <p class="lead">量子技術が中心の例は、日本量子コンピューティング協会（JQCA）の<a href="https://www.jqca.org/quantum-evaluation#model-apps">量子技術 導入評価サービス</a>でご紹介しています。</p>
+            <ul class="qlist">
+                <li><a href="/static/model-apps/01_schedule.html" target="_blank" rel="noopener">生産スケジュールの最適化</a>（今のやり方・従来の最適化・量子方式の解き比べ）</li>
+                <li><a href="/static/model-apps/04_inventory.html" target="_blank" rel="noopener">部品在庫・発注の最適化</a>（今の発注ルールとの比較で在庫金額を示す）</li>
+                <li><a href="/static/model-apps/06_quantum_crypto_readiness.html" target="_blank" rel="noopener">工場の暗号「量子時代への備え」診断</a></li>
+            </ul>
+            <p class="lead"><a href="/model-apps">6つの例と動画をまとめて見る</a></p>
 
             <h2 class="section-title">料金</h2>
             <p class="lead">初回のご相談（30分）は無料です。評価は内容に応じてお見積りします。</p>
