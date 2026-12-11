@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
 {% block title %}一人会社AI経営講座 部門別編{% endblock %}
-{% block description %}一人会社AI経営講座の部門別編。工程管理編・秘書編・経理編・営業編で、部門ごとの詳細を語り、AI社員を1人ずつ自社に置いていく講座シリーズ。申込受付中。JGAIA認定。{% endblock %}
+{% block description %}一人会社AI経営講座の部門別編。工程管理編・秘書編・経理編・営業編・研究開発編で、部門ごとの詳細を語り、AI社員を1人ずつ自社に置いていく講座シリーズ。申込受付中。JGAIA認定。{% endblock %}
 
 {% block extra_head %}
 <meta property="og:title" content="一人会社AI経営講座 部門別編 | JGAIA 日本生成AI協会">
-<meta property="og:description" content="全ての業務の土台になる工程管理編から、秘書編・経理編・営業編へ。1編49,800円、ご希望の日に合わせて開催します。">
+<meta property="og:description" content="全ての業務の土台になる工程管理編から、秘書編・経理編・営業編・研究開発編へ。1編49,800円、ご希望の日に合わせて開催します。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.jgaia.org/solo-ceo/series">
 <link rel="canonical" href="https://www.jgaia.org/solo-ceo/series">
@@ -15,7 +15,7 @@
 {% include "_solo_ceo_css.html" %}
 /* ── 部門別編 ── */
 .sr-flow {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
     max-width: 980px; margin: 0 auto;
 }
 .sr-flow .step {
@@ -58,7 +58,7 @@
 .sr-radio { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 6px 0 14px; }
 .sr-radio label { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 500; cursor: pointer; }
 .sc-form-wrap .sr-radio input { width: auto !important; margin: 0 !important; }
-.sr-price { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 980px; margin: 0 auto 32px; }
+.sr-price { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 980px; margin: 0 auto 32px; }
 .sr-price-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; text-align: center; color: #334155; }
 .sr-price-item.best { border-color: #93c5fd; background: #eff6ff; }
 .sr-price-item span { display: block; font-size: 14px; font-weight: 600; }
@@ -74,6 +74,7 @@
     .sr-flow { grid-template-columns: 1fr; }
     .sr-checks { grid-template-columns: 1fr; }
     .sr-price, .sr-dates { grid-template-columns: 1fr; }
+    .sr-flow { grid-template-columns: 1fr 1fr; }
     .sr-card .sr-head, .sr-card .sr-body { padding-left: 18px; padding-right: 18px; }
 }
 {% endblock %}
@@ -86,6 +87,7 @@
     'secretary':  'linear-gradient(135deg, #78350f, #d97706)',
     'accounting': 'linear-gradient(135deg, #312e81, #4f46e5)',
     'sales':      'linear-gradient(135deg, #0f766e, #0d9488)',
+    'research':   'linear-gradient(135deg, #581c87, #9333ea)',
 } %}
 <main>
 <section class="sc-hero">
@@ -97,7 +99,7 @@
     </p>
     <div class="hero-actions">
         <a href="#inquiry" class="sc-btn-primary">希望日を伝えて申し込む →</a>
-        <a href="#series" class="sc-btn-outline">4つの編を見る</a>
+        <a href="#series" class="sc-btn-outline">5つの編を見る</a>
     </div>
 </section>
 </main>
@@ -117,6 +119,7 @@
             <div class="step"><b>秘書編</b>社長の時間を守る</div>
             <div class="step"><b>経理編</b>お金の段取りを任せる</div>
             <div class="step"><b>営業編</b>次の一手を持たせる</div>
+            <div class="step"><b>研究開発編</b>試して良いものを残す</div>
         </div>
         <div class="sc-pain-grid" style="margin-top:36px;">
             <div class="sc-pain-card">
@@ -139,13 +142,14 @@
     <div class="sc-wrap">
         <div class="sc-section-head">
             <div class="sec-eyebrow">SERIES</div>
-            <h2>4つの編</h2>
+            <h2>5つの編</h2>
             <p>どの編も {{ duration }}・{{ fmt }}。開催日は、お申し込み時のご希望日をもとに調整します。</p>
         </div>
         <div class="sr-price">
             <div class="sr-price-item"><span>1編</span><b>¥{{ '{:,}'.format(price) }}</b><small>{{ price_unit }}{{ price_suffix }}</small></div>
             <div class="sr-price-item best"><span>3編まとめて</span><b>¥{{ '{:,}'.format(bundle[3]) }}</b><small>{{ price_unit }}{{ price_suffix }}・1編あたり約¥{{ '{:,}'.format(((bundle[3] / 3 / 100) | round | int) * 100) }}</small></div>
-            <div class="sr-price-item best"><span>4編すべて</span><b>¥{{ '{:,}'.format(bundle[4]) }}</b><small>{{ price_unit }}{{ price_suffix }}・1編あたり¥{{ '{:,}'.format(bundle[4] // 4) }}</small></div>
+            <div class="sr-price-item best"><span>4編まとめて</span><b>¥{{ '{:,}'.format(bundle[4]) }}</b><small>{{ price_unit }}{{ price_suffix }}・1編あたり¥{{ '{:,}'.format(bundle[4] // 4) }}</small></div>
+            <div class="sr-price-item best"><span>5編すべて</span><b>¥{{ '{:,}'.format(bundle[5]) }}</b><small>{{ price_unit }}{{ price_suffix }}・1編あたり¥{{ '{:,}'.format(bundle[5] // 5) }}</small></div>
         </div>
         <div class="sr-list">
             {% for s in series %}
@@ -193,7 +197,7 @@
             </details>
             <details class="sc-faq-item">
                 <summary>複数の編をまとめて申し込むと安くなりますか？</summary>
-                <div class="faq-answer">はい。3編まとめて{{ '{:,}'.format(bundle[3]) }}円、4編すべてで{{ '{:,}'.format(bundle[4]) }}円（いずれも1名・税込）です。編ごとに別の日でも受講できます。</div>
+                <div class="faq-answer">はい。3編まとめて{{ '{:,}'.format(bundle[3]) }}円、4編まとめて{{ '{:,}'.format(bundle[4]) }}円、5編すべてで{{ '{:,}'.format(bundle[5]) }}円（いずれも1名・税込）です。編ごとに別の日でも受講できます。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>プログラミングの経験は要りますか？</summary>

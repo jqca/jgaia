@@ -57,8 +57,8 @@ class AiSecretaryAccountingPageTest(unittest.TestCase):
         self.assertIn(booking.delivery_label(), self.body)
         self.assertIn('var AS_PRICE = {};'.format(solo_ceo.SECRETARY_PRICE), self.body)
         # 3講座まとめて＝部門別編の「3編まとめて」と同じ値（手打ちしない）
-        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, solo_ceo.SERIES_BUNDLE[4])
-        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, 168000)  # 4編すべて
+        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, solo_ceo.SERIES_BUNDLE[5])
+        self.assertEqual(solo_ceo.SECRETARY_SET_PRICE, 200000)  # 5編すべて
         self.assertIn('¥{:,}'.format(solo_ceo.SECRETARY_SET_PRICE), self.body)
         self.assertIn('var AS_SET_PRICE = {};'.format(solo_ceo.SECRETARY_SET_PRICE), self.body)
         # 単位は手打ちしない（部門別編と同じ決まり）
