@@ -253,7 +253,7 @@ def ai_evaluation():
 @app.route("/model-apps/")
 def model_apps():
     """模範アプリの例（製造現場）＝導入評価サービスのお披露目用デモ集（static/model-apps/）。"""
-    return redirect("/static/model-apps/index.html")
+    return render_template("model_apps.html")
 
 
 @app.route("/quantum-annealing-operations")

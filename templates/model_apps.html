@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}模範アプリの例（製造現場）｜AI×量子 導入評価サービス{% endblock %}
+{% block description %}良いAI・量子アプリとはどういうものかを、製造現場の6つの例で示すデモ集。導入評価サービスが見る5つの観点が画面の中で分かります。{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* いまのJGAIAの型（紺のヒーロー＋白い本文＋共通のヘッダー・フッター）。旧 static/model-apps/index.html の中身をこの型に入れた（12/12） */
+.sc-body{--navy:#0b1630;--blue:#1f5fbf;--green:#1e7a46;--line:#e2e8f0}
+.sc-body .btn{display:inline-block;background:#2563eb;color:#fff !important;border-radius:6px;padding:8px 16px;font-weight:700;font-size:14px}
+.sc-body .five ol li{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-weight:700;font-size:14px;color:#0f172a}
+.sc-body .five ol li span{display:block;font-weight:400;font-size:12px;color:#64748b;margin-top:4px}
+.ma-note{max-width:1200px;margin:24px auto 0;padding:0 20px;font-size:13px;color:#64748b;line-height:1.8}
+.ma-note a{color:#2563eb !important}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1200px;margin:18px auto;padding:0 20px}
+.app{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.app video{width:100%;aspect-ratio:16/9;background:#0b1630;display:block}
+.app .b{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.app h2{font-size:17px;margin:0;color:var(--navy)}
+.app .lab{font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;align-self:flex-start}
+.lab.q{background:#e8f0fc;color:var(--blue)}.lab.a{background:#e6f5ec;color:var(--green)}
+.app p{margin:0;font-size:14px;color:#333}
+.app .go{margin-top:auto;align-self:flex-start;text-decoration:none}
+.five{max-width:1200px;margin:18px auto 0;padding:0 20px}
+.five ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;list-style:none;padding:0;margin:8px 0 0}
+.five li{background:#fff;border:2px solid var(--navy);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--navy)}
+.five li span{display:block;font-weight:400;color:#333;font-size:13px;margin-top:2px}
+{% endblock %}
+
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">AI×量子 導入評価サービス</div>
+    <h1>製造現場の6つの例で見る<br><em>「良いAI・量子アプリ」</em></h1>
+    <p class="hero-sub">どの例も架空のサンプル工場のデータで、ブラウザだけで動きます。<br>画面の右側の「評価のポイント」に、導入評価サービスが確かめる5つの観点を示しています。</p>
+    <div class="hero-actions"><a href="/ai-evaluation" class="sc-btn-primary">導入評価サービスを見る →</a><a href="/contact" class="sc-btn-outline">お問い合わせ</a></div>
+</section>
+</main>
+<div class="sc-body">
+<section class="sc-section">
+<div class="sc-wrap">
+<section class="five">
+  <ol>
+    <li>① 本当にAI・量子が要るか<span>今のやり方や簡単な決まりで足りないか</span></li>
+    <li>② 今のやり方との比較<span>従来の手法と同じ条件で並べる</span></li>
+    <li>③ 主張の根拠<span>何件のデータで、どう確かめたか</span></li>
+    <li>④ 費用の総額と期間<span>初期・月額・運用と、元が取れるまで</span></li>
+    <li>⑤ 小さく試す道<span>1ライン・1設備から短期間で</span></li>
+  </ol>
+</section>
+<div class="grid">
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/01_schedule.jpg" src="/static/model-apps/video/01_schedule.mp4"></video><div class="b"><span class="lab q">量子が中心（JQCA）</span><h2>No.1 生産スケジュールの最適化</h2><p>設備・人・納期の割り当てを、今のやり方・従来の最適化・量子方式で解き比べ、結果・計算時間・費用を並べます。「この規模なら従来法で十分」がその場で分かります。</p><a class="btn go" href="/static/model-apps/01_schedule.html">アプリを開く</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/02_inspection.jpg" src="/static/model-apps/video/02_inspection.mp4"></video><div class="b"><span class="lab a">AIが中心（JGAIA）</span><h2>No.2 AI外観検査</h2><p>部品の傷・汚れをAIで判定し、見逃し率・誤検出率を人の目視と比べます。学習画像が何枚あれば実用か、誤判定のときの扱いまで示します。</p><a class="btn go" href="/static/model-apps/02_inspection.html">アプリを開く</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/03_maintenance.jpg" src="/static/model-apps/video/03_maintenance.mp4"></video><div class="b"><span class="lab a">AIが中心（JGAIA）</span><h2>No.3 設備の予知保全</h2><p>振動・温度から故障の兆しを見つけます。「止まった時の損失×当たる確率」で費用対効果を出し、単純な決まりで足りる設備も正直に示します。</p><a class="btn go" href="/static/model-apps/03_maintenance.html">アプリを開く</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/04_inventory.jpg" src="/static/model-apps/video/04_inventory.mp4"></video><div class="b"><span class="lab q">量子が中心（JQCA）</span><h2>No.4 部品在庫・発注の最適化</h2><p>欠品と在庫過多の兼ね合いを、今の発注ルール・従来の最適化・量子方式で比べ、在庫金額がどれだけ下がるかを示します。</p><a class="btn go" href="/static/model-apps/04_inventory.html">アプリを開く</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/05_knowhow.jpg" src="/static/model-apps/video/05_knowhow.mp4"></video><div class="b"><span class="lab a">AIが中心（JGAIA）</span><h2>No.5 熟練者のノウハウ検索AI</h2><p>手順書やトラブル記録だけを根拠に答え、根拠の文書を必ず示します。根拠が無ければ答えません。権限の管理など情報漏えいの備えも見せます。</p><a class="btn go" href="/static/model-apps/05_knowhow.html">アプリを開く</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/06_quantum_crypto_readiness.jpg" src="/static/model-apps/video/06_quantum_crypto_readiness.mp4"></video><div class="b"><span class="lab q">量子が中心（JQCA）</span><h2>No.6 工場の暗号「量子時代への備え」診断</h2><p>工場の通信のどれを、いつ、何で守り直すべきかを示します。まずは耐量子暗号への移行計画から、量子鍵配送は特に重要な拠点間だけを検討します。</p><a class="btn go" href="/static/model-apps/06_quantum_crypto_readiness.html">アプリを開く</a></div></div>
+</div>
+<p class="ma-note">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></p>
+</div>
+</section>
+</div>
+{% endblock %}
