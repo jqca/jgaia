@@ -70,6 +70,7 @@ def _load(name: str, mtime: float):
     styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", html, re.S))
     body = re.search(r"<body[^>]*>(.*)</body>", html, re.S).group(1)
     body = body.replace('src="common.js"', 'src="/static/model-apps/common.js"')
+    body = body.replace('src="three.min.js"', 'src="/static/model-apps/three.min.js"')  # 3D描画（three.js r158・MIT）
     h1 = re.search(r"<h1>(.*?)</h1>", body, re.S)
     return {
         "title": (title.group(1).split("｜")[0] if title else name),

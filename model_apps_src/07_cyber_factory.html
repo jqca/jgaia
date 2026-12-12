@@ -12,12 +12,21 @@
 @media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:270px}.cf-calc{height:270px}}
 @media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
 .cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
 .cf-side.q{border:2px solid var(--orange)}
 .cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
 .cf-side.q .cf-title{background:#7a3d06}
 .cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
-.cf-side canvas{width:100%;height:340px;display:block;cursor:pointer}
+.cf-side canvas{width:100%;height:390px;display:block;cursor:pointer}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none;cursor:default}
 .cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
 .cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
 .cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
@@ -33,7 +42,7 @@
 .cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
 .cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
 .w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
-.cf-calc{position:absolute;left:0;right:0;top:36px;height:340px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:390px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
 .cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
 @keyframes cfspin{to{transform:rotate(360deg)}}
 .btn:disabled{opacity:.5;cursor:wait}
@@ -72,8 +81,15 @@
         <button class="btn warn" id="brk">⚠ 機械を故障させる</button>
         <button class="btn orange" id="rush">⚡ 特急注文を割り込ませる</button>
         <button class="btn sub" id="reset">最初から</button>
+        <button class="btn sub" id="big" type="button">⛶ 大画面で見せる</button>
         <span class="cf-clock" id="clock">8:00</span>
       </div>
+      <div class="cf-bigbar"><span class="ttl">サイバー工場</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ 動かす</button>
+        <button class="btn warn" type="button" data-click="brk">⚠ 故障させる</button>
+        <button class="btn orange" type="button" data-click="rush">⚡ 特急を割り込ませる</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ 元に戻す（Esc）</button></div>
       <div class="cf-twins">
         <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（先着順で流す）<small>工程に着いた順に作る</small></div>
           <canvas id="cvA"></canvas>
@@ -158,6 +174,7 @@
 </div>
 <footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
 <a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="three.min.js"></script>
 <script src="common.js"></script>
 <script>
 // アプリ本体（外部ライブラリなし・ブラウザだけで計算）
@@ -546,116 +563,466 @@ function finish(){
   showResult(true);
 }
 
-// ---- 画面：立体（等角）の工場 ----
-var COL = ['#4f8ff7', '#9b6bff', '#f08a24', '#22b8a0', '#e9c341'];
-function layout(cv, F){
-  var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  var cols = F.S + 1, rows = Math.max.apply(null, F.stations.map(function(s){ return s.length; })) + 1;
-  var tw = Math.min(0.94 * w * 2 / (cols + rows), (h - 34) / ((cols + rows) / 4 + 1.15));
-  var th = tw / 2, W = (cols + rows) * tw / 2, H = (cols + rows) * th / 2 + 2.3 * th;
-  return {w: w, h: h, dpr: dpr, tw: tw, th: th, cols: cols, rows: rows,
-          ox: (w - W) / 2 + rows * tw / 2, oy: (h - H) / 2 + 1.5 * th + 6};
+// ---- 画面：本物に近い3Dの工場（three.js・このサイトの中に置いた部品だけで描く）----
+var COL = ['#5aa0ff', '#b48cff', '#ff9a3c', '#2fd3b4', '#ffd23f'];
+var SX = 4.5, SZ = 3.15, LANE_Z = 2.15, QUEUE_Z = 3.75;
+var V = {A: null, B: null};  
+var SPR = null;
+function spriteTex(kind){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (kind === 'smoke'){ gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.5, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function iso(L, gx, gy){ return [L.ox + (gx - gy) * L.tw / 2, L.oy + (gx + gy) * L.th / 2]; }
-function mPos(F, mi){ var m = F.machines[mi]; var rows = F.stations[m.st].length; return [m.st * 1.0 + 0.5, m.k + 0.5 + 0]; }
-function box(ctx, L, gx, gy, sz, hgt, c){
-  var p0 = iso(L, gx - sz / 2, gy - sz / 2), p1 = iso(L, gx + sz / 2, gy - sz / 2), p2 = iso(L, gx + sz / 2, gy + sz / 2), p3 = iso(L, gx - sz / 2, gy + sz / 2);
-  var H = hgt * L.th;
-  ctx.fillStyle = shade(c, -0.25); ctx.beginPath(); ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p2[0], p2[1] - H); ctx.lineTo(p3[0], p3[1] - H); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = shade(c, -0.45); ctx.beginPath(); ctx.moveTo(p2[0], p2[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p1[0], p1[1] - H); ctx.lineTo(p2[0], p2[1] - H); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(p0[0], p0[1] - H); ctx.lineTo(p1[0], p1[1] - H); ctx.lineTo(p2[0], p2[1] - H); ctx.lineTo(p3[0], p3[1] - H); ctx.closePath(); ctx.fill();
-  return [(p0[0] + p2[0]) / 2, (p0[1] + p2[1]) / 2 - H];
+function floorTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 512; var g = c.getContext('2d');
+  g.fillStyle = '#3e434b'; g.fillRect(0, 0, 512, 512);
+  for (var i = 0; i < 9000; i++){ var v = 48 + Math.random() * 40 | 0; g.fillStyle = 'rgba(' + v + ',' + (v + 3) + ',' + (v + 8) + ',' + (Math.random() * .35) + ')'; g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+  for (i = 0; i < 18; i++){ g.fillStyle = 'rgba(30,32,36,' + (Math.random() * .12) + ')'; g.beginPath(); g.arc(Math.random() * 512, Math.random() * 512, 20 + Math.random() * 70, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(25,27,30,.55)'; g.lineWidth = 2; g.strokeRect(0, 0, 512, 512);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-function shade(hex, k){
-  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  var f = function(v){ return Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); };
-  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+function hazardTex(){
+  var c = document.createElement('canvas'); c.width = 128; c.height = 32; var g = c.getContext('2d');
+  g.fillStyle = '#f2c200'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#1b1b1b';
+  for (var x = -32; x < 160; x += 24){ g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 12, 32); g.lineTo(x + 28, 0); g.lineTo(x + 16, 0); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function drawSide(cv, F, key){
-  var L = layout(cv, F), ctx = cv.getContext('2d');
-  ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
-  ctx.clearRect(0, 0, L.w, L.h);
-  var g = ctx.createLinearGradient(0, 0, 0, L.h); g.addColorStop(0, '#0b1630'); g.addColorStop(1, '#13254a'); ctx.fillStyle = g; ctx.fillRect(0, 0, L.w, L.h);
-  // 床
-  for (var x = 0; x < L.cols; x++) for (var y = 0; y < L.rows; y++){
-    var a = iso(L, x, y), b = iso(L, x + 1, y), c = iso(L, x + 1, y + 1), d = iso(L, x, y + 1);
-    ctx.fillStyle = (x + y) % 2 ? '#1a2d55' : '#1d3260'; ctx.strokeStyle = 'rgba(120,160,230,.18)';
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+function screenTex(color){
+  var c = document.createElement('canvas'); c.width = 64; c.height = 40; var g = c.getContext('2d');
+  g.fillStyle = '#06121f'; g.fillRect(0, 0, 64, 40); g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+  for (var x = 0; x < 64; x += 4) g.lineTo(x, 22 + Math.sin(x / 5) * 8 + Math.random() * 4); g.stroke();
+  g.fillStyle = color; for (var i = 0; i < 4; i++) g.fillRect(4 + i * 15, 4, 10, 4);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function chamberTex(kind){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 200; var g = c.getContext('2d');
+  var gr = g.createLinearGradient(0, 0, 0, 200);
+  if (kind === 'cnc'){ gr.addColorStop(0, '#2b3d52'); gr.addColorStop(1, '#0c141e'); }
+  else { gr.addColorStop(0, '#f4fffb'); gr.addColorStop(1, '#a9d8cc'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 200);
+  if (kind === 'cnc'){
+    g.fillStyle = '#7c8794'; g.fillRect(108, 0, 40, 70); g.fillStyle = '#c9d1da'; g.fillRect(118, 70, 20, 30); g.fillStyle = '#e8edf2'; g.fillRect(124, 100, 8, 22);
+    g.fillStyle = '#4b5562'; g.fillRect(40, 150, 176, 22); g.fillStyle = '#b8c2cc'; g.fillRect(84, 124, 88, 26);
+    g.fillStyle = 'rgba(140,200,255,.35)'; for (var i = 0; i < 30; i++) g.fillRect(100 + Math.random() * 56, 110 + Math.random() * 40, 2, 2);
+    g.fillStyle = '#f2c200'; g.fillRect(0, 186, 256, 6);
+  } else {
+    g.fillStyle = '#5f6f78'; g.fillRect(0, 20, 256, 6); g.fillStyle = '#8a969c'; g.fillRect(120, 26, 4, 60);
+    g.fillStyle = '#c8cfd4'; g.fillRect(84, 86, 88, 70); g.fillStyle = '#2fb39a'; g.fillRect(84, 86, 88, 30);
+    g.fillStyle = 'rgba(47,211,180,.25)'; g.beginPath(); g.ellipse(128, 100, 70, 40, 0, 0, 7); g.fill();
+    g.fillStyle = '#4a5358'; g.fillRect(0, 176, 256, 24);
   }
-  ctx.textAlign = 'center'; var s;
-  // 待っている注文（工程の入口に積む）
-  var wait = []; for (s = 0; s < F.S; s++) wait.push([]);
-  F.jobs.forEach(function(J){ if (!J.done && J.on < 0 && J.ready <= F.t && J.arrive <= F.t) wait[J.stage].push(J); });
-  hits[key] = [];
-  var t = F.t;
-  // 機械（奥から手前の順に描く）
-  var order = F.machines.map(function(m, i){ return i; }).sort(function(i, j){ var a = F.machines[i], b = F.machines[j]; return (a.st + a.k) - (b.st + b.k); });
-  order.forEach(function(mi){
-    var m = F.machines[mi], pos = mPos(F, mi), broken = m.down > t;
-    var col = broken ? '#5a2330' : COL[m.st];
-    var top = box(ctx, L, pos[0], pos[1], 0.62, 1.15, col);
-    hits[key].push({mi: mi, x: top[0], y: top[1] + L.th * 0.4, r: L.tw * 0.32});
-    // 作っている注文
-    if (m.busy >= 0){
-      var J = F.jobs[m.busy], pr = Math.min(1, (t - m.from) / Math.max(1, m.until - m.from));
-      ctx.fillStyle = J.rush ? '#ff4d5e' : '#ffffff';
-      ctx.fillRect(top[0] - L.tw * 0.07, top[1] - L.th * 0.55, L.tw * 0.14, L.th * 0.3);
-      ctx.strokeStyle = '#f5b400'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(top[0], top[1] - L.th * 0.4, L.tw * 0.16, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); ctx.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 190); g.lineTo(90, 10); g.stroke();
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function envFor(renderer){
+  // 工場の天井照明を模した部屋の照り返し（金属の質感のため）
+  var s = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), new THREE.MeshStandardMaterial({color: 0x30353d, side: THREE.BackSide}));
+  room.position.y = 5; s.add(room); s.add(new THREE.AmbientLight(0xffffff, 1));
+  var lm = new THREE.MeshBasicMaterial({color: 0xffffff}); lm.color.setScalar(9);
+  for (var i = -2; i <= 2; i++){ var l = new THREE.Mesh(new THREE.BoxGeometry(2.5, .1, 14), lm); l.position.set(i * 5.5, 10.9, 0); s.add(l); }
+  var wm = new THREE.MeshBasicMaterial({color: 0xbfd6ff}); wm.color.multiplyScalar(2.5);
+  var w = new THREE.Mesh(new THREE.BoxGeometry(24, 3, .1), wm); w.position.set(0, 7, -14.9); s.add(w);
+  var pm = new THREE.PMREMGenerator(renderer), tx = pm.fromScene(s, 0.03).texture; pm.dispose();
+  return tx;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function mats(){
+  return {
+    body: M({color: 0xe3e7ec, metalness: .25, roughness: .32}),
+    bodyDark: M({color: 0x3a414b, metalness: .55, roughness: .4}),
+    steel: M({color: 0xa8b0ba, metalness: .9, roughness: .28}),
+    steelDark: M({color: 0x23282f, metalness: .7, roughness: .45}),
+    rubber: M({color: 0x141518, metalness: 0, roughness: .9}),
+    glass: M({color: 0x9cc6ff, metalness: .1, roughness: .05, transparent: true, opacity: .22, depthWrite: false}),
+    robot: M({color: 0xf08c1c, metalness: .35, roughness: .35}),
+    blue: M({color: 0x1f5fbf, metalness: .35, roughness: .35}),
+    teal: M({color: 0x17a58c, metalness: .3, roughness: .4}),
+    yellow: M({color: 0xf2c200, metalness: .3, roughness: .4}),
+    pallet: M({color: 0x9a7348, metalness: 0, roughness: .85}),
+    card: M({color: 0xc49a62, metalness: 0, roughness: .8}),
+    part: M({color: 0xc5ccd6, metalness: .85, roughness: .25}),
+    partRush: M({color: 0xff3b30, metalness: .4, roughness: .3, emissive: 0xff2a1a, emissiveIntensity: .55}),
+    lampG: M({color: 0x0f3a1c, emissive: 0x22ff66, emissiveIntensity: 0}),
+    lampY: M({color: 0x3a320f, emissive: 0xffc400, emissiveIntensity: 0}),
+    lampR: M({color: 0x3a0f0f, emissive: 0xff2222, emissiveIntensity: 0}),
+    hazard: M({map: hazardTex(), roughness: .6}),
+    inner: M({color: 0x0d1a2a, emissive: 0x6fb6ff, emissiveIntensity: 0}),
+    laser: new THREE.MeshBasicMaterial({color: 0xff3030}),
+    scan: new THREE.MeshBasicMaterial({color: 0x46ff9a, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false})
+  };
+}
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; }
+var _rg = {};
+function rbox(w, h, d, m, x, y, z, par, r){
+  r = r || Math.min(.08, w / 6, h / 6); var key = [w, h, d, r].join(',');
+  if (!_rg[key]){
+    var sh = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r;
+    sh.moveTo(-a, -h / 2); sh.lineTo(a, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -b); sh.lineTo(w / 2, b); sh.quadraticCurveTo(w / 2, h / 2, a, h / 2);
+    sh.lineTo(-a, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, b); sh.lineTo(-w / 2, -b); sh.quadraticCurveTo(-w / 2, -h / 2, -a, -h / 2);
+    var gm = new THREE.ExtrudeGeometry(sh, {depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: 0, bevelSegments: 3, curveSegments: 4});
+    gm.translate(0, 0, -(d - 2 * r) / 2); gm.computeVertexNormals(); _rg[key] = gm;
+  }
+  var o = new THREE.Mesh(_rg[key], m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o;
+}
+function cy(r1, r2, h, m, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 20), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; }
+
+// 信号灯（緑＝稼働・黄＝待ち・赤＝故障）
+function tower(par, x, z, K, h){
+  var g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  cy(.035, .035, h, K.steel, 0, h / 2, 0, g, 8);
+  var r = cy(.085, .085, .14, K.lampR.clone(), 0, h + .07, 0, g, 16), y = cy(.085, .085, .14, K.lampY.clone(), 0, h + .22, 0, g, 16), gg = cy(.085, .085, .14, K.lampG.clone(), 0, h + .37, 0, g, 16);
+  cy(.09, .09, .04, K.steelDark, 0, h + .46, 0, g, 16);
+  return {r: r.material, y: y.material, g: gg.material, top: new THREE.Vector3(x, h + .3, z)};
+}
+function panel(par, x, y, z, K, col){
+  bx(.08, .9, .08, K.steelDark, x, y - .45, z, par);
+  var p = rbox(.5, .36, .08, K.bodyDark, x, y + .1, z, par, .03); p.rotation.x = -.35;
+  var sc = new THREE.Mesh(new THREE.PlaneGeometry(.42, .27), new THREE.MeshBasicMaterial({map: screenTex(col)}));
+  sc.position.set(0, 0, .045); p.add(sc); return sc;
+}
+// 工程ごとの機械（前＝+z が通路側）
+function machine(st, K){
+  var g = new THREE.Group(), a = {g: g, st: st};
+  if (st === 0){            // 切断：ファイバーレーザー加工機
+    rbox(2.7, .55, 1.9, K.body, 0, .28, 0, g, .06);
+    bx(2.72, .08, 1.92, K.blue, 0, .58, 0, g);
+    for (var i = 0; i < 9; i++) bx(.03, .06, 1.6, K.steelDark, -1.2 + i * .3, .65, 0, g);
+    var plate = bx(2.0, .02, 1.3, K.steel, 0, .69, 0, g);
+    var gan = new THREE.Group(); g.add(gan);
+    bx(2.9, .22, .28, K.blue, 0, 1.1, 0, gan); bx(.18, .55, .28, K.bodyDark, -1.38, .84, 0, gan); bx(.18, .55, .28, K.bodyDark, 1.38, .84, 0, gan);
+    var head = new THREE.Group(); gan.add(head); bx(.24, .36, .3, K.body, 0, .95, .05, head); cy(.04, .02, .16, K.steel, 0, .72, .05, head, 10);
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .05, 6), K.laser); beam.position.set(0, .66, .05); head.add(beam);
+    a.gan = gan; a.head = head; a.beam = beam; a.spark = new THREE.Vector3();
+    a.work = new THREE.Vector3(0, .74, .2);
+    a.screen = panel(g, 1.65, 1.0, .75, K, '#5aa0ff'); a.tw = tower(g, -1.5, -.85, K, 1.5);
+  } else if (st === 1){     // 加工：マシニングセンタ
+    rbox(2.2, 2.0, 1.8, K.body, 0, 1.0, 0, g, .1);
+    bx(2.22, .06, 1.82, K.blue, 0, 2.03, 0, g); bx(1.0, .25, .8, K.body, .3, 2.18, -.3, g);
+    bx(2.22, .18, 1.82, K.bodyDark, 0, .09, 0, g);
+    var inner = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.05), new THREE.MeshStandardMaterial({map: chamberTex('cnc'), emissiveMap: chamberTex('cnc'), emissive: 0xffffff, emissiveIntensity: .3, roughness: .2})); inner.position.set(-.2, 1.05, .905); g.add(inner); a.inner = inner.material; bx(.06, .5, .08, K.steel, .52, 1.05, .97, g);
+    var win = bx(1.36, 1.1, .02, K.glass, -.2, 1.05, .925, g); win.castShadow = false; bx(1.5, .07, .06, K.steelDark, -.2, 1.63, .93, g);
+    bx(1.44, .06, .06, K.steelDark, -.2, 1.63, .93, g); bx(1.44, .06, .06, K.steelDark, -.2, .47, .93, g);
+    var sp = cy(.05, .04, .25, K.steel, -.2, 1.25, .97, g, 12); sp.visible = false; a.spindle = sp;
+    bx(.55, 1.5, .1, K.bodyDark, .82, 1.05, .93, g);
+    var sc = new THREE.Mesh(new THREE.PlaneGeometry(.4, .3), new THREE.MeshBasicMaterial({map: screenTex('#b48cff')})); sc.position.set(.82, 1.45, .99); g.add(sc); a.screen = sc;
+    a.work = new THREE.Vector3(-.2, .95, .55);
+    a.tw = tower(g, .95, -.7, K, 2.15);
+  } else if (st === 2){     // 溶接：溶接ロボットのセル
+    bx(2.6, .05, 2.0, K.hazard, 0, .025, 0, g).material = K.steelDark;
+    var tb = bx(1.3, .7, .9, K.steelDark, .35, .35, .25, g); bx(1.34, .06, .94, K.steel, .35, .72, .25, g);
+    var base = cy(.32, .38, .35, K.robot, -.7, .18, -.25, g, 24);
+    var turret = new THREE.Group(); turret.position.set(-.7, .38, -.25); g.add(turret);
+    cy(.26, .28, .25, K.robot, 0, .1, 0, turret, 20);
+    var sh = new THREE.Group(); sh.position.set(0, .3, 0); turret.add(sh);
+    bx(.22, .95, .22, K.robot, 0, .45, 0, sh); cy(.16, .16, .3, K.bodyDark, 0, 0, 0, sh, 16).rotation.z = Math.PI / 2;
+    var el = new THREE.Group(); el.position.set(0, .92, 0); sh.add(el);
+    cy(.13, .13, .28, K.bodyDark, 0, 0, 0, el, 16).rotation.z = Math.PI / 2;
+    var fo = bx(.8, .17, .17, K.robot, .4, 0, 0, el);
+    var wr = new THREE.Group(); wr.position.set(.82, 0, 0); el.add(wr);
+    cy(.05, .03, .32, K.steelDark, 0, -.14, 0, wr, 10);
+    a.turret = turret; a.sh = sh; a.el = el; a.wr = wr; a.tip = new THREE.Object3D(); a.tip.position.set(0, -.32, 0); wr.add(a.tip);
+    // 安全柵
+    for (var f = 0; f < 5; f++) bx(.04, .9, .04, K.yellow, -1.3 + f * .65, .45, -1.0, g);
+    var mesh = bx(2.6, .7, .01, K.glass, 0, .5, -1.0, g); mesh.castShadow = false;
+    a.work = new THREE.Vector3(.35, .8, .25);
+    a.screen = panel(g, 1.45, 1.0, .8, K, '#ff9a3c'); a.tw = tower(g, 1.25, -.85, K, 1.6);
+  } else if (st === 3){     // 塗装：塗装ブース
+    rbox(2.5, 2.1, 1.9, K.teal, 0, 1.05, -.05, g, .1);
+    var inn = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.6), new THREE.MeshStandardMaterial({map: chamberTex('paint'), emissiveMap: chamberTex('paint'), emissive: 0xffffff, emissiveIntensity: .3, roughness: .3})); inn.position.set(0, 1.0, .905); g.add(inn); a.inner = inn.material;
+    var cur = bx(1.95, 1.65, .03, K.glass, 0, 1.0, .92, g); cur.castShadow = false;
+    for (var c = 0; c < 7; c++) bx(.04, 1.65, .02, K.steel, -.95 + c * .316, 1.0, .94, g).castShadow = false;
+    cy(.22, .22, .9, K.steel, .7, 2.55, -.4, g, 16); cy(.26, .26, .08, K.steelDark, .7, 3.0, -.4, g, 16);
+    a.work = new THREE.Vector3(0, .75, .5); a.mist = new THREE.Vector3(0, 1.1, .55);
+    a.screen = panel(g, 1.55, 1.0, .75, K, '#2fd3b4'); a.tw = tower(g, -1.35, -.85, K, 2.4);
+  } else {                  // 検査：画像検査ゲート
+    rbox(2.6, .55, .8, K.bodyDark, 0, .28, .1, g, .05);
+    var belt = bx(2.62, .05, .7, K.rubber, 0, .58, .1, g);
+    for (var r = 0; r < 6; r++) cy(.06, .06, .78, K.steel, -1.25 + r * .5, .5, .1, g, 10).rotation.x = Math.PI / 2;
+    bx(.14, 1.5, .14, K.yellow, -.6, 1.3, -.32, g); bx(.14, 1.5, .14, K.yellow, .6, 1.3, -.32, g);
+    bx(.14, 1.5, .14, K.yellow, -.6, 1.3, .52, g); bx(.14, 1.5, .14, K.yellow, .6, 1.3, .52, g);
+    rbox(1.36, .22, 1.0, K.yellow, 0, 2.08, .1, g, .05);
+    cy(.09, .09, .22, K.bodyDark, 0, 1.88, .1, g, 12); cy(.06, .06, .04, K.glass, 0, 1.76, .1, g, 12);
+    var scan = new THREE.Mesh(new THREE.BoxGeometry(1.1, .015, .7), K.scan); scan.position.set(0, .9, .1); g.add(scan); a.scan = scan;
+    a.work = new THREE.Vector3(0, .66, .1);
+    a.screen = panel(g, 1.55, 1.0, .75, K, '#ffd23f'); a.tw = tower(g, -1.45, -.6, K, 1.5);
+  }
+  var wp = new THREE.Mesh(new THREE.BoxGeometry(.42, .16, .32), K.part); wp.castShadow = true; wp.position.copy(a.work); g.add(wp); a.wp = wp;
+  return a;
+}
+function agv(K){
+  var g = new THREE.Group();
+  rbox(.9, .2, .6, K.yellow, 0, .16, 0, g, .05); bx(.92, .05, .62, K.steelDark, 0, .29, 0, g);
+  bx(.9, .06, .02, K.hazard, 0, .16, .31, g);
+  var l = new THREE.Mesh(new THREE.BoxGeometry(.05, .04, .3), new THREE.MeshBasicMaterial({color: 0x7fd8ff})); l.position.set(.46, .2, 0); g.add(l);
+  for (var i = 0; i < 4; i++) cy(.07, .07, .06, K.rubber, (i & 1 ? .3 : -.3), .07, (i & 2 ? .27 : -.27), g, 12).rotation.x = Math.PI / 2;
+  var p = new THREE.Mesh(new THREE.BoxGeometry(.42, .16, .32), K.part); p.position.y = .4; p.castShadow = true; g.add(p);
+  g.userData.part = p; return g;
+}
+function sig(F){ return F.stations.map(function(s){ return s.length; }).join(',') + '|' + F.jobs.length; }
+function mxz(F, mi){ var m = F.machines[mi]; return [m.st * SX, -m.k * SZ]; }
+
+function build3d(key, F){
+  var cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sig(F).split('|')[0]){ old.F = F; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; cv.onclick = function(e){ popup(key, e); }; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  var scene = new THREE.Scene(), K = mats();
+  scene.background = new THREE.Color(0x0c1119); scene.fog = new THREE.Fog(0x0c1119, 40, 110);
+  scene.environment = envFor(renderer);
+  var S = F.S, maxK = Math.max.apply(null, F.stations.map(function(s){ return s.length; }));
+  var x0 = -2.2, x1 = S * SX + 2.6, zB = -(maxK - 1) * SZ - 2.2, zF = QUEUE_Z + 1.4;
+  // 床・区画線
+  var ft = floorTex(); ft.repeat.set((x1 - x0 + 16) / 4, (zF - zB + 16) / 4);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 16, zF - zB + 16), M({map: ft, roughness: .55, metalness: .05}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, 0, (zB + zF) / 2); floor.receiveShadow = true; scene.add(floor);
+  var lineM = new THREE.MeshStandardMaterial({color: 0xf2c200, roughness: .6});
+  function strip(xa, xb, z, w){ var s = new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, w), lineM); s.rotation.x = -Math.PI / 2; s.position.set((xa + xb) / 2, .005, z); s.receiveShadow = true; scene.add(s); }
+  strip(x0, x1, LANE_Z - .75, .07); strip(x0, x1, LANE_Z + .75, .07);
+  var walk = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 1.4), new THREE.MeshStandardMaterial({color: 0x2f6b4a, roughness: .7})); walk.rotation.x = -Math.PI / 2; walk.position.set((x0 + x1) / 2, .003, LANE_Z); walk.receiveShadow = true; scene.add(walk);
+  // 奥の壁・柱・天井の照明
+  var wall = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 16, 9), M({color: 0x2a313b, roughness: .9})); wall.position.set((x0 + x1) / 2, 4.5, zB - 2.5); scene.add(wall);
+  var winM = new THREE.MeshBasicMaterial({color: 0x8fb4e8});
+  for (var wx = x0 - 4; wx < x1 + 4; wx += 3.2){ var w = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.1), winM); w.position.set(wx, 6.3, zB - 2.48); scene.add(w); }
+  for (var cx = x0 - 1; cx <= x1 + 1; cx += SX * 1.5){ bx(.32, 9, .32, K.steelDark, cx, 4.5, zB - 2.2, scene); }
+  var lampM = new THREE.MeshBasicMaterial({color: 0xfff6e0});
+  for (var lx = x0; lx <= x1; lx += 3.4) for (var lz = zB; lz <= QUEUE_Z; lz += 4.5){ var lp = new THREE.Mesh(new THREE.BoxGeometry(1.6, .06, .25), lampM); lp.position.set(lx, 7.2, lz); scene.add(lp); }
+  // 光
+  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a2520, .55));
+  var sun = new THREE.DirectionalLight(0xfff1dd, 2.6); sun.position.set(x1 + 6, 16, QUEUE_Z + 10); sun.target.position.set((x0 + x1) / 2, 0, (zB + zF) / 2);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+  var sc = sun.shadow.camera, ext = Math.max(x1 - x0, zF - zB) * .75 + 3; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 80;
+  scene.add(sun); scene.add(sun.target);
+  var fill = new THREE.DirectionalLight(0x9fc0ff, .7); fill.position.set(x0 - 8, 8, zF + 4); scene.add(fill);
+  // 機械
+  var ms = F.machines.map(function(m, mi){
+    var a = machine(m.st, K), p = mxz(F, mi); a.g.position.set(p[0], 0, p[1]); a.g.rotation.y = Math.PI / 2; scene.add(a.g);
+    a.smoke = []; return a;
+  });
+  // 工程の入口のパレット（待ちの注文を積む）
+  var pallets = [];
+  for (var s = 0; s < S; s++){
+    var pg = new THREE.Group(); pg.position.set(s * SX, 0, QUEUE_Z); scene.add(pg);
+    bx(2.2, .12, 1.3, K.pallet, 0, .06, 0, pg); for (var b = 0; b < 3; b++) bx(2.2, .06, .14, K.pallet, 0, .15, -.5 + b * .5, pg);
+    pallets.push(pg);
+  }
+  var qInst = new THREE.InstancedMesh(new THREE.BoxGeometry(.42, .16, .32), M({color: 0xffffff, metalness: .8, roughness: .28}), S * 24);
+  qInst.castShadow = true; qInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(qInst);
+  // 出荷場
+  var dock = new THREE.Group(); dock.position.set(S * SX + .3, 0, .2); scene.add(dock);
+  var dz = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.2), K.hazard); dz.rotation.x = -Math.PI / 2; dz.position.y = .006; dz.receiveShadow = true; dock.add(dz);
+  var dzi = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.8), new THREE.MeshStandardMaterial({color: 0x3c4148, roughness: .8})); dzi.rotation.x = -Math.PI / 2; dzi.position.y = .008; dzi.receiveShadow = true; dock.add(dzi);
+  var boxInst = new THREE.InstancedMesh(new THREE.BoxGeometry(.5, .4, .5), K.card, 200); boxInst.castShadow = true; boxInst.receiveShadow = true; boxInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); dock.add(boxInst);
+  var shutter = bx(3.4, 3.2, .12, M({color: 0x7d8590, metalness: .6, roughness: .45}), 0, 1.6, -2.3, dock);
+  // 搬送ロボ
+  var agvs = []; for (var i = 0; i < 26; i++){ var r = agv(K); r.visible = false; scene.add(r); agvs.push(r); }
+  // 火花・煙・光の粒
+  if (!SPR) SPR = {glow: spriteTex('glow'), smoke: spriteTex('smoke')};
+  var NP = 500, pg2 = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  pg2.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(pg2, new THREE.PointsMaterial({color: 0xffc46b, size: .07, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  var glows = []; for (i = 0; i < 60; i++){ var gs = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: 0x9fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); gs.visible = false; scene.add(gs); glows.push(gs); }
+  var smokes = []; for (i = 0; i < 70; i++){ var sm = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.smoke, color: 0x9aa0a8, transparent: true, depthWrite: false})); sm.visible = false; scene.add(sm); smokes.push(sm); }
+  var camera = new THREE.PerspectiveCamera(34, 1.6, .5, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sig(F).split('|')[0], F: F, renderer: renderer, scene: scene, camera: camera, K: K, ms: ms, qInst: qInst, boxInst: boxInst, agvs: agvs,
+           sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0, glows: glows, smokes: smokes, ov: ov, cv: cv,
+           box: {x0: x0, x1: x1, zB: zB, zF: zF}, last: performance.now(), visible: true};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+function emit(o, p, n, speed, col){
+  for (var i = 0; i < n; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = p.x; o.pos[k * 3 + 1] = p.y; o.pos[k * 3 + 2] = p.z;
+    var an = Math.random() * 6.283, up = Math.random();
+    o.vel[k * 3] = Math.cos(an) * speed * (.4 + Math.random()); o.vel[k * 3 + 1] = up * speed * 1.3; o.vel[k * 3 + 2] = Math.sin(an) * speed * (.4 + Math.random());
+    o.life[k] = .35 + Math.random() * .45;
+  }
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
+function path(F, mv, L){
+  var p = mxz(F, mv.from), pts = [[p[0] + 1.75, p[1]], [p[0] + 1.75, LANE_Z]];
+  if (mv.to >= 0){ pts.push([mv.to * SX - .9, LANE_Z]); pts.push([mv.to * SX - .9, QUEUE_Z - .9]); }
+  else { pts.push([F.S * SX + .3, LANE_Z]); pts.push([F.S * SX + .3, .8]); }
+  var segs = [], tot = 0; for (var i = 1; i < pts.length; i++){ var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(d); tot += d; }
+  var want = L * tot;
+  for (i = 1; i < pts.length; i++){ if (want <= segs[i - 1] || i === pts.length - 1){ var f = Math.min(1, want / Math.max(.001, segs[i - 1])); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f, Math.atan2(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])]; } want -= segs[i - 1]; }
+  return [pts[0][0], pts[0][1], 0];
+}
+var _cn = [];
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 40, tg = o.tg || new THREE.Vector3((B.x0 + B.x1) / 2, .8, (B.zB + B.zF) / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0 + 1.0, B.x1 - .4], ys = [0, 2.6], zs = [B.zB + 1.4, B.zF - .5];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 * .88, (e - c) / 2) / .96;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  // 出来事（故障・特急）が起きたら、その場所に数秒寄る
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(1.05) * Math.cos(.42), Math.sin(.42), Math.cos(1.05) * Math.cos(.42));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 9);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function render3d(o, now){
+  var F = o.F, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  // カメラ：工場全体がちょうど収まる距離に寄せ、ゆっくり左右に振る
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.25; fitCam(o, (por ? .1 : .34) + Math.sin(T * .12) * .06, por ? .86 : .7);
+  var t = F.t, gi = 0, si = 0;
+  // 機械の動き
+  F.machines.forEach(function(m, mi){
+    var a = o.ms[mi], busy = m.busy >= 0, broken = m.down > t, ph = T * 1 + mi * 1.7;
+    a.tw.g.emissiveIntensity = busy && !broken ? 2.2 : 0;
+    a.tw.y.emissiveIntensity = !busy && !broken ? 1.6 : 0;
+    a.tw.r.emissiveIntensity = broken ? (Math.sin(T * 9) > 0 ? 3.5 : .2) : 0;
+    a.wp.visible = busy;
+    if (busy){ a.wp.material = F.jobs[m.busy].rush ? o.K.partRush : o.K.part; }
+    var on = busy && !broken;
+    if (a.st === 0){
+      a.gan.position.z = on ? Math.sin(ph * .9) * .55 : 0; a.head.position.x = on ? Math.sin(ph * 2.1) * .85 : 0;
+      a.beam.visible = on;
+      if (on){ a.head.getWorldPosition(_v); _v.y = a.g.position.y + .72; _v.x += 0; emit(o, _v, 2, 1.1); if (gi < o.glows.length){ var g = o.glows[gi++]; g.visible = true; g.position.copy(_v); g.material.color.set(0xff6a3a); g.scale.setScalar(.45 + Math.random() * .15); } }
+    } else if (a.st === 1){
+      a.spindle.rotation.y += on ? dt * 40 : 0; a.inner.emissiveIntensity = on ? 1.0 : (broken ? .02 : .25);
+      if (on && Math.random() < .25){ a.spindle.getWorldPosition(_v); _v.y -= .2; emit(o, _v, 1, .5); }
+    } else if (a.st === 2){
+      a.turret.rotation.y = on ? -.5 + Math.sin(ph * .7) * .45 : -.2;
+      a.sh.rotation.z = on ? -.35 + Math.sin(ph * 1.1) * .12 : 0;
+      a.el.rotation.z = on ? -.95 + Math.sin(ph * 1.3) * .15 : -.6;
+      a.wr.rotation.z = on ? -.4 : 0;
+      if (on){ a.tip.getWorldPosition(_v); if (Math.random() < .8) emit(o, _v, 3, 1.6); if (gi < o.glows.length){ var g2 = o.glows[gi++]; g2.visible = Math.random() < .85; g2.position.copy(_v); g2.material.color.set(0xbfe2ff); g2.scale.setScalar(.6 + Math.random() * .5); } }
+    } else if (a.st === 3){
+      a.inner.emissiveIntensity = on ? 1.1 : (broken ? .02 : .25);
+    } else {
+      a.scan.visible = on; if (on) a.scan.position.y = .75 + (Math.sin(ph * 2.2) * .5 + .5) * .9;
     }
-    // 状態のランプ
-    var blink = broken && (Math.floor(performance.now() / 300) % 2);
-    ctx.fillStyle = broken ? (blink ? '#ff3344' : '#7a1020') : (m.busy >= 0 ? '#38e07b' : '#7d8aa6');
-    ctx.beginPath(); ctx.arc(top[0] + L.tw * 0.18, top[1] - L.th * 0.05, Math.max(2.5, L.tw * 0.045), 0, Math.PI * 2); ctx.fill();
+    a.screen.material.color.setScalar(broken ? .25 : (busy ? 1 : .55));
+  });
+  // 霧と煙（故障の煙・塗装の霧）
+  var used = 0;
+  F.machines.forEach(function(m, mi){
+    var a = o.ms[mi], broken = m.down > t;
     if (broken){
-      for (var q = 0; q < 5; q++){
-        var ph = (performance.now() / 900 + q / 5 + mi * 0.13) % 1;
-        ctx.fillStyle = 'rgba(200,200,210,' + (0.45 * (1 - ph)) + ')';
-        ctx.beginPath(); ctx.arc(top[0] + Math.sin(ph * 6 + q) * L.tw * 0.08, top[1] - ph * L.th * 2.4, L.tw * (0.05 + ph * 0.09), 0, Math.PI * 2); ctx.fill();
+      for (var q = 0; q < 6 && used < o.smokes.length; q++){
+        var ph2 = ((T * .45 + q / 6 + mi * .13) % 1), s2 = o.smokes[used++];
+        s2.visible = true; s2.position.set(a.g.position.x + Math.sin(ph2 * 5 + q) * .35, 2.0 + ph2 * 1.9, a.g.position.z + Math.cos(q) * .2);
+        s2.scale.setScalar(.7 + ph2 * 1.7); s2.material.opacity = .95 * (1 - ph2); s2.material.color.set(0x4a4e55);
       }
-      ctx.fillStyle = '#ff7b86'; ctx.font = '800 ' + Math.max(10, L.tw * 0.16) + 'px sans-serif';
-      ctx.fillText('故障 あと' + Math.ceil(m.down - t) + '分', top[0], top[1] - L.th * 1.6);
+      if (gi < o.glows.length){ var gb = o.glows[gi++]; gb.visible = true; gb.position.copy(a.g.localToWorld(a.tw.top.clone())); gb.position.y += .25; gb.material.color.set(0xff2a2a); gb.scale.setScalar(Math.sin(T * 9) > 0 ? 1.6 : .4); }
+    } else if (a.st === 3 && m.busy >= 0){
+      for (var q2 = 0; q2 < 3 && used < o.smokes.length; q2++){
+        var ph3 = ((T * .8 + q2 / 3 + mi * .21) % 1), s3 = o.smokes[used++];
+        s3.visible = true; s3.position.set(a.g.position.x + 1.05, 1.0 + Math.sin(ph3 * 3) * .2, a.g.position.z - (ph3 - .5) * 1.2);
+        s3.scale.setScalar(.35 + ph3 * .6); s3.material.opacity = .35 * (1 - ph3); s3.material.color.set(0x9ef0dc);
+      }
     }
   });
-  // 工程名（手前の床に）
-  ctx.font = '800 ' + Math.max(11, Math.min(15, L.tw * 0.2)) + 'px sans-serif';
-  for (s = 0; s <= F.S; s++){
-    var lp = iso(L, s + 0.5, L.rows + 0.2);
-    ctx.fillStyle = s < F.S ? COL[s] : '#7ee2a2';
-    ctx.fillText(s < F.S ? CF.STN[s] : '出荷', lp[0], lp[1] + L.th * 0.45);
+  for (; used < o.smokes.length; used++) o.smokes[used].visible = false;
+  for (; gi < o.glows.length; gi++) o.glows[gi].visible = false;
+  // 火花の動き
+  for (var k = 0; k < o.NP; k++){
+    if (o.life[k] <= 0){ o.pos[k * 3 + 1] = -50; continue; }
+    o.life[k] -= dt; o.vel[k * 3 + 1] -= 9.8 * dt;
+    o.pos[k * 3] += o.vel[k * 3] * dt; o.pos[k * 3 + 1] += o.vel[k * 3 + 1] * dt; o.pos[k * 3 + 2] += o.vel[k * 3 + 2] * dt;
+    if (o.pos[k * 3 + 1] < .02){ o.pos[k * 3 + 1] = .02; o.vel[k * 3 + 1] *= -.3; o.vel[k * 3] *= .5; o.vel[k * 3 + 2] *= .5; }
   }
-  // 待ち行列
-  ctx.font = '700 10px sans-serif';
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  // 待っている注文（パレットの上に積む）
+  var wait = []; for (var s = 0; s < F.S; s++) wait.push([]);
+  F.jobs.forEach(function(J){ if (!J.done && J.on < 0 && J.ready <= t && J.arrive <= t) wait[J.stage].push(J); });
+  var n = 0;
   for (s = 0; s < F.S; s++){
-    var w = wait[s], base = iso(L, s + 0.5, L.rows - 0.7);
-    var late = w.filter(function(J){ return J.due < t; }).length;
-    for (var i = 0; i < Math.min(w.length, 8); i++){
-      var J = w[i];
-      ctx.fillStyle = J.rush ? '#ff4d5e' : (J.due < t ? '#ff9aa3' : '#dbe6ff');
-      ctx.fillRect(base[0] - L.tw * 0.18 + (i % 4) * L.tw * 0.1, base[1] + Math.floor(i / 4) * L.th * 0.25, L.tw * 0.08, L.th * 0.18);
+    for (var i = 0; i < Math.min(24, wait[s].length); i++){
+      var J = wait[s][i], col = i % 4, row = Math.floor(i / 4) % 3, lay = Math.floor(i / 12);
+      _v.set(s * SX - .72 + col * .48, .27 + lay * .17, QUEUE_Z - .4 + row * .4); _m.compose(_v, _q, _s);
+      o.qInst.setMatrixAt(n, _m); o.qInst.setColorAt(n, _c.set(J.rush ? 0xff3b30 : (J.due < t ? 0xffb0a8 : 0xd8dee6))); n++;
     }
-    if (w.length){ ctx.fillStyle = late ? '#ff9aa3' : '#cfe0ff'; ctx.fillText('待ち' + w.length + (late ? '（遅れ' + late + '）' : ''), base[0], base[1] + L.th * 0.75); }
   }
-  // 搬送ロボ（直前の移動を動きで見せる）
-  for (var k = F.moves.length - 1; k >= 0 && k > F.moves.length - 40; k--){
-    var mv = F.moves[k], age = t - mv.t;
+  o.qInst.count = n; o.qInst.instanceMatrix.needsUpdate = true; if (o.qInst.instanceColor) o.qInst.instanceColor.needsUpdate = true;
+  // 出荷済みの段ボール
+  var done = F.jobs.filter(function(J){ return J.done; });
+  var nb = Math.min(200, done.length);
+  for (i = 0; i < nb; i++){
+    var c4 = i % 5, r4 = Math.floor(i / 5) % 6, l4 = Math.floor(i / 30);
+    _v.set(-1.1 + c4 * .55, .2 + l4 * .41, -1.4 + r4 * .55); _m.compose(_v, _q, _s); o.boxInst.setMatrixAt(i, _m);
+  }
+  o.boxInst.count = nb; o.boxInst.instanceMatrix.needsUpdate = true;
+  // 搬送ロボ
+  var ai = 0;
+  for (var mvI = F.moves.length - 1; mvI >= 0 && mvI > F.moves.length - 60 && ai < o.agvs.length; mvI--){
+    var mv = F.moves[mvI], age = t - mv.t;
     if (age < 0 || age > CF.TRANSPORT) continue;
-    var from = mPos(F, mv.from), to = mv.to >= 0 ? [mv.to + 0.5, L.rows - 0.6] : [F.S + 0.5, L.rows - 1.5];
-    var f = age / CF.TRANSPORT, gx = from[0] + (to[0] - from[0]) * f, gy = from[1] + 0.45 + (to[1] - from[1] - 0.45) * f;
-    var pp = iso(L, gx, gy);
-    ctx.fillStyle = '#f5b400'; ctx.fillRect(pp[0] - L.tw * 0.07, pp[1] - L.th * 0.18, L.tw * 0.14, L.th * 0.2);
-    ctx.fillStyle = F.jobs[mv.j].rush ? '#ff4d5e' : '#ffffff'; ctx.fillRect(pp[0] - L.tw * 0.035, pp[1] - L.th * 0.3, L.tw * 0.07, L.th * 0.12);
+    var pp = path(F, mv, age / CF.TRANSPORT), r = o.agvs[ai++];
+    r.visible = true; r.position.set(pp[0], 0, pp[1]); r.rotation.y = pp[2] + Math.PI / 2;
+    r.userData.part.material = F.jobs[mv.j].rush ? o.K.partRush : o.K.part;
   }
-  // 出荷場
-  var dk = iso(L, F.S + 0.5, L.rows - 1.5);
-  box(ctx, L, F.S + 0.5, L.rows - 1.5, 0.8, 0.45, '#2a7a52');
-  var done = F.jobs.filter(function(J){ return J.done; }), lateDone = done.filter(function(J){ return J.fin > J.due; }).length;
-  ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.max(11, L.tw * 0.18) + 'px sans-serif';
-  ctx.fillText(done.length + '件出荷', dk[0] + L.tw * 0.35, dk[1] - L.th * 0.9);
-  if (lateDone){ ctx.fillStyle = '#ff7b86'; ctx.fillText('うち遅れ ' + lateDone, dk[0] + L.tw * 0.35, dk[1] - L.th * 0.9 + Math.max(13, L.tw * 0.2)); }
+  for (; ai < o.agvs.length; ai++) o.agvs[ai].visible = false;
+  o.renderer.render(o.scene, o.camera);
+  overlay(o, w, h);
 }
-function draw(){ if (!st) return; drawSide($('cvA'), st.A, 'A'); drawSide($('cvB'), st.B, 'B'); }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var F = o.F, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), t = F.t;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  function tag(x, y, text, bg, fg, sz){
+    g.font = '800 ' + (sz || 12) + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = (sz || 12) + 8;
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 5); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var small = w < 520;
+  var wait = []; for (var s = 0; s < F.S; s++) wait.push([]);
+  F.jobs.forEach(function(J){ if (!J.done && J.on < 0 && J.ready <= t && J.arrive <= t) wait[J.stage].push(J); });
+  for (s = 0; s < F.S; s++){
+    var p = scr(o, s * SX, 0, QUEUE_Z + 1.0, w, h);
+    tag(p[0], p[1] + 14, CF.STN[s], 'rgba(8,14,26,.78)', COL[s], small ? 11 : 13);
+    if (wait[s].length){
+      var late = wait[s].filter(function(J){ return J.due < t; }).length, q = scr(o, s * SX, 1.0, QUEUE_Z, w, h);
+      tag(q[0], q[1], '待ち' + wait[s].length + (late ? '（遅れ' + late + '）' : ''), late ? 'rgba(150,20,35,.85)' : 'rgba(8,14,26,.7)', '#fff', small ? 10 : 11);
+    }
+  }
+  var dk = scr(o, F.S * SX + .3, 2.2, .2, w, h), done = F.jobs.filter(function(J){ return J.done; }), lateDone = done.filter(function(J){ return J.fin > J.due; }).length;
+  tag(dk[0], dk[1], '出荷 ' + done.length + '件', 'rgba(20,90,55,.9)', '#fff', small ? 11 : 13);
+  if (lateDone) tag(dk[0], dk[1] + 20, 'うち遅れ ' + lateDone, 'rgba(150,20,35,.9)', '#fff', small ? 10 : 12);
+  hits[o.key] = [];
+  F.machines.forEach(function(m, mi){
+    var a = o.ms[mi], c = scr(o, a.g.position.x, 1.0, a.g.position.z, w, h);
+    hits[o.key].push({mi: mi, x: c[0], y: c[1], r: Math.max(16, w / 30)});
+    if (m.down > t){ var tp = scr(o, a.g.position.x, 3.0, a.g.position.z, w, h); tag(tp[0], tp[1], '故障 あと' + Math.ceil(m.down - t) + '分', 'rgba(200,20,40,.92)', '#fff', small ? 10 : 12); }
+  });
+}
+function loop3d(now){
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A', st.A); build3d('B', st.B); }
+requestAnimationFrame(loop3d);
 
 function util(F){
   var w = 0, cap = 0, t = Math.max(1, F.t);
@@ -790,6 +1157,7 @@ function doBreak(mi){
   var name = CF.STN[m.st] + (m.k + 1) + '号機';
   logLine('保全AI', 'w-maint', name + 'が故障で止まりました。復旧まで約' + CF.REPAIR + '分の見込みです。作りかけの注文は同じ工程の列に戻します。');
   logLine('先着順の工場', 'w-rule', '列の並びは変えずに、着いた順のまま流します。');
+  if (typeof focus3d === 'function'){ var fp = mxz(st.B, mi); focus3d(fp[0], 1.5, fp[1], 5200, 8.5); }
   replan(name + 'の故障');
   draw(); kpis();
 }
@@ -799,6 +1167,7 @@ function doRush(){
   CF.addRush(st.A, n, seed + st.rushN); CF.addRush(st.B, n, seed + st.rushN); st.rushN++;
   logLine('営業', 'w-sys', '特急注文が' + n + '件入りました（今から短い納期）。');
   logLine('先着順の工場', 'w-rule', '特急も列の最後に並べます。');
+  if (typeof focus3d === 'function') focus3d(0, .5, QUEUE_Z, 4800, 8);
   replan('特急注文' + n + '件の割り込み');
   draw(); kpis();
 }
@@ -823,6 +1192,12 @@ function popup(side, ev){
   var b = $('popBrk'); if (b) b.onclick = function(){ pop.style.display = 'none'; doBreak(hit.mi); };
 }
 
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('一時停止') >= 0 ? '⏸ 止める' : '▶ 動かす'; bp.disabled = p.disabled; } }, 250);
 $('play').onclick = function(){
   if (st && allDone(st.B)) resetAll();
   running = !running; $('play').textContent = running ? '⏸ 一時停止' : '▶ 工場を動かす';
@@ -847,10 +1222,10 @@ window.addEventListener('resize', draw);
 
 // 動画用の案内（?tour=1）
 window.demoTour = [
-  {say: 'パソコンの中に建てた工場、サイバー工場です。左は今のやり方、右は量子方式。同じ注文・同じ機械の工場を同時に動かします。', hl: '#sec-factory', run: function(){ resetAll(true); }},
-  {say: '加工の機械が故障しました。右の工場では、残りの全注文の順番を、量子方式が数秒で組み直します。', hl: '.cf-twins', run: function(){ doBreak(); }},
-  {say: '特急注文が割り込みます。先着順の左は列の最後に並べますが、右は納期を見て順番を組み直します。', hl: '#log', run: function(){ doRush(); }},
-  {say: '今のやり方・従来の最適化・量子方式の3つで、この先の遅れの見込みを並べます。', hl: '#sec-result', run: function(){}},
+  {say: 'パソコンの中に建てた工場、サイバー工場です。左は今のやり方、右は量子方式。同じ注文・同じ機械の工場を同時に動かします。', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: '加工の機械が故障しました。右の工場では、残りの全注文の順番を、量子方式が組み直します。', hl: '', run: function(){ setTimeout(function(){ doBreak(); }, 600); }},
+  {say: '特急注文が割り込みます。先着順の左は列の最後に並べますが、右は納期を見て順番を組み直します。', hl: '', run: function(){ doRush(); }},
+  {say: '今のやり方・従来の最適化・量子方式の3つで、この先の遅れの見込みを並べます。', hl: '#sec-result', run: function(){ setBig(false); }},
   {say: 'では、どこから量子方式が必要になるのか。工場を大きくしながら計算すると、上乗せが一気に増える分岐点が見えます。', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
 ];
 
