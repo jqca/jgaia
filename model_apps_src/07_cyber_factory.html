@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.7 サイバー工場｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:270px}.cf-calc{height:270px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:340px;display:block;cursor:pointer}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:340px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.cf-pop{position:absolute;z-index:5;background:#fff;color:#1d2433;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;width:230px;display:none}
+.cf-pop b{color:var(--navy)}
+.cf-pop a,.cf-pop button{display:block;margin-top:6px;font-size:12.5px}
+.cf-pop button{background:var(--red);color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;width:100%}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.7</span>
+  <h1>サイバー工場：止まった工場を、量子方式で立て直す</h1>
+  <span class="tag">架空のサンプル工場のデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：パソコンの中に建てた工場（サイバー工場）で、機械の故障や特急注文の割り込みが起きたとき、今のやり方（先着順）と量子方式の再計画で、納期遅れがどれだけ変わるか。そして、工場が大きくなるとどこから量子方式が必要になるか。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-factory"><h2><span class="step">1</span>同じ工場を2つ動かして比べる</h2>
+      <div class="controls">
+        <label>工場の大きさ
+          <select id="size"><option value="s">小さな工場（機械10台・注文30件）</option><option value="m" selected>中くらいの工場（機械20台・注文60件）</option><option value="l">大きな工場（機械40台・注文120件）</option></select></label>
+        <label>動く速さ
+          <select id="speed"><option value="6">ゆっくり</option><option value="14" selected>ふつう</option><option value="30">速い</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ 工場を動かす</button>
+        <button class="btn warn" id="brk">⚠ 機械を故障させる</button>
+        <button class="btn orange" id="rush">⚡ 特急注文を割り込ませる</button>
+        <button class="btn sub" id="reset">最初から</button>
+        <span class="cf-clock" id="clock">8:00</span>
+      </div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（先着順で流す）<small>工程に着いた順に作る</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div>
+          <div class="cf-pop" id="popA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">量子方式で再計画する<small>何かが起きるたびに全注文の順番を組み直す</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>計算中…</span></div>
+          <div class="cf-kpis" id="kB"></div>
+          <div class="cf-pop" id="popB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">▶ を押すと、同じ注文・同じ機械の工場2つが同時に動き出します。機械をクリックすると、その機械を故障させることもできます。</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI社員の判断（工場長・保全・物流）</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">左右は同じ注文・同じ機械・同じ故障・同じ割り込みです。違うのは「どの注文から作るか」の決め方だけです。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。AI社員の言葉は、このデモでは決まった文で出しています。</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる（従来の最適化も並べる）</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">「従来の最適化」は、量子方式と同じ回数だけ注文の順番を入れ替えて試し、良くなる入れ替えだけを採る手法（山登り法）です。3つとも、同じ時点の工場の状態から最後まで計算した見込みです。計算時間はこのパソコンのブラウザで実際に測った値です。</p>
+      <div class="verdict" id="verdict">工場を動かし、故障や割り込みを起こすと、ここに結果が出ます。</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">同じ「きつさ」（注文の多さと納期）のまま、工場の機械の台数を増やしながら計算します（架空の工場2通りの平均）。量子方式の上乗せ（従来の最適化よりさらに減らせた納期遅れ）が、従来の最適化の効果の<b>35%</b>を超えた所を「分岐点」とします（No.4 と同じ基準です）。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる工場</b><br>機械が十数台で、注文の種類も少ない工場。順番を少し入れ替える従来の最適化だけで、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる工場</b><br>機械が多く、工程が長く、特急や故障が重なる工場。少しずつの入れ替えでは抜け出せない「行き止まり」が増え、全注文を同時に組み直す量子方式の上乗せが大きくなります。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモは機械40台までです。実際の工場は数百台の設備と数千件の注文を扱い、組み合わせは桁違いに増えます。</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">3</span>自分の工場に置き換えて試す</h2>
+      <p class="note" style="margin:0 0 8px">工程ごとの機械の台数と、1日の注文の数を入れると、その場で自社版のサイバー工場が建ちます（数字はこのパソコンの中だけで使い、どこにも送りません）。</p>
+      <div class="cf-own">
+        <label>切断（台）<input type="number" id="o0" min="1" max="12" value="3"></label>
+        <label>加工（台）<input type="number" id="o1" min="1" max="12" value="5"></label>
+        <label>溶接（台）<input type="number" id="o2" min="1" max="12" value="3"></label>
+        <label>塗装（台）<input type="number" id="o3" min="1" max="12" value="3"></label>
+        <label>検査（台）<input type="number" id="o4" min="1" max="12" value="2"></label>
+        <label>1日の注文（件）<input type="number" id="o5" min="10" max="150" value="50"></label>
+        <label>納期の厳しさ<select id="o6"><option value="1.0">ゆるい</option><option value="0.8" selected>ふつう</option><option value="0.6">きつい</option></select></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">自社版の工場を建てる</button><span class="note">建てたら、上の工場が入れ替わります。</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">4</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>納期遅れ1件あたりの損失（円）<input type="number" id="pen" value="50000" step="10000" min="0"></label>
+        <label>1か月の稼働日<input type="number" id="days" value="20" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果＝（今のやり方の遅れ件数 − 量子方式の遅れ件数）× 損失単価 × 稼働日。初期費用・月額はすべて架空の仮定です（クラウドの量子アニーリングや量子インスパイアード（疑似量子）の利用料は契約形態で大きく変わります）。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">5</span>小さく試す道</h2>
+      <div class="trial"><ol>
+        <li>1つのライン・2週間分の実際の注文と設備の記録で、自社のサイバー工場を建てる。</li>
+        <li>今の計画（人が組んだ順番）と、量子方式の再計画を、同じ故障・同じ割り込みで並べて比べる。</li>
+        <li>差が出たら、現場の計画担当が「再計画の案」を毎朝見る形で1か月試す（計画を機械に任せきりにしない）。</li>
+        <li>工場の規模と効果が分岐点を越えていれば、量子クラウドでの本格運用を検討する。越えていなければ、従来の最適化で十分と判断する。</li>
+      </ol></div>
+      <p class="note">導入評価サービスでは、このデモと同じ物差しで、提案された「サイバー工場（デジタルツイン）」や最適化の効果を中立の立場で確かめます。機械をクリックすると、<a href="/model-apps/02_inspection">AI外観検査（No.2）</a>・<a href="/model-apps/03_maintenance">設備の予知保全（No.3）</a>・<a href="/model-apps/01_schedule">生産スケジュール（No.1）</a>へ進めます。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var CF = (function(){
+  'use strict';
+  var STN = ['切断', '加工', '溶接', '塗装', '検査'];
+  var TRANSPORT = 6;          // 工程の間の搬送（分）
+  var SHIFT = 600;            // 8:00〜18:00 の10時間（分）
+  var REPAIR = 150;           // 故障から直るまで（分）
+  var RUSH_W = 3;             // 特急注文の遅れの重み
+  var LOAD = 0.8;             // 1日の稼働のうち注文で埋まる割合
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  // ---- 架空の工場 ----
+  function makeFactory(counts, nJobs, tight, seed){
+    var r = rng(seed * 7919 + nJobs * 31 + counts.join('').length);
+    var machines = [], stations = [];
+    for (var s = 0; s < counts.length; s++){
+      var list = [];
+      for (var k = 0; k < counts[s]; k++){
+        list.push(machines.length);
+        machines.push({st: s, k: k, speed: 0.8 + r() * 0.45, busy: -1, until: 0, from: 0, down: 0, worked: 0});
+      }
+      stations.push(list);
+    }
+    // 工程ごとの手間（分）。どの工程も1日の約8割が埋まる量にそろえる（台数が多い工程ほど1件が重い）
+    var jobs = [];
+    for (var j = 0; j < nJobs; j++){
+      var p = [];
+      for (s = 0; s < counts.length; s++) p.push(Math.max(4, Math.round((0.45 + r() * 1.1) * LOAD * SHIFT * counts[s] / nJobs)));
+      var arrive = j < nJobs * 0.35 ? 0 : Math.round(r() * SHIFT * 0.55);
+      var work = p.reduce(function(a, b){ return a + b; }, 0) + TRANSPORT * counts.length;
+      var due = arrive + Math.round(work * (1.3 + r() * 2.6) * tight + 30);
+      jobs.push({id: j, arrive: arrive, due: due, rush: false, p: p, stage: 0, ready: arrive, on: -1, done: false, fin: 0});
+    }
+    return {t: 0, machines: machines, stations: stations, jobs: jobs, S: counts.length, moves: [], seed: seed};
+  }
+
+  function clone(F){
+    return {t: F.t, S: F.S, stations: F.stations, seed: F.seed, moves: [],
+      machines: F.machines.map(function(m){ return {st: m.st, k: m.k, speed: m.speed, busy: m.busy, until: m.until, from: m.from, down: m.down, worked: m.worked}; }),
+      jobs: F.jobs.map(function(J){ return {id: J.id, arrive: J.arrive, due: J.due, rush: J.rush, p: J.p, stage: J.stage, ready: J.ready, on: J.on, done: J.done, fin: J.fin}; })};
+  }
+
+  // ---- 1つの仕組みで動かす（画面の工場も、計算の中の見込みも同じ）----
+  // prio(J) が小さい注文から作る。tEnd まで進める（Infinity なら全部終わるまで）。
+  function step(F, tEnd, prio){
+    var M = F.machines, Jb = F.jobs, S = F.S, guard = 0;
+    while (guard++ < 200000){
+      // 工程ごとに、いま作り始められる注文を集める（優先度の小さい順）
+      var q = [], s, j, J, mi, m;
+      for (s = 0; s < S; s++) q.push([]);
+      var anyFree = false;
+      for (mi = 0; mi < M.length; mi++) if (M[mi].busy < 0 && M[mi].down <= F.t){ anyFree = true; break; }
+      if (anyFree){
+        for (j = 0; j < Jb.length; j++){
+          J = Jb[j];
+          if (!J.done && J.on < 0 && J.ready <= F.t) q[J.stage].push(j);
+        }
+        for (s = 0; s < S; s++) if (q[s].length > 1){
+          var pv = {};
+          q[s].forEach(function(k){ pv[k] = prio(Jb[k]); });
+          q[s].sort(function(a, b){ return (pv[a] - pv[b]) || (a - b); });
+        }
+        var qi = new Array(S).fill(0);
+        for (mi = 0; mi < M.length; mi++){
+          m = M[mi];
+          if (m.busy >= 0 || m.down > F.t) continue;
+          if (qi[m.st] >= q[m.st].length) continue;
+          var B = Jb[q[m.st][qi[m.st]++]];
+          B.on = mi; m.busy = B.id; m.from = F.t;
+          m.until = F.t + Math.max(1, Math.round(B.p[m.st] / m.speed));
+        }
+      }
+      // 次に何かが起きる時刻
+      var tn = Infinity, left = 0;
+      for (mi = 0; mi < M.length; mi++){
+        if (M[mi].busy >= 0 && M[mi].until < tn) tn = M[mi].until;
+        if (M[mi].busy < 0 && M[mi].down > F.t && M[mi].down < tn) tn = M[mi].down;
+      }
+      for (j = 0; j < Jb.length; j++){
+        J = Jb[j];
+        if (J.done) continue;
+        left++;
+        if (J.on < 0 && J.ready > F.t && J.ready < tn) tn = J.ready;
+      }
+      if (!left || tn === Infinity || tn > tEnd){ if (isFinite(tEnd)) F.t = Math.max(F.t, tEnd); return F; }
+      F.t = tn;
+      for (mi = 0; mi < M.length; mi++){
+        m = M[mi];
+        if (m.busy >= 0 && m.until <= F.t){
+          J = Jb[m.busy];
+          m.worked += m.until - m.from;
+          J.on = -1; J.stage++;
+          if (J.stage >= S){ J.done = true; J.fin = F.t; if (F.moves) F.moves.push({t: F.t, from: mi, to: -1, j: J.id}); }
+          else { J.ready = F.t + TRANSPORT; if (F.moves) F.moves.push({t: F.t, from: mi, to: J.stage, j: J.id}); }
+          m.busy = -1;
+        }
+      }
+    }
+    return F;
+  }
+
+  // 機械の故障：作りかけはやり直しで同じ工程の列に戻る
+  function breakMachine(F, mi){
+    var m = F.machines[mi];
+    if (m.busy >= 0){ var J = F.jobs[m.busy]; J.on = -1; J.ready = F.t; m.worked += F.t - m.from; m.busy = -1; }
+    m.down = F.t + REPAIR;
+  }
+
+  function addRush(F, n, seed){
+    var r = rng(seed * 131 + F.t);
+    var ids = [];
+    for (var i = 0; i < n; i++){
+      var p = [];
+      for (var s = 0; s < F.S; s++) p.push(Math.max(4, Math.round((0.4 + r() * 0.6) * LOAD * SHIFT * F.stations[s].length / Math.max(10, F.jobs.length))));
+      var work = p.reduce(function(a, b){ return a + b; }, 0) + TRANSPORT * F.S;
+      var id = F.jobs.length;
+      F.jobs.push({id: id, arrive: F.t, due: F.t + Math.round(work * 1.35 + 20), rush: true, p: p, stage: 0, ready: F.t, on: -1, done: false, fin: 0});
+      ids.push(id);
+    }
+    return ids;
+  }
+
+  // ---- 物差し ----
+  function cost(F){            // 遅れた注文の数（特急は重く）を第一に、遅れの長さ（分）を少しだけ
+    var c = 0;
+    for (var j = 0; j < F.jobs.length; j++){
+      var J = F.jobs[j], late = J.fin - J.due;
+      if (late > 0) c += (J.rush ? RUSH_W : 1) * (100 + late * 0.5);
+    }
+    return c;
+  }
+  function lateCount(F){ var n = 0; F.jobs.forEach(function(J){ if (J.fin > J.due) n++; }); return n; }
+  function lateRush(F){ var n = 0; F.jobs.forEach(function(J){ if (J.rush && J.fin > J.due) n++; }); return n; }
+
+  // 見込みの計算専用（step と同じ決まり。順番が決まっているときに速く回す）
+  function fastEval(F, rank){
+    var M = F.machines, Jb = F.jobs, S = F.S, t = F.t, TR = TRANSPORT;
+    var nM = M.length, nJ = Jb.length, i, j, jj;
+    var busy = new Int32Array(nM), until = new Float64Array(nM), down = new Float64Array(nM);
+    for (i = 0; i < nM; i++){ busy[i] = M[i].busy; until[i] = M[i].until; down[i] = M[i].down; }
+    var stg = new Int32Array(nJ), rdy = new Float64Array(nJ), fin = new Float64Array(nJ);
+    var wait = []; for (var s = 0; s < S; s++) wait.push([]);
+    var pend = [], left = 0;
+    function insW(j){ var w = wait[stg[j]], r = rank[j], lo = 0, hi = w.length;
+      while (lo < hi){ var mid = (lo + hi) >> 1, k = w[mid]; if (rank[k] < r || (rank[k] === r && k < j)) lo = mid + 1; else hi = mid; }
+      w.splice(lo, 0, j); }
+    function insP(j){ var lo = 0, hi = pend.length, r = rdy[j];
+      while (lo < hi){ var mid = (lo + hi) >> 1, k = pend[mid]; if (rdy[k] < r || (rdy[k] === r && k < j)) lo = mid + 1; else hi = mid; }
+      pend.splice(lo, 0, j); }
+    for (j = 0; j < nJ; j++){
+      var J = Jb[j]; stg[j] = J.stage; rdy[j] = J.ready; fin[j] = J.fin;
+      if (J.done) continue;
+      left++;
+      if (J.on < 0){ if (J.ready <= t) insW(j); else insP(j); }
+    }
+    var guard = 0;
+    while (left > 0 && guard++ < 100000){
+      while (pend.length && rdy[pend[0]] <= t) insW(pend.shift());
+      for (i = 0; i < nM; i++){
+        if (busy[i] >= 0 || down[i] > t) continue;
+        var w = wait[M[i].st]; if (!w.length) continue;
+        jj = w.shift(); busy[i] = jj;
+        until[i] = t + Math.max(1, Math.round(Jb[jj].p[M[i].st] / M[i].speed));
+      }
+      var tn = Infinity;
+      for (i = 0; i < nM; i++){
+        if (busy[i] >= 0){ if (until[i] < tn) tn = until[i]; }
+        else if (down[i] > t && down[i] < tn) tn = down[i];
+      }
+      if (pend.length && rdy[pend[0]] < tn) tn = rdy[pend[0]];
+      if (tn === Infinity) break;
+      t = tn;
+      for (i = 0; i < nM; i++){
+        if (busy[i] >= 0 && until[i] <= t){
+          jj = busy[i]; busy[i] = -1; stg[jj]++;
+          if (stg[jj] >= S){ fin[jj] = t; left--; }
+          else { rdy[jj] = t + TR; insP(jj); }
+        }
+      }
+    }
+    var c = 0, late = 0, lr = 0;
+    for (j = 0; j < nJ; j++){
+      var d = fin[j] - Jb[j].due;
+      if (d > 0){ late++; if (Jb[j].rush) lr++; c += (Jb[j].rush ? RUSH_W : 1) * (100 + d * 0.5); }
+    }
+    return {c: c, late: late, lateRush: lr};
+  }
+  function rankOf(F, order){
+    var r = new Float64Array(F.jobs.length);
+    for (var j = 0; j < r.length; j++) r[j] = 1e9 + j;
+    for (var i = 0; i < order.length; i++) r[order[i]] = i;
+    return r;
+  }
+  function evalFast(F, order){ return fastEval(F, rankOf(F, order)); }
+
+  // 順番（並び）→ その順番で最後まで動かしたときの物差し
+  function evalOrder(F, order){
+    var rank = new Array(F.jobs.length);
+    for (var i = 0; i < order.length; i++) rank[order[i]] = i;
+    var G = clone(F); G.moves = null;
+    step(G, Infinity, function(J){ return rank[J.id] === undefined ? 1e9 + J.id : rank[J.id]; });
+    return {c: cost(G), late: lateCount(G), lateRush: lateRush(G), G: G};
+  }
+  function openIds(F){ return F.jobs.filter(function(J){ return !J.done; }).map(function(J){ return J.id; }); }
+  function eddOrder(F){
+    return openIds(F).sort(function(a, b){
+      var A = F.jobs[a], B = F.jobs[b];
+      return (A.due - (A.rush ? 60 : 0)) - (B.due - (B.rush ? 60 : 0)) || a - b;
+    });
+  }
+  // 今のやり方＝工程に着いた順（先着順）
+  function ruleProjection(F){
+    var G = clone(F);
+    step(G, Infinity, function(J){ return J.ready * 1000 + J.id; });
+    return {c: cost(G), late: lateCount(G), lateRush: lateRush(G)};
+  }
+
+  // 順番の小さな組み替え（2件を入れ替える／1件を前後に動かす）。従来の最適化と量子方式で同じものを使う
+  function move(x, r){
+    var n = x.length, a = Math.floor(r() * n), b = a + Math.round((r() * 2 - 1) * Math.max(2, n / 5));
+    b = Math.max(0, Math.min(n - 1, b));
+    if (a === b) return null;
+    if (r() < 0.5){ var t = x[a]; x[a] = x[b]; x[b] = t; return [0, a, b]; }
+    var v = x.splice(a, 1)[0]; x.splice(b, 0, v); return [1, a, b];
+  }
+  function undo(x, m){
+    if (m[0] === 0){ var t = x[m[1]]; x[m[1]] = x[m[2]]; x[m[2]] = t; }
+    else { var v = x.splice(m[2], 1)[0]; x.splice(m[1], 0, v); }
+  }
+
+  // 従来の最適化（山登り法）：良くなる組み替えだけを採る
+  function hillClimb(F, budget, seed){
+    var r = rng(seed + 17), x = eddOrder(F), cur = evalFast(F, x).c, e = 1;
+    if (x.length < 2) return {order: x, evals: e};
+    while (e < budget){
+      var m = move(x, r); if (!m) continue;
+      var c = evalFast(F, x).c; e++;
+      if (c <= cur) cur = c; else undo(x, m);
+    }
+    return {order: x, evals: e};
+  }
+
+  // 量子方式（模擬）：アニーリング。初めは悪くなる組み替えも受け入れて「行き止まり」を飛び越え、
+  // ゆらぎを少しずつ弱めて良い答えに落ち着かせる（No.1 と同じく、量子アニーリングの計算方式をパソコン上で模擬）
+  function anneal(F, budget, seed){
+    var r = rng(seed + 29), x = eddOrder(F), cur = evalFast(F, x).c, best = cur, bx = x.slice(), e = 1;
+    if (x.length < 2) return {order: x, evals: e};
+    var T0 = 150, T1 = 2;
+    while (e < budget){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var m = move(x, r); if (!m) continue;
+      var c = evalFast(F, x).c; e++;
+      if (c <= cur || r() < Math.exp((cur - c) / T)){ cur = c; if (c < best){ best = c; bx = x.slice(); } }
+      else undo(x, m);
+    }
+    return {order: bx, evals: e};
+  }
+
+  function budgetFor(F){
+    var n = F.jobs.filter(function(J){ return !J.done; }).length;
+    return Math.max(300, Math.round(n * (n > 90 ? 12 : 20)));
+  }
+
+  // 3つの方法で「この時点から最後まで」を見込む（従来の最適化と量子方式は同じ回数だけ試す）
+  function compare(F, budget, seed){
+    budget = budget || budgetFor(F);
+    var t0 = now(), rp = ruleProjection(F), t1 = now();
+    var hc = hillClimb(F, budget, seed), t2 = now();
+    var hcR = evalFast(F, hc.order);
+    var t3 = now(), qa = anneal(F, budget, seed), t4 = now();
+    var qaR = evalFast(F, qa.order);
+    return {
+      budget: budget,
+      rule: {late: rp.late, lateRush: rp.lateRush, c: rp.c, ms: t1 - t0},
+      hc: {late: hcR.late, lateRush: hcR.lateRush, c: hcR.c, ms: t2 - t1, order: hc.order},
+      qa: {late: qaR.late, lateRush: qaR.lateRush, c: qaR.c, ms: t4 - t3, order: qa.order, evals: qa.evals}
+    };
+  }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+
+  var SIZES = {s: [[2, 3, 2, 2, 1], 30], m: [[4, 6, 4, 4, 2], 60], l: [[8, 12, 8, 8, 4], 120]};
+
+  return {STN: STN, SHIFT: SHIFT, REPAIR: REPAIR, TRANSPORT: TRANSPORT, rng: rng, makeFactory: makeFactory, clone: clone,
+          step: step, breakMachine: breakMachine, addRush: addRush, cost: cost, lateCount: lateCount, lateRush: lateRush,
+          evalOrder: evalOrder, eddOrder: eddOrder, ruleProjection: ruleProjection, hillClimb: hillClimb, anneal: anneal, budgetFor: budgetFor,
+          compare: compare, SIZES: SIZES, fastEval: fastEval, evalFast: evalFast, rankOf: rankOf, openIds: openIds};
+})();
+if (typeof module !== 'undefined') module.exports = CF;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+
+var st = null;        // {A: 先着順の工場, B: 量子方式の工場, rank: 量子方式の順番, counts, nJobs, tight}
+var running = false, lastTs = 0, simSpeed = 14, seed = 3;
+var replans = [], lastCmp = null, branch = null, hits = {A: [], B: []};
+
+function hhmm(t){ var m = 480 + Math.round(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + hhmm(st ? st.B.t : 0) + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+function build(counts, nJobs, tight, start){
+  var F = CF.makeFactory(counts, nJobs, tight, seed);
+  st = {A: CF.clone(F), B: CF.clone(F), rank: null, counts: counts, nJobs: nJobs, tight: tight, rushN: 0, brkN: 0};
+  st.A.moves = []; st.B.moves = [];
+  replans = []; lastCmp = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ 工場を動かす';
+  logLine('工場長AI', 'w-boss', '注文' + nJobs + '件・機械' + counts.reduce(function(a, b){ return a + b; }, 0) + '台で今日の計画を組みます。');
+  draw(); kpis();
+  replan('朝の計画', start ? function(){ running = true; $('play').textContent = '⏸ 一時停止'; } : null);
+  $('diff').textContent = '▶ を押すと、同じ注文・同じ機械の工場2つが同時に動き出します。機械をクリックすると、その機械を故障させることもできます。';
+}
+
+var busyCalc = false;
+// 再計画は少し時間がかかるので、画面に「計算中」を出してから計算する
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  ['brk', 'rush', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = '量子方式で' + st.B.jobs.filter(function(J){ return !J.done; }).length + '件の順番を組み直しています…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    ['brk', 'rush', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var F = st.B, n = F.jobs.filter(function(J){ return !J.done; }).length;
+  var c = CF.compare(F, 0, seed + replans.length);
+  st.rank = {};
+  c.qa.order.forEach(function(id, i){ st.rank[id] = i; });
+  var ruleNow = CF.ruleProjection(st.A);
+  replans.push({why: why, t: F.t, c: c, ruleA: ruleNow});
+  lastCmp = c;
+  if (replans.length > 1 || why !== '朝の計画'){
+    logLine('工場長AI', 'w-boss', '「' + why + '」を受けて、残り' + n + '件の順番を量子方式で組み直しました（' + f1(c.qa.ms / 1000) + '秒）。この先の遅れの見込み：' +
+      c.rule.late + '件 → <b>' + c.qa.late + '件</b>' + (c.qa.lateRush || c.rule.lateRush ? '（特急の遅れ ' + c.rule.lateRush + '件 → ' + c.qa.lateRush + '件）' : '') + '。');
+  } else {
+    logLine('工場長AI', 'w-boss', '朝の計画：先着順だと遅れの見込み ' + c.rule.late + '件。量子方式で順番を組むと <b>' + c.qa.late + '件</b>（' + f1(c.qa.ms / 1000) + '秒で計算）。');
+  }
+  showResult();
+}
+
+function rankArr(){ var r = new Float64Array(st.B.jobs.length); for (var j = 0; j < r.length; j++){ var v = st.rank[j]; r[j] = v === undefined ? 1e9 + j : v; } return r; }
+function prioA(J){ return J.ready * 1000 + J.id; }
+function prioB(J){ var r = st.rank[J.id]; return r === undefined ? 1e9 + J.id : r; }
+
+function tick(ts){
+  if (!running){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  var tgt = st.B.t + dt * simSpeed;
+  var mvA = st.A.moves.length, mvB = st.B.moves.length;
+  CF.step(st.A, tgt, prioA);
+  CF.step(st.B, tgt, prioB);
+  if (st.B.moves.length > mvB && Math.random() < 0.08){
+    var mv = st.B.moves[st.B.moves.length - 1];
+    if (mv.to >= 0) logLine('物流AI', 'w-logi', '搬送ロボで注文' + (mv.j + 1) + 'を' + CF.STN[mv.to] + 'へ運びます。');
+  }
+  draw(); kpis();
+  if (allDone(st.A) && allDone(st.B)){
+    running = false; $('play').textContent = '▶ もう一度動かす';
+    finish();
+  }
+  requestAnimationFrame(tick);
+}
+function allDone(F){ return F.jobs.every(function(J){ return J.done; }); }
+
+function finish(){
+  var a = CF.lateCount(st.A), b = CF.lateCount(st.B);
+  logLine('工場長AI', 'w-boss', '全部の注文が出荷されました。納期遅れ：先着順 ' + a + '件／量子方式 <b>' + b + '件</b>。');
+  showResult(true);
+}
+
+// ---- 画面：立体（等角）の工場 ----
+var COL = ['#4f8ff7', '#9b6bff', '#f08a24', '#22b8a0', '#e9c341'];
+function layout(cv, F){
+  var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  var cols = F.S + 1, rows = Math.max.apply(null, F.stations.map(function(s){ return s.length; })) + 1;
+  var tw = Math.min(0.94 * w * 2 / (cols + rows), (h - 34) / ((cols + rows) / 4 + 1.15));
+  var th = tw / 2, W = (cols + rows) * tw / 2, H = (cols + rows) * th / 2 + 2.3 * th;
+  return {w: w, h: h, dpr: dpr, tw: tw, th: th, cols: cols, rows: rows,
+          ox: (w - W) / 2 + rows * tw / 2, oy: (h - H) / 2 + 1.5 * th + 6};
+}
+function iso(L, gx, gy){ return [L.ox + (gx - gy) * L.tw / 2, L.oy + (gx + gy) * L.th / 2]; }
+function mPos(F, mi){ var m = F.machines[mi]; var rows = F.stations[m.st].length; return [m.st * 1.0 + 0.5, m.k + 0.5 + 0]; }
+function box(ctx, L, gx, gy, sz, hgt, c){
+  var p0 = iso(L, gx - sz / 2, gy - sz / 2), p1 = iso(L, gx + sz / 2, gy - sz / 2), p2 = iso(L, gx + sz / 2, gy + sz / 2), p3 = iso(L, gx - sz / 2, gy + sz / 2);
+  var H = hgt * L.th;
+  ctx.fillStyle = shade(c, -0.25); ctx.beginPath(); ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p2[0], p2[1] - H); ctx.lineTo(p3[0], p3[1] - H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shade(c, -0.45); ctx.beginPath(); ctx.moveTo(p2[0], p2[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p1[0], p1[1] - H); ctx.lineTo(p2[0], p2[1] - H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(p0[0], p0[1] - H); ctx.lineTo(p1[0], p1[1] - H); ctx.lineTo(p2[0], p2[1] - H); ctx.lineTo(p3[0], p3[1] - H); ctx.closePath(); ctx.fill();
+  return [(p0[0] + p2[0]) / 2, (p0[1] + p2[1]) / 2 - H];
+}
+function shade(hex, k){
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  var f = function(v){ return Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); };
+  return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+}
+function drawSide(cv, F, key){
+  var L = layout(cv, F), ctx = cv.getContext('2d');
+  ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+  ctx.clearRect(0, 0, L.w, L.h);
+  var g = ctx.createLinearGradient(0, 0, 0, L.h); g.addColorStop(0, '#0b1630'); g.addColorStop(1, '#13254a'); ctx.fillStyle = g; ctx.fillRect(0, 0, L.w, L.h);
+  // 床
+  for (var x = 0; x < L.cols; x++) for (var y = 0; y < L.rows; y++){
+    var a = iso(L, x, y), b = iso(L, x + 1, y), c = iso(L, x + 1, y + 1), d = iso(L, x, y + 1);
+    ctx.fillStyle = (x + y) % 2 ? '#1a2d55' : '#1d3260'; ctx.strokeStyle = 'rgba(120,160,230,.18)';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.textAlign = 'center'; var s;
+  // 待っている注文（工程の入口に積む）
+  var wait = []; for (s = 0; s < F.S; s++) wait.push([]);
+  F.jobs.forEach(function(J){ if (!J.done && J.on < 0 && J.ready <= F.t && J.arrive <= F.t) wait[J.stage].push(J); });
+  hits[key] = [];
+  var t = F.t;
+  // 機械（奥から手前の順に描く）
+  var order = F.machines.map(function(m, i){ return i; }).sort(function(i, j){ var a = F.machines[i], b = F.machines[j]; return (a.st + a.k) - (b.st + b.k); });
+  order.forEach(function(mi){
+    var m = F.machines[mi], pos = mPos(F, mi), broken = m.down > t;
+    var col = broken ? '#5a2330' : COL[m.st];
+    var top = box(ctx, L, pos[0], pos[1], 0.62, 1.15, col);
+    hits[key].push({mi: mi, x: top[0], y: top[1] + L.th * 0.4, r: L.tw * 0.32});
+    // 作っている注文
+    if (m.busy >= 0){
+      var J = F.jobs[m.busy], pr = Math.min(1, (t - m.from) / Math.max(1, m.until - m.from));
+      ctx.fillStyle = J.rush ? '#ff4d5e' : '#ffffff';
+      ctx.fillRect(top[0] - L.tw * 0.07, top[1] - L.th * 0.55, L.tw * 0.14, L.th * 0.3);
+      ctx.strokeStyle = '#f5b400'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(top[0], top[1] - L.th * 0.4, L.tw * 0.16, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); ctx.stroke();
+    }
+    // 状態のランプ
+    var blink = broken && (Math.floor(performance.now() / 300) % 2);
+    ctx.fillStyle = broken ? (blink ? '#ff3344' : '#7a1020') : (m.busy >= 0 ? '#38e07b' : '#7d8aa6');
+    ctx.beginPath(); ctx.arc(top[0] + L.tw * 0.18, top[1] - L.th * 0.05, Math.max(2.5, L.tw * 0.045), 0, Math.PI * 2); ctx.fill();
+    if (broken){
+      for (var q = 0; q < 5; q++){
+        var ph = (performance.now() / 900 + q / 5 + mi * 0.13) % 1;
+        ctx.fillStyle = 'rgba(200,200,210,' + (0.45 * (1 - ph)) + ')';
+        ctx.beginPath(); ctx.arc(top[0] + Math.sin(ph * 6 + q) * L.tw * 0.08, top[1] - ph * L.th * 2.4, L.tw * (0.05 + ph * 0.09), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#ff7b86'; ctx.font = '800 ' + Math.max(10, L.tw * 0.16) + 'px sans-serif';
+      ctx.fillText('故障 あと' + Math.ceil(m.down - t) + '分', top[0], top[1] - L.th * 1.6);
+    }
+  });
+  // 工程名（手前の床に）
+  ctx.font = '800 ' + Math.max(11, Math.min(15, L.tw * 0.2)) + 'px sans-serif';
+  for (s = 0; s <= F.S; s++){
+    var lp = iso(L, s + 0.5, L.rows + 0.2);
+    ctx.fillStyle = s < F.S ? COL[s] : '#7ee2a2';
+    ctx.fillText(s < F.S ? CF.STN[s] : '出荷', lp[0], lp[1] + L.th * 0.45);
+  }
+  // 待ち行列
+  ctx.font = '700 10px sans-serif';
+  for (s = 0; s < F.S; s++){
+    var w = wait[s], base = iso(L, s + 0.5, L.rows - 0.7);
+    var late = w.filter(function(J){ return J.due < t; }).length;
+    for (var i = 0; i < Math.min(w.length, 8); i++){
+      var J = w[i];
+      ctx.fillStyle = J.rush ? '#ff4d5e' : (J.due < t ? '#ff9aa3' : '#dbe6ff');
+      ctx.fillRect(base[0] - L.tw * 0.18 + (i % 4) * L.tw * 0.1, base[1] + Math.floor(i / 4) * L.th * 0.25, L.tw * 0.08, L.th * 0.18);
+    }
+    if (w.length){ ctx.fillStyle = late ? '#ff9aa3' : '#cfe0ff'; ctx.fillText('待ち' + w.length + (late ? '（遅れ' + late + '）' : ''), base[0], base[1] + L.th * 0.75); }
+  }
+  // 搬送ロボ（直前の移動を動きで見せる）
+  for (var k = F.moves.length - 1; k >= 0 && k > F.moves.length - 40; k--){
+    var mv = F.moves[k], age = t - mv.t;
+    if (age < 0 || age > CF.TRANSPORT) continue;
+    var from = mPos(F, mv.from), to = mv.to >= 0 ? [mv.to + 0.5, L.rows - 0.6] : [F.S + 0.5, L.rows - 1.5];
+    var f = age / CF.TRANSPORT, gx = from[0] + (to[0] - from[0]) * f, gy = from[1] + 0.45 + (to[1] - from[1] - 0.45) * f;
+    var pp = iso(L, gx, gy);
+    ctx.fillStyle = '#f5b400'; ctx.fillRect(pp[0] - L.tw * 0.07, pp[1] - L.th * 0.18, L.tw * 0.14, L.th * 0.2);
+    ctx.fillStyle = F.jobs[mv.j].rush ? '#ff4d5e' : '#ffffff'; ctx.fillRect(pp[0] - L.tw * 0.035, pp[1] - L.th * 0.3, L.tw * 0.07, L.th * 0.12);
+  }
+  // 出荷場
+  var dk = iso(L, F.S + 0.5, L.rows - 1.5);
+  box(ctx, L, F.S + 0.5, L.rows - 1.5, 0.8, 0.45, '#2a7a52');
+  var done = F.jobs.filter(function(J){ return J.done; }), lateDone = done.filter(function(J){ return J.fin > J.due; }).length;
+  ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.max(11, L.tw * 0.18) + 'px sans-serif';
+  ctx.fillText(done.length + '件出荷', dk[0] + L.tw * 0.35, dk[1] - L.th * 0.9);
+  if (lateDone){ ctx.fillStyle = '#ff7b86'; ctx.fillText('うち遅れ ' + lateDone, dk[0] + L.tw * 0.35, dk[1] - L.th * 0.9 + Math.max(13, L.tw * 0.2)); }
+}
+function draw(){ if (!st) return; drawSide($('cvA'), st.A, 'A'); drawSide($('cvB'), st.B, 'B'); }
+
+function util(F){
+  var w = 0, cap = 0, t = Math.max(1, F.t);
+  F.machines.forEach(function(m){ w += m.worked + (m.busy >= 0 ? t - m.from : 0); cap += t; });
+  return Math.round(100 * w / cap);
+}
+function kpiHtml(F, other){
+  var done = F.jobs.filter(function(J){ return J.done; }).length;
+  var late = F.jobs.filter(function(J){ return (J.done ? J.fin : F.t) > J.due; }).length;
+  var lo = other.jobs.filter(function(J){ return (J.done ? J.fin : other.t) > J.due; }).length;
+  var cls = late < lo ? 'good' : (late > lo ? 'bad' : '');
+  return '<div>出荷<b>' + done + '/' + F.jobs.length + '</b></div><div>遅れ（見えている分）<b class="' + cls + '">' + late + '件</b></div><div>稼働率<b>' + util(F) + '%</b></div><div>故障中<b>' + F.machines.filter(function(m){ return m.down > F.t; }).length + '台</b></div>';
+}
+var lastProj = 0;
+function kpis(force){
+  if (!st) return;
+  $('kA').innerHTML = kpiHtml(st.A, st.B); $('kB').innerHTML = kpiHtml(st.B, st.A);
+  $('clock').textContent = hhmm(st.B.t) + '（' + Math.round(st.B.t) + '分経過）';
+  var nowMs = performance.now();
+  if (lastCmp && (force || (running && nowMs - lastProj > 700))){
+    lastProj = nowMs;
+    var pa = CF.ruleProjection(st.A).late, pb = CF.fastEval(st.B, rankArr()).late;
+    $('diff').innerHTML = 'この先の納期遅れの見込み：今のやり方 <b>' + pa + '件</b> ／ 量子方式 <b>' + pb + '件</b>' + (pa > pb ? '　→ 量子方式は <b>' + (pa - pb) + '件</b> 少なく済む見込みです' : '');
+  }
+}
+
+// ---- 結果の表と評価のポイント ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, n = st.counts.reduce(function(a, b){ return a + b; }, 0);
+  var aL = final ? CF.lateCount(st.A) : null, bL = final ? CF.lateCount(st.B) : null;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">今のやり方（先着順）</div><div class="v">' + c.rule.late + '<small>件 遅れ見込み</small></div></div>' +
+    '<div class="kpi warn"><div class="k">従来の最適化</div><div class="v">' + c.hc.late + '<small>件</small></div></div>' +
+    '<div class="kpi good"><div class="k">量子方式（模擬）</div><div class="v">' + c.qa.late + '<small>件</small></div></div>' +
+    '<div class="kpi"><div class="k">再計画の回数</div><div class="v">' + replans.length + '<small>回</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>方法</th><th class="num">この先の遅れ（件）</th><th class="num">うち特急（件）</th><th class="num">遅れの重さ（分換算）</th><th class="num">計算時間</th></tr>' +
+    row('今のやり方（工程に着いた順）', c.rule) + row('従来の最適化（山登り法）', c.hc) + row('量子方式（模擬・アニーリング）', c.qa) +
+    (final ? '<tr class="best"><td colspan="5"><b>1日の実績：</b>納期遅れ　今のやり方 ' + aL + '件 ／ 量子方式 ' + bL + '件（左右の工場を最後まで動かした結果）</td></tr>' : '');
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + r.late + '</td><td class="num">' + r.lateRush + '</td><td class="num">' + fmt(r.c) + '</td><td class="num">' + (r.ms < 1 ? '1ミリ秒未満' : f1(r.ms / 1000) + '秒') + '</td></tr>'; }
+  var gainHc = c.rule.late - c.hc.late, gainQa = c.hc.late - c.qa.late;
+  var v = $('verdict');
+  v.className = 'verdict' + (gainQa <= 0 ? ' warn' : '');
+  v.innerHTML = gainQa > 0
+    ? 'この時点では、量子方式が従来の最適化より<b>さらに' + gainQa + '件</b>遅れを減らす見込みです（今のやり方からは' + (c.rule.late - c.qa.late) + '件減）。'
+    : 'この規模・この状況では、従来の最適化と量子方式の差はありません。<b>従来の最適化で十分</b>です。故障や特急が重なる大きな工場で差が出るかを、下の「分岐点」で確かめてください。';
+  setEval(1, branch ? (branch.bp ? '機械<b>' + branch.bp + '台</b>あたりが分岐点。この工場（' + n + '台）は' + (n >= branch.bp ? '分岐点の先＝量子方式の出番' : '分岐点の手前＝従来の最適化で足りる') : '分岐点は機械40台までに無し＝従来の最適化で足りる') : 'この工場（機械' + n + '台）での上乗せ：' + (gainQa > 0 ? gainQa + '件' : 'なし') + '。「分岐点を調べる」で規模ごとに判定');
+  setEval(2, '遅れの見込み：今のやり方 ' + c.rule.late + '件／従来の最適化 ' + c.hc.late + '件／量子方式 ' + c.qa.late + '件' + (final ? '。1日の実績 ' + aL + '件→' + bL + '件' : ''));
+  setEval(3, '同じ架空の工場・同じ故障・同じ割り込みで、このブラウザで実際に計算（再計画' + replans.length + '回・量子方式の計算 平均' + f1(avg / 1000) + '秒）');
+  costTable();
+  setEval(5, '1ライン・2週間の実データで自社版のサイバー工場を建て、今の計画と並べて比べる（下の5）');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var pen = +$('pen').value || 0, days = +$('days').value || 20;
+  var aL = (running || !allDone(st.A)) ? lastCmp.rule.late : CF.lateCount(st.A);
+  var bL = (running || !allDone(st.B)) ? lastCmp.qa.late : CF.lateCount(st.B);
+  var hL = lastCmp.hc.late;
+  var mQ = Math.max(0, aL - bL) * pen * days, mH = Math.max(0, aL - hL) * pen * days;
+  var rows = [['従来の最適化（ソフトの導入）', 3000000, 150000, mH], ['量子方式（量子クラウド・疑似量子の利用）', 5000000, 400000, mQ]];
+  $('cost').innerHTML = '<tr><th>方法</th><th class="num">初期費用（仮定）</th><th class="num">月額（仮定）</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1]) + '円</td><td class="num">' + fmt(r[2]) + '円</td><td class="num">' + fmt(r[3]) + '円</td><td class="num">' + (net > 0 ? f1(r[1] / net) + 'か月' : '元が取れない') + '</td></tr>'; }).join('');
+  var nq = mQ - 400000;
+  setEval(4, '量子方式：効果 月' + fmt(mQ / 10000) + '万円（遅れ1件' + fmt(pen / 10000) + '万円の仮定）→ ' + (nq > 0 ? f1(5000000 / nq) + 'か月で元が取れる' : '<span style="color:#c62f3a">この規模では元が取れない</span>'));
+}
+
+// ---- 分岐点 ----
+function branchSweep(){
+  var sizes = [[1, 2, 1, 1, 1], [2, 3, 2, 2, 1], [3, 4, 3, 3, 2], [4, 6, 4, 4, 2], [6, 8, 6, 6, 3], [8, 12, 8, 8, 4]];
+  var seeds = [11, 23], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = '計算中…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var counts = sizes[i], n = counts.reduce(function(a, b){ return a + b; }, 0), jobs = n * 3;
+      if (!acc) acc = {n: n, rule: 0, hc: 0, qa: 0};
+      var F = CF.makeFactory(counts, jobs, 0.6, seeds[j]);
+      CF.step(F, 120, function(J){ return J.ready * 1000 + J.id; });
+      CF.breakMachine(F, Math.floor(F.machines.length * 0.35));
+      CF.addRush(F, Math.max(2, Math.round(jobs / 12)), seeds[j]);
+      var c = CF.compare(F, 0, seeds[j]);
+      acc.rule += c.rule.c / seeds.length; acc.hc += c.hc.c / seeds.length; acc.qa += c.qa.c / seeds.length;
+      $('branchMsg').textContent = '計算中… 機械' + n + '台';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa);
+    p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0;
+    if (bp === null && p.ratio >= 0.35) bp = p.n;
+  });
+  branch = {pts: pts, bp: bp};
+  $('branchMsg').innerHTML = bp ? 'この「きつさ」では、<b>機械' + bp + '台</b>あたりが分岐点です。これより大きい工場では量子方式が必要になってきます。'
+                                : '機械40台までに分岐点はありません（従来の最適化で足ります）。';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, B = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R); };
+  var Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">分岐点（機械' + bp + '台）</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">基準 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + '台</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">上乗せ</text><text x="' + ((W) / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">工場の機械の台数（注文は台数の3倍・故障1台と特急の割り込みあり）</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && allDone(st.B));
+}
+
+// ---- 操作 ----
+function pickBusy(F){
+  var cand = F.machines.map(function(m, i){ return i; }).filter(function(i){ var m = F.machines[i]; return m.down <= F.t && m.st === 1; });
+  if (!cand.length) cand = F.machines.map(function(m, i){ return i; }).filter(function(i){ return F.machines[i].down <= F.t; });
+  var busy = cand.filter(function(i){ return st.A.machines[i].busy >= 0 || st.B.machines[i].busy >= 0; });
+  var list = busy.length ? busy : cand;
+  return list.length ? list[(st.brkN * 7 + 3) % list.length] : -1;
+}
+function doBreak(mi){
+  if (!st) return;
+  if (mi === undefined) mi = pickBusy(st.B);
+  if (mi < 0) return;
+  var m = st.B.machines[mi];
+  CF.breakMachine(st.A, mi); CF.breakMachine(st.B, mi); st.brkN++;
+  var name = CF.STN[m.st] + (m.k + 1) + '号機';
+  logLine('保全AI', 'w-maint', name + 'が故障で止まりました。復旧まで約' + CF.REPAIR + '分の見込みです。作りかけの注文は同じ工程の列に戻します。');
+  logLine('先着順の工場', 'w-rule', '列の並びは変えずに、着いた順のまま流します。');
+  replan(name + 'の故障');
+  draw(); kpis();
+}
+function doRush(){
+  if (!st) return;
+  var n = Math.max(2, Math.round(st.nJobs / 15));
+  CF.addRush(st.A, n, seed + st.rushN); CF.addRush(st.B, n, seed + st.rushN); st.rushN++;
+  logLine('営業', 'w-sys', '特急注文が' + n + '件入りました（今から短い納期）。');
+  logLine('先着順の工場', 'w-rule', '特急も列の最後に並べます。');
+  replan('特急注文' + n + '件の割り込み');
+  draw(); kpis();
+}
+function curSize(){ var s = CF.SIZES[$('size').value]; return {counts: s[0].slice(), n: s[1], tight: 0.75}; }
+function resetAll(start){ var s = curSize(); build(s.counts, s.n, s.tight, start); }
+
+function popup(side, ev){
+  var cv = $('cv' + side), rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  var hit = null, bd = Infinity;
+  hits[side].forEach(function(h){ var d = Math.hypot(h.x - x, h.y - y); if (d < Math.max(18, h.r) && d < bd){ bd = d; hit = h; } });
+  var pop = $('pop' + side);
+  if (!hit){ pop.style.display = 'none'; return; }
+  var F = side === 'A' ? st.A : st.B, m = F.machines[hit.mi], broken = m.down > F.t;
+  var name = CF.STN[m.st] + (m.k + 1) + '号機';
+  var u = Math.round(100 * (m.worked + (m.busy >= 0 ? F.t - m.from : 0)) / Math.max(1, F.t));
+  pop.innerHTML = '<b>' + name + '</b><br>状態：' + (broken ? '故障（あと' + Math.ceil(m.down - F.t) + '分）' : (m.busy >= 0 ? '注文' + (m.busy + 1) + 'を作っています' : '空き')) + '<br>稼働率：' + u + '%　速さ：' + f1(m.speed) + '倍' +
+    (broken ? '' : '<button type="button" id="popBrk">この機械を故障させる（左右とも）</button>') +
+    (m.st === 4 ? '<a href="/model-apps/02_inspection">→ AI外観検査（No.2）で検査を自動化する</a>' : '<a href="/model-apps/03_maintenance">→ 予知保全（No.3）で故障の兆しを先に見つける</a>') +
+    '<a href="/model-apps/01_schedule">→ 生産スケジュール（No.1）で週の計画を比べる</a>';
+  pop.style.left = Math.min(rect.width - 240, Math.max(4, x - 115)) + 'px'; pop.style.top = Math.min(rect.height + 20, y + 40) + 'px';
+  pop.style.display = 'block';
+  var b = $('popBrk'); if (b) b.onclick = function(){ pop.style.display = 'none'; doBreak(hit.mi); };
+}
+
+$('play').onclick = function(){
+  if (st && allDone(st.B)) resetAll();
+  running = !running; $('play').textContent = running ? '⏸ 一時停止' : '▶ 工場を動かす';
+};
+$('brk').onclick = function(){ doBreak(); };
+$('rush').onclick = doRush;
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('pen').oninput = costTable; $('days').oninput = costTable;
+$('cvA').onclick = function(e){ popup('A', e); };
+$('cvB').onclick = function(e){ popup('B', e); };
+$('own').onclick = function(){
+  var counts = [0, 1, 2, 3, 4].map(function(i){ return Math.max(1, Math.min(12, Math.round(+$('o' + i).value || 1))); });
+  var n = Math.max(10, Math.min(150, Math.round(+$('o5').value || 50)));
+  build(counts, n, +$('o6').value);
+  logLine('工場長AI', 'w-boss', '自社版のサイバー工場を建てました（機械' + counts.reduce(function(a, b){ return a + b; }, 0) + '台・注文' + n + '件）。');
+  $('sec-factory').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: 'パソコンの中に建てた工場、サイバー工場です。左は今のやり方、右は量子方式。同じ注文・同じ機械の工場を同時に動かします。', hl: '#sec-factory', run: function(){ resetAll(true); }},
+  {say: '加工の機械が故障しました。右の工場では、残りの全注文の順番を、量子方式が数秒で組み直します。', hl: '.cf-twins', run: function(){ doBreak(); }},
+  {say: '特急注文が割り込みます。先着順の左は列の最後に並べますが、右は納期を見て順番を組み直します。', hl: '#log', run: function(){ doRush(); }},
+  {say: '今のやり方・従来の最適化・量子方式の3つで、この先の遅れの見込みを並べます。', hl: '#sec-result', run: function(){}},
+  {say: 'では、どこから量子方式が必要になるのか。工場を大きくしながら計算すると、上乗せが一気に増える分岐点が見えます。', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
+];
+
+resetAll();
+setEval(5, '1ライン・2週間の実データで自社版のサイバー工場を建て、今の計画と並べて比べる（下の5）');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

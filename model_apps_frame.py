@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""模範アプリ6本を JGAIA の共通の枠（base.html のヘッダー・フッター）に乗せて出す（2026-12-12 社内ルール276・277番）。
+"""模範アプリ（No.1〜No.7）を JGAIA の共通の枠（base.html のヘッダー・フッター）に乗せて出す（2026-12-12 社内ルール276・277番）。
 
 元のHTMLは model_apps_src/ に置く（static の下に単独ページを置かない）。表示のたびに
 元のHTMLから <style> と <body> の中身を取り出し、CSS は .ma-app の中だけに効くよう付け替えて
@@ -13,7 +13,7 @@ from functools import lru_cache
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "model_apps_src")
 NAMES = ("01_schedule", "02_inspection", "03_maintenance", "04_inventory", "05_knowhow",
-         "06_quantum_crypto_readiness")
+         "06_quantum_crypto_readiness", "07_cyber_factory")
 SCOPE = ".ma-app"
 
 
