@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }}｜AI×量子 導入評価サービス{% endblock %}
+{% block description %}製造現場の模範アプリ（架空のサンプル工場のデータで動くデモ）。導入評価サービスが確かめる5つの観点を画面の中で示します。{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* 模範アプリ（元：model_apps_src/）を共通の枠に乗せる。アプリのCSSは .ma-app の中だけに効かせる（12/12 社内ルール276・277番） */
+.ma-app{text-align:left;border-radius:12px;overflow:hidden}
+.ma-outer{max-width:1440px;margin:0 auto;padding:0 20px}
+.ma-back{margin:0 0 10px;font-size:14px}
+.ma-app{border:1px solid #e2e8f0}
+.ma-back a{color:#2563eb !important}
+{{ d.css|safe }}
+{% endblock %}
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">模範アプリの例（製造現場）</div>
+    <h1>{{ d.h1|safe }}</h1>
+    <p class="hero-sub">架空のサンプル工場のデータで、ブラウザだけで動きます。画面の右側の「評価のポイント」に、導入評価サービスが確かめる5つの観点を示しています。</p>
+</section>
+</main>
+<div class="sc-body">
+<section class="sc-section">
+<div class="ma-outer">
+<div class="ma-back"><a href="/model-apps">← 模範アプリの例（6本）に戻る</a></div>
+<div class="ma-app">
+{{ d.body|safe }}
+</div>
+</div>
+</section>
+</div>
+{% endblock %}

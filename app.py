@@ -252,8 +252,26 @@ def ai_evaluation():
 @app.route("/model-apps")
 @app.route("/model-apps/")
 def model_apps():
-    """模範アプリの例（製造現場）＝導入評価サービスのお披露目用デモ集（static/model-apps/）。"""
+    """模範アプリの例（製造現場）＝導入評価サービスのお披露目用デモ集（元は model_apps_src/）。"""
     return render_template("model_apps.html")
+
+
+# 2026-12-12 社内ルール276・277番：6本のデモも共通の枠（base.html）に乗せる。元のHTMLは model_apps_src/。
+@app.route("/model-apps/<name>")
+def model_app_demo(name):
+    import model_apps_frame
+    d = model_apps_frame.demo(name)
+    if d is None:
+        return redirect("/model-apps", code=302)
+    return render_template("model_app_demo.html", d=d)
+
+
+@app.before_request
+def _old_model_app_urls():
+    """旧URL /static/model-apps/<名前>.html（JQCAサイト等からのリンク）を新しい枠つきのページへ。"""
+    m = re.match(r"^/static/model-apps/([0-9a-z_]+)\.html$", request.path)
+    if m:
+        return redirect("/model-apps" if m.group(1) == "index" else "/model-apps/" + m.group(1), code=301)
 
 
 @app.route("/quantum-annealing-operations")
