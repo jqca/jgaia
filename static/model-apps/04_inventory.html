@@ -48,6 +48,16 @@ details summary{cursor:pointer;color:var(--blue);font-size:13px;margin-top:8px}
       <div class="tbl-wrap"><table class="t" id="resTbl"></table></div>
       <div class="verdict" id="verdict">計算中…</div>
     </section>
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">いまの「きつさ」のまま部品の数を10点から40点まで増やし、量子方式の上乗せ（年・最良の設定どうし）を計算します（架空の工場3通りの平均）。上乗せが<b>年100万円</b>か、従来の最適化の効果の<b>35%</b>を超えた所を「分岐点」とします（このアプリの判定と同じ基準です）。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <svg class="chart" id="branchChart" viewBox="0 0 800 280"></svg>
+      <div id="branchCases" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる現場</b><br>部品が数十点で、棚・予算・送料の制約がゆるい工場（単品の組立ライン、保守部品の在庫など）。発注点と発注量を見直す従来の最適化だけで、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる現場</b><br>部品の数が多く、棚・予算・まとめ発注・複数の仕入先が同時に絡み合う現場（多品種の部品を抱える部品メーカー、複数拠点の調達・物流など）。部品ごとに決めるやり方では届かず、全部品を同時に決める量子方式の上乗せが大きくなります。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモは部品40点までです。実際の工場では数百〜数千点の部品を扱い、組み合わせは桁違いに増えます。日本量子コンピューティング協会の事務局では、同じ形（組み合わせ最適化）の問題<b>1万件</b>を、量子アニーリングの計算方式をパソコン上で模擬して<b>約138秒・厳密解との差0.29%</b>で解いています（2026年12月8日実測）。分岐点を越える規模の現場ほど、量子技術の出番が広がります。</p>
+    </section>
     <section class="card" id="sec-chart"><h2><span class="step">3</span>部品ごとの在庫の動き</h2>
       <div class="controls"><label>部品を選ぶ<select id="partSel"></select></label></div>
       <div class="legend"><span><i style="background:#9aa2b1"></i>今の発注ルール</span><span><i style="background:#1f5fbf"></i>従来の最適化</span><span><i style="background:#e07a1f"></i>量子方式</span><span><b style="color:#c62f3a">▼</b> 欠品した日</span></div>
@@ -335,6 +345,46 @@ function later(){clearTimeout(tm);tm=setTimeout(compute,120);}
 ['nParts','tight','sl'].forEach(id=>$(id).addEventListener('input',later));
 ['rate','loss','initC','monC','initB','monB'].forEach(id=>$(id).addEventListener('input',render));
 $('partSel').addEventListener('change',drawInv);
+
+// ── 分岐点（2026-12-12 社長「量子が必要になる分岐点を示し、この分岐点以上になったら量子が必要になるという言い方」）
+const BR_SEEDS=[7,11,23];
+async function branchSweep(){
+  const btn=$('branchBtn'), msg=$('branchMsg'); btn.disabled=true;
+  const t=+$('tight').value/100, rate=(+$('rate').value||0)/100, loss=+$('loss').value||0, ann=365/DAYS;
+  const pts=[];
+  for(let n=10;n<=40;n+=2){
+    msg.textContent=`計算中… 部品${n}点`; await new Promise(r=>setTimeout(r,0));
+    let extra=0,gain=0;
+    for(const sd of BR_SEEDS){            // 架空の工場を3通り作って平均（1つの乱数の当たり外れで分岐点が動かないように）
+      const W=makeWorld(n,t,sd);
+      const a=costOf(simulate(W,'a',SLS[1],sd),rate,loss);
+      let bB=Infinity,bC=Infinity; SLS.forEach(s=>{bB=Math.min(bB,costOf(simulate(W,'b',s,sd),rate,loss));bC=Math.min(bC,costOf(simulate(W,'c',s,sd),rate,loss));});
+      extra+=(bB-bC)*ann/BR_SEEDS.length; gain+=(a-bB)*ann/BR_SEEDS.length;
+    }
+    const ratio=gain>0?extra/gain:0;
+    pts.push({n,extra,ratio,over:(ratio>=0.35||extra>=1e6)});
+  }
+  let bp=null; for(let i=0;i<pts.length;i++){ if(pts.slice(i).every(p=>p.over)){bp=pts[i].n;break;} }
+  drawBranch(pts,bp,t);
+  msg.innerHTML = bp ? `制約「${tightLabel(t)}」では、<b>部品${bp}点</b>あたりが分岐点です。これより多い現場では量子方式が必要になってきます。`
+                     : `制約「${tightLabel(t)}」では、40点までに分岐点はありません（従来の最適化で足ります）。きつさを上げると分岐点が現れます。`;
+  btn.disabled=false;
+}
+function drawBranch(pts,bp,t){
+  const W=800,H=280,L=74,Rr=20,T=26,B=40;
+  const maxY=Math.max(1.2e6,...pts.map(p=>p.extra))*1.15, minY=Math.min(0,...pts.map(p=>p.extra));
+  const X=n=>L+(W-L-Rr)*(n-10)/30, Y=v=>T+(H-T-B)*(1-(v-minY)/(maxY-minY));
+  let g='';
+  for(let k=0;k<=4;k++){const v=minY+(maxY-minY)*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6eaf1"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5d6573">${man(v)}</text>`;}
+  if(bp){g+=`<rect x="${X(bp)}" y="${T}" width="${W-Rr-X(bp)}" height="${H-T-B}" fill="#fff3e6"/><line x1="${X(bp)}" x2="${X(bp)}" y1="${T}" y2="${H-B}" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(bp)+6}" y="${T+16}" font-size="13" font-weight="700" fill="#e07a1f">分岐点（部品${bp}点）</text>`;}
+  g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(1e6)}" y2="${Y(1e6)}" stroke="#e07a1f" stroke-width="1" stroke-dasharray="3 3"/><text x="${W-Rr}" y="${Y(1e6)-4}" font-size="11" text-anchor="end" fill="#e07a1f">年100万円</text>`;
+  const bw=(W-L-Rr)/pts.length*0.6;
+  pts.forEach(p=>{const y0=Y(0),y1=Y(p.extra);g+=`<rect x="${X(p.n)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" fill="${(bp&&p.n>=bp)?'#e07a1f':'#1f5fbf'}" opacity="0.85"/>`;
+    g+=`<text x="${X(p.n)}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#5d6573">${p.n}</text>`;});
+  g+=`<text x="${(L+W)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#5d6573">部品の数（点）　制約：${tightLabel(t)}</text><text x="${L}" y="14" font-size="12" fill="#5d6573">↑ 量子方式の上乗せ（年）</text>`;
+  $('branchChart').innerHTML=g;
+}
+$('branchBtn').addEventListener('click',branchSweep);
 compute();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function setv(id,v){$(id).value=v;compute();}
@@ -343,6 +393,7 @@ window.demoTour=[
  {say:'決める条件は三つです。部品の数、棚と予算と送料のきつさ、そして欠品をどこまで許すかです。',hl:'#sec-input'},
  {say:'部品が少なく制約もゆるいときは、従来の最適化だけで効果のほとんどが出ます。量子方式の上乗せはわずかです。',hl:'#sec-result',run:async()=>{setv('nParts',12);await wait(300);setv('tight',15);}},
  {say:'部品が増えて、棚や予算やまとめ発注の制約がきつくなると、全部品を同時に決める量子方式の上乗せが大きくなります。',hl:'#sec-result',run:async()=>{setv('nParts',40);await wait(300);setv('tight',100);}},
+ {say:'では、どこから量子方式が必要になるのか。部品の数を増やしながら計算すると、上乗せが一気に大きくなる分岐点が見えます。この分岐点を越える現場ほど、量子技術の出番です。',hl:'#sec-branch',run:async()=>{$('sec-branch').scrollIntoView({block:'center'});await branchSweep();}},
  {say:'部品ごとの在庫の動きです。赤い印は欠品した日で、在庫を減らしながら欠品をどう抑えたかを確かめられます。',hl:'#sec-chart'},
  {say:'欠品を許す度合いを変えると、在庫金額と欠品の関係が線で見えます。どこで折り合うかは工場の判断です。',hl:'#sec-trade',run:async()=>{setv('sl',3);}},
  {say:'費用は初期と月額と運用を足した総額で見て、在庫と欠品の削減から何か月で元が取れるかを計算します。',hl:'#sec-cost'},
