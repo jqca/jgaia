@@ -1086,9 +1086,9 @@ function render3d(o, now){
   }
   for (; ai < o.agvs.length; ai++) o.agvs[ai].visible = false;
   cyberTick(o, T, dt);
-  // 重いパソコンでは、発光の後処理をやめて軽く描く（最初の約2秒の速さで判断）
+  // 重いパソコンでは、発光の後処理をやめて軽く描く（動き出してからの90コマの平均が1秒20コマを切ったら）
   var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
-  if (!o.lowQ && o.nF !== undefined){ o.nF++; if (o.nF > 3) o.sumDt += raw; if (!busyCalc && ((o.nF === 23 && o.sumDt / 20 > .045) || (o.nF < 30 && raw > .6))){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (!o.lowQ && o.nF !== undefined && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
   if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
   else {
     var bw = Math.round(w * pr), bh = Math.round(h * pr);
@@ -1328,7 +1328,7 @@ function popup(side, ev){
   var b = $('popBrk'); if (b) b.onclick = function(){ pop.style.display = 'none'; doBreak(hit.mi); };
 }
 
-function setBig(on){ document.body.classList.toggle('cf-big', !!on); }
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
 $('big').onclick = function(){ setBig(true); };
 $('bigClose').onclick = function(){ setBig(false); };
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
