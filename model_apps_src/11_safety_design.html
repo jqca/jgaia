@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造業）No.11 事故を出さない製品開発｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:300px}.cf-calc{height:300px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:400px;display:block}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:16px;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-kpis small{font-size:11px;color:#9fb3d9;font-weight:600}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-qa{background:#ff7b86;color:#2a0006}.w-lab{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:400px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.5);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.mand{display:inline-block;background:#041f4e;color:#fff;border-radius:4px;font-size:11px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.pick{display:inline-block;background:#e07a1f;color:#fff;border-radius:4px;font-size:11px;padding:0 5px;margin-left:4px;white-space:nowrap}
+table.t td.num{white-space:nowrap}
+table.t td.small{font-size:12px;color:#33405a}
+.phys-box{border:1px solid #cfd8e6;border-radius:8px;padding:10px 12px;background:#f5f8fc;font-size:13.5px;margin-top:10px}
+#sheet{display:none}
+@media print{
+  body.print-sheet>*{display:none!important}
+  body.print-sheet>#sheet{display:block!important;font-size:11pt;color:#000}
+  #sheet h1{font-size:16pt;margin:0 0 4mm}#sheet table{width:100%;border-collapse:collapse}#sheet th,#sheet td{border:1px solid #444;padding:2mm;font-size:9.5pt;vertical-align:top}
+  #sheet .sign{display:flex;gap:8mm;margin-top:6mm}#sheet .sign div{border:1px solid #444;width:40mm;height:20mm;padding:1mm;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.11</span>
+  <h1>事故を出さない製品開発：1万個をサイバーで壊して、本物の試験を量子方式で選ぶ</h1>
+  <span class="tag">架空のサンプルのデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：パソコンの中で架空の電動ドライバーを何千台も作り、落とす・熱する・揺らす・湿らせる・誤って使う試験を一度に行うと、どんな「事故の芽」が見つかるか。お金と日数のかかる本物の試験を、いつもの試験表どおりに行う場合と、量子方式で選ぶ場合で、見つけられる事故の芽がどれだけ変わるか。そして、事故の芽が増えるとどこから量子方式が必要になるか。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>同じ製品の試験を2つの決め方で比べる</h2>
+      <div class="controls">
+        <label>サイバーで作る台数
+          <select id="units"><option value="1500">1,500台（軽い）</option><option value="4000" selected>4,000台</option><option value="8000">8,000台（重い）</option></select></label>
+        <label>動く速さ
+          <select id="speed"><option value="0.6">ゆっくり</option><option value="1" selected>ふつう</option><option value="2">速い</option></select></label>
+        <label>本物の試験の予算（万円）
+          <input type="number" id="budget" value="500" min="200" max="3000" step="50"></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ サイバー試験を動かす</button>
+        <button class="btn warn" id="sup">⚠ 部品の仕入れ先が変わる</button>
+        <button class="btn orange" id="kids">👶 使い方の想定を増やす（子どもが使う）</button>
+        <button class="btn sub" id="reset">最初から</button>
+        <button class="btn sub" id="big" type="button">⛶ 大画面で見せる</button>
+        <span class="cf-clock" id="clock">サイバー試験 0台</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">サイバー試験室</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ 動かす</button>
+        <button class="btn warn" type="button" data-click="sup">⚠ 仕入れ先が変わる</button>
+        <button class="btn orange" type="button" data-click="kids">👶 子どもが使う想定</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ 元に戻す（Esc）</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（いつもの試験表）<small>決まった試験を上から順に行う</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">量子方式で本物の試験を選ぶ<small>サイバーで見つけた事故の芽を、少ない試験で全部確かめる</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>計算中…</span></div>
+          <div class="cf-kpis" id="kB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">▶ を押すと、パソコンの中で何千台もの試作品が一斉に試験されます。壊れた台は赤く光り、壊れ方ごとの「事故の芽」の山へ飛んでいきます。</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI社員の判断（開発リーダー・品質保証・試験室）</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">左右は同じ製品・同じサイバーの試作品・同じ出来事です。違うのは「本物の試験をどれにするか」の決め方だけです。見つけた事故の芽は「本物の試験で7割以上の確率で見つかる」ものの数です（このデモでは、すべての事故の芽の正解が分かっています）。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。AI社員の言葉は、このデモでは決まった文で出しています。</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる（従来の最適化も並べる）</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">「従来の最適化」は、量子方式と同じ回数だけ試験の組み合わせを入れ替えて試し、良くなる入れ替えだけを採る手法（山登り法）です。3つとも同じ予算・同じ日数の上限で、同じ時点までにサイバーで見つかった事故の芽をもとに選んでいます。計算時間はこのパソコンのブラウザで実際に測った値です。</p>
+      <div class="verdict" id="verdict">サイバー試験を動かすと、ここに結果が出ます。</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">製品の部品と使い方の条件を増やし、事故の芽の種類を増やしながら計算します（架空の製品2通りの平均）。新しい部品の事故の芽は、専用の2つの試験を同じ試作品で続けて行わないと見つかりません。量子方式の上乗せ（従来の最適化よりさらに減らせた見逃しの重さ）が、従来の最適化の効果の<b>35%</b>を超えた所を「分岐点」とします（No.4 と同じ基準です）。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる製品</b><br>部品が少なく、事故の芽が十数種の製品。試験を1つずつ足したり外したりする従来の最適化だけで、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる製品</b><br>部品が多く、使い方の想定も広い製品。「2つ組み合わせて初めて効く試験」が増え、1つずつの入れ替えでは抜け出せない「行き止まり」が増えます。組み合わせ全体を同時に選ぶ量子方式の上乗せが大きくなります。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモは事故の芽71種までです。実際の製品は部品が数百、使い方の条件も多く、試験の組み合わせは桁違いに増えます。</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>現実に流す（フィジカル）：本物の試験の計画と指示書</h2>
+      <p class="note" style="margin:0 0 8px">右（量子方式）が選んだ試験を、試験室に渡す形にしました。規格で決まった試験（<span class="mand">規格で必須</span>）は、サイバーの結果にかかわらず必ず行います。</p>
+      <div class="kpis" id="physKpi"></div>
+      <div class="scroll"><table class="t" id="plan"></table></div>
+      <div class="cf-bar"><button class="btn" id="csvBtn" type="button">試験の計画をCSVで保存</button><button class="btn sub" id="printBtn" type="button">試験の指示書を印刷する</button><span class="note">CSVの列：試験番号・試験の種類・条件・試作品の数・確かめる事故の芽・費用・日数・区分</span></div>
+      <div class="phys-box"><b>本物の試験室につなぐ場合</b>：このCSVを試験室の予約表（試験設備ごとの日程）に取り込み、試作品の手配表と、各設備の試験条件の設定に使います。<b>合否を決めるのは本物の試験です。</b>サイバーは「どこを見るか」を選ぶだけで、本物の試験で壊れなかった事故の芽も、サイバーの試作品の作り方（部品のばらつき・使われ方の幅）を見直す材料にします。人が最後に確かめる所は、①試験条件が人と設備にとって安全か、②試作品の数が足りるか、③法令・規格の必須試験と版が漏れていないか、の3つです。法令・規格で決まった試験は、この計算で減らしません。</div>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>自分の会社の製品に置き換えて試す</h2>
+      <p class="note" style="margin:0 0 8px">部品の数、想定する使い方、試験1回の費用を入れると、その場で自社版のサイバー試験室が建ちます（数字はこのパソコンの中だけで使い、どこにも送りません）。</p>
+      <div class="cf-own">
+        <label>部品の数（点）<input type="number" id="oParts" min="8" max="80" value="24"></label>
+        <label>想定する使い方<select id="oUse"><option value="home">大人が家庭で使う</option><option value="kids">子どもも触る家庭</option><option value="pro">仕事で長時間使う</option></select></label>
+        <label>試験1回の費用（万円・平均）<input type="number" id="oCost" min="5" max="300" value="35"></label>
+        <label>本物の試験の予算（万円）<input type="number" id="oBudget" min="100" max="5000" value="700" step="50"></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">自社版のサイバー試験室を建てる</button><span class="note">建てたら、上の画面が入れ替わります。</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>事故の芽1種を見逃したときの損失の見込み（万円・起きる確率を掛けた額）<input type="number" id="loss" value="200" step="50" min="0"></label>
+        <label>1年に開発する製品の数<input type="number" id="prods" value="2" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果＝（今のやり方で見逃す事故の芽 − 各方法で見逃す事故の芽）× 損失の仮定 ＋ 本物の試験の費用の差、を製品の数だけ足したもの。損失は回収・修理・信用を合わせた架空の仮定です。初期費用・月額もすべて架空の仮定です（クラウドの量子アニーリングや量子インスパイアード（疑似量子）の利用料は契約形態で大きく変わります）。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>小さく試す道</h2>
+      <div class="trial"><ol>
+        <li>過去に出した製品1つで、設計の数字と使われ方の記録から、サイバーの試作品を作る。</li>
+        <li>サイバーで見つかった事故の芽が、過去の本物の試験の結果や市場での不具合と合っているかを確かめる（合わなければ、作り方を直す）。</li>
+        <li>次の新製品で、いつもの試験表に「サイバーが選んだ試験」を足す形で1回試す。規格の必須試験は減らさない。</li>
+        <li>事故の芽の数が分岐点を越えていれば、量子クラウドでの本格運用を検討する。越えていなければ、従来の最適化で十分と判断する。</li>
+      </ol></div>
+      <p class="note">導入評価サービスでは、このデモと同じ物差しで、提案された「サイバーで試す開発（デジタルツイン・仮想試験）」や最適化の効果を中立の立場で確かめます。関連：<a href="/model-apps/07_cyber_factory">サイバー工場（No.7）</a>・<a href="/model-apps/02_inspection">AI外観検査（No.2）</a>。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル製品のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<div id="sheet"></div>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var SD = (function(){
+  'use strict';
+  var TA = 1, TB = .003, BM = 150;
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  // 位置で決まる乱数（出来事で事故の芽が増えても、各台のばらつきは変わらない）
+  function hr(a, b, c){ var h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 0x632BE5AB, 0xC2B2AE35) ^ Math.imul(c + 0x27D4EB2F, 0x165667B1);
+    h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); h ^= h >>> 15; return ((h >>> 0) + .5) / 4294967296; }
+  function hg(a, b, c){ var u = hr(a, b, c), v = hr(a + 7, b * 3 + 1, c + 11); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); }
+
+  // 使う条件（試験で強めることができるもの）
+  var DIMS = [
+    {n: '暑さ', nm: 25, lv: [40, 50, 60], st: 1},
+    {n: '寒さ', nm: 0, lv: [10, 20], st: 1},
+    {n: '落下の高さ', nm: 0, lv: [0.8, 1.2, 1.5], st: 0},
+    {n: '電池の劣化', nm: 0, lv: [50, 80], st: -1},
+    {n: '湿気', nm: 50, lv: [85, 95], st: 3},
+    {n: '振動', nm: 0, lv: [3, 4.5, 6], st: 2},
+    {n: '連続使用', nm: 0, lv: [30, 45, 60], st: 4},
+    {n: '使い方の誤り', nm: 0, lv: [0.5, 1], st: 4},
+    {n: '子どもの使用', nm: 0, lv: [0.6, 1], st: 4}
+  ];
+  var D = DIMS.length;
+  function lvText(d, v){
+    switch (d){
+      case 0: return '暑さ' + v + '℃';
+      case 1: return '寒さ−' + v + '℃';
+      case 2: return '落下' + v + 'm';
+      case 3: return '劣化電池' + v + '%';
+      case 4: return '湿気' + v + '%';
+      case 5: return '振動' + v + 'G';
+      case 6: return '連続' + v + '分';
+      case 7: return v >= 1 ? '逆差し・強い誤使用' : '軽い誤使用';
+      default: return v >= 1 ? '子ども（5歳想定）' : '子ども（10歳想定）';
+    }
+  }
+  var STN = ['落下塔', '恒温槽', '振動台', '湿気の槽', '使い方・耐久の台'];
+  var STN_LONG = ['落下試験', '温度試験（恒温槽）', '振動試験', '湿気試験', '使い方・耐久試験'];
+  var ST_COST = [25, 40, 35, 30, 20], ST_DAYS = [2, 5, 4, 6, 3];
+  var PARTS = ['電池', 'ケース', '基板', 'ねじ', 'モーター', 'スイッチ', 'ギア', '持ち手', '端子', '刃の受け', '配線', '冷却の羽根', '充電の口', 'ばね', '軸受け', 'カバー'];
+
+  // 事故の芽（壊れ方）：d = [[条件, 壊れ始める強さ], ...]  sev = 事故の重さ（1〜10）
+  var BASE = [
+    {id: 0, s: '電池の発火', n: '電池の発熱・発火', p: 0, d: [[0, 38], [3, 70]], sev: 10},
+    {id: 1, s: 'ケース割れ', n: '落下でケースが割れ刃が出る', p: 1, d: [[2, 1.2]], sev: 6},
+    {id: 2, s: '端子ショート', n: '落下で電池の端子がずれショート', p: 8, d: [[2, 0.9], [3, 45]], sev: 8},
+    {id: 3, s: '基板の漏電', n: '湿気で基板が漏電', p: 2, d: [[4, 88]], sev: 7},
+    {id: 4, s: 'ねじゆるみ', n: '振動でねじがゆるみ部品が外れる', p: 3, d: [[5, 4]], sev: 4},
+    {id: 5, s: 'モーター過熱', n: '長く使いモーターが熱くなりすぎる', p: 4, d: [[6, 40], [0, 32]], sev: 6},
+    {id: 6, s: 'スイッチ戻らず', n: 'スイッチが戻らず止まらない', p: 5, d: [[5, 3], [4, 75]], sev: 9},
+    {id: 7, s: '寒さで誤作動', n: '寒さで電池の電圧が下がり誤作動', p: 0, d: [[1, 12]], sev: 3},
+    {id: 8, s: '逆差し発熱', n: '充電器に逆さに差して発熱', p: 12, d: [[7, 0.6]], sev: 7},
+    {id: 9, s: 'ギア欠け', n: 'ギアの歯が欠けて飛び散る', p: 6, d: [[6, 30], [5, 3.5]], sev: 5},
+    {id: 10, s: '持ち手やけど', n: '持ち手が熱くなりやけど', p: 7, d: [[6, 48]], sev: 5},
+    {id: 11, s: '端子さび', n: '落下の後に湿気で端子がさびる', p: 8, d: [[2, 0.7], [4, 82]], sev: 4}
+  ];
+  var SUP = [{id: 100, s: '新ギアの欠け', n: '新しい仕入れ先のギアが早く欠ける', p: 6, d: [[5, 2.6], [6, 22]], sev: 5}];
+  var KIDS = [
+    {id: 200, s: '電池を口に', n: '子どもが電池を外して口に入れる', p: 0, d: [[8, 0.7]], sev: 10},
+    {id: 201, s: '指が入る', n: '刃の近くに指が入る', p: 9, d: [[8, 0.5], [5, 2]], sev: 9},
+    {id: 202, s: '固定ボタン', n: '固定ボタンが子どもの力で外れない', p: 5, d: [[8, 0.55], [7, 0.3]], sev: 6}
+  ];
+  // 部品が増えたときの事故の芽（架空）：部品 × 2つの条件の組み合わせ
+  var PAIRS = [[0, 5], [4, 6], [2, 3], [5, 0], [1, 4], [6, 2], [2, 5], [0, 4], [3, 6], [1, 5], [4, 2], [6, 0], [2, 4], [3, 5], [0, 6], [1, 2]];
+  function extraMode(k, seed){
+    var pr = PAIRS[k % PAIRS.length], a = pr[0], b = pr[1], part = 10 + (k % 6);
+    if (k >= PAIRS.length){ part = k % PARTS.length; }
+    var r = function(i){ return hr(seed + 5, k, i); };
+    var la = DIMS[a].lv, lb = DIMS[b].lv;
+    var ta = (la[0] + (la[la.length - 1] - la[0]) * (.15 + .7 * r(1))), tb = (lb[0] + (lb[lb.length - 1] - lb[0]) * (.1 + .7 * r(2)));
+    if (a === 0) ta = 30 + r(1) * 20; if (b === 0) tb = 30 + r(2) * 20;
+    if (a === 4) ta = 76 + r(1) * 14; if (b === 4) tb = 76 + r(2) * 14;
+    if (a === 3) ta = 40 + r(1) * 40; if (b === 3) tb = 40 + r(2) * 40;
+    return {id: 300 + k, s: PARTS[part] + '（' + DIMS[a].n.slice(0, 2) + '×' + DIMS[b].n.slice(0, 2) + '）', n: PARTS[part] + 'が' + DIMS[a].n + 'と' + DIMS[b].n + 'で壊れる', p: part, d: [[a, ta], [b, tb]], sev: 5 + Math.floor(r(3) * 6)};
+  }
+
+  // 架空の製品の「事故の芽の問題」を作る
+  // o: {n: 仮想の台数, sigma: 部品のばらつき, kids: 子どもの使用を想定, sup: 仕入れ先が変わった, extra: 追加の事故の芽, budget: 試験の予算（万円）, costMul, use: 'home'|'pro', seed}
+  function makeProblem(o){
+    var N = o.n || 4000, sig = o.sigma || .12, seed = o.seed || 7, use = o.use || 'home';
+    var modes = BASE.slice();
+    if (o.sup) modes = modes.concat(SUP);
+    if (o.kids) modes = modes.concat(KIDS);
+    for (var k = 0; k < (o.extra || 0); k++) modes.push(extraMode(k, seed));
+    var M = modes.length;
+    // 各台の使われ方（サイバー空間の中の厳しめの使われ方）
+    var cond = new Float32Array(N * D), r = rng(seed * 977 + 13);
+    var g = function(){ var u = 1 - r(), v = r(); return Math.abs(Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v)); };
+    var contMean = use === 'pro' ? 22 : 14;
+    for (var u = 0; u < N; u++){
+      var c = u * D;
+      cond[c] = 25 + g() * 9; cond[c + 1] = g() * 7; cond[c + 2] = Math.min(2.2, -Math.log(1 - r() * .999) * .38);
+      cond[c + 3] = Math.pow(r(), .7) * 100; cond[c + 4] = Math.min(100, 45 + g() * 20); cond[c + 5] = g() * 1.7;
+      cond[c + 6] = Math.min(90, -Math.log(1 - r() * .999) * contMean);
+      var m1 = r(), m2 = r(); cond[c + 7] = m1 < .07 ? m2 : 0;
+      var k1 = r(), k2 = r(); cond[c + 8] = o.kids && k1 < .2 ? .3 + k2 * .7 : 0;
+    }
+    // 各台・各壊れ方の「壊れ始める強さ」（部品のばらつき）
+    var thr = new Float32Array(N * M * 2);
+    for (u = 0; u < N; u++){
+      var zq = hg(seed, u, 999);
+      for (var m = 0; m < M; m++){
+        var md = modes[m];
+        for (var j = 0; j < md.d.length; j++){
+          var z = .55 * zq + .85 * hg(seed + md.id * 31, u, j);
+          thr[(u * M + m) * 2 + j] = md.d[j][1] * Math.max(.2, 1 + sig * z);
+        }
+      }
+    }
+    // 現場で壊れるか（サイバーの使われ方 ≧ 壊れ始める強さ）
+    var nFail = new Int32Array(M), first = new Int32Array(N).fill(-1);
+    for (u = 0; u < N; u++){
+      var best = -1, bs = -1;
+      for (m = 0; m < M; m++){
+        md = modes[m]; var ok = true;
+        for (j = 0; j < md.d.length; j++) if (cond[u * D + md.d[j][0]] < thr[(u * M + m) * 2 + j]){ ok = false; break; }
+        if (ok){ nFail[m]++; if (md.sev > bs){ bs = md.sev; best = m; } }
+      }
+      first[u] = best;
+    }
+    modes = modes.map(function(md, m){ return {id: md.id, s: md.s, n: md.n, p: md.p, d: md.d, sev: md.sev, nFail: nFail[m], f: nFail[m] / N, R: md.sev * (1 + 25 * nFail[m] / N)}; });
+    // 本物の試験の候補
+    var tests = [], keys = {};
+    function addTest(pd, pi, sd, si){
+      var key = pd + ':' + pi + (sd >= 0 ? '|' + sd + ':' + si : '');
+      if (keys[key]) return; keys[key] = 1;
+      var stn = DIMS[pd].st, S = new Float32Array(D);
+      for (var d = 0; d < D; d++) S[d] = DIMS[d].nm;
+      S[pd] = DIMS[pd].lv[pi]; if (sd >= 0) S[sd] = DIMS[sd].lv[si];
+      var kid = pd === 8 || sd === 8;
+      tests.push({key: key, st: stn, S: S, pd: pd, sd: sd, n: kid ? 8 : 5,
+        cond: lvText(pd, DIMS[pd].lv[pi]) + (sd >= 0 ? '＋' + lvText(sd, DIMS[sd].lv[si]) : ''),
+        cost: Math.round((ST_COST[stn] + 4 * pi + (sd >= 0 ? 15 + 3 * si : 0)) * (o.costMul || 1)),
+        days: ST_DAYS[stn] + (sd >= 0 ? 2 : 0), mand: false});
+    }
+    for (var d = 0; d < D; d++){ if (DIMS[d].st < 0 || (d === 8 && !o.kids)) continue; for (var i = 0; i < DIMS[d].lv.length; i++) addTest(d, i, -1, 0); }
+    modes.forEach(function(md){
+      if (md.d.length < 2 || md.id >= 300) return;
+      var a = md.d[0][0], b = md.d[1][0];
+      if (DIMS[a].st < 0 || (DIMS[b].st >= 0 && a === 3)){ var t = a; a = b; b = t; }
+      for (var i = 0; i < DIMS[a].lv.length; i++) for (var k2 = 0; k2 < DIMS[b].lv.length; k2++) addTest(a, i, b, k2);
+    });
+    // 法令・規格で決まった試験（必ず行う）と、いつもの試験表の順番
+    var STD = ['2:1', '0:1', '4:0', '5:0', '1:0', '6:0', '2:2', '5:1', '0:2', '4:1', '6:1', '7:1', '1:1', '5:2'];
+    var byKey = {}; tests.forEach(function(t, i){ byKey[t.key] = i; });
+    ['2:1', '0:1', '4:0'].forEach(function(k){ tests[byKey[k]].mand = true; });
+    var checklist = STD.map(function(k){ return byKey[k]; }).filter(function(i){ return i !== undefined; });
+    // 試験ごとに、どの事故の芽をどれだけの確率で見つけられるか（サイバーの台で数える）
+    var T = tests.length, det = new Float32Array(T * M), NS = Math.min(N, 1500);
+    for (var t = 0; t < T; t++){
+      var S2 = tests[t].S;
+      for (m = 0; m < M; m++){
+        md = modes[m]; var hit = 0;
+        for (u = 0; u < NS; u++){
+          var ok2 = true;
+          for (j = 0; j < md.d.length; j++) if (S2[md.d[j][0]] < thr[(u * M + m) * 2 + j]){ ok2 = false; break; }
+          if (ok2) hit++;
+        }
+        var q = hit / NS;
+        det[t * M + m] = Math.min(.995, 1 - Math.pow(1 - q, tests[t].n));
+      }
+    }
+    // 新しい部品の事故の芽は、専用の2つの試験を同じ試作品で続けて行わないと見つからない（例：ばねを繰り返し曲げてから湿気に置く）
+    var pairs = [], pairOf = tests.map(function(){ return []; });
+    for (m = 0; m < M; m++){
+      md = modes[m]; if (md.id < 300) continue;
+      var ids = [];
+      for (var h = 0; h < 2; h++){
+        var dd = md.d[h][0], stn2 = DIMS[dd].st < 0 ? 1 : DIMS[dd].st, S3 = new Float32Array(D);
+        for (var d3 = 0; d3 < D; d3++) S3[d3] = DIMS[d3].nm;
+        tests.push({key: 'x' + md.id + ':' + h, st: stn2, S: S3, pd: dd, sd: -1, n: 5, own: m,
+          cond: PARTS[md.p] + 'の' + DIMS[dd].n + '（専用の治具・' + (h ? '後に続けて' : '先に') + '）',
+          cost: Math.round((6 + 5 * hr(seed, md.id, h)) * (o.costMul || 1)), days: 2, mand: false});
+        pairOf.push([]); ids.push(tests.length - 1);
+      }
+      var dp = Math.min(.97, .75 + .22 * hr(seed, md.id, 77));
+      pairs.push({a: ids[0], b: ids[1], m: m, d: dp, l: Math.log(1 - dp)});
+      pairOf[ids[0]].push(pairs.length - 1); pairOf[ids[1]].push(pairs.length - 1);
+    }
+    if (pairs.length){
+      var T2 = tests.length, det2 = new Float32Array(T2 * M); det2.set(det); det = det2; T = T2;
+    }
+    return {N: N, M: M, T: T, modes: modes, tests: tests, det: det, pairs: pairs, pairOf: pairOf, cond: cond, first: first, checklist: checklist,
+            budget: o.budget || 500, dl: o.dl || 30, sigma: sig, kids: !!o.kids, sup: !!o.sup, opt: o};
+  }
+
+  // ---- 物差し ----
+  function known(P, nTested){        // サイバー試験でここまでに見つかった事故の芽
+    var k = new Uint8Array(P.M);
+    for (var u = 0; u < Math.min(nTested, P.N); u++){ var f = P.first[u]; if (f >= 0) k[f] = 1; }
+    // 重い壊れ方の陰に隠れた壊れ方も、全台を見終えれば見つかる
+    if (nTested >= P.N) for (var m = 0; m < P.M; m++) if (P.modes[m].nFail > 0) k[m] = 1;
+    return k;
+  }
+  function coverage(P, x){
+    var cov = new Float64Array(P.M);
+    for (var m = 0; m < P.M; m++){
+      var miss = 1;
+      for (var t = 0; t < P.T; t++) if (x[t]) miss *= 1 - P.det[t * P.M + m];
+      cov[m] = miss;
+    }
+    P.pairs.forEach(function(p){ if (x[p.a] && x[p.b]) cov[p.m] *= 1 - p.d; });
+    for (m = 0; m < P.M; m++) cov[m] = 1 - cov[m];
+    return cov;
+  }
+  function evaluate(P, x){
+    var cov = coverage(P, x), found = 0, total = 0, sevMiss = 0, cost = 0, n = 0, days = [0, 0, 0, 0, 0], risk = 0;
+    for (var m = 0; m < P.M; m++){
+      if (P.modes[m].nFail <= 0) continue;
+      total++; risk += P.modes[m].R * (1 - cov[m]);
+      if (cov[m] >= .7) found++; else if (P.modes[m].sev >= 8) sevMiss++;
+    }
+    for (var t = 0; t < P.T; t++) if (x[t]){ n++; cost += P.tests[t].cost; days[P.tests[t].st] += P.tests[t].days; }
+    return {found: found, total: total, missed: total - found, sevMiss: sevMiss, n: n, cost: cost, days: Math.max.apply(null, days), risk: risk, cov: cov};
+  }
+  // 量子方式・従来の最適化が小さくしたい値（QUBOの形：見逃しの重さ＋試験の費用＋予算を超えた罰）
+  function objective(P, kn){
+    var Rt = 0, w = new Float64Array(P.M);
+    for (var m = 0; m < P.M; m++){ w[m] = kn[m] ? P.modes[m].R : 0; Rt += w[m]; }
+    return {w: w, Rt: Rt, lam: Math.max(.5, Rt) * .00025, pen: Math.max(.5, Rt) * .03};
+  }
+  function makeState(P, ob, x){
+    var lm = new Float64Array(P.M), cost = 0, dy = [0, 0, 0, 0, 0];
+    for (var t = 0; t < P.T; t++) if (x[t]){ cost += P.tests[t].cost; dy[P.tests[t].st] += P.tests[t].days; for (var m = 0; m < P.M; m++) lm[m] += Math.log(1 - P.det[t * P.M + m]); }
+    P.pairs.forEach(function(p){ if (x[p.a] && x[p.b]) lm[p.m] += p.l; });
+    return {x: x, lm: lm, cost: cost, dy: dy};
+  }
+  function energy(P, ob, s){
+    var e = 0;
+    for (var m = 0; m < P.M; m++) if (ob.w[m]) e += ob.w[m] * Math.exp(s.lm[m]);
+    var over = 0; for (var k = 0; k < 5; k++) if (s.dy[k] > P.dl) over += s.dy[k] - P.dl;
+    return e + ob.lam * s.cost + (s.cost > P.budget ? ob.pen * (s.cost - P.budget) : 0) + ob.pen * 8 * over;
+  }
+  function flip(P, s, t){
+    var sg = s.x[t] ? -1 : 1; s.x[t] = s.x[t] ? 0 : 1; s.cost += sg * P.tests[t].cost; s.dy[P.tests[t].st] += sg * P.tests[t].days;
+    for (var m = 0; m < P.M; m++){ var d = P.det[t * P.M + m]; if (d > 0) s.lm[m] += sg * Math.log(1 - d); }
+    var po = P.pairOf[t];
+    for (var i = 0; i < po.length; i++){ var p = P.pairs[po[i]], ot = p.a === t ? p.b : p.a; if (s.x[ot]) s.lm[p.m] += sg * p.l; }
+  }
+  function mandX(P){ var x = new Uint8Array(P.T); P.tests.forEach(function(t, i){ if (t.mand) x[i] = 1; }); return x; }
+  // 今のやり方：いつもの試験表を上から順に、予算の中で行う
+  function ruleX(P){
+    var x = mandX(P), cost = 0;
+    for (var t = 0; t < P.T; t++) if (x[t]) cost += P.tests[t].cost;
+    var dy = [0, 0, 0, 0, 0]; for (t = 0; t < P.T; t++) if (x[t]) dy[P.tests[t].st] += P.tests[t].days;
+    P.checklist.forEach(function(i){ var T2 = P.tests[i]; if (!x[i] && cost + T2.cost <= P.budget && dy[T2.st] + T2.days <= P.dl){ x[i] = 1; cost += T2.cost; dy[T2.st] += T2.days; } });
+    return x;
+  }
+  // 組み替えの1手：試験を1つ足す／外す、または1つ外して別の1つを足す（従来の最適化と量子方式で同じ）
+  function pick(P, s, fr, r){
+    var a = fr[Math.floor(r() * fr.length)];
+    if (r() < .5) return [a, -1];
+    for (var k = 0; k < 8; k++){ var b = fr[Math.floor(r() * fr.length)]; if (s.x[b] !== s.x[a]) return [a, b]; }
+    return [a, -1];
+  }
+  function free(P){ var f = []; P.tests.forEach(function(t, i){ if (!t.mand) f.push(i); }); return f; }
+  // 従来の最適化（山登り法）：試験を1つ足す／外す。良くなるときだけ採る
+  function hillClimb(P, kn, budget, seed){
+    var ob = objective(P, kn), s = makeState(P, ob, mandX(P)), cur = energy(P, ob, s), fr = free(P), r = rng(seed + 17);
+    for (var e = 0; e < budget; e++){
+      var mv = pick(P, s, fr, r); flip(P, s, mv[0]); if (mv[1] >= 0) flip(P, s, mv[1]);
+      var c = energy(P, ob, s);
+      if (c <= cur) cur = c; else { flip(P, s, mv[0]); if (mv[1] >= 0) flip(P, s, mv[1]); }
+    }
+    return {x: s.x, E: cur};
+  }
+  // 量子方式（模擬）：同じ「足す／外す」を、初めは悪くなる方も受け入れて行き止まりを抜ける（量子アニーリングの計算方式をパソコン上で模擬）
+  function anneal(P, kn, budget, seed){
+    var ob = objective(P, kn), s = makeState(P, ob, mandX(P)), cur = energy(P, ob, s), fr = free(P), r = rng(seed + 29);
+    var Rm = Math.max(.5, ob.Rt) / P.M, best = cur, bx = s.x.slice(), T0 = Rm * TA, T1 = Rm * TB;
+    for (var e = 0; e < budget; e++){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var mv = pick(P, s, fr, r); flip(P, s, mv[0]); if (mv[1] >= 0) flip(P, s, mv[1]);
+      var c = energy(P, ob, s);
+      if (c <= cur || r() < Math.exp((cur - c) / T)){ cur = c; if (c < best){ best = c; bx = s.x.slice(); } }
+      else { flip(P, s, mv[0]); if (mv[1] >= 0) flip(P, s, mv[1]); }
+    }
+    return {x: bx, E: best};
+  }
+  function Eof(P, kn, x){ var ob = objective(P, kn); return energy(P, ob, makeState(P, ob, x)); }
+  function budgetFor(P){ return Math.max(1500, P.T * BM); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  function compare(P, kn, budget, seed){
+    budget = budget || budgetFor(P);
+    var t0 = now(), rx = ruleX(P), t1 = now(), hc = hillClimb(P, kn, budget, seed || 1), t2 = now(), qa = anneal(P, kn, budget, seed || 1), t3 = now();
+    return {budget: budget,
+      rule: {x: rx, ev: evaluate(P, rx), E: Eof(P, kn, rx), ms: t1 - t0},
+      hc: {x: hc.x, ev: evaluate(P, hc.x), E: hc.E, ms: t2 - t1},
+      qa: {x: qa.x, ev: evaluate(P, qa.x), E: qa.E, ms: t3 - t2}};
+  }
+  function covers(P, t, th){ var l = []; for (var m = 0; m < P.M; m++) if (P.modes[m].nFail > 0 && P.det[t * P.M + m] >= (th || .5)) l.push(m); return l; }
+  return {rng: rng, DIMS: DIMS, STN: STN, STN_LONG: STN_LONG, PARTS: PARTS, makeProblem: makeProblem, known: known, coverage: coverage, evaluate: evaluate,
+          ruleX: ruleX, hillClimb: hillClimb, anneal: anneal, compare: compare, Eof: Eof, covers: covers, budgetFor: budgetFor, mandX: mandX};
+})();
+if (typeof module !== 'undefined') module.exports = SD;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+var msT = function(ms){ return ms < 1 ? '1ミリ秒未満' : ms < 1000 ? Math.round(ms) + 'ミリ秒' : f1(ms / 1000) + '秒'; };
+var LITE = /[?&]lite=1/.test(location.search);
+if (LITE) $('units').value = '1500';
+
+var st = null;            // {P, opt, nT: サイバーで試した台数, A: いつもの試験表, B: 量子方式の選択, kn}
+var running = false, lastTs = 0, simSpeed = 1, seed = 7;
+var replans = [], lastCmp = null, branch = null, busyCalc = false;
+var CHECK = [60, 250, 1000, 1e9];
+
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + (st ? fmt(Math.min(st.P.N, st.nT)) + '台' : '') + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function nUnits(){ return Math.max(500, Math.min(8000, +$('units').value || 4000)); }
+function build(opt, start){
+  var t0 = performance.now();
+  var P = SD.makeProblem(opt);
+  st = {P: P, opt: opt, nT: 0, A: SD.ruleX(P), B: SD.mandX(P), kn: new Uint8Array(P.M), chk: 0, testedAt: new Float64Array(P.N).fill(-1), supN: 0, kidN: 0, msBuild: performance.now() - t0};
+  replans = []; lastCmp = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ サイバー試験を動かす';
+  logLine('開発リーダーAI', 'w-boss', '架空の電動ドライバーを<b>' + fmt(P.N) + '台</b>、パソコンの中に作りました。部品のばらつきと使われ方は1台ずつ違います。落とす・熱する・揺らす・湿らせる・誤って使う、を一度に試します。');
+  logLine('いつもの試験表', 'w-rule', '試験表の' + P.checklist.length + '項目を、上から予算の中で行います（' + SD.evaluate(P, st.A).n + '回・' + fmt(SD.evaluate(P, st.A).cost) + '万円）。サイバーの結果では変えません。');
+  draw(true); kpis(true);
+  replan('はじめ', start ? function(){ running = true; $('play').textContent = '⏸ 一時停止'; } : null);
+}
+function curOpt(){ return {n: nUnits(), sigma: .12, budget: Math.max(100, +$('budget').value || 500), seed: seed}; }
+function resetAll(start){ build(curOpt(), start); }
+
+// 再計画：画面に「計算中」を出してから計算する
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  ['sup', 'kids', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  var nk = 0; SD.known(st.P, st.nT).forEach(function(v){ nk += v; });
+  $('calcB').querySelector('span').textContent = '量子方式で、' + st.P.T + '通りの本物の試験から組み合わせを選んでいます…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    ['sup', 'kids', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var P = st.P, kn = SD.known(P, st.nT), nk = 0; kn.forEach(function(v){ nk += v; });
+  st.kn = kn;
+  var c = SD.compare(P, kn, 0, seed + replans.length);
+  st.A = c.rule.x; st.B = c.qa.x;
+  replans.push({why: why, nT: st.nT, c: c}); lastCmp = c;
+  if (typeof pulse3d === 'function') pulse3d();
+  var e = c.qa.ev, a = c.rule.ev;
+  if (why === 'はじめ'){
+    logLine('品質保証AI', 'w-qa', 'まだサイバー試験をしていないので、量子方式も規格で必須の' + e.n + '回だけを選んでいます。');
+  } else {
+    logLine('品質保証AI', 'w-qa', '「' + why + '」：これまでに事故の芽を<b>' + nk + '種</b>見つけました。量子方式で本物の試験を選び直しました（' + msT(c.qa.ms) + '）。<b>' + e.n + '回・' + fmt(e.cost) + '万円</b>で、本物の試験で見つかる見込み ' + e.found + '種（いつもの試験表は' + a.n + '回で' + a.found + '種）。');
+  }
+  showResult();
+}
+
+// ---- 動かす ----
+function tick(ts){
+  if (!running){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  var P = st.P, old = st.nT;
+  st.nT = Math.min(P.N, st.nT + dt * simSpeed * (50 + st.nT * .2) * P.N / 4000);
+  var now = performance.now();
+  for (var u = Math.floor(old); u < Math.floor(st.nT); u++) st.testedAt[u] = now + Math.random() * 250;
+  if (Math.floor(st.nT) > Math.floor(old) && Math.random() < .04){
+    var s = Math.floor(Math.random() * 5);
+    logLine('試験室AI', 'w-lab', SD.STN[s] + 'で、サイバーの試作品を' + ['落としています', '熱し・冷やしています', '揺らしています', '湿気に置いています', '誤った使い方で動かしています'][s] + '。');
+  }
+  if (st.nT >= Math.min(P.N, CHECK[st.chk])){
+    var lab = st.nT >= P.N ? '全' + fmt(P.N) + '台のサイバー試験が終わった' : 'サイバー試験' + fmt(CHECK[st.chk]) + '台';
+    st.chk++;
+    if (st.nT >= P.N){ running = false; $('play').textContent = '▶ もう一度動かす'; }
+    replan(lab, st.nT >= P.N ? finish : null);
+  }
+  kpis();
+  requestAnimationFrame(tick);
+}
+function finish(){
+  var a = SD.evaluate(st.P, st.A), b = SD.evaluate(st.P, st.B);
+  logLine('開発リーダーAI', 'w-boss', 'サイバー試験が終わりました。本物の試験の計画：いつもの試験表 ' + a.n + '回で' + a.found + '種／量子方式 <b>' + b.n + '回で' + b.found + '種</b>（全' + b.total + '種のうち）。下の「現実に流す」で試験の指示書を作れます。');
+  showResult(true); planTable();
+}
+
+// ---- 3D：サイバー試験室（three.js・このサイトの中に置いた部品だけで描く）----
+var SCOL = [0x3aa0ff, 0xff7a3c, 0x9b7bff, 0x2fe0c0, 0xffd23f];
+var SCSS = ['#7cc0ff', '#ffab7a', '#c3a8ff', '#5ff0d4', '#ffe06a'];
+var RS = 10;
+var V = {A: null, B: null}, SPR = null;
+function stPos(s){ var f = (-110 + s * 55) * Math.PI / 180; return {x: RS * Math.sin(f), z: -RS * Math.cos(f), f: f}; }
+function spriteTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flowTex(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 32; var g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 32);
+  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(0,200,255,.0)'); gr.addColorStop(.5, 'rgba(0,200,255,.18)'); gr.addColorStop(1, 'rgba(0,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (var x = 0; x < 256; x += 32){ var a = g.createLinearGradient(x, 0, x + 26, 0); a.addColorStop(0, 'rgba(120,230,255,0)'); a.addColorStop(1, 'rgba(160,240,255,.95)'); g.fillStyle = a; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 22, 10); g.lineTo(x + 28, 16); g.lineTo(x + 22, 22); g.lineTo(x, 22); g.lineTo(x + 6, 16); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function holoize(root, hex){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .55, depthWrite: false});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// 計算の核：右（量子方式）は光る量子の核、左（いつもの試験表）は動かない試験表の板
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.85, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.36, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.15 + i * .2, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('いつもの試験表', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('上から順に試験する', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+function MS(o){ return new THREE.MeshStandardMaterial(o); }
+function bx(w, h, d, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MS({color: 0x888888})); o.position.set(x, y, z); par.add(o); return o; }
+function cy(r1, r2, h, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 18), MS({color: 0x888888})); o.position.set(x, y, z); par.add(o); return o; }
+// 試験の設備（前＝+z が中央向き）
+function station(s){
+  var g = new THREE.Group(), a = {g: g, s: s};
+  if (s === 0){        // 落下塔
+    bx(2.4, .2, 2.0, 0, .1, 0, g);
+    [[-1, -.8], [1, -.8], [-1, .8], [1, .8]].forEach(function(p){ bx(.14, 5.2, .14, p[0], 2.7, p[1], g); });
+    bx(2.3, .16, 1.8, 0, 5.3, 0, g); bx(.5, .5, .5, 0, 5.0, 0, g);
+    var pl = new THREE.Group(); g.add(pl); bx(1.5, .1, 1.2, 0, 0, 0, pl); bx(.2, .5, .2, 0, .3, 0, pl); a.plat = pl;
+    var drop = bx(.36, .5, .26, 0, 0, 0, g); a.drop = drop;
+    a.top = 5.6;
+  } else if (s === 1){ // 恒温槽
+    bx(2.6, 2.8, 2.2, 0, 1.5, 0, g); bx(2.7, .2, 2.3, 0, .1, 0, g);
+    var inner = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.4), new THREE.MeshBasicMaterial({color: 0xff5a20, transparent: true, opacity: .7})); inner.position.set(-.3, 1.6, 1.11); inner.userData.keep = true; g.add(inner); a.inner = inner;
+    bx(.5, 1.2, .1, .95, 1.8, 1.12, g); cy(.2, .2, .7, .7, 3.25, -.5, g);
+    a.top = 3.6;
+  } else if (s === 2){ // 振動台
+    bx(2.6, .7, 2.0, 0, .35, 0, g); cy(.5, .6, .5, 0, .95, 0, g);
+    var plate = new THREE.Group(); plate.position.y = 1.25; g.add(plate); bx(2.2, .12, 1.8, 0, 0, 0, plate);
+    for (var i = 0; i < 6; i++) bx(.3, .4, .22, -.7 + (i % 3) * .7, .26, -.4 + Math.floor(i / 3) * .8, plate);
+    a.plate = plate; bx(.6, 1.6, .5, 1.6, .8, -.6, g);
+    a.top = 2.4;
+  } else if (s === 3){ // 湿気の槽
+    cy(1.15, 1.15, 2.6, 0, 1.4, 0, g, 28); cy(1.25, 1.25, .16, 0, .08, 0, g, 28); cy(1.25, 1.25, .16, 0, 2.75, 0, g, 28);
+    cy(.12, .12, 1.2, .6, 3.4, 0, g);
+    a.top = 4.0; a.mist = true;
+  } else {             // 使い方・耐久の台（ロボットの腕がスイッチを押す）
+    bx(2.4, .9, 1.6, 0, .45, 0, g);
+    var dut = bx(.35, .6, .3, -.4, 1.2, .1, g);
+    var arm = new THREE.Group(); arm.position.set(.8, .9, -.2); g.add(arm);
+    cy(.25, .3, .3, 0, .15, 0, arm); var sh = new THREE.Group(); sh.position.y = .3; arm.add(sh);
+    bx(.16, 1.1, .16, 0, .55, 0, sh); var el = new THREE.Group(); el.position.y = 1.1; sh.add(el); bx(.9, .14, .14, -.45, 0, 0, el);
+    a.arm = arm; a.sh = sh; a.el = el;
+    a.top = 2.6;
+  }
+  return a;
+}
+// 中央の製品（架空の電動ドライバー）のホログラム
+var PART_POS = [[0, .45, .45], [0, 2.4, .48], [-.1, 1.5, .32], [.6, 2.86, 0], [-.45, 2.4, .47], [.32, 1.95, .18], [.82, 2.4, .46], [-.05, 1.2, .32], [.3, .78, .42], [1.4, 2.4, .3],
+                [-.2, 1.9, .3], [-.9, 2.4, .3], [-.5, .5, .4], [.15, 1.7, .3], [1.1, 2.6, .2], [.2, 2.9, .3]];
+function product(){
+  var g = new THREE.Group();
+  bx(1.3, .45, .85, 0, .45, 0, g);
+  var grip = bx(.5, 1.5, .55, 0, 1.4, 0, g); grip.rotation.z = .12;
+  var body = cy(.46, .46, 1.9, .3, 2.4, 0, g, 24); body.rotation.z = Math.PI / 2;
+  var cap = cy(.4, .48, .35, -.75, 2.4, 0, g, 24); cap.rotation.z = Math.PI / 2;
+  var ch = cy(.3, .18, .5, 1.5, 2.4, 0, g, 18); ch.rotation.z = -Math.PI / 2;
+  var bit = cy(.05, .05, 1.0, 2.2, 2.4, 0, g, 8); bit.rotation.z = Math.PI / 2;
+  bx(.12, .32, .22, .32, 1.95, 0, g); bx(.3, .1, .3, -.2, 2.88, 0, g);
+  return g;
+}
+function unitLayout(P){
+  // 各台を、いちばん厳しい条件の設備の前に並べる
+  var N = P.N, D = SD.DIMS.length, sOf = new Int8Array(N), cnt = [0, 0, 0, 0, 0], idx = new Int32Array(N);
+  var mx = SD.DIMS.map(function(d){ return d.lv[d.lv.length - 1]; });
+  for (var u = 0; u < N; u++){
+    var best = 0, bs = 4, c = u * D;
+    for (var d = 0; d < D - 1; d++){
+      var v = d === 0 ? (P.cond[c] - 25) / 35 : d === 4 ? (P.cond[c + 4] - 50) / 45 : P.cond[c + d] / mx[d];
+      var s = d === 3 ? 1 : SD.DIMS[d].st; if (v > best){ best = v; bs = s; }
+    }
+    sOf[u] = bs; idx[u] = cnt[bs]++;
+  }
+  var pos = new Float32Array(N * 3);
+  for (u = 0; u < N; u++){
+    var sp = stPos(sOf[u]), f = sp.f, i = idx[u], cols = 16, rows = 7;
+    var col = i % cols, row = Math.floor(i / cols) % rows, lay = Math.floor(i / (cols * rows));
+    var tx = (col - (cols - 1) / 2) * .25, rr = 6.0 + (row - (rows - 1) / 2) * .27;
+    pos[u * 3] = rr * Math.sin(f) + tx * Math.cos(f); pos[u * 3 + 2] = -rr * Math.cos(f) + tx * Math.sin(f); pos[u * 3 + 1] = .12 + lay * .22;
+  }
+  // 事故の芽ごとの山の中での位置
+  var cIdx = new Int32Array(N), cc = new Int32Array(P.M);
+  for (u = 0; u < N; u++){ var m = P.first[u]; if (m >= 0) cIdx[u] = cc[m]++; }
+  return {sOf: sOf, pos: pos, cIdx: cIdx, cc: cc};
+}
+function clusterPos(P, m){
+  var M = P.M, two = M > 10, row = two ? m % 2 : 0, k = two ? Math.floor(m / 2) : m;
+  var nRow = two ? (row ? Math.floor(M / 2) : Math.ceil(M / 2)) : M;
+  var span = Math.min(150, 40 + nRow * 9), a = (nRow > 1 ? (k / (nRow - 1) - .5) : 0) * span * Math.PI / 180;
+  var r = row ? 7.9 : 7.0, y = row ? 9.6 : 7.7;
+  return new THREE.Vector3(r * Math.sin(a), y, -r * Math.cos(a) + 1.2);
+}
+function build3d(key, force){
+  var cv = $('cv' + key), old = V[key], P = st.P;
+  if (old && !force && old.P === P) return old;
+  if (old && old.P !== P && old.N === P.N && !force){ old.P = P; old.lay = unitLayout(P); old.cl = P.modes.map(function(m, i){ return clusterPos(P, i); }); return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .011);
+  // 床・円の区画・奥のデータの壁・漂う光の粒
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set(20, 18);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 36), MS({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .85, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -2); scene.add(floor);
+  var ringM = new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(2), side: THREE.DoubleSide});
+  [[2.2, 2.32], [4.9, 4.97], [7.1, 7.17], [RS + 1.6, RS + 1.7]].forEach(function(r){ var m = new THREE.Mesh(new THREE.RingGeometry(r[0], r[1], 96), ringM); m.rotation.x = -Math.PI / 2; m.position.y = .01; scene.add(m); });
+  var walkTex = flowTex(); walkTex.repeat.set(10, 1);
+  var walk = new THREE.Mesh(new THREE.RingGeometry(2.4, 3.2, 96, 1), new THREE.MeshBasicMaterial({map: walkTex, color: new THREE.Color(1, 1, 1).multiplyScalar(1.4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  walk.rotation.x = -Math.PI / 2; walk.position.y = .005; scene.add(walk);
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set(9, 2);
+  var dwall = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 16, 64, 1, true, -Math.PI * .55, Math.PI * 1.1), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide}));
+  dwall.position.set(0, 7, 0); dwall.rotation.y = Math.PI; scene.add(dwall);
+  var ND = LITE ? 250 : 650, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = -15 + Math.random() * 30; dp[di * 3 + 1] = Math.random() * 12; dp[di * 3 + 2] = -14 + Math.random() * 20; }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = spriteTex();
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .07, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .6));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.2); sun.position.set(8, 16, 12); scene.add(sun);
+  // 中央の製品と台座
+  var ped = new THREE.Group(); scene.add(ped);
+  var pd = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, .3, 48), MS({color: 0x0a2040})); pd.position.y = .15; ped.add(pd); holoize(ped, 0x46d0ff);
+  var prodG = new THREE.Group(); prodG.position.y = .35; prodG.scale.setScalar(1.25); scene.add(prodG);
+  var pr = product(); prodG.add(pr); var prodH = holoize(pr, 0x46d0ff);
+  var weak = PART_POS.map(function(p){ var s = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR, color: 0xff3030, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); s.position.set(p[0], p[1], p[2]); s.visible = false; pr.add(s); return s; });
+  var scan = new THREE.Mesh(new THREE.TorusGeometry(1.7, .025, 8, 64), new THREE.MeshBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.5), transparent: true, opacity: .8})); scan.rotation.x = Math.PI / 2; prodG.add(scan);
+  // 試験の設備と、選ばれた試験の光の柱
+  var sts = [0, 1, 2, 3, 4].map(function(s){
+    var a = station(s), p = stPos(s); a.g.position.set(p.x, 0, p.z); a.g.rotation.y = -p.f; scene.add(a.g); a.holo = holoize(a.g, SCOL[s]);
+    var col = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7, 32, 1, true), new THREE.MeshBasicMaterial({color: new THREE.Color(SCOL[s]).multiplyScalar(1.3), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}));
+    col.position.set(p.x, 3.5, p.z); scene.add(col); a.col = col;
+    if (s === 3){ a.mists = []; for (var i = 0; i < 10; i++){ var sp = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR, color: 0x9ef0dc, transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false})); scene.add(sp); a.mists.push(sp); } }
+    return a;
+  });
+  // サイバーの試作品（何千台）
+  var N = P.N;
+  var inst = new THREE.InstancedMesh(new THREE.BoxGeometry(.12, .17, .12), new THREE.MeshBasicMaterial({color: 0xffffff}), N);
+  inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); inst.frustumCulled = false; scene.add(inst);
+  inst.setColorAt(0, new THREE.Color(1, 1, 1)); inst.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  // 事故の芽の山の輪（見つける＝緑・見逃す＝赤）
+  var rings = []; for (var i = 0; i < 80; i++){ var rg = new THREE.Mesh(new THREE.TorusGeometry(.55, .035, 6, 40), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false})); rg.visible = false; scene.add(rg); rings.push(rg); }
+  // 設備から事故の芽への光の線・核から設備への線
+  var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(1600 * 6), 3)); lg.setDrawRange(0, 0);
+  var links = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x5dffb0 : 0x9fc0ff).multiplyScalar(1.6), transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false}));
+  links.frustumCulled = false; scene.add(links);
+  var core = makeCore(scene, key === 'B', 0, 6.0, 0);
+  var bp = new Float32Array(5 * 6);
+  sts.forEach(function(a, s){ var p = stPos(s); bp.set([0, 6.0, 0, p.x, a.top, p.z], s * 6); });
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  var camera = new THREE.PerspectiveCamera(34, 1.6, .5, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, P: P, N: N, renderer: renderer, scene: scene, camera: camera, sts: sts, inst: inst, rings: rings, links: links, core: core, beams: beams,
+           prodG: prodG, prodH: prodH, weak: weak, scan: scan, walkTex: walkTex, dust: dust, ov: ov, cv: cv, last: performance.now(), visible: true, bloom: makeBloom(renderer),
+           lay: unitLayout(P), cl: P.modes.map(function(m, i){ return clusterPos(P, i); }), pulseUntil: 0, nF: 0, sumDt: 0, lowQ: LITE};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+var _v = new THREE.Vector3(), _c = new THREE.Color();
+function fitCam(o, ang, el){
+  var cam = o.camera, d = o.d || 40, tg = o.tg || new THREE.Vector3(0, 3, -2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [-10.4, 10.4], ys = [0, 10.4], zs = [-10, 3.2];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 * .94, (e - c) / 2) / .97;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(.5) * Math.cos(.38), Math.sin(.38), Math.cos(.5) * Math.cos(.38));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 9);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function planOf(key){ return key === 'A' ? st.A : st.B; }
+function render3d(o, now){
+  var P = st.P; if (o.P !== P) return;
+  var dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.25; fitCam(o, Math.sin(T * .1) * .16, por ? .62 : .5);
+  var x = planOf(o.key), ev = o.ev = SD.evaluate(P, x), kn = st.kn;
+  // 製品：回り続け、弱いところが赤く光る
+  o.prodG.rotation.y = T * .35;
+  o.scan.position.y = 1.6 + Math.sin(T * 1.4) * 1.5; o.scan.material.opacity = .5 + .3 * Math.sin(T * 3);
+  var heat = new Float32Array(16);
+  for (var m = 0; m < P.M; m++){ var md = P.modes[m]; if (md.nFail > 0 && o.lay.cc[m] && tests(m)) heat[md.p] += md.sev; }
+  function tests(m){ return st.nT >= P.N ? 1 : kn[m]; }
+  o.weak.forEach(function(s, i){ var hv = heat[i]; s.visible = hv > 0; if (hv > 0){ var fl = .7 + .3 * Math.sin(T * 6 + i); s.scale.setScalar(Math.min(1.6, .45 + hv * .06) * fl); s.material.color.setRGB(3, .35, .25); } });
+  o.prodH.body.emissiveIntensity = .2 + .06 * Math.sin(T * 2);
+  // 設備：選ばれた試験の数だけ光る
+  var nPer = [0, 0, 0, 0, 0];
+  for (var t = 0; t < P.T; t++) if (x[t]) nPer[P.tests[t].st]++;
+  o.nPer = nPer;
+  o.sts.forEach(function(a, s){
+    var on = nPer[s] > 0, ph = T * 1.3 + s;
+    a.holo.edge.color.setHex(SCOL[s]).multiplyScalar(on ? 2.8 : .7); a.holo.body.emissiveIntensity = on ? .3 + .1 * Math.sin(T * 4 + s) : .05;
+    a.col.material.opacity = on ? .05 + .025 * Math.min(4, nPer[s]) + .03 * Math.sin(T * 3 + s) : 0;
+    if (s === 0){ var k = (T * .7 + s) % 1, yy = k < .45 ? 4.6 - 4.4 * (k / .45) * (k / .45) : .3 + Math.abs(Math.sin((k - .45) * 18)) * .4 * (1 - k); a.drop.position.y = Math.max(.35, yy); a.plat.position.y = 4.7; }
+    else if (s === 1){ a.inner.material.color.setRGB(on ? 2.2 + Math.sin(T * 3) * .6 : .5, on ? .55 : .15, on ? .2 : .08); }
+    else if (s === 2){ a.plate.position.x = on ? Math.sin(T * 47) * .05 : 0; a.plate.position.z = on ? Math.cos(T * 39) * .04 : 0; }
+    else if (s === 3){ a.mists.forEach(function(sp, i){ var q = (T * .35 + i / 10) % 1; sp.position.set(a.g.position.x + Math.sin(i * 2.4 + T) * .6, .4 + q * 3.2, a.g.position.z + Math.cos(i * 1.7) * .6); sp.scale.setScalar(.6 + q * 1.4); sp.material.opacity = (on ? .45 : .15) * (1 - q); }); }
+    else { a.sh.rotation.z = Math.sin(ph * 2) * .3 - .2; a.el.rotation.z = Math.sin(ph * 2 + 1) * .25 + .15; a.arm.rotation.y = Math.sin(ph * .7) * .5; }
+  });
+  // サイバーの試作品：試験待ち（水色）→ 試験中（設備ごとの動き）→ 合格（うすい緑）／壊れた（赤く光り、事故の芽の山へ）
+  if (!o.clCur) o.clCur = {};
+  var cpos = [];
+  for (m = 0; m < P.M; m++){ var id = P.modes[m].id, cc0 = o.clCur[id]; if (!cc0) cc0 = o.clCur[id] = o.cl[m].clone(); else cc0.lerp(o.cl[m], Math.min(1, dt * 2.5)); cpos.push(cc0); }
+  o.cp = cpos;
+  var L = o.lay, pos = L.pos, arr = o.inst.instanceMatrix.array, col = o.inst.instanceColor.array, nT = st.nT, nowMs = now;
+  var front = nT + Math.max(60, P.N * .04);
+  for (var u = 0; u < o.N; u++){
+    var bxp = pos[u * 3], byp = pos[u * 3 + 1], bzp = pos[u * 3 + 2], s2 = L.sOf[u], sc = 1, r = .25, g = .7, b = 1.2, ta = st.testedAt[u], fm = P.first[u];
+    var px = bxp, py = byp, pz = bzp, ph2 = u * 1.37;
+    if (u >= nT || ta < 0 || nowMs < ta){
+      var act = u < front;
+      if (act){
+        if (s2 === 0) py += Math.abs(Math.sin(T * 5 + ph2)) * .35;
+        else if (s2 === 2){ px += Math.sin(T * 50 + ph2) * .05; pz += Math.cos(T * 43 + ph2) * .05; }
+        else if (s2 === 3) py += Math.sin(T * 2 + ph2) * .06;
+        else if (s2 === 4) sc = 1 + .25 * Math.sin(T * 8 + ph2);
+        if (s2 === 1){ r = 2.2; g = .8; b = .3; } else { r = .5; g = 1.4; b = 2.4; }
+      } else { var fl = .75 + .25 * Math.sin(T * 1.5 + ph2); r = .12 * fl; g = .42 * fl; b = .75 * fl; }
+    } else {
+      var age = (nowMs - ta) / 1000;
+      if (fm < 0){ r = .15; g = .55; b = .3; if (age < .5){ r = .4; g = 2; b = .8; } }
+      else {
+        var cp = cpos[fm], ci = L.cIdx[u], rad = .1 + .1 * Math.cbrt(ci + 1) * 1.1, ga = ci * 2.39996, yy2 = 1 - 2 * ((ci * .618) % 1);
+        var rr2 = Math.sqrt(Math.max(0, 1 - yy2 * yy2)) * rad, tx = cp.x + Math.cos(ga + T * .3) * rr2, ty = cp.y + yy2 * rad * .8, tz = cp.z + Math.sin(ga + T * .3) * rr2;
+        if (age < .6){ var fl2 = Math.sin(age * 40) > 0; r = fl2 ? 3.2 : 1; g = .15; b = .1; sc = 1.4; }
+        else if (age < 2.2){ var k2 = (age - .6) / 1.6; k2 = k2 * k2 * (3 - 2 * k2); px = bxp + (tx - bxp) * k2; pz = bzp + (tz - bzp) * k2; py = byp + (ty - byp) * k2 + Math.sin(k2 * Math.PI) * 2.2; r = 2.6; g = .25; b = .15; sc = 1.2; }
+        else { px = tx; py = ty; pz = tz; var cv2 = ev.cov[fm] >= .7; r = cv2 ? 1.2 : 2.4; g = cv2 ? .25 : .12; b = cv2 ? .18 : .1; }
+      }
+    }
+    var j = u * 16; arr[j] = sc; arr[j + 5] = sc; arr[j + 10] = sc; arr[j + 12] = px; arr[j + 13] = py; arr[j + 14] = pz; arr[j + 15] = 1;
+    arr[j + 1] = arr[j + 2] = arr[j + 3] = arr[j + 4] = arr[j + 6] = arr[j + 7] = arr[j + 8] = arr[j + 9] = arr[j + 11] = 0;
+    col[u * 3] = r; col[u * 3 + 1] = g; col[u * 3 + 2] = b;
+  }
+  o.inst.instanceMatrix.needsUpdate = true; o.inst.instanceColor.needsUpdate = true;
+  // 事故の芽の輪と、設備から事故の芽への線
+  var la = o.links.geometry.attributes.position.array, nl = 0;
+  o.rings.forEach(function(rg, i){ rg.visible = false; });
+  for (m = 0; m < P.M && m < o.rings.length; m++){
+    if (!(kn[m] || st.nT >= P.N) || !P.modes[m].nFail) continue;
+    var rg2 = o.rings[m], cp2 = cpos[m], ok = ev.cov[m] >= .7, sz = .35 + .12 * Math.cbrt(L.cc[m] + 1);
+    rg2.visible = true; rg2.position.copy(cp2); rg2.lookAt(o.camera.position); rg2.scale.setScalar(sz);
+    if (ok) rg2.material.color.setRGB(.4, 2.4, 1.1); else rg2.material.color.setRGB(Math.sin(T * 8 + m) > 0 ? 3 : .8, .2, .2);
+  }
+  for (t = 0; t < P.T && nl < 1590; t++){
+    if (!x[t]) continue;
+    var sp = stPos(P.tests[t].st), top = o.sts[P.tests[t].st].top;
+    for (m = 0; m < P.M && nl < 1590; m++){
+      var dd = P.det[t * P.M + m];
+      if (!(dd >= .5 || (P.tests[t].own === m)) || !P.modes[m].nFail || !(kn[m] || st.nT >= P.N)) continue;
+      var c3 = cpos[m]; la.set([sp.x, top, sp.z, c3.x, c3.y - .3, c3.z], nl * 6); nl++;
+    }
+  }
+  o.links.geometry.setDrawRange(0, nl * 2); o.links.geometry.attributes.position.needsUpdate = true;
+  o.links.material.opacity = .28 + .12 * Math.sin(T * 2.5);
+  // 核と光の線
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(rr, i){ rr.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .12 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .06; }
+  o.walkTex.offset.x -= dt * .5;
+  var dpa = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dpa.length; i += 3){ dpa[i] += dt * .25; if (dpa[i] > 12) dpa[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+  // 重いパソコンでは発光の後処理をやめて軽く描く
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h, _v.z]; }
+function overlay(o, w, h){
+  var P = st.P, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), ev = o.ev, kn = st.kn;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px'; ov.style.width = w + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var boxes = [];
+  function tag(x, y, text, bg, fg, sz, force, border){
+    g.font = '800 ' + sz + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = sz + 8;
+    x = Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, x)); var bx0 = x - tw / 2, by0 = y - th + 4;
+    if (!force) for (var i = 0; i < boxes.length; i++){ var q = boxes[i]; if (bx0 < q[2] && bx0 + tw > q[0] && by0 < q[3] && by0 + th > q[1]) return false; }
+    boxes.push([bx0, by0, bx0 + tw, by0 + th]);
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(bx0, by0, tw, th, 5); else g.rect(bx0, by0, tw, th); g.fill();
+    g.strokeStyle = border || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y); return true;
+  }
+  var big = w > 760, sz = big ? 15 : (w < 520 ? 10 : 12);
+  // 設備の名前と試験の回数
+  for (var s = 0; s < 5; s++){
+    var sp = stPos(s), p = scr(o, sp.x, o.sts[s].top + .9, sp.z, w, h), n = o.nPer[s];
+    tag(p[0], p[1], SD.STN[s] + (n ? '：試験' + n + '回' : '：試験なし'), n ? 'rgba(8,14,26,.85)' : 'rgba(8,14,26,.6)', n ? SCSS[s] : '#7f8ba3', sz, true, n ? SCSS[s] : 'rgba(120,140,170,.6)');
+  }
+  var pc = scr(o, 0, -.2, 2.2, w, h); tag(pc[0], pc[1] + 14, '架空の電動ドライバー（設計の弱いところが赤く光る）', 'rgba(8,14,26,.7)', '#bfe6ff', sz - 1, true);
+  // 事故の芽の山（重い順に名前を出し、重なる名前は省く）
+  var order = []; for (var m = 0; m < P.M; m++) if (P.modes[m].nFail && (kn[m] || st.nT >= P.N) && o.lay.cc[m]) order.push(m);
+  order.sort(function(a, b){ return P.modes[b].sev - P.modes[a].sev; });
+  order.forEach(function(m){
+    var c = o.cp[m], q = scr(o, c.x, c.y + .75, c.z, w, h), ok = ev.cov[m] >= .7;
+    tag(q[0], q[1], (ok ? '✓ ' : '✕ ') + P.modes[m].s, ok ? 'rgba(10,70,40,.88)' : 'rgba(150,20,35,.9)', '#fff', sz - 1, false, ok ? 'rgba(120,255,180,.9)' : 'rgba(255,120,130,.95)');
+  });
+  var tl = order.length ? '事故の芽 ' + order.length + '種：本物の試験で見つける ' + order.filter(function(m){ return ev.cov[m] >= .7; }).length + '種' : 'サイバー試験の前（事故の芽はまだ見つかっていない）';
+  g.textAlign = 'left'; g.font = '800 ' + (sz + 1) + 'px sans-serif'; g.fillStyle = 'rgba(8,14,26,.75)'; var tw2 = g.measureText(tl).width + 16; g.fillRect(8, 8, tw2, sz + 12);
+  g.fillStyle = '#fff'; g.fillText(tl, 16, 8 + sz + 4);
+}
+function loop3d(now){
+  if (st){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); }); }
+  requestAnimationFrame(loop3d);
+}
+function draw(force){ if (!st || typeof THREE === 'undefined') return; build3d('A', force); build3d('B', force); }
+requestAnimationFrame(loop3d);
+
+// ---- 数字 ----
+function kpiHtml(e, o){
+  var cls = e.found > o.found ? 'good' : (e.found < o.found ? 'bad' : ''), cm = e.missed < o.missed ? 'good' : (e.missed > o.missed ? 'bad' : '');
+  return '<div>見つけた事故の芽<b class="' + cls + '">' + e.found + '<small> / ' + e.total + '種</small></b></div>' +
+    '<div>見逃し（見込み）<b class="' + cm + '">' + e.missed + '種' + (e.sevMiss ? '<small>（重大' + e.sevMiss + '）</small>' : '') + '</b></div>' +
+    '<div>本物の試験の数<b>' + e.n + '回</b></div><div>試験の費用・日数<b>' + fmt(e.cost) + '万円<small>・' + e.days + '日</small></b></div>';
+}
+var lastDiff = 0;
+function kpis(force){
+  if (!st) return;
+  var a = SD.evaluate(st.P, st.A), b = SD.evaluate(st.P, st.B);
+  $('kA').innerHTML = kpiHtml(a, b); $('kB').innerHTML = kpiHtml(b, a);
+  $('clock').textContent = 'サイバー試験 ' + fmt(Math.min(st.P.N, st.nT)) + ' / ' + fmt(st.P.N) + '台';
+  var nowMs = performance.now();
+  if (force || nowMs - lastDiff > 700){
+    lastDiff = nowMs;
+    if (st.nT <= 0) $('diff').innerHTML = '▶ を押すと、パソコンの中で' + fmt(st.P.N) + '台の試作品が一斉に試験されます。壊れた台は赤く光り、壊れ方ごとの「事故の芽」の山へ飛んでいきます。';
+    else $('diff').innerHTML = '本物の試験で見つかる事故の芽：今のやり方 <b>' + a.found + '種</b>（' + a.n + '回・' + fmt(a.cost) + '万円）／ 量子方式 <b>' + b.found + '種</b>（' + b.n + '回・' + fmt(b.cost) + '万円）' +
+      (b.found > a.found ? '　→ 量子方式は <b>' + (b.found - a.found) + '種</b>多く見つけ、試験は' + (a.n > b.n ? '<b>' + (a.n - b.n) + '回少ない</b>' : (b.n - a.n) + '回多い') + '見込みです' : '');
+  }
+}
+
+// ---- 結果の表と評価のポイント ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, r = c.rule.ev, hcv = c.hc.ev, q = c.qa.ev;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">今のやり方（いつもの試験表）</div><div class="v">' + r.found + '<small>/' + r.total + '種 見つける</small></div></div>' +
+    '<div class="kpi warn"><div class="k">従来の最適化</div><div class="v">' + hcv.found + '<small>種</small></div></div>' +
+    '<div class="kpi good"><div class="k">量子方式（模擬）</div><div class="v">' + q.found + '<small>種・' + q.n + '回</small></div></div>' +
+    '<div class="kpi"><div class="k">選び直しの回数</div><div class="v">' + replans.length + '<small>回</small></div></div>';
+  var avg = replans.reduce(function(a, x){ return a + x.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>方法</th><th class="num">見つけた事故の芽</th><th class="num">見逃し（見込み）</th><th class="num">うち重大</th><th class="num">本物の試験</th><th class="num">費用</th><th class="num">日数</th><th class="num">計算時間</th></tr>' +
+    row('今のやり方（いつもの試験表を上から）', c.rule) + row('従来の最適化（山登り法）', c.hc) + row('量子方式（模擬・アニーリング）', c.qa);
+  function row(name, x){ var e = x.ev; return '<tr><td>' + name + '</td><td class="num">' + e.found + '/' + e.total + '種</td><td class="num">' + e.missed + '種</td><td class="num">' + e.sevMiss + '種</td><td class="num">' + e.n + '回</td><td class="num">' + fmt(e.cost) + '万円</td><td class="num">' + e.days + '日</td><td class="num">' + msT(x.ms) + '</td></tr>'; }
+  var gainQ = hcv.found - q.found, dE = c.hc.E - c.qa.E, rel = c.hc.E > 0 ? dE / Math.max(1e-9, c.rule.E - c.hc.E) : 0;
+  var v = $('verdict'), M = st.P.M;
+  var small = rel < .35;
+  v.className = 'verdict' + (small ? ' warn' : '');
+  v.innerHTML = small
+    ? 'この製品（事故の芽' + q.total + '種）では、従来の最適化と量子方式の差は小さく、<b>従来の最適化で十分</b>です。いつもの試験表と比べると、どちらも' + Math.max(0, q.found - r.found) + '種多く見つけます。事故の芽が増えたときに差が出るかを、下の「分岐点」で確かめてください。'
+    : 'この時点では、量子方式が従来の最適化より<b>見逃しの重さを' + Math.round(100 * dE / Math.max(1e-9, c.hc.E)) + '%</b>減らす見込みです（見つける事故の芽 ' + hcv.found + '種 → ' + q.found + '種）。2つ組み合わせて初めて効く試験を選べているためです。';
+  setEval(1, branch ? (branch.bp ? '事故の芽' + branch.bp + '種あたりが分岐点。この製品（' + q.total + '種）は' + (q.total >= branch.bp ? '分岐点の先＝量子方式の出番' : '分岐点の手前＝従来の最適化で足りる') : '事故の芽71種までに分岐点は無し＝従来の最適化で足りる') : 'この製品（事故の芽' + q.total + '種）での上乗せ：' + (small ? '小さい' : '大きい') + '。「分岐点を調べる」で規模ごとに判定');
+  setEval(2, '見つける事故の芽：いつもの試験表 ' + r.found + '種（' + r.n + '回）／従来の最適化 ' + hcv.found + '種（' + hcv.n + '回）／量子方式 ' + q.found + '種（' + q.n + '回）');
+  setEval(3, 'サイバーの試作品' + fmt(st.P.N) + '台・同じ予算と日数の上限で、このブラウザで実際に計算（選び直し' + replans.length + '回・量子方式 平均' + msT(avg) + '）。合否は本物の試験で決める');
+  costTable(); planTable();
+  setEval(5, '過去の製品1つでサイバーの試作品を作り、過去の試験結果と合うか確かめてから、次の新製品で1回試す（下の6）');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var loss = +$('loss').value || 0, prods = +$('prods').value || 1, c = lastCmp;
+  function eff(x){ return Math.max(0, (c.rule.ev.missed - x.ev.missed) * loss + (c.rule.ev.cost - x.ev.cost)) * prods / 12; }
+  var mH = eff(c.hc), mQ = eff(c.qa);
+  var rows = [['従来の最適化（ソフトの導入）', 300, 15, mH], ['量子方式（量子クラウド・疑似量子の利用）', 500, 40, mQ]];
+  $('cost').innerHTML = '<tr><th>方法</th><th class="num">初期費用（仮定）</th><th class="num">月額（仮定）</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1]) + '万円</td><td class="num">' + fmt(r[2]) + '万円</td><td class="num">' + fmt(r[3]) + '万円</td><td class="num">' + (net > 0 ? f1(r[1] / net) + 'か月' : '元が取れない') + '</td></tr>'; }).join('') +
+    '<tr><td colspan="5" class="small">サイバーの試作品を作る費用（設計の数字の整理・使われ方の調べ）は、どちらにも別に掛かります（1製品あたり数十万〜数百万円の見込み・架空）。</td></tr>';
+  var nq = mQ - 40;
+  setEval(4, '量子方式：効果 月' + fmt(mQ) + '万円（見逃し1種' + fmt(loss) + '万円・年' + prods + '製品の仮定）→ ' + (nq > 0 ? f1(500 / nq) + 'か月で元が取れる' : '<span style="color:#c62f3a">この規模では元が取れない</span>') + '。従来の最適化は' + (mH - 15 > 0 ? f1(300 / (mH - 15)) + 'か月' : '元が取れない'));
+}
+
+// ---- フィジカル：本物の試験の計画と指示書 ----
+function planRows(){
+  var P = st.P, x = st.B, rows = [], no = 0, idMap = {};
+  var order = []; for (var t = 0; t < P.T; t++) if (x[t]) order.push(t);
+  order.sort(function(a, b){ return (P.tests[b].mand - P.tests[a].mand) || (P.tests[a].st - P.tests[b].st) || (a - b); });
+  order.forEach(function(t){ idMap[t] = 'T-' + String(++no).padStart(2, '0'); });
+  order.forEach(function(t){
+    var T2 = P.tests[t], cov = SD.covers(P, t, .5).filter(function(m){ return st.nT >= P.N || st.kn[m]; }).map(function(m){ return P.modes[m].n; });
+    var note = '';
+    if (T2.own !== undefined){
+      var pr = P.pairs.filter(function(p){ return p.a === t || p.b === t; })[0];
+      if (pr && x[pr.a] && x[pr.b]){ cov = [P.modes[pr.m].n]; note = pr.a === t ? '（続けて' + idMap[pr.b] + 'を同じ試作品で）' : '（' + idMap[pr.a] + 'の後に同じ試作品で）'; }
+    }
+    rows.push({no: idMap[t], kind: SD.STN_LONG[T2.st], cond: T2.cond + note, n: T2.n, modes: cov.length ? cov.join('・') : '（規格の確認）', cost: T2.cost, days: T2.days, mand: T2.mand});
+  });
+  return rows;
+}
+function planTable(){
+  if (!st) return;
+  var rows = planRows(), e = SD.evaluate(st.P, st.B);
+  $('physKpi').innerHTML = '<div class="kpi good"><div class="k">本物の試験</div><div class="v">' + e.n + '<small>回</small></div></div><div class="kpi"><div class="k">試作品</div><div class="v">' + rows.reduce(function(a, r){ return a + r.n; }, 0) + '<small>台</small></div></div>' +
+    '<div class="kpi"><div class="k">費用・日数</div><div class="v">' + fmt(e.cost) + '<small>万円・' + e.days + '日</small></div></div><div class="kpi good"><div class="k">見つける事故の芽</div><div class="v">' + e.found + '<small>/' + e.total + '種</small></div></div>';
+  $('plan').innerHTML = '<tr><th>試験番号</th><th>試験の種類</th><th>条件</th><th class="num">試作品</th><th>確かめる事故の芽</th><th class="num">費用</th><th class="num">日数</th></tr>' +
+    rows.map(function(r){ return '<tr><td>' + r.no + (r.mand ? '<span class="mand">規格で必須</span>' : '<span class="pick">サイバーで選んだ</span>') + '</td><td>' + r.kind + '</td><td>' + r.cond + '</td><td class="num">' + r.n + '台</td><td class="small">' + r.modes + '</td><td class="num">' + r.cost + '万円</td><td class="num">' + r.days + '日</td></tr>'; }).join('');
+}
+function csv(){
+  var rows = planRows(), q = function(s){ return '"' + String(s).replace(/"/g, '""') + '"'; };
+  var txt = '﻿' + ['試験番号', '試験の種類', '条件', '試作品の数', '確かめる事故の芽', '費用（万円）', '日数', '区分'].join(',') + '\r\n' +
+    rows.map(function(r){ return [r.no, r.kind, r.cond, r.n, r.modes, r.cost, r.days, r.mand ? '規格で必須' : 'サイバーで選んだ'].map(q).join(','); }).join('\r\n') + '\r\n';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'text/csv'})); a.download = 'real_test_plan.csv'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function printSheet(){
+  var rows = planRows(), e = SD.evaluate(st.P, st.B), d = new Date();
+  $('sheet').innerHTML = '<h1>試験の指示書（案）</h1><p>製品：架空の充電式電動ドライバー（デモ）　作成日：' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日　予算：' + fmt(st.P.budget) + '万円<br>本物の試験 ' + e.n + '回・費用 ' + fmt(e.cost) + '万円・日数 ' + e.days + '日（設備ごとに並べて実施）</p>' +
+    '<table><tr><th>試験番号</th><th>試験の種類</th><th>条件</th><th>試作品</th><th>確かめる事故の芽</th><th>区分</th><th>結果（合・否）</th></tr>' +
+    rows.map(function(r){ return '<tr><td>' + r.no + '</td><td>' + r.kind + '</td><td>' + r.cond + '</td><td>' + r.n + '台</td><td>' + r.modes + '</td><td>' + (r.mand ? '規格で必須' : 'サイバーで選んだ') + '</td><td></td></tr>'; }).join('') + '</table>' +
+    '<p>注意：①合否は本物の試験の結果で決める。サイバーの結果で合格にしない。②法令・規格で決まった試験は、この計画にかかわらず必ず行う。③試験条件が人と設備にとって安全かを、試験の前に責任者が確かめる。④壊れなかった事故の芽も記録し、サイバーの試作品の作り方を見直す。</p>' +
+    '<div class="sign"><div>試験責任者</div><div>品質保証</div><div>開発責任者</div></div>';
+  document.body.classList.add('print-sheet');
+  setTimeout(function(){ window.print(); document.body.classList.remove('print-sheet'); }, 50);
+}
+
+// ---- 分岐点 ----
+function branchSweep(){
+  var sizes = [0, 8, 16, 28, 40, 56], seeds = [11, 23], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = '計算中…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var k = sizes[i];
+      var P = SD.makeProblem({n: 1000, extra: k, kids: true, seed: seeds[j], budget: 500 + 20 * k, dl: 40});
+      if (!acc) acc = {n: P.M, rule: 0, hc: 0, qa: 0};
+      var c = SD.compare(P, SD.known(P, P.N), 0, seeds[j]);
+      acc.rule += c.rule.E / seeds.length; acc.hc += c.hc.E / seeds.length; acc.qa += c.qa.E / seeds.length;
+      $('branchMsg').textContent = '計算中… 事故の芽' + P.M + '種';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa);
+    p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0;
+    if (bp === null && p.ratio >= 0.35) bp = p.n;
+  });
+  branch = {pts: pts, bp: bp};
+  $('branchMsg').innerHTML = bp ? '<b>事故の芽' + bp + '種</b>あたりが分岐点です。これより事故の芽が多い製品では量子方式が必要になってきます。'
+                                : '事故の芽71種までに分岐点はありません（従来の最適化で足ります）。';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, B = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R); };
+  var Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">分岐点（事故の芽' + bp + '種）</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">基準 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + '種</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">上乗せ</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">事故の芽の種類（部品と使い方の条件を増やす・試験の予算も少しずつ増やす）</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult();
+}
+
+// ---- 出来事 ----
+function rebuildKeep(opt, why){
+  var old = st, P = SD.makeProblem(opt), now = performance.now();
+  var tAt = old.testedAt;
+  // すでに試した台で、壊れ方が変わった台は、もう一度飛ばす
+  for (var u = 0; u < Math.min(old.nT, P.N); u++) if (P.first[u] !== old.P.first[u] && P.first[u] >= 0) tAt[u] = now + Math.random() * 900;
+  st = {P: P, opt: opt, nT: old.nT, A: SD.ruleX(P), B: old.B, kn: SD.known(P, old.nT), chk: old.chk, testedAt: tAt, supN: old.supN, kidN: old.kidN};
+  // 前の選択は試験の番号が変わるので、選び直すまでは必須の試験だけにする
+  st.B = SD.mandX(P);
+  draw(); replan(why);
+}
+function whenFree(fn){ if (busyCalc){ setTimeout(function(){ whenFree(fn); }, 120); return; } fn(); }
+function doSup(){
+  if (busyCalc){ whenFree(doSup); return; }
+  if (!st || st.opt.sup) { if (st) logLine('調達AI', 'w-sys', '仕入れ先はすでに変わっています。'); return; }
+  var opt = Object.assign({}, st.opt, {sup: true, sigma: .22});
+  logLine('調達AI', 'w-sys', '部品の仕入れ先が変わりました。新しい部品は寸法と強さのばらつきが<b>約2倍</b>です。サイバーの試作品を作り直します。');
+  logLine('いつもの試験表', 'w-rule', '試験表は変えずに、同じ項目を行います。');
+  focus3d(0, 2.6, 0, 5000, 9);
+  rebuildKeep(opt, '部品の仕入れ先が変わった');
+}
+function doKids(){
+  if (busyCalc){ whenFree(doKids); return; }
+  if (!st || st.opt.kids){ if (st) logLine('開発リーダーAI', 'w-boss', '子どもが使う想定はすでに入っています。'); return; }
+  var opt = Object.assign({}, st.opt, {kids: true});
+  logLine('開発リーダーAI', 'w-boss', '使い方の想定を増やします。家庭で<b>子ども（10歳・5歳）</b>が触る場面を加えます。');
+  logLine('いつもの試験表', 'w-rule', '試験表に子どもの項目はありません。いつもの項目のまま行います。');
+  var sp = stPos(4); focus3d(sp.x * .7, 2, sp.z * .7, 5000, 10);
+  rebuildKeep(opt, '子どもが使う想定を加えた');
+}
+
+// ---- 操作 ----
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('一時停止') >= 0 ? '⏸ 止める' : '▶ 動かす'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && st.nT >= st.P.N){ resetAll(true); return; }
+  running = !running; $('play').textContent = running ? '⏸ 一時停止' : '▶ サイバー試験を動かす';
+};
+$('sup').onclick = doSup;
+$('kids').onclick = doKids;
+$('reset').onclick = function(){ resetAll(); };
+$('units').onchange = function(){ resetAll(); };
+$('budget').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('loss').oninput = costTable; $('prods').oninput = costTable;
+$('csvBtn').onclick = csv; $('printBtn').onclick = printSheet;
+$('own').onclick = function(){
+  var parts = Math.max(8, Math.min(80, Math.round(+$('oParts').value || 24)));
+  var use = $('oUse').value, cm = Math.max(5, Math.min(300, +$('oCost').value || 35)) / 35;
+  var opt = {n: nUnits(), sigma: .12, budget: Math.max(100, +$('oBudget').value || 700), seed: seed, extra: Math.max(0, parts - 16), kids: use === 'kids', use: use === 'pro' ? 'pro' : 'home', costMul: cm};
+  build(opt);
+  logLine('開発リーダーAI', 'w-boss', '自社版のサイバー試験室を建てました（部品' + parts + '点・事故の芽の候補' + st.P.M + '種・本物の試験の候補' + st.P.T + '通り）。');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', function(){ draw(); });
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: 'パソコンの中で架空の電動ドライバーを4000台作り、落とす・熱する・揺らす試験を一度に行います。', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: '赤く光って飛んでいくのが壊れた台です。壊れ方ごとに集まり、「事故の芽」の山になります。', hl: '', run: function(){}},
+  {say: '部品の仕入れ先が変わりました。ばらつきが増え、新しい事故の芽が出ます。右は試験を選び直します。', hl: '', run: function(){ doSup(); }},
+  {say: '子どもが使う場面も加えます。左のいつもの試験表は変わらず、右は少ない試験で全部を確かめます。', hl: '', run: function(){ doKids(); }},
+  {say: 'いつもの試験表・従来の最適化・量子方式の3つで、見つけた事故の芽と試験の費用を比べます。', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: '最後に本物の試験の指示書を作ります。合否を決めるのは本物の試験で、サイバーは見る所を選ぶだけです。', hl: '#sec-physical', run: function(){ planTable(); }}
+];
+
+resetAll();
+setEval(5, '過去の製品1つでサイバーの試作品を作り、過去の試験結果と合うか確かめてから、次の新製品で1回試す（下の6）');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

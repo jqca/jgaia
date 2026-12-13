@@ -13,7 +13,8 @@ from functools import lru_cache
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "model_apps_src")
 NAMES = ("01_schedule", "02_inspection", "03_maintenance", "04_inventory", "05_knowhow",
-         "06_quantum_crypto_readiness", "07_cyber_factory")
+         "06_quantum_crypto_readiness", "07_cyber_factory",
+         "08_agv_swarm", "09_robot_arm", "10_part_design", "11_safety_design", "12_delivery_route", "13_paint_sequence", "14_factory_layout", "15_supply_switch", "16_power_peak", "17_maintenance_crew")
 SCOPE = ".ma-app"
 
 

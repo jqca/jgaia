@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.17 保全の割り当て｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:300px}.cf-calc{height:300px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 196px)}
+.cf-big .cf-calc{height:calc(100vh - 196px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:22px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:420px;display:block;cursor:pointer}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none;cursor:default}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-kpis b i{font-style:normal;font-size:.72em;font-weight:700;opacity:.85}
+.cf-kpis em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#9fb6dc;white-space:nowrap}.cf-kpis em.good{color:#7ee2a2}.cf-kpis em.bad{color:#ff9aa3}
+.cf-big .cf-kpis em{font-size:13px}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:420px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.cf-pop{position:absolute;z-index:5;background:#fff;color:#1d2433;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;width:240px;display:none}
+.cf-pop b{color:var(--navy)}
+.cf-pop a,.cf-pop button{display:block;margin-top:6px;font-size:12.5px}
+.cf-pop button{background:var(--red);color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;width:100%}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--gray);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block;border:3px solid}
+.ph-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.ph-wrap{grid-template-columns:minmax(0,1fr)}}
+.ph-table{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ph-table table{margin:0}
+.ph-table td.done{color:#7b8494}
+.tablet{background:#111a2b;border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);color:#e8eefb}
+.tablet .scr{background:#f7f9fc;color:#1d2433;border-radius:10px;padding:10px 12px;min-height:250px;font-size:13px}
+.tablet .hd{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--navy);margin-bottom:6px}
+.tablet .it{border-left:4px solid var(--teal);background:#fff;border-radius:6px;padding:6px 8px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tablet .it.rep{border-color:var(--red)}
+.tablet .it small{color:var(--gray);display:block}
+.tablet .ok{margin-top:8px;background:#e6f5ec;color:#1f7a45;border-radius:6px;padding:6px 8px;font-weight:700;font-size:12px}
+.tablet .ng{margin-top:8px;background:#fdf0e3;color:#7a3d06;border-radius:6px;padding:6px 8px;font-weight:700;font-size:12px}
+#printArea{display:none}
+@media print{
+  body.printing *{visibility:hidden}
+  body.printing #printArea,body.printing #printArea *{visibility:visible}
+  body.printing #printArea{display:block;position:absolute;left:0;top:0;width:100%}
+  #printArea .pg{page-break-after:always;font-size:12px;color:#000}
+  #printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:1px solid #555;padding:4px 6px;text-align:left}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.17</span>
+  <h1>保全の割り当て：壊れる前に、誰がどこを直すかを量子方式で決める</h1>
+  <span class="tag">架空のサンプルのデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：故障の見込み（輪の色）が分かっている工場で、保全員の誰が・どの順番で・いつ直しに行くかを、今のやり方（知らせが着いた順・近い人）と量子方式で決めると、止まった時間・壊れてから直した数・歩いた距離・残業がどれだけ変わるか。そして、工場が大きくなるとどこから量子方式が必要になるか。故障の見込みそのものは<a href="/model-apps/03_maintenance">設備の予知保全（No.3）</a>で出します。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>同じ工場を2つ動かして比べる</h2>
+      <div class="controls">
+        <label>工場の大きさ
+          <select id="size"><option value="s">小さな工場（機械30台・保全員4人）</option><option value="m" selected>中くらいの工場（機械40台・保全員6人）</option><option value="l">大きな工場（機械60台・保全員8人）</option></select></label>
+        <label>動く速さ
+          <select id="speed"><option value="4">ゆっくり</option><option value="8" selected>ふつう</option><option value="16">速い</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ 工場を動かす</button>
+        <button class="btn warn" id="brk">⚠ 大きな故障が起きる</button>
+        <button class="btn orange" id="abs">🚶 保全員が1人休む</button>
+        <button class="btn sub" id="reset">最初から</button>
+        <button class="btn sub" id="big" type="button">⛶ 大画面で見せる</button>
+        <span class="cf-clock" id="clock">8:00</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">保全の割り当て</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ 動かす</button>
+        <button class="btn warn" type="button" data-click="brk">⚠ 大きな故障</button>
+        <button class="btn orange" type="button" data-click="abs">🚶 1人休む</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ 元に戻す（Esc）</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（知らせが着いた順）<small>近くの空いている人が直しに行く</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div>
+          <div class="cf-pop" id="popA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">量子方式で割り当てる<small>技能・歩く道・勤務の終わり・生産の止め時間を見て全員の段取りを組む</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>計算中…</span></div>
+          <div class="cf-kpis" id="kB"></div>
+          <div class="cf-pop" id="popB"></div></div>
+      </div>
+      <div class="legend"><span><i style="border-color:#2bd97a"></i>故障の見込みは先（緑）</span><span><i style="border-color:#f2c200"></i>近づいている（黄）</span><span><i style="border-color:#e8323f"></i>もうすぐ壊れる・壊れて止まった（赤）</span><span><i style="border-color:#3cc8ff"></i>直している（水色）</span><span>◆ 浮かぶ印＝直す仕事　人の形＝保全員（頭の上は技能：機＝機械・電＝電気・油＝油圧）</span></div>
+      <div class="cf-diff" id="diff">▶ を押すと、同じ機械・同じ故障の見込み・同じ保全員の工場2つが同時に動き出します。機械をクリックすると、その機械に大きな故障を起こすこともできます。</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI社員の判断（保全長・保全・生産）</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">左右は同じ機械・同じ故障の見込み・同じ保全員・同じ出来事です。違うのは「誰が・どの順番で・いつ直しに行くか」の決め方だけです。故障の見込みは<a href="/model-apps/03_maintenance">予知保全（No.3）</a>で出したものとし、見込みどおりに壊れるとしています。同じラインで一度に止めて作業できるのは1か所までです。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。AI社員の言葉は、このデモでは決まった文で出しています。</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる（従来の最適化も並べる）</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">「従来の最適化」は、量子方式と同じ回数だけ仕事の優先順を入れ替えて試し、良くなる入れ替えだけを採る手法（山登り法）です。どちらも同じ故障の見込みを使います。3つとも、同じ時点の工場の状態から1日の終わりまで計算した見込みです。計算時間はこのパソコンのブラウザで実際に測った値です。</p>
+      <div class="verdict" id="verdict">工場を動かし、大きな故障や休みを起こすと、ここに結果が出ます。</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">同じ「きつさ」（機械あたりの仕事の多さ）のまま、機械の台数と保全員の人数を一緒に増やしながら計算します（架空の工場2通りの平均・朝から2時間たった所で大きな故障1件と休み1人）。量子方式の上乗せ（従来の最適化よりさらに減らせた損失）が、従来の最適化の効果の<b>35%</b>を超えた所を「分岐点」とします（No.4・No.7 と同じ基準です）。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる工場</b><br>機械が数十台、保全員が数人の工場。故障の見込みを使い、仕事の順番を少しずつ入れ替える従来の最適化だけで、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる工場</b><br>機械が数百台、保全員が数十人で、技能・勤務の交代・ラインの止め時間・部品の段取りが重なる工場。1件ずつの入れ替えでは抜け出せない「行き止まり」が増えると、全員の段取りを同時に組み直す量子方式の上乗せが大きくなります。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモは機械80台・保全員10人までです。予知保全で故障の見込みが出せるようになると、効果の大部分は「見込みを使って先に直す」ことから生まれます。量子方式が要るかどうかは、規模を上げて上乗せを測ってから判断します。</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>現実に流す（フィジカル）：保全員ごとの作業指示</h2>
+      <p class="note" style="margin:0 0 8px">サイバー空間（右の工場）で決めた段取りを、そのまま現場で使える形に変えます。保全員ごとに「何番目に・どの機械で・何の作業を・何時から・どの部品で」を並べた作業指示です。量子方式で組み直すたびに、ここも作り直されます。</p>
+      <div class="cf-bar" style="margin-top:0">
+        <button class="btn" id="csvBtn" type="button">⬇ 作業指示をCSVで保存</button>
+        <button class="btn sub" id="printBtn" type="button">🖨 作業指示書を印刷</button>
+        <label class="note" style="display:flex;align-items:center;gap:6px">タブレットの見本：<select id="tabW"></select></label>
+      </div>
+      <div class="ph-wrap">
+        <div class="ph-table"><table class="t" id="phT"></table></div>
+        <div class="tablet"><div class="scr" id="tabScr"></div></div>
+      </div>
+      <p class="note" style="margin-top:10px"><b>本物の現場につなぐ場合：</b>毎朝と、故障や休みが起きた時に、量子方式が組んだ段取りを保全の責任者が画面で確かめ、「承認」を押した後にだけ、各保全員のタブレットへ自分の分の作業指示（順番・場所・作業・部品）が届きます。承認の前に、責任者は「止め時間に合わない作業」や「1人に偏った割り当て」を直せます。部品は同じ指示から倉庫の出庫の依頼を作ります。機械を止める前の安全の確かめ（電源を切って札を掛ける等）は、これまでどおり現場の人が行い、終わったらタブレットで「完了」を押すと、その結果がサイバー空間の工場に戻って次の計算に使われます。CSVは、保全の管理表や作業の記録の仕組みに取り込める形です。</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>自分の工場に置き換えて試す</h2>
+      <p class="note" style="margin:0 0 8px">機械の数・保全員の数・1日の勤務時間を入れると、その場で自社版のサイバー工場が建ちます（数字はこのパソコンの中だけで使い、どこにも送りません）。</p>
+      <div class="cf-own">
+        <label>機械の数（台）<input type="number" id="o0" min="10" max="80" value="40"></label>
+        <label>保全員の数（人）<input type="number" id="o1" min="2" max="12" value="6"></label>
+        <label>1日の勤務時間（時間）<input type="number" id="o2" min="6" max="10" value="9"></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">自社版の工場を建てる</button><span class="note">建てたら、上の工場が入れ替わります。</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>機械が1時間止まった時の損失（円）<input type="number" id="pen" value="10000" step="5000" min="0"></label>
+        <label>残業1時間あたりの費用（円）<input type="number" id="otc" value="4000" step="500" min="0"></label>
+        <label>1か月の稼働日<input type="number" id="days" value="20" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果＝（今のやり方の止まった時間 − 量子方式の止まった時間）× 1時間の損失 ＋（残業の差）× 残業の費用、を稼働日の分。初期費用・月額はすべて架空の仮定です（クラウドの量子アニーリングや量子インスパイアード（疑似量子）の利用料は契約形態で大きく変わります）。予知保全（No.3）の費用は含みません。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>小さく試す道</h2>
+      <div class="trial"><ol>
+        <li>1つの建屋・2週間分の保全の記録（故障・点検・作業時間・誰が行ったか）と、予知保全の見込みで、自社のサイバー工場を建てる。</li>
+        <li>今の割り当て（知らせの順・責任者の判断）と、量子方式の割り当てを、同じ故障・同じ休みで並べて比べる。</li>
+        <li>差が出たら、保全の責任者が毎朝「割り当ての案」を見て承認する形で1か月試す（割り当てを機械に任せきりにしない）。</li>
+        <li>工場の規模と効果が分岐点を越えていれば、量子クラウドでの本格運用を検討する。越えていなければ、従来の最適化で十分と判断する。</li>
+      </ol></div>
+      <p class="note">導入評価サービスでは、このデモと同じ物差しで、提案された「保全の最適化」や「デジタルツイン」の効果を中立の立場で確かめます。故障の見込みの出し方は<a href="/model-apps/03_maintenance">設備の予知保全（No.3）</a>、工場全体の立て直しは<a href="/model-apps/07_cyber_factory">サイバー工場（No.7）</a>へ。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル工場のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<div id="printArea"></div>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var MC = (function(){
+  'use strict';
+  var SK = ['機械', '電気', '油圧'];
+  var SKS = ['機', '電', '油'];
+  var PARTS = [['軸受 6205', '駆動ベルト B-42', '歯車 M2'], ['リレー 24V', '近接センサー', 'ヒューズ 10A'], ['Oリング・シール一式', '油圧ホース 1/2', '油フィルター']];
+  var WORK = [['軸受の交換', 'ベルトの交換', '歯車の交換'], ['リレーの交換', 'センサーの交換', '配線の締め直し'], ['シールの交換', 'ホースの交換', 'フィルターの交換']];
+  var SPEED = 40;            // 歩く速さ（m/分・工具の台車を押して）
+  var CX = 18, CZ = 22;      // 機械の間隔（m）
+  var WAITMAX = 80;          // 止め時間を待つのは最大何分まで
+  var PRM = {T0: 300, T1: 2, m1: 60, m2: 40, lock: 1, cf: 0.9, dens: .55, pm0: 45, pm1: 60, BW: 60, l0: 40, l1: 120, wp: .6, wm: 45};
+  var OT_W = 0.6, DIST_W = 0.005;
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  // ---- 架空の工場 ----
+  function makePlant(nM, nW, shift, seed){
+    var r = rng(seed * 7919 + nM * 31 + nW * 7 + shift);
+    var cols = Math.ceil(Math.sqrt(nM * PRM.cf)), rows = Math.ceil(nM / cols);
+    var machines = [], jobs = [], workers = [], lines = [];
+    for (var l = 0; l < rows; l++){
+      var ws = 70 + ((l * 113 + Math.floor(r() * 60)) % Math.max(60, shift - 200));
+      var win = [[240, 285]];
+      if (ws + 60 < 240 || ws > 285) win.push([ws, ws + 60]); else win.push([Math.min(shift - 70, ws + 120), Math.min(shift - 10, ws + 180)]);
+      win.sort(function(a, b){ return a[0] - b[0]; });
+      lines.push({win: win});
+    }
+    for (var i = 0; i < nM; i++){
+      var row = Math.floor(i / cols), col = i % cols;
+      var type = Math.floor(r() * 3), sk = r() < .6 ? type : Math.floor(r() * 3);
+      machines.push({i: i, row: row, col: col, x: col * CX, z: row * CZ, type: type, skill: sk, base: .05 + r() * .18});
+    }
+    for (i = 0; i < nM; i++){
+      if (r() > PRM.dens) continue;
+      var m = machines[i], fail = Math.round(45 + Math.pow(r(), 1.25) * (shift - 90)), pm = Math.round(PRM.pm0 + r() * PRM.pm1);
+      var lead = Math.round(PRM.l0 + r() * PRM.l1), pi = Math.floor(r() * 3);
+      jobs.push({id: jobs.length, mi: i, skill: m.skill, failAt: fail, alarm: Math.max(0, fail - lead), release: 0, pm: pm, rep: Math.round(pm * 2 + 50),
+        work: WORK[m.skill][pi], part: PARTS[m.skill][pi], big: false, as: -1, start: -1, done: false, end: 0, down: 0, broke: false});
+    }
+    var home = {x: -CX / 2, z: (rows - 1) * CZ + CZ / 2};
+    for (var w = 0; w < nW; w++){
+      var s1 = w % 3, sks = [s1];
+      if (nW < 3) sks = [0, 1, 2]; else if (r() < .5) sks.push((s1 + 1 + Math.floor(r() * 2)) % 3);
+      sks.sort();
+      workers.push({id: w, name: '保全員' + 'ABCDEFGHIJKLMNOP'.charAt(w), sk: sks, shiftEnd: (w % 4 === 3) ? shift - 60 : shift,
+        x: home.x, z: home.z, ph: 0, job: -1, t0: 0, t1: 0, route: null, rlen: 0, dist: 0, lastEnd: 0, absent: false, done: []});
+    }
+    return {t: 0, lf: lines.map(function(){ return 0; }), machines: machines, jobs: jobs, workers: workers, lines: lines, cols: cols, rows: rows, shift: shift, home: home, rank: null, seed: seed, bigN: 0};
+  }
+  function clone(F){
+    return {t: F.t, lf: F.lf.slice(), machines: F.machines, lines: F.lines, cols: F.cols, rows: F.rows, shift: F.shift, home: F.home, seed: F.seed, bigN: F.bigN,
+      rank: F.rank,
+      jobs: F.jobs.map(function(J){ return Object.assign({}, J); }),
+      workers: F.workers.map(function(W){ var o = Object.assign({}, W); o.done = W.done.slice(); return o; })};
+  }
+
+  // ---- 通路を歩く道（machine の前の通路と、列の間の横の通路だけを通る）----
+  function stand(F, mi){ var m = F.machines[mi]; return {x: m.x, z: m.z + CZ / 2}; }
+  function route(p, q){
+    if (Math.abs(p.z - q.z) < 1e-6) return [p, q];
+    var a = Math.min(p.x, q.x), b = Math.max(p.x, q.x), k = Math.ceil(a / CX - .5 - 1e-9), xc = (k + .5) * CX;
+    if (xc > b + 1e-9){ var lo = xc - CX; xc = (xc - b) < (a - lo) ? xc : lo; }
+    return [p, {x: xc, z: p.z}, {x: xc, z: q.z}, q];
+  }
+  function rlen(R){ var d = 0; for (var i = 1; i < R.length; i++) d += Math.abs(R[i].x - R[i - 1].x) + Math.abs(R[i].z - R[i - 1].z); return d; }
+  function dist(p, q){ return rlen(route(p, q)); }
+  function along(R, f){
+    var tot = rlen(R), want = f * tot;
+    for (var i = 1; i < R.length; i++){
+      var d = Math.abs(R[i].x - R[i - 1].x) + Math.abs(R[i].z - R[i - 1].z);
+      if (want <= d || i === R.length - 1){ var k = d > 0 ? Math.min(1, want / d) : 1; return {x: R[i - 1].x + (R[i].x - R[i - 1].x) * k, z: R[i - 1].z + (R[i].z - R[i - 1].z) * k, a: Math.atan2(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z)}; }
+      want -= d;
+    }
+    return {x: R[0].x, z: R[0].z, a: 0};
+  }
+
+  // 生産の止め時間の外で機械を止めた分（分）
+  function outside(F, mi, s, e){
+    var W = F.lines[F.machines[mi].row].win, ins = 0;
+    for (var i = 0; i < W.length; i++) ins += Math.max(0, Math.min(e, W[i][1]) - Math.max(s, W[i][0]));
+    return Math.max(0, e - s - ins);
+  }
+  function inWin(F, row, t){ var W = F.lines[row].win; for (var i = 0; i < W.length; i++) if (t >= W[i][0] && t < W[i][1]) return W[i]; return null; }
+  // 着いた時刻 ta から作業を始める時刻（量子方式は、止め時間が近ければ待つ）
+  function startAt(F, J, ta, smart){
+    if (!smart || ta >= J.failAt) return ta;
+    var W = F.lines[F.machines[J.mi].row].win, now = outside(F, J.mi, ta, ta + J.pm);
+    if (now <= 0) return ta;
+    var best = ta, bd = now;
+    for (var i = 0; i < W.length; i++){
+      var ws = W[i][0];
+      if (ws <= ta || ws - ta > PRM.wm || ws >= J.failAt) continue;
+      var d = outside(F, J.mi, ws, ws + J.pm) + (ws - ta) * PRM.wp;
+      if (d < bd){ bd = d; best = ws; }
+    }
+    return best;
+  }
+
+  // ---- 動かす（画面の工場も、計算の中の見込みも同じ決まり）----
+  // pol: 'A' = 予兆の知らせが着いた順・近くの空いている人 ／ 'B' = 計画の優先順（F.rank）
+  function startWalk(F, w, J){
+    var p = {x: w.x, z: w.z}, q = stand(F, J.mi);
+    w.ph = 1; w.job = J.id; w.t0 = F.t; w.route = route(p, q); w.rlen = rlen(w.route); w.t1 = F.t + w.rlen / SPEED; J.as = w.id;
+  }
+  function begin(F, w, J){
+    var broken = F.t >= J.failAt; J.start = F.t; J.broke = broken;
+    w.ph = 3; w.t0 = F.t; w.t1 = F.t + (broken ? J.rep : J.pm);
+  }
+  // 空いている保全員に仕事を渡す。A＝予兆の知らせが着いた順、B＝計画の優先順。どちらも「その仕事ができる、いちばん近い空いている人」が行く
+  function dispatch(F, pol){
+    var W = F.workers, Jb = F.jobs, i, j, w, idle = [];
+    for (i = 0; i < W.length; i++) if (!W[i].absent && W[i].ph === 0) idle.push(W[i]);
+    if (!idle.length) return;
+    var open = [], A = pol === 'A', R = F.rank;
+    for (i = 0; i < Jb.length; i++){ var J0 = Jb[i]; if (!J0.done && J0.as < 0 && J0.release <= F.t && (!A || J0.alarm <= F.t)) open.push(J0); }
+    if (!open.length) return;
+    if (A) open.sort(function(a, b){ return a.alarm - b.alarm || a.id - b.id; });
+    else open.sort(function(a, b){ var ra = R && R[a.id] !== undefined ? R[a.id] : 1e9 + a.id, rb = R && R[b.id] !== undefined ? R[b.id] : 1e9 + b.id; return ra - rb; });
+    for (i = 0; i < open.length && idle.length; i++){
+      var J = open[i], m = F.machines[J.mi], qx = m.x, qz = m.z + CZ / 2, bi = -1, bd = Infinity;
+      if (PRM.lock && F.lf[m.row] > F.t + 1e-9) continue;     // そのラインは今ほかの作業で止めている
+      for (j = 0; j < idle.length; j++){ w = idle[j]; if (w.sk.indexOf(J.skill) < 0) continue; var d = dxz(w.x, w.z, qx, qz); if (d < bd){ bd = d; bi = j; } }
+      if (bi < 0) continue;
+      if (PRM.lock) F.lf[m.row] = Math.max(F.lf[m.row], F.t + bd / SPEED + .001);
+      startWalk(F, idle[bi], J); idle.splice(bi, 1);
+    }
+  }
+  function dxz(ax, az, bx, bz){
+    var dx = Math.abs(ax - bx), dz = Math.abs(az - bz);
+    if (dz < 1e-6) return dx;
+    var a = Math.min(ax, bx), b = Math.max(ax, bx), k = Math.ceil(a / CX - .5 - 1e-9), xc = (k + .5) * CX;
+    if (xc <= b + 1e-9) return dx + dz;
+    return dx + dz + 2 * Math.min(xc - b, a - (xc - CX));
+  }
+  function step(F, tEnd, pol){
+    var W = F.workers, Jb = F.jobs, guard = 0, i;
+    while (guard++ < 100000){
+      dispatch(F, pol);
+      var tn = Infinity;
+      for (i = 0; i < W.length; i++) if (!W[i].absent && W[i].ph > 0 && W[i].t1 < tn) tn = W[i].t1;
+      for (i = 0; i < Jb.length; i++){ var J = Jb[i]; if (J.done || J.as >= 0) continue; var tr = Math.max(pol === 'A' ? J.alarm : 0, J.release); if (tr > F.t && tr < tn) tn = tr; }
+      if (tn === Infinity || tn > tEnd){ if (isFinite(tEnd)) F.t = Math.max(F.t, tEnd); return F; }
+      F.t = tn;
+      for (i = 0; i < W.length; i++){
+        var w = W[i];
+        if (w.absent || w.ph === 0 || w.t1 > F.t + 1e-9) continue;
+        var J3 = Jb[w.job];
+        if (w.ph === 1){
+          w.dist += w.rlen; var q = w.route[w.route.length - 1]; w.x = q.x; w.z = q.z; w.arr = F.t;
+          var row = F.machines[J3.mi].row, s = startAt(F, J3, PRM.lock ? Math.max(F.t, F.lf[row]) : F.t, pol === 'B');
+          J3.resEnd = F.lf[row] = s + (s >= J3.failAt ? J3.rep : J3.pm);
+          if (s > F.t + 1e-9){ w.ph = 2; w.t0 = F.t; w.t1 = s; } else begin(F, w, J3);
+        } else if (w.ph === 2){ begin(F, w, J3); }
+        else {
+          J3.done = true; J3.end = F.t; J3.down = J3.broke ? F.t - J3.failAt : outside(F, J3.mi, J3.start, F.t);
+          w.lastEnd = F.t; w.done.push(J3.id); w.ph = 0; w.job = -1;
+        }
+      }
+    }
+    return F;
+  }
+
+  // ---- 出来事 ----
+  function bigBreak(F, mi, seed){
+    var r = rng(seed * 131 + Math.round(F.t) + mi), m = F.machines[mi], pi = Math.floor(r() * 3);
+    if (F.jobs.some(function(J){ return J.mi === mi && !J.done && J.start >= 0; })) return null;
+    var J = null, K = F.jobs.filter(function(J){ return J.mi === mi && !J.done; })[0];
+    if (K){ K.failAt = Math.min(K.failAt, F.t); K.alarm = Math.min(K.alarm, F.t); K.rep = Math.max(K.rep, 100); K.big = true; K.work = '大きな故障の修理（' + K.work + '）'; J = K; }
+    else {
+      J = {id: F.jobs.length, mi: mi, skill: m.skill, failAt: F.t, alarm: F.t, release: F.t, pm: 60, rep: Math.round(90 + r() * 40),
+        work: '大きな故障の修理（' + WORK[m.skill][pi] + '）', part: PARTS[m.skill][pi], big: true, as: -1, start: -1, done: false, end: 0, down: 0, broke: false};
+      F.jobs.push(J);
+    }
+    F.bigN++;
+    return J;
+  }
+  function absent(F, wi){
+    var w = F.workers[wi]; if (!w || w.absent) return;
+    if (w.ph > 0 && w.job >= 0){ var J = F.jobs[w.job]; if (!J.done){ J.as = -1; J.start = -1; J.broke = false; var row = F.machines[J.mi].row; if (w.ph > 1 && F.lf[row] === J.resEnd) F.lf[row] = F.t; } }
+    if (w.ph === 1){ var p = along(w.route, Math.min(1, (F.t - w.t0) / Math.max(1e-6, w.t1 - w.t0))); w.dist += w.rlen * Math.min(1, (F.t - w.t0) / Math.max(1e-6, w.t1 - w.t0)); w.x = p.x; w.z = p.z; }
+    w.absent = true; w.ph = 0; w.job = -1; w.lastEnd = Math.max(w.lastEnd, Math.min(F.t, w.shiftEnd));
+  }
+
+  // 休んでも、どの技能も誰かが持っている人を選ぶ（n 回目は順にずらす）
+  function pickAbsent(F, n){
+    var cand = F.workers.filter(function(w){
+      if (w.absent) return false;
+      return [0, 1, 2].every(function(k){ return F.workers.some(function(o){ return o !== w && !o.absent && o.sk.indexOf(k) >= 0; }); });
+    });
+    return cand.length ? cand[(n * 3 + 1) % cand.length].id : -1;
+  }
+  // ---- 物差し ----
+  function metrics(F){
+    var down = 0, broke = 0, prev = 0, dist = 0, ot = 0;
+    F.jobs.forEach(function(J){ if (J.done){ down += J.down; if (J.broke) broke++; else prev++; } });
+    F.workers.forEach(function(w){ dist += w.dist; ot += Math.max(0, w.lastEnd - w.shiftEnd); });
+    return {down: down, broke: broke, prev: prev, dist: dist, ot: ot, c: down + PRM.BW * broke + OT_W * ot + DIST_W * dist};
+  }
+  function live(F){   // 動いている途中の値（止まっている途中の機械も数える）
+    var t = F.t, down = 0, broke = 0, prev = 0, dist = 0, ot = 0, stopped = 0;
+    F.jobs.forEach(function(J){
+      if (J.done){ down += J.down; if (J.broke) broke++; else prev++; }
+      else if (t > J.failAt){ down += t - J.failAt; stopped++; }
+      else if (J.start >= 0) down += outside(F, J.mi, J.start, t);
+    });
+    F.workers.forEach(function(w){
+      var dd = w.dist; if (!w.absent && w.ph === 1) dd += w.rlen * Math.min(1, (t - w.t0) / Math.max(1e-6, w.t1 - w.t0));
+      dist += dd; var le = (!w.absent && w.ph > 0) ? t : w.lastEnd; ot += Math.max(0, le - w.shiftEnd);
+    });
+    return {down: down, broke: broke, prev: prev, dist: dist, ot: ot, stopped: stopped};
+  }
+
+  // ---- 量子方式・従来の最適化が組む「仕事の優先順」----
+  // 優先順を決めると、上と同じ決まりで1日の終わりまで動かして物差しを出す（画面の工場と同じ計算）
+  function openJobs(F){ return F.jobs.filter(function(J){ return !J.done && J.as < 0; }).map(function(J){ return J.id; }); }
+  function lite(F){
+    return {t: F.t, lf: F.lf.slice(), machines: F.machines, lines: F.lines, cols: F.cols, rows: F.rows, shift: F.shift, home: F.home, rank: null,
+      jobs: F.jobs.map(function(J){ return {id: J.id, mi: J.mi, skill: J.skill, failAt: J.failAt, alarm: J.alarm, release: J.release, pm: J.pm, rep: J.rep, as: J.as, start: J.start, done: J.done, end: J.end, down: J.down, broke: J.broke, resEnd: J.resEnd}; }),
+      workers: F.workers.map(function(w){ return {id: w.id, sk: w.sk, shiftEnd: w.shiftEnd, x: w.x, z: w.z, ph: w.ph, job: w.job, t0: w.t0, t1: w.t1, route: w.route, rlen: w.rlen, dist: w.dist, lastEnd: w.lastEnd, absent: w.absent, done: []}; })};
+  }
+  function rankOf(order){ var R = {}; for (var i = 0; i < order.length; i++) R[order[i]] = i; return R; }
+  // 見込みの計算専用（step の B と同じ決まりを、配列で速く回す）
+  function fastEval(F, order){
+    var Jb = F.jobs, W = F.workers, M = F.machines, nJ = Jb.length, nW = W.length, i, k;
+    var fail = new Float64Array(nJ), pm = new Float64Array(nJ), rep = new Float64Array(nJ), sx = new Float64Array(nJ), sz = new Float64Array(nJ), row = new Int32Array(nJ), skb = new Int32Array(nJ);
+    for (i = 0; i < nJ; i++){ var J = Jb[i], m = M[J.mi]; fail[i] = J.failAt; pm[i] = J.pm; rep[i] = J.rep; sx[i] = m.x; sz[i] = m.z + CZ / 2; row[i] = m.row; skb[i] = 1 << J.skill; }
+    var ph = new Int32Array(nW), job = new Int32Array(nW), t1 = new Float64Array(nW), wx = new Float64Array(nW), wz = new Float64Array(nW), wsk = new Int32Array(nW), le = new Float64Array(nW), ab = new Uint8Array(nW);
+    var down = 0, broke = 0, dist = 0, ot = 0, t = F.t, lf = F.lf.slice();
+    for (k = 0; k < nW; k++){ var w = W[k]; ab[k] = w.absent ? 1 : 0; ph[k] = w.ph; job[k] = w.job; t1[k] = w.t1; wx[k] = w.x; wz[k] = w.z; le[k] = w.lastEnd; dist += w.dist; var b = 0; w.sk.forEach(function(q){ b |= 1 << q; }); wsk[k] = b;
+      if (!w.absent && w.ph === 1){ var q2 = w.route[w.route.length - 1]; wx[k] = q2.x; wz[k] = q2.z; dist += w.rlen; } }
+    var started = new Float64Array(nJ).fill(-1), isB = new Uint8Array(nJ);
+    for (i = 0; i < nJ; i++){ if (Jb[i].done){ down += Jb[i].down; if (Jb[i].broke) broke++; } else if (Jb[i].start >= 0){ started[i] = Jb[i].start; isB[i] = Jb[i].broke ? 1 : 0; } }
+    var open = order.slice(), guard = 0;
+    while (guard++ < 20000){
+      // 渡す
+      var nIdle = 0; for (k = 0; k < nW; k++) if (!ab[k] && ph[k] === 0) nIdle++;
+      for (var oi = 0; oi < open.length && nIdle > 0; oi++){
+        var j = open[oi], bk = -1, bd = Infinity;
+        if (PRM.lock && lf[row[j]] > t + 1e-9) continue;
+        for (k = 0; k < nW; k++){ if (ab[k] || ph[k] !== 0 || !(wsk[k] & skb[j])) continue; var d = dxz(wx[k], wz[k], sx[j], sz[j]); if (d < bd){ bd = d; bk = k; } }
+        if (bk < 0) continue;
+        if (PRM.lock) lf[row[j]] = Math.max(lf[row[j]], t + bd / SPEED + .001);
+        ph[bk] = 1; job[bk] = j; t1[bk] = t + bd / SPEED; dist += bd; wx[bk] = sx[j]; wz[bk] = sz[j];
+        open.splice(oi, 1); oi--; nIdle--;
+      }
+      var tn = Infinity;
+      for (k = 0; k < nW; k++) if (!ab[k] && ph[k] > 0 && t1[k] < tn) tn = t1[k];
+      if (tn === Infinity) break;
+      t = tn;
+      for (k = 0; k < nW; k++){
+        if (ab[k] || ph[k] === 0 || t1[k] > t + 1e-9) continue;
+        var jj = job[k];
+        if (ph[k] === 1){
+          var r0 = row[jj], s0 = PRM.lock ? Math.max(t, lf[r0]) : t, s = startAt(F, Jb[jj], s0, true), du = s >= fail[jj] ? rep[jj] : pm[jj];
+          lf[r0] = s + du;
+          if (s > t + 1e-9){ ph[k] = 2; t1[k] = s; } else { ph[k] = 3; started[jj] = t; isB[jj] = t >= fail[jj] ? 1 : 0; t1[k] = t + du; }
+        } else if (ph[k] === 2){ ph[k] = 3; started[jj] = t; isB[jj] = t >= fail[jj] ? 1 : 0; t1[k] = t + (isB[jj] ? rep[jj] : pm[jj]); }
+        else {
+          if (isB[jj]){ down += t - fail[jj]; broke++; } else down += outside(F, Jb[jj].mi, started[jj], t);
+          le[k] = t; ph[k] = 0; job[k] = -1;
+        }
+      }
+    }
+    for (k = 0; k < nW; k++) ot += Math.max(0, le[k] - W[k].shiftEnd);
+    return down + PRM.BW * broke + OT_W * ot + DIST_W * dist;
+  }
+  function evalOrder(F, order){ return fastEval(F, order); }
+  function eddOrder(F){ return openJobs(F).sort(function(a, b){ return F.jobs[a].failAt - F.jobs[b].failAt || a - b; }); }
+  // 小さな組み替え（2件を入れ替える／1件を前後に動かす）。従来の最適化と量子方式で同じものを使う
+  function move(x, r){
+    var n = x.length, a = Math.floor(r() * n), b = a + Math.round((r() * 2 - 1) * Math.max(2, n / 5));
+    b = Math.max(0, Math.min(n - 1, b));
+    if (a === b) return null;
+    if (r() < 0.5){ var t = x[a]; x[a] = x[b]; x[b] = t; return [0, a, b]; }
+    var v = x.splice(a, 1)[0]; x.splice(b, 0, v); return [1, a, b];
+  }
+  function undo(x, m){
+    if (m[0] === 0){ var t = x[m[1]]; x[m[1]] = x[m[2]]; x[m[2]] = t; }
+    else { var v = x.splice(m[2], 1)[0]; x.splice(m[1], 0, v); }
+  }
+  function hillClimb(F, budget, seed){
+    var r = rng(seed + 17), x = eddOrder(F), cur = evalOrder(F, x), e = 1;
+    if (x.length < 2) return {order: x, evals: e};
+    while (e < budget){
+      var m = move(x, r); if (!m) continue;
+      var c = evalOrder(F, x); e++;
+      if (c <= cur) cur = c; else undo(x, m);
+    }
+    return {order: x, evals: e};
+  }
+  // 量子方式（模擬）：初めは悪くなる組み替えも受け入れて「行き止まり」を飛び越え、ゆらぎを少しずつ弱める
+  function anneal(F, budget, seed){
+    var r = rng(seed + 29), x = eddOrder(F), cur = evalOrder(F, x), best = cur, bx = x.slice(), e = 1;
+    if (x.length < 2) return {order: x, evals: e};
+    var T0 = PRM.T0, T1 = PRM.T1;
+    while (e < budget){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var m = move(x, r); if (!m) continue;
+      var c = evalOrder(F, x); e++;
+      if (c <= cur || r() < Math.exp((cur - c) / T)){ cur = c; if (c < best){ best = c; bx = x.slice(); } }
+      else undo(x, m);
+    }
+    return {order: bx, evals: e};
+  }
+  function budgetFor(F){ var n = openJobs(F).length; return Math.max(300, Math.round(n * (n > 45 ? PRM.m2 : PRM.m1))); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  function project(F, R){ var G = clone(F); G.rank = R; step(G, Infinity, 'B'); var m = metrics(G); m.G = G; return m; }
+  function ruleProjection(F){ var G = clone(F); step(G, Infinity, 'A'); var m = metrics(G); m.G = G; return m; }
+  function compare(FA, FB, budget, seed){
+    budget = budget || budgetFor(FB);
+    var t0 = now(), rp = ruleProjection(FA), t1 = now();
+    var hc = hillClimb(FB, budget, seed), t2 = now();
+    var qa = anneal(FB, budget, seed), t3 = now();
+    var Rh = rankOf(hc.order), Rq = rankOf(qa.order);
+    var hm = project(FB, Rh), qm = project(FB, Rq);
+    rp.ms = t1 - t0; hm.ms = t2 - t1; qm.ms = t3 - t2; hm.rank = Rh; qm.rank = Rq;
+    return {budget: budget, rule: rp, hc: hm, qa: qm, evals: qa.evals};
+  }
+
+  return {PRM: PRM, SK: SK, SKS: SKS, CX: CX, CZ: CZ, SPEED: SPEED, rng: rng, makePlant: makePlant, clone: clone, step: step, stand: stand, route: route, along: along, rlen: rlen,
+    outside: outside, inWin: inWin, bigBreak: bigBreak, absent: absent, pickAbsent: pickAbsent, metrics: metrics, live: live, compare: compare, project: project, ruleProjection: ruleProjection,
+    fastEval: fastEval, hillClimb: hillClimb, anneal: anneal, rankOf: rankOf, evalOrder: evalOrder, budgetFor: budgetFor, openJobs: openJobs};
+})();
+if (typeof module !== 'undefined') module.exports = MC;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+var hrs = function(m){ return f1(m / 60) + '時間'; };
+var sec = function(ms){ return ms < 1 ? '1ミリ秒未満' : (ms < 1000 ? Math.round(ms) + 'ミリ秒' : f1(ms / 1000) + '秒'); };
+var TYPE = ['プレス機', '加工機', '油圧ユニット'];
+var WCOL = ['#ff6ad5', '#4dd2ff', '#ffd23f', '#7cff6b', '#ff9a3d', '#b48cff', '#ff5a6e', '#3dffd8', '#f0f0f0', '#9ad1ff', '#ffb3e6', '#c8ff5a'];
+
+var st = null;        // {A: 今のやり方の工場, B: 量子方式の工場, nM, nW, shift}
+var running = false, lastTs = 0, simSpeed = 8, seed = 11;
+var replans = [], lastCmp = null, branch = null, hits = {A: [], B: []}, planSeq = null;
+
+function hhmm(t){ var m = 480 + Math.round(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function mname(F, mi){ var m = F.machines[mi]; return 'ライン' + (m.row + 1) + '・' + (m.col + 1) + '号機'; }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + hhmm(st ? st.B.t : 0) + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  while (el.children.length > 160) el.removeChild(el.firstChild);
+}
+
+function build(nM, nW, shift, start, sd){
+  var F = MC.makePlant(nM, nW, shift, sd || seed);
+  st = {A: MC.clone(F), B: MC.clone(F), nM: nM, nW: nW, shift: shift, bigN: 0, absN: 0, seen: {}};
+  replans = []; lastCmp = null; planSeq = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ 工場を動かす';
+  logLine('保全長AI', 'w-boss', '機械' + nM + '台・保全員' + nW + '人。予知保全（No.3）の見込みでは、今日は' + F.jobs.length + '台に故障の恐れがあります。');
+  draw(); kpis();
+  replan('朝の計画', start ? function(){ running = true; $('play').textContent = '⏸ 一時停止'; } : null);
+  $('diff').textContent = '▶ を押すと、同じ機械・同じ故障の見込み・同じ保全員の工場2つが同時に動き出します。機械をクリックすると、その機械に大きな故障を起こすこともできます。';
+}
+
+var busyCalc = false, BTN = ['brk', 'abs', 'play', 'own', 'reset'];
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  BTN.forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = '量子方式で' + MC.openJobs(st.B).length + '件の仕事を、保全員' + st.B.workers.filter(function(w){ return !w.absent; }).length + '人に割り当て直しています…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    BTN.forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var F = st.B, n = MC.openJobs(F).length;
+  var c = MC.compare(st.A, F, 0, seed + replans.length);
+  F.rank = c.qa.rank;
+  planSeq = c.qa.G.workers.map(function(w){ return w.done.slice(); });
+  replans.push({why: why, t: F.t, c: c});
+  lastCmp = c;
+  if (typeof pulse3d === 'function') pulse3d();
+  if (why !== '朝の計画'){
+    logLine('保全長AI', 'w-boss', '「' + why + '」を受けて、残り' + n + '件の仕事を量子方式で割り当て直しました（' + sec(c.qa.ms) + '）。1日の止まった時間の見込み：' +
+      hrs(c.rule.down) + ' → <b>' + hrs(c.qa.down) + '</b>、壊れてから直す数 ' + c.rule.broke + '台 → <b>' + c.qa.broke + '台</b>。');
+  } else {
+    logLine('保全長AI', 'w-boss', '朝の計画：知らせの順だと止まる時間の見込み ' + hrs(c.rule.down) + '。量子方式で段取りを組むと <b>' + hrs(c.qa.down) + '</b>（' + sec(c.qa.ms) + 'で計算）。');
+  }
+  showResult();
+  renderPhysical();
+}
+
+function tick(ts){
+  if (!running){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  var tgt = st.B.t + dt * simSpeed;
+  MC.step(st.A, tgt, 'A');
+  MC.step(st.B, tgt, 'B');
+  watch();
+  draw(); kpis();
+  if (allDone(st.A) && allDone(st.B) && st.B.t >= st.shift){
+    running = false; $('play').textContent = '▶ もう一度動かす';
+    finish();
+  }
+  requestAnimationFrame(tick);
+}
+function allDone(F){ return F.jobs.every(function(J){ return J.done; }) && F.workers.every(function(w){ return w.absent || w.ph === 0; }); }
+// 動いている間の出来事を、AI社員の言葉で記録する
+function watch(){
+  var S = st.seen;
+  [['A', st.A], ['B', st.B]].forEach(function(p){
+    var k = p[0], F = p[1];
+    F.jobs.forEach(function(J){
+      var key = k + J.id;
+      if (!J.done && F.t >= J.failAt && !S[key + 'b'] && !J.big){
+        S[key + 'b'] = 1;
+        if (k === 'A') logLine('今のやり方', 'w-rule', mname(F, J.mi) + 'が壊れて止まりました。' + (J.as < 0 ? '知らせの列で順番を待っていて、まだ誰も向かっていません。' : '向かっている途中でした。'));
+        else logLine('保全AI', 'w-maint', mname(F, J.mi) + 'が壊れて止まりました（量子方式でも間に合いませんでした）。修理に回ります。');
+      }
+      if (k === 'B' && J.as >= 0 && !S[key + 'w']){
+        var w = F.workers[J.as];
+        if (w.ph === 2 && w.job === J.id){ S[key + 'w'] = 1; if ((S.nw = (S.nw || 0) + 1) <= 6) logLine('生産AI', 'w-logi', w.name + 'は ' + mname(F, J.mi) + 'の前で、ラインの止め時間（' + hhmm(w.t1) + '〜）まで待ってから始めます。生産を止めずに済みます。'); }
+      }
+      if (k === 'B' && J.done && !J.broke && !S[key + 'd']){ S[key + 'd'] = 1; if ((S.nd = (S.nd || 0) + 1) % 4 === 1) logLine('保全AI', 'w-maint', F.workers.filter(function(w){ return w.done.indexOf(J.id) >= 0; }).map(function(w){ return w.name; })[0] + 'が ' + mname(F, J.mi) + 'の' + J.work + 'を、壊れる前に終えました。'); }
+    });
+  });
+}
+function finish(){
+  var a = MC.metrics(st.A), b = MC.metrics(st.B);
+  logLine('保全長AI', 'w-boss', '今日の保全が全部終わりました。止まった時間：今のやり方 ' + hrs(a.down) + '／量子方式 <b>' + hrs(b.down) + '</b>。残業：' + fmt(a.ot) + '分／<b>' + fmt(b.ot) + '分</b>。');
+  showResult(true);
+}
+
+// ---- 画面：サイバー空間の工場（three.js・このサイトの中に置いた部品だけで描く）----
+var WS = .5, CYC = [0x3aa0ff, 0x9b7bff, 0xff9a3c, 0x2fe0c0, 0xffd23f, 0xff6ad5, 0x7cff6b, 0x5ad8ff];
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(kind){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (kind === 'smoke'){ gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.5, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function envFor(renderer){
+  var s = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), new THREE.MeshStandardMaterial({color: 0x30353d, side: THREE.BackSide}));
+  room.position.y = 5; s.add(room); s.add(new THREE.AmbientLight(0xffffff, 1));
+  var lm = new THREE.MeshBasicMaterial({color: 0xffffff}); lm.color.setScalar(9);
+  for (var i = -2; i <= 2; i++){ var l = new THREE.Mesh(new THREE.BoxGeometry(2.5, .1, 14), lm); l.position.set(i * 5.5, 10.9, 0); s.add(l); }
+  var pm = new THREE.PMREMGenerator(renderer), tx = pm.fromScene(s, 0.03).texture; pm.dispose();
+  return tx;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }
+var _rg = {};
+function rbox(w, h, d, m, x, y, z, par, r){
+  r = r || Math.min(.08, w / 6, h / 6); var key = [w, h, d, r].join(',');
+  if (!_rg[key]){
+    var sh = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r;
+    sh.moveTo(-a, -h / 2); sh.lineTo(a, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -b); sh.lineTo(w / 2, b); sh.quadraticCurveTo(w / 2, h / 2, a, h / 2);
+    sh.lineTo(-a, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, b); sh.lineTo(-w / 2, -b); sh.quadraticCurveTo(-w / 2, -h / 2, -a, -h / 2);
+    var gm = new THREE.ExtrudeGeometry(sh, {depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: 0, bevelSegments: 2, curveSegments: 3});
+    gm.translate(0, 0, -(d - 2 * r) / 2); gm.computeVertexNormals(); _rg[key] = gm;
+  }
+  var o = new THREE.Mesh(_rg[key], m); o.position.set(x, y, z); par.add(o); return o;
+}
+var _cg = {};
+function cy(r1, r2, h, m, x, y, z, par, seg){ var k = [r1, r2, h, seg || 16].join(','); if (!_cg[k]) _cg[k] = new THREE.CylinderGeometry(r1, r2, h, seg || 16); var o = new THREE.Mesh(_cg[k], m); o.position.set(x, y, z); par.add(o); return o; }
+var _bg = {};
+(function(){ var o = bx; bx = function(w, h, d, m, x, y, z, par){ var k = [w, h, d].join(','); if (!_bg[k]) _bg[k] = new THREE.BoxGeometry(w, h, d); var b = new THREE.Mesh(_bg[k], m); b.position.set(x, y, z); par.add(b); return b; }; })();
+function mats(){
+  return {
+    body: M({color: 0xe3e7ec, metalness: .25, roughness: .32}),
+    dark: M({color: 0x3a414b, metalness: .55, roughness: .4}),
+    steel: M({color: 0xa8b0ba, metalness: .9, roughness: .28}),
+    glass: M({color: 0x9cc6ff, metalness: .1, roughness: .05, transparent: true, opacity: .22, depthWrite: false}),
+    inner: new THREE.MeshBasicMaterial({color: new THREE.Color(0x6fd0ff).multiplyScalar(1.3)})
+  };
+}
+// 機械（前＝+z が通路側）。種類：0 プレス機・1 加工機・2 油圧ユニット
+function machine(type, K){
+  var g = new THREE.Group(), a = {g: g, type: type};
+  if (type === 0){
+    rbox(3.2, .5, 2.3, K.body, 0, .25, 0, g, .06);
+    bx(.5, 3.4, 2.0, K.body, -1.35, 1.95, 0, g); bx(.5, 3.4, 2.0, K.body, 1.35, 1.95, 0, g);
+    rbox(3.5, .8, 2.3, K.body, 0, 3.95, 0, g, .08); bx(2.4, .3, 1.7, K.dark, 0, .7, 0, g);
+    var ram = new THREE.Group(); g.add(ram); bx(2.0, .6, 1.5, K.dark, 0, 0, 0, ram); cy(.18, .18, 1.2, K.steel, 0, .85, 0, ram, 10); ram.position.y = 2.6; a.ram = ram;
+    var fw = cy(.75, .75, .25, K.dark, -1.75, 3.95, -.2, g, 20); fw.rotation.z = Math.PI / 2; a.spin = fw; a.spinAxis = 'x';
+    cy(.32, .32, .9, K.steel, .9, 4.6, -.4, g, 12).rotation.z = Math.PI / 2;
+    a.work = new THREE.Vector3(0, 1.1, 1.0);
+  } else if (type === 1){
+    rbox(3.4, 2.4, 2.3, K.body, 0, 1.2, 0, g, .1);
+    bx(3.42, .08, 2.32, K.dark, 0, 2.43, 0, g); rbox(1.4, .5, 1.0, K.body, .6, 2.7, -.4, g, .05);
+    var win = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.2), K.inner); win.position.set(-.45, 1.3, 1.16); g.add(win); win.userData.keep = true; a.win = win;
+    bx(1.8, 1.3, .03, K.glass, -.45, 1.3, 1.17, g);
+    var ch = cy(.3, .3, .35, K.steel, -.45, 1.3, 1.0, g, 12); ch.rotation.x = Math.PI / 2; a.spin = ch; a.spinAxis = 'y';
+    bx(.7, 1.6, .12, K.dark, 1.15, 1.35, 1.16, g);
+    a.work = new THREE.Vector3(-.4, 1.1, 1.3);
+  } else {
+    rbox(3.0, 1.0, 2.0, K.body, 0, .5, 0, g, .08);
+    var mo = cy(.45, .45, 1.3, K.dark, -.5, 1.45, .2, g, 16); mo.rotation.z = Math.PI / 2;
+    var fan = cy(.38, .38, .08, K.steel, -1.2, 1.45, .2, g, 12); fan.rotation.z = Math.PI / 2; a.spin = fan; a.spinAxis = 'y2';
+    cy(.3, .3, .6, K.steel, .45, 1.45, .2, g, 12).rotation.z = Math.PI / 2;
+    cy(.32, .32, 2.4, K.body, 1.15, 2.2, -.6, g, 16); cy(.33, .33, .3, K.dark, 1.15, 3.45, -.6, g, 16);
+    cy(.07, .07, 2.0, K.steel, .6, 2.0, -.7, g, 8); cy(.07, .07, 2.0, K.steel, -.1, 2.0, -.7, g, 8);
+    bx(1.5, .1, .1, K.steel, .25, 3.0, -.7, g);
+    var gauge = cy(.18, .18, .06, K.inner, .45, 1.9, .2, g, 14); gauge.rotation.x = Math.PI / 2; gauge.userData.keep = true;
+    a.work = new THREE.Vector3(0, 1.0, 1.1);
+  }
+  return a;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flowTex(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 32; var g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 32);
+  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(0,200,255,.0)'); gr.addColorStop(.5, 'rgba(0,200,255,.18)'); gr.addColorStop(1, 'rgba(0,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (var x = 0; x < 256; x += 32){ var a = g.createLinearGradient(x, 0, x + 26, 0); a.addColorStop(0, 'rgba(120,230,255,0)'); a.addColorStop(1, 'rgba(160,240,255,.95)'); g.fillStyle = a; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 22, 10); g.lineTo(x + 28, 16); g.lineTo(x + 22, 22); g.lineTo(x, 22); g.lineTo(x + 6, 16); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function holoize(root, hex){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .62});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// 工場の上に浮かぶ「計算の核」：右（量子方式）は光る量子の核、左（今のやり方）は動かないルールの板
+function makeCore(scene, isQ, x, y, z, sc){
+  var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(sc || 1); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 28px sans-serif'; cx.textAlign = 'center'; cx.fillText('着いた順のルール', 128, 54); cx.font = '600 19px sans-serif'; cx.fillText('近い空いている人が行く', 128, 94);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+function sig(F){ return F.machines.length + ',' + F.workers.length + ',' + F.cols + ',' + F.seed + ',' + F.shift; }
+function mw(F, mi){ var m = F.machines[mi]; return [m.x * WS, m.z * WS]; }
+function worker3d(col, K){
+  var g = new THREE.Group(), c = new THREE.Color(col);
+  var mat = M({color: 0x0b1a30, emissive: c, emissiveIntensity: 1.0, metalness: .3, roughness: .4});
+  var body = new THREE.Mesh(new THREE.CapsuleGeometry(.42, 1.0, 4, 10), mat); body.position.y = 1.0; g.add(body);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(.3, 14, 10), M({color: 0x101820, emissive: c, emissiveIntensity: 1.6})); head.position.y = 2.05; g.add(head);
+  var hat = new THREE.Mesh(new THREE.CylinderGeometry(.33, .38, .16, 14), M({color: 0xf2c200, emissive: 0xf2c200, emissiveIntensity: .8})); hat.position.y = 2.3; g.add(hat);
+  var box = new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .25), M({color: 0x222, emissive: c, emissiveIntensity: .5})); box.position.set(.5, .75, 0); g.add(box);
+  var halo = new THREE.Mesh(new THREE.RingGeometry(.65, .9, 32), new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = .05; g.add(halo);
+  var pil = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 7, 6, 1, true), new THREE.MeshBasicMaterial({color: c.clone().multiplyScalar(1.6), transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false}));
+  pil.position.y = 3.5; g.add(pil);
+  g.scale.setScalar(1.25);
+  return {g: g, body: body, halo: halo, mat: mat};
+}
+
+function build3d(key, F){
+  var cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sig(F)){ old.F = F; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; cv.onclick = function(e){ popup(key, e); }; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene(), K = mats();
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .008);
+  scene.environment = envFor(renderer);
+  var CX = MC.CX * WS, CZ = MC.CZ * WS;
+  var x0 = -CX * 1.25, x1 = (F.cols - 1) * CX + CX * .6, zB = -2.6, zF = (F.rows - 1) * CZ + CZ * .5 + 4.6;
+  // 床
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set((x1 - x0 + 30) / 3, (zF - zB + 30) / 3);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 30, zF - zB + 30), M({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .7, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, 0, (zB + zF) / 2); scene.add(floor);
+  // 通路（各ラインの前の通路は、止め時間に緑に光る）
+  var aisles = [], walkTexs = [];
+  for (var r = 0; r < F.rows; r++){
+    var wt = flowTex(); wt.repeat.set((x1 - x0) / 3, 1); walkTexs.push(wt);
+    var am = new THREE.MeshBasicMaterial({map: wt, color: new THREE.Color(1, 1, 1).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+    var a = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 1.7), am); a.rotation.x = -Math.PI / 2; a.position.set((x0 + x1) / 2, .02, r * CZ + CZ / 2); scene.add(a);
+    var lm = new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(2)});
+    var e1 = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, .08), lm); e1.rotation.x = -Math.PI / 2; e1.position.set((x0 + x1) / 2, .025, r * CZ + CZ / 2 - 1.0); scene.add(e1);
+    var e2 = e1.clone(); e2.position.z = r * CZ + CZ / 2 + 1.0; scene.add(e2);
+    aisles.push({mat: am, edge: lm});
+  }
+  var cm = new THREE.MeshBasicMaterial({color: new THREE.Color(0x2a70ff).multiplyScalar(1.3), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false});
+  for (var c = -1; c < F.cols; c++){ var ca = new THREE.Mesh(new THREE.PlaneGeometry(.5, zF - zB - 1), cm); ca.rotation.x = -Math.PI / 2; ca.position.set((c + .5) * CX, .015, (zB + zF) / 2); scene.add(ca); }
+  // 奥のデータの壁と、漂う光の粒
+  var wtx = gridTex('#000000', '#1e6cff', 8, 2); wtx.repeat.set((x1 - x0 + 40) / 6, 2);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 40, 16), new THREE.MeshBasicMaterial({map: wtx, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set((x0 + x1) / 2, 6, zB - 5); scene.add(dwall);
+  var ND = 600, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = x0 - 6 + Math.random() * (x1 - x0 + 12); dp[di * 3 + 1] = Math.random() * 10; dp[di * 3 + 2] = zB - 3 + Math.random() * (zF - zB + 5); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = {glow: spriteTex('glow'), smoke: spriteTex('smoke')};
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .09, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .5));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.2); sun.position.set(x1 + 6, 18, zF + 10); scene.add(sun);
+  var fill = new THREE.DirectionalLight(0x9fc0ff, .6); fill.position.set(x0 - 8, 8, zF + 4); scene.add(fill);
+  // 機械と、故障の見込みを表す「鼓動の輪」
+  var ringG = new THREE.RingGeometry(2.55, 2.95, 48), ripG = new THREE.RingGeometry(2.6, 2.72, 48);
+  var ms = F.machines.map(function(m, mi){
+    var a = machine(m.type, K), p = mw(F, mi); a.g.position.set(p[0], 0, p[1]); scene.add(a.g); a.holo = holoize(a.g, CYC[m.row % CYC.length]);
+    var rm = new THREE.MeshBasicMaterial({color: 0x22ff88, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
+    var ring = new THREE.Mesh(ringG, rm); ring.rotation.x = -Math.PI / 2; ring.position.set(p[0], .06, p[1]); scene.add(ring);
+    var pm = new THREE.MeshBasicMaterial({color: 0x22ff88, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide});
+    var rip = new THREE.Mesh(ripG, pm); rip.rotation.x = -Math.PI / 2; rip.position.set(p[0], .07, p[1]); scene.add(rip);
+    a.ring = ring; a.rip = rip; a.ph = Math.random(); return a;
+  });
+  // 保全室
+  var home = new THREE.Group(), hp = [F.home.x * WS - CX * .2, F.home.z * WS + 3.4]; home.position.set(hp[0], 0, hp[1]); scene.add(home);
+  rbox(3.0, 2.4, 2.6, K.body, 0, 1.2, 0, home, .1); bx(1.0, 1.8, .05, K.dark, .6, .9, 1.31, home); bx(3.1, .12, 2.7, K.dark, 0, 2.46, 0, home);
+  holoize(home, 0x7cff6b);
+  // 直す仕事の印（浮かぶひし形）と、そこから機械へ下りる光の柱
+  var mk = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.55, 0), new THREE.MeshBasicMaterial({color: 0xffffff}), 200);
+  mk.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mk.frustumCulled = false; scene.add(mk);
+  var mb = new THREE.InstancedMesh(new THREE.CylinderGeometry(.045, .045, 1, 6, 1, true), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}), 200);
+  mb.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mb.frustumCulled = false; scene.add(mb);
+  // 保全員
+  var ws = F.workers.map(function(w, k){ var o = worker3d(WCOL[k % WCOL.length], K); scene.add(o.g); return o; });
+  // 計算の核と、核から仕事のある機械への光の線
+  var core = makeCore(scene, key === 'B', (x0 + x1) / 2, 9.5, zB - 1.2, 1.6);
+  var bp = new Float32Array(F.machines.length * 6);
+  F.machines.forEach(function(m, mi){ var p = mw(F, mi); bp.set([core.g.position.x, core.g.position.y, core.g.position.z, p[0], 3.2, p[1]], mi * 6); });
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  // 火花・煙・光
+  var NP = 400, pg2 = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  pg2.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(pg2, new THREE.PointsMaterial({color: 0xffc46b, size: .12, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  var glows = []; for (var i = 0; i < 40; i++){ var gs = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: 0x9fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); gs.visible = false; scene.add(gs); glows.push(gs); }
+  var smokes = []; for (i = 0; i < 60; i++){ var sm = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.smoke, color: 0x9aa0a8, transparent: true, depthWrite: false})); sm.visible = false; scene.add(sm); smokes.push(sm); }
+  var camera = new THREE.PerspectiveCamera(34, 1.6, .5, 400);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sig(F), F: F, renderer: renderer, scene: scene, camera: camera, K: K, ms: ms, ws: ws, mk: mk, mb: mb, aisles: aisles, walkTexs: walkTexs,
+           sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0, glows: glows, smokes: smokes, ov: ov, cv: cv, homeP: hp,
+           box: {x0: x0, x1: x1, zB: zB, zF: zF}, last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, dust: dust, pulseUntil: 0, nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search)};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+function emit(o, p, n, speed){
+  for (var i = 0; i < n; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = p.x; o.pos[k * 3 + 1] = p.y; o.pos[k * 3 + 2] = p.z;
+    var an = Math.random() * 6.283, up = Math.random();
+    o.vel[k * 3] = Math.cos(an) * speed * (.4 + Math.random()); o.vel[k * 3 + 1] = up * speed * 1.3; o.vel[k * 3 + 2] = Math.sin(an) * speed * (.4 + Math.random());
+    o.life[k] = .35 + Math.random() * .45;
+  }
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
+var C_G = new THREE.Color(0x22ff88), C_Y = new THREE.Color(0xffd23f), C_R = new THREE.Color(0xff2a3a), C_W = new THREE.Color(0x3cc8ff);
+// 機械ごとの今の状態（その側の工場で）：まだの仕事・故障の見込みの近さ
+function mstate(F, side){
+  var S = F.machines.map(function(){ return {risk: 0, J: null}; }), t = F.t;
+  F.jobs.forEach(function(J){
+    if (J.done) return;
+    var s = S[J.mi], r = Math.max(.06, Math.min(1, 1 - (J.failAt - t) / 240));
+    s.J = J; s.risk = r; s.broken = t >= J.failAt; s.work = J.start >= 0 && J.as >= 0 && F.workers[J.as].ph === 3 && F.workers[J.as].job === J.id;
+    s.vis = side === 'B' || J.alarm <= t;
+  });
+  return S;
+}
+function riskCol(r, out){ if (r < .5) return out.copy(C_G).lerp(C_Y, r / .5); return out.copy(C_Y).lerp(C_R, (r - .5) / .5); }
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 60, tg = o.tg || new THREE.Vector3((B.x0 + B.x1) / 2, .8, (B.zB + B.zF) / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0 + .6, B.x1 - .2], ys = [0, 4.2], zs = [B.zB + 1.2, B.zF - .3];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 * .94, (e - c) / 2 * 1.02) / .96;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(.75) * Math.cos(.55), Math.sin(.55), Math.cos(.75) * Math.cos(.55));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 20);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+// 保全員の今いる場所（画面の座標）
+function wpos(F, o, w, k){
+  var p, a = 0, mode = 'idle';
+  if (w.ph === 1 && w.route){ var f = Math.min(1, (F.t - w.t0) / Math.max(1e-6, w.t1 - w.t0)), q = MC.along(w.route, f); p = [q.x * WS, q.z * WS]; a = q.a; mode = 'walk'; }
+  else if (w.ph >= 2){
+    var J = F.jobs[w.job], mp = mw(F, J.mi), sx = mp[0], sz = mp[1] + MC.CZ * WS / 2, tx = mp[0] + (k % 2 ? .9 : -.9), tz = mp[1] + 2.25;
+    var kk = Math.min(1, (F.t - (w.ph === 2 ? w.t0 : (J.start >= 0 ? J.start : w.t0))) / 2.5); if (w.ph === 3 && w.t0 > J.start + .01) kk = 1;
+    if (w.ph === 2) kk = Math.min(1, (F.t - w.t0) / 2.5);
+    p = [sx + (tx - sx) * kk, sz + (tz - sz) * kk]; a = Math.PI; mode = w.ph === 2 ? 'wait' : 'work';
+  } else { p = [w.x * WS, w.z * WS]; if (w.x === F.home.x && w.z === F.home.z){ p = [o.homeP[0] + 2.2 + (k % 3) * 1.1, o.homeP[1] - 1.4 + Math.floor(k / 3) * 1.1]; } }
+  return {x: p[0], z: p[1], a: a, mode: mode};
+}
+function render3d(o, now){
+  var F = o.F, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.25; fitCam(o, (por ? .08 : .2) + Math.sin(T * .12) * .05, por ? 1.0 : .86);
+  var t = F.t, S = mstate(F, o.key), gi = 0, used = 0, running = typeof window !== 'undefined';
+  // 機械：鼓動の輪の色と速さ、動き
+  F.machines.forEach(function(m, mi){
+    var a = o.ms[mi], s = S[mi], r = s.J ? s.risk : m.base * .5, broken = !!s.broken, work = !!s.work;
+    if (work) _c.copy(C_W); else if (broken) _c.copy(C_R); else riskCol(r, _c);
+    var hz = broken ? 3.2 : (work ? .6 : .55 + r * 2.4);
+    a.ph = (a.ph + dt * hz) % 1;
+    var beat = Math.exp(-a.ph * 7) + (r > .45 && !work ? .6 * Math.exp(-Math.abs(a.ph - .28) * 14) : 0);
+    var flash = broken ? (Math.sin(T * 10) > 0 ? 1 : .35) : 1;
+    a.ring.material.color.copy(_c).multiplyScalar((1.2 + beat * 1.6) * flash);
+    a.ring.scale.setScalar(1 + beat * .07);
+    a.rip.material.color.copy(_c).multiplyScalar(1.6); a.rip.material.opacity = (1 - a.ph) * (.15 + r * .7) * (work ? .5 : 1);
+    a.rip.scale.setScalar(1 + a.ph * (.5 + r * .6));
+    var on = !broken && !work, ph = T + mi * 1.3;
+    if (a.ram) a.ram.position.y = on ? 2.35 + (Math.sin(ph * 2.4) * .5 + .5) * .7 : 2.9;
+    if (a.spin){ var sp = on ? dt * 14 : 0; if (a.spinAxis === 'x') a.spin.rotation.x += sp; else a.spin.rotation.y += sp; }
+    if (a.win) a.win.material.color.setScalar(on ? 1.2 : .2);
+    var h = a.holo;
+    if (broken){ h.body.emissive.setHex(0xff2030); h.body.emissiveIntensity = flash > .5 ? .6 : .2; h.edge.color.setHex(0xff3040).multiplyScalar(flash > .5 ? 3 : 1.2); }
+    else if (work){ h.body.emissive.setHex(0x3cc8ff); h.body.emissiveIntensity = .3; h.edge.color.setHex(0x3cc8ff).multiplyScalar(2.8); }
+    else { h.body.emissive.setHex(h.hex); h.body.emissiveIntensity = on ? .2 : .08; h.edge.color.setHex(h.hex).multiplyScalar(1.7); }
+    if (broken){
+      for (var q = 0; q < 4 && used < o.smokes.length; q++){
+        var p2 = ((T * .45 + q / 4 + mi * .13) % 1), s2 = o.smokes[used++];
+        s2.visible = true; s2.position.set(a.g.position.x + Math.sin(p2 * 5 + q) * .5, 3.0 + p2 * 3.2, a.g.position.z + Math.cos(q) * .3);
+        s2.scale.setScalar(1.0 + p2 * 2.4); s2.material.opacity = .5 * (1 - p2); s2.material.color.set(0xff3a4a);
+      }
+    }
+  });
+  for (; used < o.smokes.length; used++) o.smokes[used].visible = false;
+  // 直す仕事の印
+  var n = 0;
+  F.jobs.forEach(function(J){
+    if (J.done || n >= 200) return;
+    var s = S[J.mi]; if (!s.vis) return;
+    var p = mw(F, J.mi), y = 6.0 + Math.sin(T * 2 + J.id) * .25, wk = J.as >= 0 ? F.workers[J.as] : null;
+    _q.setFromAxisAngle(_v.set(0, 1, 0), T * 1.5 + J.id); _s.setScalar(s.broken ? 1.25 : 1);
+    _m.compose(_v.set(p[0], y, p[1]), _q, _s); o.mk.setMatrixAt(n, _m);
+    if (s.work) _c.copy(C_W).multiplyScalar(2.2); else if (s.broken) _c.copy(C_R).multiplyScalar(Math.sin(T * 10) > 0 ? 3 : 1.4); else if (wk) _c.set(0xbfefff).multiplyScalar(1.8); else riskCol(s.risk, _c).multiplyScalar(2);
+    o.mk.setColorAt(n, _c);
+    _q.identity(); _s.set(1, y - 4.2, 1); _m.compose(_v.set(p[0], 4.2 + (y - 4.2) / 2, p[1]), _q, _s); o.mb.setMatrixAt(n, _m); o.mb.setColorAt(n, _c.multiplyScalar(.6));
+    n++;
+  });
+  o.mk.count = n; o.mb.count = n; o.mk.instanceMatrix.needsUpdate = true; o.mb.instanceMatrix.needsUpdate = true;
+  if (o.mk.instanceColor) o.mk.instanceColor.needsUpdate = true; if (o.mb.instanceColor) o.mb.instanceColor.needsUpdate = true;
+  // 保全員
+  F.workers.forEach(function(w, k){
+    var g = o.ws[k];
+    if (w.absent){ g.g.visible = false; return; }
+    g.g.visible = true;
+    var p = wpos(F, o, w, k); g.g.position.set(p.x, 0, p.z);
+    g.g.rotation.y = p.mode === 'walk' ? p.a : (p.mode === 'idle' ? 0 : Math.PI);
+    g.body.position.y = 1.0 + (p.mode === 'walk' ? Math.abs(Math.sin(T * 11 + k)) * .18 : 0);
+    g.body.rotation.x = p.mode === 'work' ? .35 + Math.sin(T * 6 + k) * .1 : 0;
+    g.halo.scale.setScalar(1 + Math.sin(T * 4 + k) * .12);
+    if (p.mode === 'work'){
+      var J = F.jobs[w.job], mp = mw(F, J.mi);
+      _v.set(mp[0] + (k % 2 ? .45 : -.45), 1.2, mp[1] + 1.35);
+      emit(o, _v, J.broke ? 3 : 1, J.broke ? 1.8 : 1.1);
+      if (gi < o.glows.length){ var gl = o.glows[gi++]; gl.visible = true; gl.position.copy(_v); gl.material.color.set(J.broke ? 0xffa040 : 0x8fe0ff); gl.scale.setScalar(.9 + Math.random() * .5); }
+    }
+  });
+  for (; gi < o.glows.length; gi++) o.glows[gi].visible = false;
+  for (var k2 = 0; k2 < o.NP; k2++){
+    if (o.life[k2] <= 0){ o.pos[k2 * 3 + 1] = -50; continue; }
+    o.life[k2] -= dt; o.vel[k2 * 3 + 1] -= 9.8 * dt;
+    o.pos[k2 * 3] += o.vel[k2 * 3] * dt; o.pos[k2 * 3 + 1] += o.vel[k2 * 3 + 1] * dt; o.pos[k2 * 3 + 2] += o.vel[k2 * 3 + 2] * dt;
+    if (o.pos[k2 * 3 + 1] < .02){ o.pos[k2 * 3 + 1] = .02; o.vel[k2 * 3 + 1] *= -.3; o.vel[k2 * 3] *= .5; o.vel[k2 * 3 + 2] *= .5; }
+  }
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  // 通路：止め時間中のラインは緑
+  o.aisles.forEach(function(a, r){ var win = MC.inWin(F, r, t); a.mat.color.set(win ? 0x30ff80 : 0xffffff).multiplyScalar(win ? 2.2 : 1.5); a.edge.color.set(win ? 0x30ff80 : 0x40d8ff).multiplyScalar(2); });
+  cyberTick(o, T, dt, S);
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h, S);
+}
+function cyberTick(o, T, dt, S){
+  o.walkTexs.forEach(function(t){ t.offset.x -= dt * .5; });
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - performance.now()) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .08 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .04; }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 10) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h, _v.z]; }
+function overlay(o, w, h, S){
+  var F = o.F, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), t = F.t;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 760, small = w < 520, fz = big ? 14 : (small ? 10 : 12);
+  function tag(x, y, text, bg, fg, sz, bd){
+    g.font = '800 ' + (sz || fz) + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = (sz || fz) + 8;
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 5); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.strokeStyle = bd || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var CX = MC.CX * WS, CZ = MC.CZ * WS;
+  // 歩く道（右は次の仕事まで、点線で先の段取りも）
+  g.lineCap = 'round';
+  F.workers.forEach(function(wk, k){
+    if (wk.absent) return;
+    var col = WCOL[k % WCOL.length];
+    g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 8;
+    if (wk.ph === 1 && wk.route){
+      var f = Math.min(1, (t - wk.t0) / Math.max(1e-6, wk.t1 - wk.t0)), cur = MC.along(wk.route, f), R = wk.route, tot = MC.rlen(R), acc = 0, pts = [[cur.x, cur.z]];
+      for (var i = 1; i < R.length; i++){ acc += Math.abs(R[i].x - R[i - 1].x) + Math.abs(R[i].z - R[i - 1].z); if (acc / tot > f) pts.push([R[i].x, R[i].z]); }
+      g.lineWidth = big ? 4 : 3; g.setLineDash([]); g.beginPath();
+      pts.forEach(function(p, j){ var s = scr(o, p[0] * WS, .15, p[1] * WS, w, h); if (j) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.stroke();
+    }
+    if (o.key === 'B' && planSeq && planSeq[k]){
+      var from = wk.ph > 0 && wk.job >= 0 ? MC.stand(F, F.jobs[wk.job].mi) : {x: wk.x, z: wk.z}, nx = 0;
+      g.lineWidth = big ? 2.5 : 2; g.setLineDash([6, 6]); g.lineDashOffset = -performance.now() / 60; g.globalAlpha = .75;
+      for (var q = 0; q < planSeq[k].length && nx < 2; q++){
+        var J = F.jobs[planSeq[k][q]]; if (!J || J.done || J.as >= 0) continue;
+        var to = MC.stand(F, J.mi), R2 = MC.route(from, to); g.beginPath();
+        R2.forEach(function(p, j){ var s = scr(o, p.x * WS, .15, p.z * WS, w, h); if (j) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.stroke();
+        from = to; nx++;
+      }
+      g.globalAlpha = 1; g.setLineDash([]);
+    }
+    g.shadowBlur = 0;
+  });
+  // ラインの名前と止め時間
+  for (var r = 0; r < F.rows; r++){
+    var p = scr(o, -CX * .95, .2, r * CZ + CZ / 2, w, h), win = MC.inWin(F, r, t), nxt = null;
+    F.lines[r].win.forEach(function(W){ if (!nxt && W[0] > t) nxt = W; });
+    var txt = 'ライン' + (r + 1) + (win ? ' 止め時間中' : (nxt ? ' 止め ' + hhmm(nxt[0]) : ''));
+    tag(p[0], p[1], txt, win ? 'rgba(20,110,60,.9)' : 'rgba(8,14,26,.8)', win ? '#fff' : '#bfe6ff', small ? 9 : fz - 1);
+  }
+  var hp = scr(o, o.homeP[0], 0, o.homeP[1] + 1.6, w, h); tag(hp[0], hp[1] + 18, '保全室', 'rgba(20,90,55,.9)', '#fff', fz - 1);
+  // 壊れて止まった機械
+  hits[o.key] = [];
+  F.machines.forEach(function(m, mi){
+    var a = o.ms[mi], c = scr(o, a.g.position.x, 1.5, a.g.position.z, w, h);
+    hits[o.key].push({mi: mi, x: c[0], y: c[1], r: Math.max(16, w / 34)});
+    var s = S[mi];
+    if (s.broken && !s.work){ var tp = scr(o, a.g.position.x, 7.3, a.g.position.z, w, h); tag(tp[0], tp[1], '故障で停止 ' + Math.ceil(t - s.J.failAt) + '分', 'rgba(200,20,40,.92)', '#fff', fz - 1, 'rgba(255,140,150,.9)'); }
+  });
+  // 保全員の名札（技能つき）
+  F.workers.forEach(function(wk, k){
+    if (wk.absent) return;
+    var pp = wpos(F, o, wk, k), s = scr(o, pp.x, 3.6, pp.z, w, h), col = WCOL[k % WCOL.length];
+    var stt = wk.ph === 1 ? '' : (wk.ph === 2 ? ' 止め時間待ち' : (wk.ph === 3 ? (F.jobs[wk.job].broke ? ' 修理中' : ' 予防の作業') : ''));
+    tag(s[0], s[1], wk.name.slice(-1) + '［' + wk.sk.map(function(q){ return MC.SKS[q]; }).join('') + '］' + stt, 'rgba(8,14,26,.85)', col, fz, col);
+  });
+  // 左上：決め方の様子
+  g.textAlign = 'left';
+  var info;
+  if (o.key === 'A'){ var qn = F.jobs.filter(function(J){ return !J.done && J.as < 0 && J.alarm <= t; }).length; info = '知らせの列：' + qn + '件待ち（着いた順）'; }
+  else info = '量子方式の段取り：再計画 ' + replans.length + '回・点線＝次に行く所';
+  g.font = '800 ' + fz + 'px sans-serif'; var iw = g.measureText(info).width + 16;
+  g.fillStyle = o.key === 'A' ? 'rgba(20,30,48,.85)' : 'rgba(122,61,6,.85)'; g.fillRect(8, 8, iw, fz + 12); g.fillStyle = '#fff'; g.fillText(info, 16, 8 + fz + 3);
+  var absW = F.workers.filter(function(x){ return x.absent; });
+  if (absW.length){ var at = '休み：' + absW.map(function(x){ return x.name; }).join('・'); g.font = '800 ' + (fz - 1) + 'px sans-serif'; var aw = g.measureText(at).width + 16; g.fillStyle = 'rgba(150,20,35,.85)'; g.fillRect(8, fz + 26, aw, fz + 10); g.fillStyle = '#fff'; g.fillText(at, 16, fz + 26 + fz + 2); }
+}
+function loop3d(now){
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A', st.A); build3d('B', st.B); }
+requestAnimationFrame(loop3d);
+
+function kpiHtml(F, other){
+  var a = MC.live(F), b = MC.live(other);
+  function cls(x, y){ return x < y - .5 ? 'good' : (x > y + .5 ? 'bad' : ''); }
+  var pj = st.proj ? (F === st.A ? [st.proj[0], st.proj[1]] : [st.proj[1], st.proj[0]]) : null;
+  return '<div>止まった時間（合計）<b class="' + (pj ? '' : cls(a.down, b.down)) + '">' + hrs(a.down) + '</b>' + (pj ? '<em class="' + cls(pj[0].down, pj[1].down) + '">1日の見込み ' + hrs(pj[0].down) + '</em>' : '') + '</div>' +
+    '<div>直した：壊れる前／後<b class="' + cls(a.broke + a.stopped, b.broke + b.stopped) + '">' + a.prev + '<i>台</i> ／ ' + a.broke + '<i>台</i></b>' + (pj ? '<em class="' + cls(pj[0].broke, pj[1].broke) + '">壊れてからの見込み ' + pj[0].broke + '台</em>' : '') + '</div>' +
+    '<div>歩いた距離<b class="' + cls(a.dist / 100, b.dist / 100) + '">' + f1(a.dist / 1000) + '<i>km</i></b></div>' +
+    '<div>残業<b class="' + cls(a.ot, b.ot) + '">' + fmt(a.ot) + '<i>分</i></b>' + (pj ? '<em class="' + cls(pj[0].ot, pj[1].ot) + '">1日の見込み ' + fmt(pj[0].ot) + '分</em>' : '') + '</div>';
+}
+var lastProj = 0;
+function kpis(force){
+  if (!st) return;
+  var nowMs = performance.now();
+  if (lastCmp && (force || !st.proj || (running && nowMs - lastProj > 800))){
+    lastProj = nowMs;
+    var pa = MC.ruleProjection(st.A), pb = MC.project(st.B, st.B.rank);
+    st.proj = [pa, pb];
+    $('diff').innerHTML = '1日の止まった時間の見込み：今のやり方 <b>' + hrs(pa.down) + '</b> ／ 量子方式 <b>' + hrs(pb.down) + '</b>' + (pa.down > pb.down + 30 ? '　→ 量子方式は <b>' + hrs(pa.down - pb.down) + '</b> 少なく、壊れてから直す機械は ' + pa.broke + '台 → ' + pb.broke + '台の見込みです' : '');
+  }
+  $('kA').innerHTML = kpiHtml(st.A, st.B); $('kB').innerHTML = kpiHtml(st.B, st.A);
+  $('clock').textContent = hhmm(st.B.t) + (st.B.t > st.shift ? '（勤務の終わりを過ぎた）' : '（' + Math.round(st.B.t) + '分経過）');
+}
+
+// ---- 結果の表と評価のポイント ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, nm = st.nM;
+  var aF = final ? MC.metrics(st.A) : null, bF = final ? MC.metrics(st.B) : null;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">今のやり方（着いた順）</div><div class="v">' + f1(c.rule.down / 60) + '<small>時間 止まる見込み</small></div></div>' +
+    '<div class="kpi warn"><div class="k">従来の最適化</div><div class="v">' + f1(c.hc.down / 60) + '<small>時間</small></div></div>' +
+    '<div class="kpi good"><div class="k">量子方式（模擬）</div><div class="v">' + f1(c.qa.down / 60) + '<small>時間</small></div></div>' +
+    '<div class="kpi"><div class="k">再計画の回数</div><div class="v">' + replans.length + '<small>回</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>方法</th><th class="num">止まった時間</th><th class="num">壊れる前に直した</th><th class="num">壊れてから直した</th><th class="num">歩いた距離</th><th class="num">残業</th><th class="num">計算時間</th></tr>' +
+    row('今のやり方（知らせが着いた順・近い人）', c.rule) + row('従来の最適化（山登り法）', c.hc) + row('量子方式（模擬・アニーリング）', c.qa) +
+    (final ? '<tr class="best"><td colspan="7"><b>1日の実績：</b>止まった時間　今のやり方 ' + hrs(aF.down) + ' ／ 量子方式 ' + hrs(bF.down) + '、壊れてから直した ' + aF.broke + '台 ／ ' + bF.broke + '台、残業 ' + fmt(aF.ot) + '分 ／ ' + fmt(bF.ot) + '分（左右の工場を最後まで動かした結果）</td></tr>' : '');
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + hrs(r.down) + '</td><td class="num">' + r.prev + '台</td><td class="num">' + r.broke + '台</td><td class="num">' + f1(r.dist / 1000) + 'km</td><td class="num">' + fmt(r.ot) + '分</td><td class="num">' + sec(r.ms) + '</td></tr>'; }
+  var gainHc = c.rule.c - c.hc.c, gainQa = c.hc.c - c.qa.c, rel = gainHc > 0 ? gainQa / gainHc : 0;
+  var v = $('verdict');
+  v.className = 'verdict' + (rel < .1 ? ' warn' : '');
+  v.innerHTML = rel >= .1
+    ? 'この時点では、量子方式が従来の最適化より<b>さらに' + hrs(Math.max(0, c.hc.down - c.qa.down)) + '</b>止まる時間を減らす見込みです（今のやり方からは' + hrs(Math.max(0, c.rule.down - c.qa.down)) + '減）。ただし上乗せは従来の最適化の効果の' + Math.round(rel * 100) + '%です。'
+    : 'この規模・この状況では、効果のほとんどは「故障の見込みを使って先に直す」ことから出ており、従来の最適化と量子方式の差は小さい（上乗せ' + Math.max(0, Math.round(rel * 100)) + '%）。<b>従来の最適化で十分</b>です。規模を上げた時に差が出るかを、下の「分岐点」で確かめてください。';
+  setEval(1, branch ? (branch.bp ? '機械<b>' + branch.bp.n + '台×保全員' + branch.bp.w + '人</b>あたりが分岐点。この工場（' + nm + '台）は' + (nm >= branch.bp.n ? '分岐点の先＝量子方式の出番' : '分岐点の手前＝従来の最適化で足りる') : '機械80台・保全員10人までに分岐点は無し（上乗せは最大' + branch.maxR + '%）＝<b>従来の最適化で足りる</b>') : 'この工場（機械' + nm + '台）での上乗せ：従来の最適化の効果の' + Math.max(0, Math.round(rel * 100)) + '%。「分岐点を調べる」で規模ごとに判定');
+  setEval(2, '止まった時間の見込み：今のやり方 ' + hrs(c.rule.down) + '／従来の最適化 ' + hrs(c.hc.down) + '／量子方式 ' + hrs(c.qa.down) + (final ? '。1日の実績 ' + hrs(aF.down) + '→' + hrs(bF.down) : ''));
+  setEval(3, '同じ架空の工場・同じ故障の見込み・同じ出来事で、このブラウザで実際に計算（再計画' + replans.length + '回・量子方式の計算 平均' + sec(avg) + '）。見込みの元は予知保全（No.3）');
+  costTable();
+  setEval(5, '1つの建屋・2週間の保全の記録で自社版を建て、今の割り当てと並べて比べる（下の6）');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var pen = +$('pen').value || 0, otc = +$('otc').value || 0, days = +$('days').value || 20;
+  var done = !running && allDone(st.A) && allDone(st.B);
+  var A = done ? MC.metrics(st.A) : lastCmp.rule, Q = done ? MC.metrics(st.B) : lastCmp.qa, H = lastCmp.hc;
+  function eff(R){ return Math.max(0, ((A.down - R.down) / 60 * pen + (A.ot - R.ot) / 60 * otc) * days); }
+  var mQ = eff(Q), mH = eff(H);
+  var rows = [['従来の最適化（保全計画ソフトの導入）', 3000000, 150000, mH], ['量子方式（量子クラウド・疑似量子の利用）', 6000000, 500000, mQ]];
+  $('cost').innerHTML = '<tr><th>方法</th><th class="num">初期費用（仮定）</th><th class="num">月額（仮定）</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1]) + '円</td><td class="num">' + fmt(r[2]) + '円</td><td class="num">' + fmt(r[3]) + '円</td><td class="num">' + (net > 0 ? f1(r[1] / net) + 'か月' : '元が取れない') + '</td></tr>'; }).join('');
+  var nq = mQ - 500000, extra = mQ - mH - 350000;
+  setEval(4, '量子方式：効果 月' + fmt(mQ / 10000) + '万円（止まった1時間' + fmt(pen / 10000) + '万円の仮定）→ ' + (nq > 0 ? f1(6000000 / nq) + 'か月で元が取れる' : '<span style="color:#c62f3a">この規模では元が取れない</span>') + '。従来の最適化との差額では' + (extra > 0 ? '月' + fmt(extra / 10000) + '万円の上乗せ' : '<span style="color:#c62f3a">上乗せの費用に見合わない</span>'));
+}
+
+// ---- 分岐点 ----
+var SWEEP = [[20, 3], [30, 4], [40, 6], [50, 7], [60, 8], [80, 10]];
+function branchSweep(){
+  var seeds = [11, 23], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = '計算中…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= SWEEP.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var sz = SWEEP[i];
+      if (!acc) acc = {n: sz[0], w: sz[1], rule: 0, hc: 0, qa: 0};
+      var F = MC.makePlant(sz[0], sz[1], 540, seeds[j]);
+      MC.step(F, 120, 'A');
+      var bm = Math.floor(F.machines.length * .35); while (!MC.bigBreak(F, bm, seeds[j]) && bm < F.machines.length - 1) bm++;
+      var wa = MC.pickAbsent(F, 0); if (wa >= 0) MC.absent(F, wa);
+      var c = MC.compare(F, F, 0, seeds[j]);
+      acc.rule += c.rule.c / seeds.length; acc.hc += c.hc.c / seeds.length; acc.qa += c.qa.c / seeds.length;
+      $('branchMsg').textContent = '計算中… 機械' + sz[0] + '台×保全員' + sz[1] + '人';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null, maxR = 0;
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa);
+    p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0; maxR = Math.max(maxR, p.ratio);
+    if (bp === null && p.ratio >= 0.35) bp = p;
+  });
+  branch = {pts: pts, bp: bp, maxR: Math.round(maxR * 100)};
+  $('branchMsg').innerHTML = bp ? 'この「きつさ」では、<b>機械' + bp.n + '台×保全員' + bp.w + '人</b>あたりが分岐点です。これより大きい工場では量子方式が必要になってきます。'
+    : '機械80台・保全員10人までに分岐点はありません。量子方式の上乗せは最大でも従来の最適化の効果の' + branch.maxR + '%で、<b>この規模の保全の割り当ては従来の最適化で足ります</b>。';
+  var W = 800, H = 260, Lm = 60, R = 44, T = 20, B = 40, N = pts.length;
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(i){ return Lm + i / (N - 1) * (W - Lm - R); };
+  var Y = function(v){ return H - B - Math.max(0, v) / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ var bi = pts.indexOf(bp); g += '<rect x="' + X(bi) + '" y="' + T + '" width="' + (W - R - X(bi)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bi) + '" x2="' + X(bi) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bi) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">分岐点（機械' + bp.n + '台×' + bp.w + '人）</text>'; }
+  else g += '<rect x="' + Lm + '" y="' + Y(0.35) + '" width="' + (W - R - Lm) + '" height="' + (H - B - Y(0.35)) + '" fill="#eef4fc"/><text x="' + (Lm + 8) + '" y="' + (Y(0.35) + 18) + '" font-size="12" font-weight="700" fill="#1f5fbf">この範囲はすべて分岐点の手前（従来の最適化で足りる）</text>';
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">基準 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p, i){ return X(i) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p, i){ g += '<circle cx="' + X(i) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(i) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + '台×' + p.w + '人</text><text x="' + X(i) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(Math.max(0, p.ratio) * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">上乗せ</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">機械の台数×保全員の人数（2時間後に大きな故障1件・休み1人）</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && allDone(st.B));
+}
+
+// ---- 現実に流す（フィジカル）----
+var phRows = [];
+function renderPhysical(){
+  if (!st) return;
+  var G = MC.project(st.B, st.B.rank || {}).G, F = st.B;
+  phRows = [];
+  G.workers.forEach(function(w, k){
+    w.done.forEach(function(id, i){
+      var J = G.jobs[id], J0 = F.jobs[id];
+      phRows.push({w: F.workers[k].name, k: k, seq: i + 1, mach: mname(F, J.mi) + '（' + TYPE[F.machines[J.mi].type] + '）', work: (J.broke ? '修理：' : '予防：') + J.work,
+        time: hhmm(J.start) + '〜' + hhmm(J.end), part: J.part, done: J0.done, broke: J.broke, sk: MC.SK[J.skill]});
+    });
+  });
+  $('phT').innerHTML = '<tr><th>保全員</th><th class="num">順番</th><th>機械</th><th>作業</th><th>予定時刻</th><th>必要な部品</th></tr>' +
+    phRows.map(function(r){ return '<tr><td' + (r.done ? ' class="done"' : '') + '><b style="color:' + ['#c2187a', '#0a7fb0', '#9a7400', '#2d8a1f', '#c05a00', '#6a3fc0', '#c0283c', '#0a8f7a', '#555', '#2a6fb0', '#a0407a', '#5a8a00'][r.k % 12] + '">' + r.w + '</b></td><td class="num">' + r.seq + '</td><td>' + r.mach + '</td><td>' + r.work + (r.done ? '（済）' : '') + '</td><td>' + r.time + '</td><td>' + r.part + '</td></tr>'; }).join('');
+  var sel = $('tabW'), cur = sel.value;
+  sel.innerHTML = F.workers.map(function(w, k){ return '<option value="' + k + '">' + w.name + (w.absent ? '（休み）' : '') + '</option>'; }).join('');
+  if (cur && +cur < F.workers.length) sel.value = cur;
+  renderTablet();
+}
+function renderTablet(){
+  if (!st) return;
+  var k = +$('tabW').value || 0, w = st.B.workers[k], L = phRows.filter(function(r){ return r.k === k; });
+  var nextI = L.findIndex(function(r){ return !r.done; });
+  $('tabScr').innerHTML = '<div class="hd"><span>' + w.name + '［' + w.sk.map(function(q){ return MC.SK[q]; }).join('・') + '］</span><small>勤務の終わり ' + hhmm(w.shiftEnd) + '</small></div>' +
+    (w.absent ? '<div class="ng">本日は休みです。仕事はほかの保全員に割り当て直しました。</div>' : '') +
+    (L.length ? L.slice(Math.max(0, nextI < 0 ? L.length - 3 : nextI), Math.max(0, nextI < 0 ? L.length - 3 : nextI) + 4).map(function(r){ return '<div class="it' + (r.broke ? ' rep' : '') + '"><b>' + r.seq + '．' + r.time + '　' + r.mach + '</b><small>' + r.work + '／部品：' + r.part + (r.done ? '／完了' : '') + '</small></div>'; }).join('') : '<div class="note">今日の作業はありません。</div>') +
+    '<div class="ok">✔ 保全の責任者が承認済み（見本）。完了したら「完了」を押してください。</div>';
+}
+function csvDownload(){
+  if (!phRows.length) renderPhysical();
+  var q = function(s){ s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  var lines = [['保全員', '順番', '機械', '作業', '予定時刻', '必要な部品'].join(',')].concat(phRows.map(function(r){ return [r.w, r.seq, r.mach, r.work, r.time, r.part].map(q).join(','); }));
+  var blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '保全の作業指示_保全員別.csv'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  logLine('保全長AI', 'w-boss', '保全員ごとの作業指示（' + phRows.length + '行）をCSVで書き出しました。');
+}
+function printSheets(){
+  if (!phRows.length) renderPhysical();
+  var F = st.B, h = '';
+  F.workers.forEach(function(w, k){
+    var L = phRows.filter(function(r){ return r.k === k; });
+    h += '<div class="pg"><h2 style="margin:0 0 4px">作業指示書（保全）</h2><div>架空のサンプル工場　｜　' + w.name + '［技能：' + w.sk.map(function(q){ return MC.SK[q]; }).join('・') + '］　勤務の終わり ' + hhmm(w.shiftEnd) + (w.absent ? '　※本日休み' : '') + '</div>' +
+      '<table style="margin-top:8px"><tr><th>順番</th><th>予定時刻</th><th>機械（場所）</th><th>作業</th><th>必要な部品</th><th>安全の確かめ</th><th>完了</th></tr>' +
+      (L.length ? L.map(function(r){ return '<tr><td>' + r.seq + '</td><td>' + r.time + '</td><td>' + r.mach + '</td><td>' + r.work + '</td><td>' + r.part + '</td><td>□</td><td>□</td></tr>'; }).join('') : '<tr><td colspan="7">作業なし</td></tr>') +
+      '</table><p style="margin-top:12px">承認：保全の責任者 ＿＿＿＿＿＿＿＿　　受け取り：' + w.name + ' ＿＿＿＿＿＿＿＿</p><p style="font-size:10px">量子アニーリングの計算方式をパソコン上で模擬して組んだ段取りです。数字はすべて架空です。</p></div>';
+  });
+  $('printArea').innerHTML = h;
+  document.body.classList.add('printing');
+  setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove('printing'); }, 500); }, 50);
+}
+
+// ---- 操作 ----
+function pickBig(){
+  var F = st.B, cand = F.machines.map(function(m, i){ return i; }).filter(function(i){
+    return [st.A, st.B].every(function(G){ return !G.jobs.some(function(J){ return J.mi === i && !J.done && (J.start >= 0 || G.t >= J.failAt); }); });
+  });
+  var pref = cand.filter(function(i){ return !F.jobs.some(function(J){ return J.mi === i && !J.done; }); });
+  var list = pref.length ? pref : cand;
+  return list.length ? list[(st.bigN * 7 + 5) % list.length] : -1;
+}
+function doBig(mi){
+  if (!st || busyCalc) return;
+  if (mi === undefined) mi = pickBig();
+  if (mi < 0) return;
+  var a = MC.bigBreak(st.A, mi, seed + st.bigN), b = MC.bigBreak(st.B, mi, seed + st.bigN);
+  if (!a || !b){ logLine('保全AI', 'w-maint', mname(st.B, mi) + 'は今直している最中なので、別の機械で試してください。'); return; }
+  st.bigN++; st.seen['A' + a.id + 'b'] = st.seen['B' + b.id + 'b'] = 1;
+  logLine('保全AI', 'w-maint', mname(st.B, mi) + '（' + TYPE[st.B.machines[mi].type] + '）で大きな故障。予兆なしで止まりました。直すには「' + MC.SK[b.skill] + '」の技能で約' + b.rep + '分かかります。');
+  logLine('今のやり方', 'w-rule', '知らせの列の最後に並べ、空いた近い人が順に向かいます。');
+  var fp = mw(st.B, mi); focus3d(fp[0], 1.5, fp[1], 5200, 38);
+  replan(mname(st.B, mi) + 'の大きな故障');
+  draw(); kpis();
+}
+function doAbsent(){
+  if (!st || busyCalc) return;
+  var wi = MC.pickAbsent(st.B, st.absN);
+  if (wi < 0){ logLine('保全長AI', 'w-boss', 'これ以上休むと、ある技能を持つ人がいなくなります。'); return; }
+  var w = st.B.workers[wi], wasJob = w.job >= 0 ? mname(st.B, st.B.jobs[w.job].mi) : '';
+  MC.absent(st.A, wi); MC.absent(st.B, wi); st.absN++;
+  logLine('保全長AI', 'w-boss', w.name + '（' + w.sk.map(function(q){ return MC.SK[q]; }).join('・') + '）が体調不良で休みます。' + (wasJob ? wasJob + 'の作業は別の人に回します。' : ''));
+  logLine('今のやり方', 'w-rule', '残った人で、知らせの列を着いた順に片付けます。');
+  replan(w.name + 'の休み');
+  draw(); kpis();
+}
+var SIZES = {s: [30, 4, 3], m: [40, 6, 11], l: [60, 8, 2]};
+function resetAll(start){ var s = SIZES[$('size').value]; seed = s[2]; build(s[0], s[1], 540, start, s[2]); }
+
+function popup(side, ev){
+  var cv = $('cv' + side), rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  var hit = null, bd = Infinity;
+  hits[side].forEach(function(h){ var d = Math.hypot(h.x - x, h.y - y); if (d < Math.max(18, h.r) && d < bd){ bd = d; hit = h; } });
+  var pop = $('pop' + side);
+  if (!hit){ pop.style.display = 'none'; return; }
+  var F = side === 'A' ? st.A : st.B, m = F.machines[hit.mi], J = F.jobs.filter(function(J){ return J.mi === hit.mi && !J.done; })[0];
+  var stt = !J ? '故障の見込みは今日はありません' : (F.t >= J.failAt ? '故障で停止中（' + Math.ceil(F.t - J.failAt) + '分）' : '故障の見込み：あと約' + Math.round(J.failAt - F.t) + '分');
+  pop.innerHTML = '<b>' + mname(F, hit.mi) + '（' + TYPE[m.type] + '）</b><br>直す技能：' + MC.SK[m.skill] + '<br>' + stt + (J && J.as >= 0 ? '<br>担当：' + F.workers[J.as].name : '') +
+    '<button type="button" id="popBrk">この機械に大きな故障を起こす（左右とも）</button>' +
+    '<a href="/model-apps/03_maintenance">→ 予知保全（No.3）で故障の見込みを出す</a><a href="/model-apps/07_cyber_factory">→ サイバー工場（No.7）で生産の立て直しを見る</a>';
+  pop.style.left = Math.min(rect.width - 250, Math.max(4, x - 120)) + 'px'; pop.style.top = Math.min(rect.height - 60, y + 40) + 'px';
+  pop.style.display = 'block';
+  var b = $('popBrk'); if (b) b.onclick = function(){ pop.style.display = 'none'; doBig(hit.mi); };
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('一時停止') >= 0 ? '⏸ 止める' : '▶ 動かす'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && allDone(st.B) && st.B.t >= st.shift) resetAll();
+  running = !running; $('play').textContent = running ? '⏸ 一時停止' : '▶ 工場を動かす';
+};
+$('brk').onclick = function(){ doBig(); };
+$('abs').onclick = doAbsent;
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('pen').oninput = costTable; $('otc').oninput = costTable; $('days').oninput = costTable;
+$('csvBtn').onclick = csvDownload; $('printBtn').onclick = printSheets; $('tabW').onchange = renderTablet;
+$('cvA').onclick = function(e){ popup('A', e); };
+$('cvB').onclick = function(e){ popup('B', e); };
+window.addEventListener('afterprint', function(){ document.body.classList.remove('printing'); });
+$('own').onclick = function(){
+  var nM = Math.max(10, Math.min(80, Math.round(+$('o0').value || 40)));
+  var nW = Math.max(2, Math.min(12, Math.round(+$('o1').value || 6)));
+  var hrsN = Math.max(6, Math.min(10, +$('o2').value || 9));
+  seed = 11; build(nM, nW, Math.round(hrsN * 60), false, 11);
+  logLine('保全長AI', 'w-boss', '自社版のサイバー工場を建てました（機械' + nM + '台・保全員' + nW + '人・勤務' + hrsN + '時間）。');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: 'パソコンの中の工場です。輪の色は故障の見込み。左は知らせが着いた順、右は量子方式で保全員の段取りを組みます。', hl: '', run: function(){ setBig(true); if (simSpeed < 12) simSpeed = 12; resetAll(true); }},
+  {say: '大きな故障が起きました。右では、残りの全部の仕事を誰がどの順で直すか、量子方式がその場で組み直します。', hl: '', run: function(){ setTimeout(function(){ doBig(); }, 600); }},
+  {say: '保全員が1人休みました。左は列のまま待たせますが、右は技能と勤務の終わりを見て、仕事を配り直します。', hl: '', run: function(){ doAbsent(); }},
+  {say: '今のやり方・従来の最適化・量子方式の3つで、止まった時間と壊れてから直す数を並べます。', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: '決めた段取りは、保全員ごとの作業指示に変え、責任者が承認した後に各自のタブレットへ流します。', hl: '#sec-physical', run: function(){ renderPhysical(); }},
+  {say: '工場を大きくしながら計算し、量子方式が本当に要る規模か、分岐点を確かめます。手前なら従来で十分です。', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
+];
+
+resetAll();
+setEval(5, '1つの建屋・2週間の保全の記録で自社版を建て、今の割り当てと並べて比べる（下の6）');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

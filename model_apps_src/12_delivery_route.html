@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（物流）No.12 出荷と配達｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:300px}.cf-calc{height:300px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a;height:36px;box-sizing:border-box}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px;display:none}
+.cf-big .cf-side .cf-title small{display:inline}
+.cf-side .cf-title{white-space:nowrap;overflow:hidden}
+.cf-side canvas{width:100%;height:420px;display:block;cursor:pointer}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none;cursor:default}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:420px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.cf-pop{position:absolute;z-index:5;background:#fff;color:#1d2433;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;width:240px;display:none}
+.cf-pop b{color:var(--navy)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.dv-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-top:8px}
+@media (max-width:800px){.dv-wrap{grid-template-columns:1fr}}
+.dv-map{border:1px solid var(--line);border-radius:10px;background:#071226}
+.dv-st{display:inline-block;border-radius:12px;padding:1px 8px;font-size:11.5px;font-weight:700}
+.dv-st.done{background:#e6f5ec;color:var(--green)}.dv-st.late{background:#fbe8ea;color:var(--red)}.dv-st.next{background:#fdf0e3;color:var(--orange)}.dv-st.plan{background:#eef2f8;color:var(--gray)}
+.dv-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;font-size:12.5px}
+.dv-flow span{background:#eef3fb;border:1px solid #cfd8e6;border-radius:8px;padding:4px 8px;font-weight:700;color:var(--navy)}
+.dv-flow i{color:var(--gray);font-style:normal}
+#dvTable td,#dvTable th{font-size:12.5px;padding:4px 6px}
+.dv-ok{color:var(--green);font-weight:700}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.12</span>
+  <h1>出荷と配達：工場からお客様まで、全トラックの道を量子方式で組み直す</h1>
+  <span class="tag">架空のサンプルのデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：パソコンの中に建てた街（サイバー空間の街）で、事故で道が通れなくなったり、急ぎの注文が入ったりしたとき、今のやり方（担当区域ごとに回る）と、量子方式で全トラックの担当と回る順番を組み直すやり方とで、時間の遅れ・走る距離・トラックの台数がどう変わるか。そして、お届け先とトラックが増えると、どこから量子方式が必要になるか。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>同じ街・同じ注文を2つ動かして比べる</h2>
+      <div class="controls">
+        <label>配達の大きさ
+          <select id="size"><option value="s">小さな配達（トラック5台・お届け先30件）</option><option value="m" selected>中くらいの配達（トラック8台・お届け先50件）</option><option value="l">大きな配達（トラック12台・お届け先80件）</option></select></label>
+        <label>動く速さ
+          <select id="speed"><option value="7">ゆっくり</option><option value="14" selected>ふつう</option><option value="28">速い</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ 配達を始める</button>
+        <button class="btn warn" id="acc">⚠ 事故で道が通れない</button>
+        <button class="btn orange" id="rush">⚡ 急ぎの注文</button>
+        <button class="btn sub" id="reset">最初から</button>
+        <button class="btn sub" id="big" type="button">⛶ 大画面で見せる</button>
+        <span class="cf-clock" id="clock">8:00</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">出荷と配達</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ 動かす</button>
+        <button class="btn warn" type="button" data-click="acc">⚠ 事故で道が通れない</button>
+        <button class="btn orange" type="button" data-click="rush">⚡ 急ぎの注文</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ 元に戻す（Esc）</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（担当区域で回る）<small>区域ごとに1台・時間帯の早い順と近い順</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div>
+          <div class="cf-pop" id="popA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">量子方式で組み直す<small>何かが起きるたびに全トラックの担当と順番を組み直す</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>計算中…</span></div>
+          <div class="cf-kpis" id="kB"></div>
+          <div class="cf-pop" id="popB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">▶ を押すと、同じ街・同じ注文・同じトラックで、2つの配達が同時に始まります。お届け先の光の柱をクリックすると、時間帯や担当のトラックが見られます。</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI社員の判断（配車係・交通・運転手）</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">左右は同じ街・同じ注文・同じ事故・同じ急ぎの注文です。違うのは「どのトラックが、どの順番で回るか」の決め方だけです。お届け先のまわりの輪は、届けてよい時間帯（一周＝8時〜18時）です。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。AI社員の言葉は、このデモでは決まった文で出しています。</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる（従来の最適化も並べる）</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">「従来の最適化」は、量子方式と同じ出発点から、同じ回数だけ担当や順番を入れ替えて試し、良くなる入れ替えだけを採る手法（山登り法）です。3つとも、同じ時点の状態から1日の終わりまでを計算した見込みです。積み込んだ荷物は別のトラックへは移せない決まりで計算しています。計算時間はこのパソコンのブラウザで実際に測った値です。</p>
+      <div class="verdict" id="verdict">配達を始め、事故や急ぎの注文を起こすと、ここに結果が出ます。</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">同じ「きつさ」（1台あたりの件数と時間帯の幅）のまま、お届け先とトラックの台数を増やしながら計算します（架空の街3通りの平均・橋が1本通れない日）。量子方式の上乗せ（従来の最適化よりさらに減らせた費用）が、従来の最適化の効果の<b>35%</b>を超え、その先もずっと超えたままになる所を「分岐点」とします。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる配達</b><br>トラックが数台〜十数台で、時間指定もゆるめの配達。担当や順番を少しずつ入れ替える従来の最適化だけで、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる配達</b><br>トラックが数十台・お届け先が数百件で、時間指定が細かく、事故や急ぎの注文が一日に何度も入る配達。1台を丸ごと空けるような大きな組み替えが増え、少しずつの入れ替えでは抜け出せない「行き止まり」が増えます。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモはお届け先160件・トラック23台までです。実際の配送センターは数百台・数千件を扱い、組み合わせは桁違いに増えます。</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>現実に流す（フィジカル）：運転手ごとの道順表</h2>
+      <p class="note" style="margin:0 0 8px">サイバー空間の街で決めた道順を、そのまま現実の運転手に渡せる形にします。右（量子方式）のいまの計画から、運転手ごとの道順表をその場で作ります。</p>
+      <div class="controls"><label>運転手を選ぶ<select id="dvSel"></select></label>
+        <button class="btn" id="dvCsv" type="button">⬇ 全運転手の道順表（CSV）</button>
+        <button class="btn sub" id="dvPrint" type="button">🖨 運転手向けの道順表を印刷</button>
+        <button class="btn orange" id="dvSend" type="button">配車係が確かめて、運転手のスマホへ送る（模擬）</button></div>
+      <div class="dv-flow"><span>① 量子方式が道順を組む</span><i>→</i><span>② 配車係が画面で確かめる</span><i>→</i><span>③ 運転手のスマホへ届く</span><i>→</i><span>④ 運転手が「受け取りました」</span><i>→</i><span>⑤ 着いた・渡したが戻ってくる</span></div>
+      <div class="dv-wrap">
+        <div class="scroll"><table class="t" id="dvTable"></table><p class="note" id="dvNote"></p></div>
+        <svg class="dv-map" id="dvMap" viewBox="0 0 440 340"></svg>
+      </div>
+      <p class="note" style="margin-top:8px"><b>本物の配車につなぐ場合：</b>このCSV（運転手・順番・お届け先・着く時刻・荷物）は、多くの配車の仕組みや表計算にそのまま読み込める形です。実際には、組み直した道順を配車係の画面に「案」として出し、配車係が中身（事故の場所、急ぎの荷物、運転手の休憩）を確かめて「送る」を押した分だけが、運転手のスマホの道順アプリへ届きます。運転手が「受け取りました」を押すまでは前の道順のまま走り、着いた・渡したの記録はスマホから自動で戻って、次の組み直しの出発点になります。計画を機械に任せきりにせず、送る前と、受け取りの確認の2か所で人が確かめます。</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>自分の会社に置き換えて試す</h2>
+      <p class="note" style="margin:0 0 8px">トラックの台数、1日の配達件数、配達できる時間帯を入れると、その場で自社版の街と配達が建ちます（数字はこのパソコンの中だけで使い、どこにも送りません）。</p>
+      <div class="cf-own">
+        <label>トラックの台数（台）<input type="number" id="o0" min="2" max="15" value="10"></label>
+        <label>1日の配達件数（件）<input type="number" id="o1" min="10" max="80" value="60"></label>
+        <label>配達できる時間帯（始め）<select id="o2"><option value="7">7時</option><option value="8" selected>8時</option><option value="9">9時</option><option value="10">10時</option></select></label>
+        <label>配達できる時間帯（終わり）<select id="o3"><option value="16">16時</option><option value="17">17時</option><option value="18" selected>18時</option><option value="20">20時</option></select></label>
+        <label>時間指定の細かさ<select id="o4"><option value="1.2">ゆるい（2時間半）</option><option value="0.7" selected>ふつう（1時間半）</option><option value="0.5">細かい（1時間）</option></select></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">自社版の配達を建てる</button><span class="note">建てたら、上の街と配達が入れ替わります。</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>遅れ1件あたりの損失（円）<input type="number" id="pen" value="8000" step="1000" min="0"></label>
+        <label>1kmあたりの費用（円）<input type="number" id="kmc" value="60" step="10" min="0"></label>
+        <label>トラック1台1日の費用（円）<input type="number" id="trc" value="25000" step="1000" min="0"></label>
+        <label>1か月の配達日<input type="number" id="days" value="22" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果＝（今のやり方との差：遅れの件数×損失＋走る距離×1kmの費用＋トラックの台数×1台の費用）×配達日。初期費用・月額はすべて架空の仮定です（クラウドの量子アニーリングや量子インスパイアード（疑似量子）の利用料は契約形態で大きく変わります）。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>小さく試す道</h2>
+      <div class="trial"><ol>
+        <li>1つの営業所・2週間分の実際の注文と走った記録で、自社のサイバー空間の街を建てる。</li>
+        <li>今の配車（人が決めた担当区域と順番）と、量子方式の組み直しを、同じ事故・同じ急ぎの注文で並べて比べる。</li>
+        <li>差が出たら、配車係が毎朝「組み直しの案」を確かめてから運転手へ送る形で1か月試す（配車を機械に任せきりにしない）。</li>
+        <li>台数・件数と効果が分岐点を越えていれば、量子クラウドでの本格運用を検討する。越えていなければ、従来の最適化で十分と判断する。</li>
+      </ol></div>
+      <p class="note">導入評価サービスでは、このデモと同じ物差しで、提案された「配車の最適化」や「デジタルツイン」の効果を中立の立場で確かめます。工場の中の計画は<a href="/model-apps/07_cyber_factory">サイバー工場（No.7）</a>で比べられます。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字・街・お届け先はすべて架空のサンプルです。実在の会社・地名・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var VR = (function(){
+  'use strict';
+  var KM = 0.5;      // 道1区間＝0.5km
+  var TT = 3;        // 1区間を走る時間（分）
+  var SERV = 12;     // 1件の受け渡し（分）
+  var LOADT = 10;    // 工場での積み込み（分）
+  var CAP = 40;      // 1台に積める荷物（個）
+  var DAY = 600;     // 8:00〜18:00
+  var W_LATE = 1000, W_LMIN = 4, W_KM = 12, W_TRUCK = 1500;   // 遅れ1件・1km・トラック1台の重み
+  var TOWNS = ['本町', '東町', '西町', '北町', '南町', '緑町', '港町', '駅前', '川沿町', '桜町', '中央', '丘の上町', '旭町', '若葉町', '栄町', '新町'];
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  // ---- 架空の街：格子の道・街の真ん中を流れる川・橋は数本だけ ----
+  function makeCity(nx, nz){
+    var rc = Math.floor(nx / 2) - 1, bridges = [], j;
+    for (j = 1; j < nz - 1; j += 3) bridges.push(j);
+    if (bridges[bridges.length - 1] < nz - 3) bridges.push(nz - 2);
+    var edges = [];
+    for (j = 0; j < nz; j++) for (var i = 0; i < nx; i++){
+      var id = j * nx + i;
+      if (i < nx - 1 && (i !== rc || bridges.indexOf(j) >= 0)) edges.push({a: id, b: id + 1, br: i === rc, blk: false});
+      if (j < nz - 1) edges.push({a: id, b: id + nx, br: false, blk: false});
+    }
+    var C = {nx: nx, nz: nz, n: nx * nz, rc: rc, bridges: bridges, edges: edges, depot: Math.floor(nz / 2) * nx};
+    paths(C); return C;
+  }
+  // 道の距離（区間の数）と、次に曲がる交差点（フロイド法）
+  function paths(C){
+    var n = C.n, D = new Int16Array(n * n), NH = new Int16Array(n * n), i, j, k;
+    D.fill(9999);
+    for (i = 0; i < n; i++){ D[i * n + i] = 0; NH[i * n + i] = i; }
+    C.edges.forEach(function(e){ if (e.blk) return; D[e.a * n + e.b] = D[e.b * n + e.a] = 1; NH[e.a * n + e.b] = e.b; NH[e.b * n + e.a] = e.a; });
+    for (k = 0; k < n; k++){ var kn = k * n; for (i = 0; i < n; i++){ var in_ = i * n, dik = D[in_ + k]; if (dik >= 9999) continue;
+      for (j = 0; j < n; j++){ var v = dik + D[kn + j]; if (v < D[in_ + j]){ D[in_ + j] = v; NH[in_ + j] = NH[in_ + k]; } } } }
+    C.D = D; C.NH = NH;
+  }
+  function connected(C){ var n = C.n, d = C.depot; for (var i = 0; i < n; i++) if (C.D[d * n + i] >= 9999) return false; return true; }
+
+  // ---- 1日の注文（お届け先・時間帯・荷物） ----
+  function makeDay(C, nCust, opts, seed){
+    var r = rng(seed * 7919 + nCust * 31 + C.n), S = opts.s0 || 0, E = opts.s1 || DAY, tight = opts.tight || 1;
+    var used = {}; used[C.depot] = 1;
+    var cl = [];
+    for (var q = 0; q < 4; q++) cl.push([Math.floor(C.nx * (q < 2 ? .55 + r() * .4 : r() * .9)), Math.floor(r() * C.nz)]);
+    var cust = [];
+    for (var c = 0; c < nCust && c < C.n - 1; c++){
+      var node = -1, g = 0;
+      while (node < 0 && g++ < 400){
+        var x, z;
+        if (r() < .6){ var k = cl[Math.floor(r() * cl.length)]; x = Math.round(k[0] + (r() + r() - 1) * 2.6); z = Math.round(k[1] + (r() + r() - 1) * 2.4); }
+        else { x = Math.floor(r() * C.nx); z = Math.floor(r() * C.nz); }
+        if (x < 0 || z < 0 || x >= C.nx || z >= C.nz) continue;
+        var id = z * C.nx + x; if (!used[id]) node = id;
+      }
+      if (node < 0){ for (var a = 0; a < C.n; a++) if (!used[a]){ node = a; break; } }
+      used[node] = 1;
+      var ty = r(), ws, we;
+      if (ty < .2){ ws = S; we = E; }
+      else if (ty < .45){ ws = S; we = Math.min(E, S + Math.round(240 * tight)); }
+      else { var w = Math.round(120 * tight / 30) * 30 || 60, slots = Math.max(1, Math.floor((E - S - w) / 60) + 1); ws = S + 60 * Math.floor(r() * slots); we = Math.min(E, ws + w); }
+      cust.push({id: c, node: node, ws: ws, we: we, dem: 1 + Math.floor(r() * 6), ready: 0, urgent: false, name: townOf(C, node) + (1 + Math.floor(r() * 5)) + '丁目 ' + (c + 1) + '番'});
+    }
+    return cust;
+  }
+  function townOf(C, node){ var x = node % C.nx, z = Math.floor(node / C.nx); return TOWNS[(Math.floor(x / 3) + Math.floor(z / 3) * 5) % TOWNS.length]; }
+
+  // ---- 1台分の道のりを計算（評価にも、画面の動きにも使う同じ決まり）----
+  // ts: {node, t, carried, moved}。P.onb[c]＝その荷物を積んでいるトラック（-1＝まだ工場）
+  var RES = {c: 0, late: 0, lm: 0, d: 0, used: 0, end: 0};
+  function runRoute(P, k, route, out){
+    var C = P.city, D = C.D, NH = C.NH, n = C.n, dep = C.depot, s = P.ts[k], CU = P.cust;
+    var node = s.node, t = s.t, carried = s.carried, d = 0, late = 0, lm = 0, used = s.moved || route.length > 0;
+    var stamp = ++P.stampN, mark = P.mark;
+    for (var i = 0; i < route.length; i++){
+      var c = route[i], cu = CU[c];
+      if (P.onb[c] !== k && mark[c] !== stamp){
+        if (out) t = walk(out, NH, n, node, dep, t); else t += D[node * n + dep] * TT;
+        d += D[node * n + dep]; node = dep;
+        if (t < cu.ready){ if (out) out.push({k: 'w', n: dep, t0: t, t1: cu.ready, c: -1}); t = cu.ready; }
+        var ld = [];
+        for (var j = i; j < route.length; j++){
+          var c2 = route[j];
+          if (P.onb[c2] === k || mark[c2] === stamp) continue;
+          if (CU[c2].ready <= t && (carried + CU[c2].dem <= CAP || c2 === c)){ mark[c2] = stamp; carried += CU[c2].dem; ld.push(c2); }
+        }
+        if (out) out.push({k: 'l', n: dep, t0: t, t1: t + LOADT, load: ld});
+        t += LOADT;
+      }
+      if (out) t = walk(out, NH, n, node, cu.node, t); else t += D[node * n + cu.node] * TT;
+      d += D[node * n + cu.node]; node = cu.node;
+      if (t < cu.ws){ if (out) out.push({k: 'w', n: node, t0: t, t1: cu.ws, c: c}); t = cu.ws; }
+      if (t > cu.we){ late++; lm += t - cu.we; }
+      if (out) out.push({k: 's', n: node, t0: t, t1: t + SERV, c: c});
+      t += SERV; carried -= cu.dem;
+    }
+    if (used && node !== dep){ if (out) t = walk(out, NH, n, node, dep, t); else t += D[node * n + dep] * TT; d += D[node * n + dep]; node = dep; }
+    if (out) out.push({k: 'p', n: dep, t0: t, t1: 1e9});
+    RES.late = late; RES.lm = lm; RES.d = d; RES.used = used ? 1 : 0; RES.end = t;
+    RES.c = late * W_LATE + lm * W_LMIN + d * KM * W_KM + (used ? W_TRUCK : 0);
+    return RES.c;
+  }
+  function walk(out, NH, n, a, to, t){ while (a !== to){ var b = NH[a * n + to]; out.push({k: 'm', a: a, b: b, t0: t, t1: t + TT}); t += TT; a = b; } return t; }
+  function evalAll(P, R){
+    var o = {c: 0, late: 0, km: 0, trucks: 0, lm: 0};
+    for (var k = 0; k < R.length; k++){ runRoute(P, k, R[k]); o.c += RES.c; o.late += RES.late; o.km += RES.d * KM; o.trucks += RES.used; o.lm += RES.lm; }
+    o.late += P.lateDone || 0; o.km += P.kmDone || 0;
+    return o;
+  }
+
+  // ---- 今のやり方：担当区域を決めて、時間帯の早い順・同じ時間帯なら近い順に回る ----
+  function angOf(P, c){
+    var C = P.city, nd = P.cust[c].node, x = nd % C.nx, z = Math.floor(nd / C.nx), dx = C.depot % C.nx, dz = Math.floor(C.depot / C.nx);
+    return Math.atan2(z - dz, x - dx + .5);
+  }
+  // 担当区域：朝の件数がそろうように、工場から見た向きで扇形に分ける（一度決めたら一日変えない）
+  function makeAreas(P){
+    var a = P.open.map(function(c){ return angOf(P, c); }).sort(function(x, y){ return x - y; }), b = [];
+    for (var k = 1; k < P.T; k++) b.push(a.length ? a[Math.min(a.length - 1, Math.floor(k * a.length / P.T))] - 1e-6 : -Math.PI / 2 + Math.PI * k / P.T);
+    return b;
+  }
+  function areaOf(P, c){
+    if (!P.areas) P.areas = makeAreas(P);
+    var g = angOf(P, c), k = 0; while (k < P.areas.length && g >= P.areas[k]) k++; return k;
+  }
+  function bucket(cu){ return cu.urgent ? -1 : Math.floor(cu.ws / 120); }
+  function ruleOrder(P, k, list){
+    var C = P.city, n = C.n, cur = P.ts[k].node, out = [], left = list.slice();
+    while (left.length){
+      var bi = 0, bv = Infinity;
+      for (var i = 0; i < left.length; i++){ var cu = P.cust[left[i]], v = bucket(cu) * 10000 + C.D[cur * n + cu.node]; if (v < bv){ bv = v; bi = i; } }
+      var c = left.splice(bi, 1)[0]; out.push(c); cur = P.cust[c].node;
+    }
+    return out;
+  }
+  function ruleSolve(P){
+    var R = []; for (var k = 0; k < P.T; k++) R.push([]);
+    P.open.forEach(function(c){ R[P.onb[c] >= 0 ? P.onb[c] : areaOf(P, c)].push(c); });
+    return R.map(function(l, k){ return ruleOrder(P, k, l); });
+  }
+
+  // ---- 組み替えの探索（従来の最適化＝山登り法／量子方式＝模擬アニーリング。同じ組み替え・同じ回数）----
+  function neighbors(P){
+    var C = P.city, n = C.n, NB = {};
+    P.open.forEach(function(c){
+      var a = P.cust[c].node;
+      NB[c] = P.open.filter(function(x){ return x !== c; }).sort(function(x, y){ return C.D[a * n + P.cust[x].node] - C.D[a * n + P.cust[y].node]; }).slice(0, 8);
+    });
+    return NB;
+  }
+  function search(P, init, budget, seed, annealing){
+    var r = rng(seed + (annealing ? 29 : 17)), R = init.map(function(x){ return x.slice(); }), K = R.length;
+    var cs = R.map(function(x, k){ return runRoute(P, k, x); }), cur = cs.reduce(function(a, b){ return a + b; }, 0);
+    var best = cur, bestR = R.map(function(x){ return x.slice(); });
+    var ids = [], where = {}; R.forEach(function(x, k){ x.forEach(function(c){ ids.push(c); where[c] = k; }); });
+    if (ids.length < 2) return {routes: bestR, c: best, evals: 1};
+    var NEAR = P.near === undefined ? .5 : P.near, NB = neighbors(P), T0 = P.T0 || 100, T1 = .3, e = 0;
+    while (e < budget){
+      var c = ids[Math.floor(r() * ids.length)], a = where[c], ra = R[a], i = ra.indexOf(c), b = a, na = null, nb = null, mv = r();
+      var c2 = (r() < NEAR && NB[c].length) ? NB[c][Math.floor(r() * NB[c].length)] : ids[Math.floor(r() * ids.length)];
+      if (c2 === c){ e++; continue; }
+      if (mv < .45){            // 1件を別の場所へ（近くのお届け先の前後・空いているトラック）
+        na = ra.slice(); na.splice(i, 1);
+        if (P.onb[c] >= 0 || r() < .25){ var j = Math.floor(r() * (na.length + 1)); if (P.onb[c] < 0 && r() < .35){ var emp = []; for (var q = 0; q < K; q++) if (!R[q].length && !P.ts[q].moved) emp.push(q); if (emp.length){ b = emp[Math.floor(r() * emp.length)]; nb = [c]; } } if (b === a) na.splice(j, 0, c); }
+        else {
+          b = where[c2];
+          if (b === a){ var p2 = na.indexOf(c2) + (r() < .5 ? 0 : 1); na.splice(p2, 0, c); }
+          else { nb = R[b].slice(); nb.splice(nb.indexOf(c2) + (r() < .5 ? 0 : 1), 0, c); }
+        }
+      } else if (mv < .7){      // 近い2件を入れ替える
+        b = where[c2];
+        if (b !== a && (P.onb[c] >= 0 || P.onb[c2] >= 0)) { e++; continue; }
+        if (b === a){ na = ra.slice(); var i2 = na.indexOf(c2); na[i] = c2; na[i2] = c; }
+        else { na = ra.slice(); nb = R[b].slice(); na[i] = c2; nb[nb.indexOf(c2)] = c; }
+      } else if (mv < .93){     // 1台の回る順番の一部を逆向きにする
+        if (ra.length < 3){ e++; continue; }
+        var x1 = Math.floor(r() * ra.length), x2 = Math.floor(r() * ra.length); if (x1 > x2){ var tq = x1; x1 = x2; x2 = tq; }
+        if (x1 === x2){ e++; continue; }
+        na = ra.slice(0, x1).concat(ra.slice(x1, x2 + 1).reverse(), ra.slice(x2 + 1));
+      } else {                  // 1台を丸ごと空けて、荷物をほかのトラックの近い所へ配り直す（台数を減らす手）
+        var lock = false; for (var q2 = 0; q2 < ra.length; q2++) if (P.onb[ra[q2]] >= 0) lock = true;
+        if (lock || !ra.length){ e++; continue; }
+        var chg = {}, Dm = P.city.D, nn = P.city.n;
+        for (q2 = 0; q2 < ra.length; q2++){
+          var cc = ra[q2], cn = P.cust[cc].node, bk = -1, bi = 0, bv = Infinity;
+          for (var k2 = 0; k2 < K; k2++){
+            if (k2 === a || (!R[k2].length && !chg[k2])) continue;
+            var rr = chg[k2] || R[k2], prev = P.ts[k2].node;
+            for (var i3 = 0; i3 <= rr.length; i3++){
+              var nx_ = i3 < rr.length ? P.cust[rr[i3]].node : P.city.depot, pv = i3 > 0 ? P.cust[rr[i3 - 1]].node : prev;
+              var v = Dm[pv * nn + cn] + Dm[cn * nn + nx_] - Dm[pv * nn + nx_] + (i3 < rr.length && P.cust[rr[i3]].ws < P.cust[cc].ws ? 3 : 0);
+              if (v < bv){ bv = v; bk = k2; bi = i3; }
+            }
+          }
+          if (bk < 0){ chg = null; break; }
+          if (!chg[bk]) chg[bk] = R[bk].slice();
+          chg[bk].splice(bi, 0, cc);
+        }
+        e++;
+        if (!chg) continue;
+        var dl2 = runRoute(P, a, []) - cs[a], nc = {}, ks = Object.keys(chg);
+        for (q2 = 0; q2 < ks.length; q2++){ var kk = +ks[q2]; nc[kk] = runRoute(P, kk, chg[kk]); dl2 += nc[kk] - cs[kk]; }
+        var T2 = T0 * Math.pow(T1 / T0, e / budget);
+        if (dl2 <= 0 || (annealing && r() < Math.exp(-dl2 / T2))){
+          cs[a] = runRoute(P, a, []); R[a] = [];
+          for (q2 = 0; q2 < ks.length; q2++){ kk = +ks[q2]; R[kk] = chg[kk]; cs[kk] = nc[kk]; chg[kk].forEach(function(x){ where[x] = kk; }); }
+          cur += dl2;
+          if (cur < best - 1e-6){ best = cur; bestR = R.map(function(x){ return x.slice(); }); }
+        }
+        continue;
+      }
+      e++;
+      var ca = runRoute(P, a, na), cb = nb ? runRoute(P, b, nb) : 0;
+      var dl = ca + cb - cs[a] - (nb ? cs[b] : 0);
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      if (dl <= 0 || (annealing && r() < Math.exp(-dl / T))){
+        R[a] = na; cs[a] = ca; if (nb) na.forEach(function(x){ where[x] = a; });
+        if (nb){ R[b] = nb; cs[b] = cb; nb.forEach(function(x){ where[x] = b; }); }
+        cur += dl;
+        if (cur < best - 1e-6){ best = cur; bestR = R.map(function(x){ return x.slice(); }); }
+      }
+    }
+    return {routes: bestR, c: best, evals: e};
+  }
+  // 従来の組み方の出発点：時間帯の早い順に、いちばん安く済むトラック・位置へ1件ずつ入れる
+  function insertion(P){
+    var R = []; for (var k = 0; k < P.T; k++) R.push([]);
+    var cs = R.map(function(x, k){ return runRoute(P, k, x); });
+    P.open.slice().sort(function(a, b){ return P.cust[a].ws - P.cust[b].ws || P.cust[a].we - P.cust[b].we; }).forEach(function(c){
+      var bk = 0, bi = 0, bv = Infinity, ok = P.onb[c];
+      for (var k = 0; k < P.T; k++){ if (ok >= 0 && k !== ok) continue; for (var i = 0; i <= R[k].length; i++){ var x = R[k].slice(); x.splice(i, 0, c); var v = runRoute(P, k, x) - cs[k]; if (v < bv){ bv = v; bk = k; bi = i; } } }
+      R[bk].splice(bi, 0, c); cs[bk] = runRoute(P, bk, R[bk]);
+    });
+    return R;
+  }
+  function budgetFor(n){ return Math.max(4000, Math.round(n * 600)); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+
+  // 3つの方法を同じ状態から比べる（従来の最適化と量子方式は、同じ出発点・同じ回数）
+  function compare(P, start, budget, seed){
+    budget = budget || budgetFor(P.open.length);
+    var t0 = now(), rs = ruleSolve(P), rule = evalAll(P, rs), t1 = now();
+    var init = start || insertion(P);
+    var hc = search(P, init, budget, seed, false), t2 = now();
+    var qa = search(P, init, budget, seed, true), t3 = now();
+    var hcE = evalAll(P, hc.routes), qaE = evalAll(P, qa.routes);
+    rule.ms = t1 - t0; hcE.ms = t2 - t1; qaE.ms = t3 - t2;
+    return {budget: budget, rule: rule, hc: hcE, qa: qaE, qaRoutes: qa.routes, hcRoutes: hc.routes, ruleRoutes: rs};
+  }
+
+  // 朝の状態（全部のトラックが工場・荷物はまだ積んでいない）
+  function morning(C, cust, T){
+    var P = {city: C, cust: cust, T: T, ts: [], onb: new Int16Array(cust.length + 64).fill(-1), mark: new Int32Array(cust.length + 64), stampN: 0, open: cust.map(function(c){ return c.id; }), lateDone: 0, kmDone: 0};
+    for (var k = 0; k < T; k++) P.ts.push({node: C.depot, t: 0, carried: 0, moved: false});
+    return P;
+  }
+
+
+  // ---- 1日を動かす（画面のトラックも、分岐点の計算も同じ決まり）----
+  // 片側（今のやり方／量子方式）＝ its：トラックごとの行動の列（m 走る・l 積む・w 待つ・s 渡す・p 車庫）
+  function newSide(T){ return {T: T, its: [], routes: [], ptr: new Int32Array(T), del: [], lateF: [], delT: [], km: 0, areas: null, cmp: null}; }
+  function buildIts(S, P, routes, keeps){
+    S.routes = routes.map(function(x){ return x.slice(); });
+    for (var k = 0; k < S.T; k++){ var out = keeps ? keeps[k] : []; runRoute(P, k, routes[k], out); S.its[k] = out; }
+  }
+  function advance(S, cust, t, cb){
+    for (var k = 0; k < S.T; k++){
+      var ev = S.its[k], p = S.ptr[k];
+      while (p < ev.length && ev[p].t0 <= t){
+        var e = ev[p];
+        if (e.k === 's' && !S.del[e.c]){ S.del[e.c] = 1; S.delT[e.c] = e.t0; S.lateF[e.c] = e.t0 > cust[e.c].we ? 1 : 0; if (cb) cb(k, e); }
+        if (e.t1 <= t){ if (e.k === 'm') S.km += KM; p++; } else break;
+      }
+      S.ptr[k] = p;
+    }
+  }
+  // いまの時刻 t で、各トラックの「今の行動を終えた所」と、積んでいる荷物を取り出す
+  function snapshot(S, C, cust, t){
+    var T = S.T, P = {city: C, cust: cust, T: T, ts: [], onb: new Int16Array(cust.length + 8).fill(-1), mark: new Int32Array(cust.length + 8), stampN: 0, open: [], lateDone: 0, kmDone: 0, areas: S.areas};
+    var keeps = [];
+    for (var k = 0; k < T; k++){
+      var ev = S.its[k], p = Math.min(S.ptr[k], ev.length - 1), e = ev[p], keep, node, tt;
+      if (e.k === 'w' || e.k === 'p'){ keep = ev.slice(0, p); if (t > e.t0) keep.push({k: e.k, n: e.n, t0: e.t0, t1: t, c: e.c}); node = e.n; tt = Math.max(t, e.t0); }
+      else { keep = ev.slice(0, p + 1); node = e.k === 'm' ? e.b : e.n; tt = e.t1; }
+      var carried = 0, moved = false, served = {};
+      keep.forEach(function(x){ if (x.k === 's') served[x.c] = 1; if (x.k === 'm') moved = true; });
+      keep.forEach(function(x){ if (x.k === 'l'){ if (x.load.length) moved = true; x.load.forEach(function(c){ if (!served[c]){ P.onb[c] = k; carried += cust[c].dem; } }); } if (x.k === 'm') P.kmDone += KM; });
+      P.ts.push({node: node, t: tt, carried: carried, moved: moved, waitC: (e.k === 'w' && e.c >= 0) ? e.c : -1});
+      keeps.push(keep);
+    }
+    for (var c = 0; c < cust.length; c++){ if (S.del[c]){ if (S.lateF[c]) P.lateDone++; } else P.open.push(c); }
+    var openSet = {}; P.open.forEach(function(c){ openSet[c] = 1; });
+    var routes = S.routes.map(function(x){ return x.filter(function(c){ return openSet[c]; }); });
+    var known = {}; routes.forEach(function(x){ x.forEach(function(c){ known[c] = 1; }); });
+    P.fresh = P.open.filter(function(c){ return !known[c]; });     // まだどのトラックにも入っていない注文（急ぎの注文）
+    return {P: P, keeps: keeps, routes: routes};
+  }
+  // 今のやり方：急ぎの注文は担当区域のトラックが、今の行き先の次に工場へ戻って積む
+  function patchRule(snap){
+    var P = snap.P, R = snap.routes.map(function(x){ return x.slice(); });
+    P.fresh.forEach(function(c){ var k = areaOf(P, c), pos = (P.ts[k].waitC >= 0 && R[k][0] === P.ts[k].waitC) ? 1 : 0; R[k].splice(Math.min(pos, R[k].length), 0, c); });
+    return R;
+  }
+  // 量子方式・従来の最適化の出発点：急ぎの注文を、いちばん安く済む所へ仮に入れる
+  function patchCheap(snap){
+    var P = snap.P, R = snap.routes.map(function(x){ return x.slice(); });
+    P.fresh.forEach(function(c){
+      var bk = 0, bi = 0, bv = Infinity;
+      for (var k = 0; k < P.T; k++){ var base = runRoute(P, k, R[k]); for (var i = 0; i <= R[k].length; i++){ var x = R[k].slice(); x.splice(i, 0, c); var v = runRoute(P, k, x) - base; if (v < bv){ bv = v; bk = k; bi = i; } } }
+      R[bk].splice(bi, 0, c);
+    });
+    return R;
+  }
+  function projection(S, cust){
+    var o = {late: 0, km: 0, trucks: 0};
+    S.its.forEach(function(ev){ var u = false; ev.forEach(function(e){ if (e.k === 'm'){ o.km += KM; u = true; } if (e.k === 's' && e.t0 > cust[e.c].we) o.late++; if (e.k === 'l' && e.load.length) u = true; }); if (u) o.trucks++; });
+    return o;
+  }
+  // 事故：量子方式の側でこの先いちばん多く通る橋（なければ道）を止める。街がつながったままの所だけ
+  function pickAccident(C, S, t){
+    var use = {}, n = C.n;
+    S.its.forEach(function(ev){ ev.forEach(function(e){ if (e.k === 'm' && e.t0 >= t){ var a = Math.min(e.a, e.b), b = Math.max(e.a, e.b); use[a * n + b] = (use[a * n + b] || 0) + 1; } }); });
+    var openBr = C.edges.filter(function(e){ return e.br && !e.blk; }).length;
+    var cand = C.edges.filter(function(e){ return !e.blk && (e.br ? openBr > 1 : true); }).map(function(e){ return {e: e, u: (use[Math.min(e.a, e.b) * n + Math.max(e.a, e.b)] || 0) * (e.br ? 3 : 1)}; });
+    cand.sort(function(x, y){ return y.u - x.u; });
+    for (var i = 0; i < cand.length; i++){
+      var e = cand[i].e; e.blk = true; paths(C);
+      if (connected(C)) return e;
+      e.blk = false;
+    }
+    paths(C); return null;
+  }
+  function addUrgent(C, cust, t, n, seed){
+    var r = rng(seed * 131 + Math.round(t)), used = {}, ids = [];
+    cust.forEach(function(c){ used[c.node] = 1; }); used[C.depot] = 1;
+    for (var q = 0; q < n; q++){
+      var node = -1;
+      for (var g = 0; g < 300 && node < 0; g++){ var x = Math.floor(r() * C.nx), z = Math.floor(r() * C.nz), id = z * C.nx + x; if (!used[id] && C.D[C.depot * C.n + id] >= Math.min(8, C.nx / 2)) node = id; }
+      if (node < 0) for (var a = 0; a < C.n; a++) if (!used[a]){ node = a; break; }
+      used[node] = 1;
+      var id2 = cust.length, d = C.D[C.depot * C.n + node] * TT;
+      cust.push({id: id2, node: node, ws: Math.round(t), we: Math.round(t + LOADT + d + 40), dem: 2 + Math.floor(r() * 3), ready: Math.round(t), urgent: true, name: townOf(C, node) + (1 + Math.floor(r() * 5)) + '丁目 ' + (id2 + 1) + '番（急ぎ）'});
+      ids.push(id2);
+    }
+    return ids;
+  }
+
+  return {newSide: newSide, buildIts: buildIts, advance: advance, snapshot: snapshot, patchRule: patchRule, patchCheap: patchCheap, projection: projection, pickAccident: pickAccident, addUrgent: addUrgent, KM: KM, TT: TT, SERV: SERV, LOADT: LOADT, CAP: CAP, DAY: DAY, rng: rng, makeCity: makeCity, paths: paths, connected: connected, makeDay: makeDay, townOf: townOf,
+          makeAreas: makeAreas, angOf: angOf, runRoute: runRoute, evalAll: evalAll, areaOf: areaOf, ruleSolve: ruleSolve, insertion: insertion, ruleOrder: ruleOrder, search: search, compare: compare, budgetFor: budgetFor, morning: morning, RES: RES};
+})();
+if (typeof module !== 'undefined') module.exports = VR;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+var NX = 12, NZ = 9, G = 4;                 // 街の交差点の数と間隔
+var st = null, running = false, lastTs = 0, simSpeed = 14, seed = 5, stId = 0;
+var replans = [], lastCmp = null, branch = null, hits = {A: [], B: []}, sent = null;
+var TC = [0x3aa0ff, 0xff9a3c, 0x2fe0c0, 0xd77bff, 0xffd23f, 0xff5d8f, 0x7ee26a, 0x5ee6ff, 0xff7a3c, 0xa58bff, 0x46ffb0, 0xffb84d, 0x4d8bff, 0xff66d0, 0xc8ff4d];
+var TCSS = TC.map(function(c){ return '#' + ('00000' + c.toString(16)).slice(-6); });
+var DRV = 'ABCDEFGHIJKLMNO';
+
+function hhmm(t){ var m = 480 + Math.round(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + hhmm(st ? st.t : 0) + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function tName(k){ return (k + 1) + '号車'; }
+
+// ---- 配達を建てる ----
+function build(T, nCust, opts, start){
+  var C = VR.makeCity(NX, NZ), cust = VR.makeDay(C, nCust, opts, seed);
+  st = {id: ++stId, C: C, cust: cust, T: T, nCust: nCust, opts: opts, t: (opts.s0 || 0) - 15, A: VR.newSide(T), B: VR.newSide(T), acc: [], urgN: 0, accN: 0, s0: opts.s0 || 0};
+  replans = []; lastCmp = null; sent = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ 配達を始める';
+  logLine('配車係AI', 'w-boss', 'お届け先' + nCust + '件・トラック' + T + '台で、今日の道順を組みます。');
+  var P0 = VR.morning(C, cust, T); P0.T0 = 100;
+  P0.ts.forEach(function(s){ s.t = st.t; });
+  var rs = VR.ruleSolve(P0);
+  st.A.areas = st.B.areas = P0.areas;
+  VR.buildIts(st.A, P0, rs);
+  draw(); kpis();
+  replan('朝の計画', start ? function(){ running = true; $('play').textContent = '⏸ 一時停止'; } : null, P0, rs);
+  $('diff').textContent = '▶ を押すと、同じ街・同じ注文・同じトラックで、2つの配達が同時に始まります。お届け先の光の柱をクリックすると、時間帯や担当のトラックが見られます。';
+  fillDrivers();
+}
+
+var busyCalc = false;
+var BTN = ['acc', 'rush', 'play', 'own', 'reset'];
+function replan(why, after, P0, rs){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  BTN.forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  var n = P0 ? P0.open.length : st.cust.filter(function(c, i){ return !st.B.del[i]; }).length;
+  $('calcB').querySelector('span').textContent = '量子方式で、残り' + n + '件の担当と順番を組み直しています…';
+  setTimeout(function(){
+    try { replanNow(why, P0, rs); } catch (e){ console.error(e); }
+    $('calcB').style.display = 'none';
+    BTN.forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true); fillDrivers();
+    if (after) after();
+  }, 60);
+}
+function replanNow(why, P0, rs){
+  var B = st.B, c, P, start, keeps = null;
+  if (P0){ P = P0; start = VR.insertion(P0); }
+  else {
+    var sn = VR.snapshot(B, st.C, st.cust, st.t); P = sn.P; P.T0 = 100; keeps = sn.keeps;
+    start = VR.patchCheap(sn);
+  }
+  var n = P.open.length;
+  c = VR.compare(P, start, 0, seed + replans.length);
+  var useR = c.qa.c <= VR.evalAll(P, start).c ? c.qaRoutes : start;
+  VR.buildIts(B, P, useR, keeps);
+  var projA = VR.projection(st.A, st.cust), projB = VR.projection(B, st.cust);
+  replans.push({why: why, t: st.t, c: c});
+  lastCmp = c;
+  pulse3d();
+  var ms = c.qa.ms;
+  if (!P0){
+    logLine('配車係AI', 'w-boss', '「' + why + '」を受けて、残り' + n + '件の担当と回る順番を量子方式で組み直しました（' + Math.max(1, Math.round(ms)) + 'ミリ秒）。1日の遅れの見込み：今のやり方 ' + projA.late + '件／量子方式 <b>' + projB.late + '件</b>。');
+  } else {
+    logLine('配車係AI', 'w-boss', '朝の計画：今のやり方だと遅れの見込み ' + projA.late + '件・' + fmt(projA.km) + 'km・' + projA.trucks + '台。量子方式で組むと <b>' + projB.late + '件・' + fmt(projB.km) + 'km・' + projB.trucks + '台</b>（' + Math.max(1, Math.round(ms)) + 'ミリ秒で計算）。');
+  }
+  showResult();
+}
+// 今のやり方の側：事故はカーナビで回り道をするだけ、急ぎは担当区域のトラックが工場へ戻って積む
+function patchA(){
+  var sn = VR.snapshot(st.A, st.C, st.cust, st.t);
+  VR.buildIts(st.A, sn.P, VR.patchRule(sn), sn.keeps);
+}
+
+function tick(ts){
+  if (!running || !st){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  st.t += dt * simSpeed;
+  VR.advance(st.A, st.cust, st.t, function(k, e){ onDeliver('A', k, e); });
+  VR.advance(st.B, st.cust, st.t, function(k, e){ onDeliver('B', k, e); });
+  kpis();
+  if (allDone()){ running = false; $('play').textContent = '▶ もう一度動かす'; finish(); }
+  requestAnimationFrame(tick);
+}
+var lastDrvLog = 0;
+function onDeliver(side, k, e){
+  var cu = st.cust[e.c], late = e.t0 > cu.we;
+  if (side === 'B' && (cu.urgent || (st.t - lastDrvLog > 45 && Math.random() < .5))){
+    lastDrvLog = st.t;
+    logLine('運転手', 'w-logi', tName(k) + '：' + cu.name + 'に荷物' + cu.dem + '個を渡しました' + (late ? '（' + Math.round(e.t0 - cu.we) + '分の遅れ）' : '（時間内）') + '。');
+  }
+  if (side === 'A' && cu.urgent) logLine('今のやり方', 'w-rule', tName(k) + '：急ぎの' + cu.name + 'に' + (late ? Math.round(e.t0 - cu.we) + '分遅れで' : '時間内に') + '届けました。');
+}
+function sideDone(S){
+  for (var k = 0; k < S.T; k++){ var ev = S.its[k], last = ev[ev.length - 1]; if (st.t < last.t0) return false; }
+  return true;
+}
+function allDone(){ return st && sideDone(st.A) && sideDone(st.B); }
+function finish(){
+  var a = VR.projection(st.A, st.cust), b = VR.projection(st.B, st.cust);
+  logLine('配車係AI', 'w-boss', '全トラックが工場に戻りました。遅れ：今のやり方 ' + a.late + '件／量子方式 <b>' + b.late + '件</b>、走った距離：' + fmt(a.km) + 'km／<b>' + fmt(b.km) + 'km</b>、トラック：' + a.trucks + '台／<b>' + b.trucks + '台</b>。');
+  showResult(true);
+}
+
+// ---- 画面：サイバー空間の街（three.js）----
+var V = {A: null, B: null}, SPR = null;
+function nodeXZ(nd){ return [(nd % NX) * G, Math.floor(nd / NX) * G]; }
+function spriteTex(kind){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flowTex(rgb){
+  rgb = rgb || '0,200,255';
+  var c = document.createElement('canvas'); c.width = 256; c.height = 32; var g = c.getContext('2d');
+  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(' + rgb + ',0)'); gr.addColorStop(.5, 'rgba(' + rgb + ',.22)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (var x = 0; x < 256; x += 64){ var a = g.createLinearGradient(x, 0, x + 40, 0); a.addColorStop(0, 'rgba(' + rgb + ',0)'); a.addColorStop(1, 'rgba(200,245,255,.95)'); g.fillStyle = a; g.beginPath(); g.moveTo(x, 12); g.lineTo(x + 36, 12); g.lineTo(x + 42, 16); g.lineTo(x + 36, 20); g.lineTo(x, 20); g.lineTo(x + 6, 16); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function holoize(root, hex){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .2, metalness: .5, roughness: .18, transparent: true, opacity: .7});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.1}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .8; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// 街の上に浮かぶ「計算の核」：右（量子方式）は光る量子の核、左（今のやり方）は動かないルールの板
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.5, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(2.0 + i * .32, .03, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 320; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 320, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 316, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 32px sans-serif'; cx.textAlign = 'center'; cx.fillText('担当区域のルール', 160, 56); cx.font = '600 22px sans-serif'; cx.fillText('区域ごとに1台・早い順と近い順', 160, 98);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.6), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }
+
+// 立ち並ぶビル（本体は1つの InstancedMesh、光る輪郭と階の線は1本の線のかたまり）
+function buildCity(scene, C, key){
+  var r = VR.rng(77), boxes = [], lowQ = /[?&]lite=1/.test(location.search);
+  var cx0 = (NX - 1) * G * .62, cz0 = (NZ - 1) * G * .45;
+  for (var i = 0; i < NX - 1; i++) for (var j = 0; j < NZ - 1; j++){
+    if (i === C.rc) continue;                              // 川の区画
+    var x0 = i * G + .95, z0 = j * G + .95, w = G - 1.9;
+    var dc = Math.hypot(i * G + G / 2 - cx0, j * G + G / 2 - cz0), tall = Math.max(0, 1 - dc / 26);
+    var lay = r();
+    var parts = lay < .3 ? [[0, 0, 1, 1]] : lay < .65 ? [[0, 0, .48, 1], [.52, 0, .48, 1]] : [[0, 0, .48, .48], [.52, 0, .48, .48], [0, .52, .48, .48], [.52, .52, .48, .48]];
+    parts.forEach(function(p){
+      if (r() < .12) return;
+      var h = .5 + r() * 1.6 + tall * tall * (2 + r() * 7);
+      boxes.push({x: x0 + (p[0] + p[2] / 2) * w, z: z0 + (p[1] + p[3] / 2) * w, w: p[2] * w * (.8 + r() * .18), d: p[3] * w * (.8 + r() * .18), h: h, c: r()});
+    });
+  }
+  var geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
+  var mat = M({color: 0x061426, emissive: 0x0c3a7a, emissiveIntensity: .55, metalness: .5, roughness: .2, transparent: true, opacity: .78});
+  var inst = new THREE.InstancedMesh(geo, mat, boxes.length), mm = new THREE.Matrix4(), cc = new THREE.Color();
+  var pos = [], col = [];
+  boxes.forEach(function(b, n){
+    mm.makeScale(b.w, b.h, b.d); mm.setPosition(b.x, 0, b.z); inst.setMatrixAt(n, mm);
+    var hue = b.c < .55 ? 0x3aa0ff : b.c < .8 ? 0x2fe0c0 : 0x9b7bff;
+    inst.setColorAt(n, cc.set(hue).multiplyScalar(.5));
+    var x1 = b.x - b.w / 2, x2 = b.x + b.w / 2, z1 = b.z - b.d / 2, z2 = b.z + b.d / 2, k = cc.set(hue).multiplyScalar(1.7 + b.h / 8);
+    function L(a, bb){ pos.push(a[0], a[1], a[2], bb[0], bb[1], bb[2]); col.push(k.r, k.g, k.b, k.r, k.g, k.b); }
+    var lv = [0, b.h]; if (!lowQ) for (var y = 1.1; y < b.h - .4; y += 1.1) lv.push(y);
+    lv.forEach(function(y){ L([x1, y, z1], [x2, y, z1]); L([x2, y, z1], [x2, y, z2]); L([x2, y, z2], [x1, y, z2]); L([x1, y, z2], [x1, y, z1]); });
+    L([x1, 0, z1], [x1, b.h, z1]); L([x2, 0, z1], [x2, b.h, z1]); L([x2, 0, z2], [x2, b.h, z2]); L([x1, 0, z2], [x1, b.h, z2]);
+  });
+  inst.userData.keep = true; scene.add(inst);
+  var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  var lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: .85}));
+  scene.add(lines);
+  return {inst: inst, lines: lines, mat: mat};
+}
+
+function build3d(key){
+  var cv = $('cv' + key), old = V[key];
+  if (old && old.stId === st.id) return old;
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; cv.onclick = function(e){ popup(key, e); }; }
+  var C = st.C, T = st.T;
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .0075);
+  var W = (NX - 1) * G, H = (NZ - 1) * G, x0 = -9, x1 = W + 1.6, zB = -1.6, zF = H + 1.6;
+  // 床（光る格子）
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 2); ft.repeat.set((x1 - x0 + 40) / 2, (zF - zB + 40) / 2);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 40, zF - zB + 40), M({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .55, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, -.02, (zB + zF) / 2); scene.add(floor);
+  // 道：暗い路面＋光る縁＋流れる光
+  var roadM = new THREE.MeshBasicMaterial({color: 0x04122a}), flows = [], rb = [];
+  var edgeCol = new THREE.Color(0x40d8ff).multiplyScalar(1.6);
+  function road(xa, za, xb, zb){
+    var len = Math.hypot(xb - xa, zb - za), horiz = Math.abs(zb - za) < .01, cxm = (xa + xb) / 2, czm = (za + zb) / 2;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(horiz ? len + 1.1 : 1.1, horiz ? 1.1 : len + 1.1), roadM); p.rotation.x = -Math.PI / 2; p.position.set(cxm, .004, czm); scene.add(p);
+    var ftx = flowTex(); ftx.repeat.set(len / 5, 1);
+    var f = new THREE.Mesh(new THREE.PlaneGeometry(len, .55), new THREE.MeshBasicMaterial({map: ftx, color: new THREE.Color(1, 1, 1).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+    f.rotation.x = -Math.PI / 2; if (!horiz) f.rotation.z = Math.PI / 2; f.position.set(cxm, .01, czm); scene.add(f); flows.push(ftx);
+    if (horiz){ rb.push(xa - .55, .012, za - .55, xb + .55, .012, zb - .55, xa - .55, .012, za + .55, xb + .55, .012, zb + .55); }
+    else { rb.push(xa - .55, .012, za - .55, xb - .55, .012, zb + .55, xa + .55, .012, za - .55, xb + .55, .012, zb + .55); }
+  }
+  // 横の道（川で切れる）・縦の道
+  for (var j = 0; j < NZ; j++){ road(0, j * G, C.rc * G, j * G); road((C.rc + 1) * G, j * G, W, j * G); }
+  for (var i = 0; i < NX; i++) road(i * G, 0, i * G, H);
+  road(x0 + 4.2, C.depot / NX * G, 0, C.depot / NX * G);
+  var rbg = new THREE.BufferGeometry(); rbg.setAttribute('position', new THREE.Float32BufferAttribute(rb, 3));
+  scene.add(new THREE.LineSegments(rbg, new THREE.LineBasicMaterial({color: edgeCol})));
+  // 川と橋
+  var rx = (C.rc + .5) * G, wt = flowTex('40,140,255'); wt.repeat.set((H + 10) / 6, 1);
+  var water = new THREE.Mesh(new THREE.PlaneGeometry(G - 1.3, H + 10), M({color: 0x041a3a, emissive: 0x0a3a8a, emissiveIntensity: .6, metalness: .8, roughness: .1}));
+  water.rotation.x = -Math.PI / 2; water.position.set(rx, -.01, H / 2); scene.add(water);
+  var wf = new THREE.Mesh(new THREE.PlaneGeometry(H + 10, G - 1.5), new THREE.MeshBasicMaterial({map: wt, color: new THREE.Color(.6, .8, 1).multiplyScalar(1.4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  wf.rotation.x = -Math.PI / 2; wf.rotation.z = Math.PI / 2; wf.position.set(rx, .0, H / 2); scene.add(wf); flows.push(wt);
+  var bankG = new THREE.BufferGeometry(); bankG.setAttribute('position', new THREE.Float32BufferAttribute([rx - G / 2 + .65, .02, -5, rx - G / 2 + .65, .02, H + 5, rx + G / 2 - .65, .02, -5, rx + G / 2 - .65, .02, H + 5], 3));
+  scene.add(new THREE.LineSegments(bankG, new THREE.LineBasicMaterial({color: new THREE.Color(0x3a8cff).multiplyScalar(2)})));
+  C.bridges.forEach(function(bj){
+    var g = new THREE.Group(); scene.add(g);
+    bx(G + .4, .18, 1.3, M({}), rx, .1, bj * G, g); bx(G + .4, .3, .06, M({}), rx, .35, bj * G - .62, g); bx(G + .4, .3, .06, M({}), rx, .35, bj * G + .62, g);
+    for (var q = -1; q <= 1; q++){ bx(.12, 1.1, .12, M({}), rx + q * 1.5, .55, bj * G - .66, g); bx(.12, 1.1, .12, M({}), rx + q * 1.5, .55, bj * G + .66, g); }
+    holoize(g, 0x9fd8ff);
+  });
+  // 担当区域（左だけ：区域ごとに地面を色分け）
+  if (key === 'A' && st.A.areas){
+    var Pz = {areas: st.A.areas};
+    for (i = 0; i < NX - 1; i++) for (j = 0; j < NZ - 1; j++){
+      if (i === C.rc) continue;
+      var ang = Math.atan2(j + .5 - Math.floor(C.depot / NX), i + .5 + .5), k2 = 0; while (k2 < Pz.areas.length && ang >= Pz.areas[k2]) k2++;
+      var tile = new THREE.Mesh(new THREE.PlaneGeometry(G - 1.25, G - 1.25), new THREE.MeshBasicMaterial({color: new THREE.Color(TC[k2 % TC.length]).multiplyScalar(.55), transparent: true, opacity: .32, depthWrite: false}));
+      tile.rotation.x = -Math.PI / 2; tile.position.set(i * G + G / 2, .006, j * G + G / 2); scene.add(tile);
+    }
+  }
+  var city = buildCity(scene, C, key);
+  // 工場（出荷場）
+  var dz = Math.floor(C.depot / NX) * G, fac = new THREE.Group(); fac.position.set(x0 + 2.2, 0, dz); scene.add(fac);
+  bx(3.6, 2.6, 6.4, M({}), -.4, 1.3, 0, fac); for (var s2 = 0; s2 < 4; s2++){ var rf = bx(3.6, .5, 1.2, M({}), -.4, 2.85, -2.4 + s2 * 1.6, fac); rf.rotation.x = .5; }
+  var ch = new THREE.Mesh(new THREE.CylinderGeometry(.3, .38, 4.2, 14), M({})); ch.position.set(-1.6, 2.1, -2.4); fac.add(ch);
+  bx(1.2, 1.2, 6.4, M({}), 1.9, .6, 0, fac);
+  holoize(fac, 0xff9a3c);
+  var lot = new THREE.Mesh(new THREE.PlaneGeometry(3.2, Math.max(7, T * .85)), new THREE.MeshBasicMaterial({color: new THREE.Color(0xff9a3c).multiplyScalar(.35), transparent: true, opacity: .5, depthWrite: false}));
+  lot.rotation.x = -Math.PI / 2; lot.position.set(-2.6, .008, dz); scene.add(lot);
+  // 光の粒
+  var ND = 600, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = x0 - 6 + Math.random() * (x1 - x0 + 12); dp[di * 3 + 1] = Math.random() * 12; dp[di * 3 + 2] = zB - 4 + Math.random() * (zF - zB + 8); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = {glow: spriteTex()};
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .09, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  // 奥のデータの壁
+  var wtx = gridTex('#000000', '#1e6cff', 8, 2); wtx.repeat.set((x1 - x0 + 60) / 6, 2.5);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 60, 18), new THREE.MeshBasicMaterial({map: wtx, transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set((x0 + x1) / 2, 8, zB - 9); scene.add(dwall);
+  // 光
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .6));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.2); sun.position.set(x1, 30, zF + 20); scene.add(sun);
+  // トラック（運転席＋荷台）と光の尾・この先の道筋
+  var trucks = [];
+  for (var k = 0; k < T; k++){
+    var tg = new THREE.Group();
+    bx(1.05, .55, .56, M({}), -.18, .42, 0, tg); bx(.42, .46, .52, M({}), .58, .36, 0, tg);
+    for (var wq = 0; wq < 4; wq++){ var wh = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .08, 10), M({})); wh.rotation.x = Math.PI / 2; wh.position.set(wq & 1 ? .5 : -.45, .12, wq & 2 ? .27 : -.27); tg.add(wh); }
+    var hl = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: new THREE.Color(0xffffff).multiplyScalar(2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); hl.scale.setScalar(.7); hl.position.set(.85, .35, 0); tg.add(hl);
+    var h = holoize(tg, TC[k % TC.length]); h.body.emissiveIntensity = .5; h.body.opacity = .85;
+    tg.scale.setScalar(1.5);
+    scene.add(tg);
+    var NT = 40, tgeo = new THREE.BufferGeometry(), tp = new Float32Array(NT * 3), tcl = new Float32Array(NT * 3), cl = new THREE.Color(TC[k % TC.length]).multiplyScalar(2.4);
+    for (var q2 = 0; q2 < NT; q2++){ var f = 1 - q2 / NT; tcl[q2 * 3] = cl.r * f; tcl[q2 * 3 + 1] = cl.g * f; tcl[q2 * 3 + 2] = cl.b * f; }
+    tgeo.setAttribute('position', new THREE.BufferAttribute(tp, 3)); tgeo.setAttribute('color', new THREE.BufferAttribute(tcl, 3));
+    var trail = new THREE.Line(tgeo, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); trail.frustumCulled = false; scene.add(trail);
+    var pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(600 * 3), 3)); pgeo.setDrawRange(0, 0);
+    var plan = new THREE.Line(pgeo, new THREE.LineBasicMaterial({color: new THREE.Color(TC[k % TC.length]).multiplyScalar(2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false})); plan.frustumCulled = false; scene.add(plan);
+    trucks.push({g: tg, trail: trail, tp: tp, nT: 0, plan: plan, last: null});
+  }
+  // 計算の核と、核からトラックへの光の線
+  var core = makeCore(scene, key === 'B', W + 6, 4.5, H / 2);
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(new Float32Array(T * 6), 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  var camera = new THREE.PerspectiveCamera(32, 1.6, .5, 400);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, stId: st.id, renderer: renderer, scene: scene, camera: camera, trucks: trucks, cm: [], flows: flows, ov: ov, cv: cv, city: city,
+           box: {x0: x0, x1: x1, zB: zB, zF: zF}, last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, dust: dust,
+           pulseUntil: 0, nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search), accM: [], planAt: 0};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+// お届け先の目印：光の柱＋時間帯の輪（一周＝8時〜18時）
+var RING_IN = .62, RING_OUT = .86;
+function custMarker(o, c){
+  var cu = st.cust[c], p = nodeXZ(cu.node), g = new THREE.Group();
+  var off = custOff(cu.node);
+  g.position.set(p[0] + off[0], 0, p[1] + off[1]); o.scene.add(g);
+  var colr = cu.urgent ? 0xff3a3a : 0x46d8ff;
+  var pil = new THREE.Mesh(new THREE.CylinderGeometry(.12, .2, 1, 8, 1, true), new THREE.MeshBasicMaterial({color: new THREE.Color(colr).multiplyScalar(2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false}));
+  pil.geometry.translate(0, .5, 0); g.add(pil);
+  var top = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: new THREE.Color(colr).multiplyScalar(2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); g.add(top);
+  var bg = new THREE.Mesh(new THREE.RingGeometry(RING_IN, RING_OUT, 40), new THREE.MeshBasicMaterial({color: 0x1b3558, transparent: true, opacity: .85, depthWrite: false}));
+  bg.rotation.x = -Math.PI / 2; bg.position.y = .03; g.add(bg);
+  var DAYM = 600, a0 = Math.PI / 2 - cu.we / DAYM * Math.PI * 2, len = Math.max(.15, (cu.we - cu.ws) / DAYM * Math.PI * 2);
+  var arc = new THREE.Mesh(new THREE.RingGeometry(RING_IN - .04, RING_OUT + .06, 40, 1, a0, len), new THREE.MeshBasicMaterial({color: 0x46d8ff, transparent: true, depthWrite: false}));
+  arc.rotation.x = -Math.PI / 2; arc.position.y = .04; g.add(arc);
+  var hand = new THREE.Mesh(new THREE.PlaneGeometry(.05, RING_OUT + .12), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .8, depthWrite: false}));
+  hand.geometry.translate(0, (RING_OUT + .12) / 2, 0); var hg = new THREE.Group(); hg.add(hand); hand.rotation.x = -Math.PI / 2; hg.position.y = .05; g.add(hg);
+  o.cm[c] = {g: g, pil: pil, top: top, arc: arc, bg: bg, hg: hg, x: g.position.x, z: g.position.z};
+}
+function custOff(nd){ var x = nd % NX, z = Math.floor(nd / NX), sx = (x === NX - 1 || (x === st.C.rc && 1)) ? -1 : 1, sz = z === NZ - 1 ? -1 : 1; if (x === st.C.rc + 1) sx = 1; return [sx * 1.05, sz * 1.05]; }
+var _v = new THREE.Vector3(), _w = new THREE.Vector3();
+// 時刻 t のトラックの位置（日本の道なので左側を走る）
+function truckPos(S, k, t, out){
+  var ev = S.its[k], p = Math.min(S.ptr[k], ev.length - 1), e = ev[p];
+  while (p > 0 && e.t0 > t){ p--; e = ev[p]; }
+  var dz = Math.floor(st.C.depot / NX) * G, park = [-2.6, dz - (st.T - 1) * .42 + k * .85, 0];
+  if (e.k === 'm'){
+    var a = nodeXZ(e.a), b = nodeXZ(e.b), f = Math.max(0, Math.min(1, (t - e.t0) / (e.t1 - e.t0)));
+    var dx = b[0] - a[0], dzz = b[1] - a[1], L = Math.hypot(dx, dzz) || 1, ux = dx / L, uz = dzz / L;
+    out[0] = a[0] + dx * f + uz * .3; out[1] = a[1] + dzz * f - ux * .3; out[2] = Math.atan2(-dzz, dx); out[3] = 1; return out;
+  }
+  if (e.n === st.C.depot && (e.k === 'l' || e.k === 'p' || e.c < 0)){ out[0] = park[0]; out[1] = park[1]; out[2] = 0; out[3] = 0; return out; }
+  var q = nodeXZ(e.n), off = custOff(e.n); out[0] = q[0] + off[0] * .45; out[1] = q[1] + off[1] * .45 - .2; out[2] = 0; out[3] = 2; return out;
+}
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 60, tg = o.tg || new THREE.Vector3((B.x0 + B.x1) / 2, 0, (B.zB + B.zF) / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0, B.x1], ys = [0, 3], zs = [B.zB, B.zF];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2, (e - c) / 2) / 1.06;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = dir.clone();
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 16);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; if (V.B) V.B.planAt = 0; if (V.A) V.A.planAt = 0; }
+var TP = [0, 0, 0, 0];
+function render3d(o, now){
+  var S = st[o.key], dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.35; fitCam(o, (por ? -1.25 : .12) + Math.sin(T * .1) * .05, por ? .78 : .86);
+  var t = st.t, i, k;
+  // お届け先
+  for (i = o.cm.length; i < st.cust.length; i++) custMarker(o, i);
+  for (i = 0; i < st.cust.length; i++){
+    var m = o.cm[i], cu = st.cust[i], done = S.del[i], open = t >= cu.ws && t <= cu.we, over = !done && t > cu.we;
+    var col = done ? (S.lateF[i] ? 0xff5a6a : 0x3aff8a) : over ? 0xff2a3a : cu.urgent ? 0xff6a3a : open ? 0xb8ff5a : 0x46d8ff;
+    var puls = done ? .35 : 1 + Math.sin(T * (over ? 9 : 3) + i) * (over ? .35 : .18);
+    var hgt = done ? .6 : (cu.urgent ? 4.2 : 2.6) * puls;
+    m.pil.scale.set(1, hgt, 1); m.pil.material.color.set(col).multiplyScalar(done ? 1.2 : 2.2);
+    m.top.position.y = hgt + .05; m.top.material.color.set(col).multiplyScalar(done ? .8 : 2.4); m.top.scale.setScalar(done ? .7 : (cu.urgent ? 2.2 : 1.4) * puls);
+    m.arc.visible = m.bg.visible = m.hg.visible = !done;
+    m.arc.material.color.set(over ? 0xff2a3a : open ? 0xb8ff5a : 0x46d8ff).multiplyScalar(open || over ? 2.2 : 1.3);
+    m.hg.rotation.y = -((t) / 600) * Math.PI * 2;
+  }
+  // トラック
+  var bp = o.beams.geometry.attributes.position.array, cp = o.core.g.position;
+  for (k = 0; k < st.T; k++){
+    var tr = o.trucks[k]; truckPos(S, k, t, TP);
+    tr.g.position.set(TP[0], 0, TP[1]); tr.g.rotation.y = TP[2];
+    var moved = !tr.last || Math.hypot(tr.last[0] - TP[0], tr.last[1] - TP[1]) > .08;
+    if (tr.last && Math.hypot(tr.last[0] - TP[0], tr.last[1] - TP[1]) > 3) tr.nT = 0;
+    if (moved){
+      for (i = Math.min(39, tr.nT); i > 0; i--){ tr.tp[i * 3] = tr.tp[i * 3 - 3]; tr.tp[i * 3 + 1] = tr.tp[i * 3 - 2]; tr.tp[i * 3 + 2] = tr.tp[i * 3 - 1]; }
+      tr.tp[0] = TP[0]; tr.tp[1] = .25; tr.tp[2] = TP[1]; tr.nT = Math.min(40, tr.nT + 1); tr.last = [TP[0], TP[1]];
+      tr.trail.geometry.attributes.position.needsUpdate = true;
+    }
+    tr.trail.geometry.setDrawRange(0, tr.nT);
+    bp[k * 6] = cp.x; bp[k * 6 + 1] = cp.y; bp[k * 6 + 2] = cp.z; bp[k * 6 + 3] = TP[0]; bp[k * 6 + 4] = .8; bp[k * 6 + 5] = TP[1];
+  }
+  o.beams.geometry.attributes.position.needsUpdate = true;
+  // この先の道筋（0.4秒ごとに描き直す）
+  if (now - o.planAt > 400){ o.planAt = now; planLines(o, S, t); }
+  // 事故
+  accVis(o, T);
+  cyberTick(o, T, dt);
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h, S);
+}
+function planLines(o, S, t){
+  for (var k = 0; k < st.T; k++){
+    var ev = S.its[k], tr = o.trucks[k], arr = tr.plan.geometry.attributes.position.array, n = 0;
+    truckPos(S, k, t, TP);
+    if (TP[3] !== 0){ arr[0] = TP[0]; arr[1] = .18; arr[2] = TP[1]; n = 1; }
+    for (var p = Math.min(S.ptr[k], ev.length - 1); p < ev.length && n < 599; p++){
+      var e = ev[p]; if (e.k !== 'm') continue;
+      var b = nodeXZ(e.b), a = nodeXZ(e.a), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
+      arr[n * 3] = b[0] + dz / L * .3; arr[n * 3 + 1] = .18; arr[n * 3 + 2] = b[1] - dx / L * .3; n++;
+    }
+    tr.plan.geometry.setDrawRange(0, n); tr.plan.geometry.attributes.position.needsUpdate = true;
+  }
+}
+function accVis(o, T){
+  while (o.accM.length < st.acc.length){
+    var e = st.acc[o.accM.length].e, a = nodeXZ(e.a), b = nodeXZ(e.b), g = new THREE.Group(); g.position.set((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2); o.scene.add(g);
+    var horiz = Math.abs(a[1] - b[1]) < .01, len = G - 1.1;
+    var pl = new THREE.Mesh(new THREE.PlaneGeometry(horiz ? len : 1.3, horiz ? 1.3 : len), new THREE.MeshBasicMaterial({color: new THREE.Color(0xff2030).multiplyScalar(2.2), transparent: true, opacity: .75, depthWrite: false}));
+    pl.rotation.x = -Math.PI / 2; pl.position.y = .2; g.add(pl);
+    for (var q = -1; q <= 1; q += 2){ var bar = new THREE.Mesh(new THREE.BoxGeometry(horiz ? .14 : 1.5, .5, horiz ? 1.5 : .14), new THREE.MeshBasicMaterial({color: new THREE.Color(0xff3040).multiplyScalar(2.5)})); bar.position.set(horiz ? q * len / 2 : 0, .25, horiz ? 0 : q * len / 2); g.add(bar); }
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: new THREE.Color(0xff2a2a).multiplyScalar(3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); sp.position.y = 1.2; g.add(sp);
+    o.accM.push({g: g, sp: sp, pl: pl});
+  }
+  o.accM.forEach(function(m){ var fl = Math.sin(T * 8) > 0; m.sp.scale.setScalar(fl ? 3.2 : 1.4); m.pl.material.opacity = fl ? .85 : .45; });
+}
+function cyberTick(o, T, dt){
+  var now = performance.now();
+  o.flows.forEach(function(f, i){ f.offset.x -= dt * (i === o.flows.length - 1 ? .15 : .35); });
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .08 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .04; }
+  o.city.mat.emissiveIntensity = .5 + pu * .5;
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .3; if (dp[i] > 12) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h, _v.z]; }
+function overlay(o, w, h, S){
+  var ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), t = st.t;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var small = w < 520, big = w > 800, boxes = [];
+  function tag(x, y, text, bg, fg, sz, force){
+    g.font = '800 ' + sz + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = sz + 8, r = [x - tw / 2, y - th + 4, tw, th];
+    if (!force) for (var i = 0; i < boxes.length; i++){ var b = boxes[i]; if (r[0] < b[0] + b[2] && b[0] < r[0] + r[2] && r[1] < b[1] + b[3] && b[1] < r[1] + r[3]) return; }
+    boxes.push(r);
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(r[0], r[1], r[2], r[3], 5); else g.rect(r[0], r[1], r[2], r[3]); g.fill();
+    g.strokeStyle = 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var fs = small ? 10 : big ? 14 : 12;
+  st.acc.forEach(function(a){ var p1 = nodeXZ(a.e.a), p2 = nodeXZ(a.e.b), q = scr(o, (p1[0] + p2[0]) / 2, 2.2, (p1[1] + p2[1]) / 2, w, h); tag(q[0], q[1], '事故・通行止め', 'rgba(200,20,40,.92)', '#fff', fs + 1, true); });
+  st.cust.forEach(function(cu, i){ if (!cu.urgent || S.del[i]) return; var m = o.cm[i]; if (!m) return; var q = scr(o, m.x, 3.6, m.z, w, h); tag(q[0], q[1], '急ぎ ' + hhmm(cu.we) + 'まで', 'rgba(170,50,10,.92)', '#fff', fs, true); });
+  var dz = Math.floor(st.C.depot / NX) * G, fq = scr(o, -6.8, 4.2, dz, w, h);
+  tag(fq[0], fq[1], '工場（出荷場）', 'rgba(120,60,10,.88)', '#fff', fs + 1, true);
+  var wq = scr(o, (st.C.rc + .5) * G, .5, -1.2, w, h); tag(wq[0], wq[1], '川（橋は' + st.C.bridges.length + '本）', 'rgba(8,30,70,.8)', '#9fd0ff', fs - 1);
+  // トラックの番号（走っているものだけ）
+  if (!small){
+    for (var k = 0; k < st.T; k++){
+      truckPos(S, k, t, TP); if (TP[3] === 0) continue;
+      var q2 = scr(o, TP[0], 1.6, TP[1], w, h);
+      tag(q2[0], q2[1], String(k + 1), 'rgba(6,14,30,.82)', TCSS[k % TCSS.length], fs - 2);
+    }
+  }
+  // 時間帯の輪の見方（左下）
+  if (!small){
+    g.textAlign = 'left'; g.font = '700 ' + (fs - 1) + 'px sans-serif';
+    var lx = 10, ly = h - 12;
+    [['#46d8ff', '光の柱＝お届け先'], ['#b8ff5a', '時間帯の中'], ['#ff2a3a', '時間を過ぎた'], ['#3aff8a', '届けた']].forEach(function(it, i){
+      g.fillStyle = 'rgba(6,14,30,.75)'; g.fillRect(lx - 4, ly - fs + 1 - i * (fs + 7), fs * 9.5, fs + 5);
+      g.fillStyle = it[0]; g.fillRect(lx, ly - fs + 4 - i * (fs + 7), 10, 10); g.fillStyle = '#dbe8ff'; g.fillText(it[1], lx + 16, ly - i * (fs + 7));
+    });
+    g.textAlign = 'center';
+  }
+  hits[o.key] = [];
+  st.cust.forEach(function(cu, i){ var m = o.cm[i]; if (!m) return; var q = scr(o, m.x, .8, m.z, w, h); hits[o.key].push({c: i, x: q[0], y: q[1]}); });
+}
+function loop3d(now){
+  requestAnimationFrame(loop3d);
+  if (st && st.B.its.length) ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A'); build3d('B'); }
+requestAnimationFrame(loop3d);
+
+function kpiHtml(S, O){
+  var t = st.t, n = st.cust.length, done = 0, late = 0, lo = 0, km = S.km, used = 0;
+  for (var i = 0; i < n; i++){ if (S.del[i]){ done++; if (S.lateF[i]) late++; } else if (t > st.cust[i].we) late++; if (O.del[i] ? O.lateF[i] : t > st.cust[i].we) lo++; }
+  for (var k = 0; k < S.T; k++){ var ev = S.its[k], p = Math.min(S.ptr[k], ev.length - 1), e = ev[p]; if (e.k === 'm' && t > e.t0) km += VR.KM * Math.min(1, (t - e.t0) / (e.t1 - e.t0)); }
+  var pj = VR.projection(S, st.cust), po = VR.projection(O, st.cust);
+  var cls = late < lo ? 'good' : (late > lo ? 'bad' : ''), ct = pj.trucks < po.trucks ? 'good' : (pj.trucks > po.trucks ? 'bad' : '');
+  return '<div>届けた数<b>' + done + '/' + n + '件</b></div><div>時間に遅れた数<b class="' + cls + '">' + late + '件</b></div><div>走った距離<b>' + f1(km) + 'km</b></div><div>トラックの台数<b class="' + ct + '">' + pj.trucks + '/' + S.T + '台</b></div>';
+}
+var lastProj = 0;
+function kpis(force){
+  if (!st || !st.B.its.length) return;
+  $('kA').innerHTML = kpiHtml(st.A, st.B); $('kB').innerHTML = kpiHtml(st.B, st.A);
+  $('clock').textContent = hhmm(st.t);
+  var nowMs = performance.now();
+  if (lastCmp && (force || (running && nowMs - lastProj > 700))){
+    lastProj = nowMs;
+    var a = VR.projection(st.A, st.cust), b = VR.projection(st.B, st.cust);
+    $('diff').innerHTML = '1日の見込み：遅れ 今のやり方 <b>' + a.late + '件</b> ／ 量子方式 <b>' + b.late + '件</b>　走る距離 ' + fmt(a.km) + 'km ／ <b>' + fmt(b.km) + 'km</b>　トラック ' + a.trucks + '台 ／ <b>' + b.trucks + '台</b>';
+  }
+}
+
+// ---- 結果の表と評価のポイント ----
+function yen(r){ return r.late * (+$('pen').value || 0) + r.km * (+$('kmc').value || 0) + r.trucks * (+$('trc').value || 0); }
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, a = VR.projection(st.A, st.cust), b = VR.projection(st.B, st.cust);
+  function sm(r){ return '<small style="display:block;font-size:12px">' + fmt(r.km) + 'km・' + r.trucks + '台</small>'; }
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">今のやり方（担当区域）</div><div class="v">' + c.rule.late + '<small>件 遅れ見込み</small>' + sm(c.rule) + '</div></div>' +
+    '<div class="kpi warn"><div class="k">従来の最適化</div><div class="v">' + c.hc.late + '<small>件</small>' + sm(c.hc) + '</div></div>' +
+    '<div class="kpi good"><div class="k">量子方式（模擬）</div><div class="v">' + c.qa.late + '<small>件</small>' + sm(c.qa) + '</div></div>' +
+    '<div class="kpi"><div class="k">組み直しの回数</div><div class="v">' + replans.length + '<small>回</small></div></div>';
+  var avg = replans.reduce(function(s, r){ return s + r.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>方法</th><th class="num">1日の遅れ（件）</th><th class="num">走る距離（km）</th><th class="num">トラック（台）</th><th class="num">費用の目安（円/日）</th><th class="num">計算時間</th></tr>' +
+    row('今のやり方（担当区域・早い順と近い順）', c.rule) + row('従来の最適化（山登り法）', c.hc) + row('量子方式（模擬・アニーリング）', c.qa) +
+    (final ? '<tr class="best"><td colspan="6"><b>1日の実績：</b>遅れ　今のやり方 ' + a.late + '件 ／ 量子方式 ' + b.late + '件、走った距離 ' + fmt(a.km) + 'km ／ ' + fmt(b.km) + 'km、トラック ' + a.trucks + '台 ／ ' + b.trucks + '台（左右を最後まで動かした結果）</td></tr>' : '');
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + r.late + '</td><td class="num">' + fmt(r.km) + '</td><td class="num">' + r.trucks + '</td><td class="num">' + fmt(yen(r)) + '</td><td class="num">' + (r.ms < 1 ? '1ミリ秒未満' : r.ms < 1000 ? Math.round(r.ms) + 'ミリ秒' : f1(r.ms / 1000) + '秒') + '</td></tr>'; }
+  var yR = yen(c.rule), yH = yen(c.hc), yQ = yen(c.qa), gQ = yH - yQ;
+  var v = $('verdict');
+  v.className = 'verdict' + (gQ <= yH * .02 ? ' warn' : '');
+  v.innerHTML = gQ > yH * .02
+    ? 'この時点では、量子方式が従来の最適化より<b>さらに1日' + fmt(gQ) + '円</b>分（費用の目安）を減らす見込みです（今のやり方からは' + fmt(yR - yQ) + '円減）。'
+    : 'この規模・この状況では、従来の最適化と量子方式の差はほとんどありません（今のやり方からはどちらも1日' + fmt(yR - Math.min(yH, yQ)) + '円ほど減）。<b>従来の最適化で十分</b>です。下の「分岐点」で、規模が大きくなると差が出るかを確かめてください。';
+  setEval(1, branch ? (branch.bp ? 'お届け先<b>' + branch.bp + '件</b>あたりが分岐点。この配達（' + st.cust.length + '件）は' + (st.cust.length >= branch.bp ? '分岐点の先＝量子方式の出番' : '分岐点の手前＝従来の最適化で足りる') : 'この範囲（〜160件）に分岐点は無し＝従来の最適化で足りる') : 'この配達（' + st.cust.length + '件・' + st.T + '台）での上乗せ：' + (gQ > yH * .02 ? '1日' + fmt(gQ) + '円' : 'ほぼなし') + '。「分岐点を調べる」で規模ごとに判定');
+  setEval(2, '遅れの見込み：今のやり方 ' + c.rule.late + '件／従来の最適化 ' + c.hc.late + '件／量子方式 ' + c.qa.late + '件。トラック ' + c.rule.trucks + '台／' + c.hc.trucks + '台／' + c.qa.trucks + '台' + (final ? '。1日の実績 遅れ' + a.late + '件→' + b.late + '件' : ''));
+  setEval(3, '同じ架空の街・同じ事故・同じ急ぎの注文で、このブラウザで実際に計算（組み直し' + replans.length + '回・量子方式の計算 平均' + Math.max(1, Math.round(avg)) + 'ミリ秒）');
+  costTable();
+  setEval(5, '1営業所・2週間の実データで自社版の街を建て、今の配車と並べて比べる（下の6）');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var days = +$('days').value || 22, c = lastCmp;
+  var mQ = Math.max(0, yen(c.rule) - yen(c.qa)) * days, mH = Math.max(0, yen(c.rule) - yen(c.hc)) * days;
+  var rows = [['従来の最適化（配車ソフトの導入）', 3000000, 150000, mH], ['量子方式（量子クラウド・疑似量子の利用）', 5000000, 400000, mQ]];
+  $('cost').innerHTML = '<tr><th>方法</th><th class="num">初期費用（仮定）</th><th class="num">月額（仮定）</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1]) + '円</td><td class="num">' + fmt(r[2]) + '円</td><td class="num">' + fmt(r[3]) + '円</td><td class="num">' + (net > 0 ? f1(r[1] / net) + 'か月' : '元が取れない') + '</td></tr>'; }).join('');
+  var nq = mQ - 400000, nh = mH - 150000;
+  setEval(4, '量子方式：効果 月' + fmt(mQ / 10000) + '万円 → ' + (nq > 0 ? f1(5000000 / nq) + 'か月で元が取れる' : '<span style="color:#c62f3a">この規模では元が取れない</span>') + '（従来の最適化は' + (nh > 0 ? f1(3000000 / nh) + 'か月' : '元が取れない') + '）');
+}
+
+// ---- 分岐点 ----
+var SWEEP = [[20, 12, 9], [35, 12, 9], [50, 12, 9], [80, 13, 10], [120, 16, 12], [160, 19, 14]], PER = 7;
+function branchSweep(){
+  var seeds = [11, 23, 37], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = '計算中…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= SWEEP.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var s = SWEEP[i], n = s[0], T = Math.round(n / PER);
+      if (!acc) acc = {n: n, T: T, rule: 0, hc: 0, qa: 0};
+      var C = VR.makeCity(s[1], s[2]); C.edges.filter(function(e){ return e.br; })[0].blk = true; VR.paths(C);
+      var cust = VR.makeDay(C, n, {tight: .7}, seeds[j]), P = VR.morning(C, cust, T); P.T0 = 100;
+      var c = VR.compare(P, null, 0, seeds[j]);
+      acc.rule += c.rule.c / seeds.length; acc.hc += c.hc.c / seeds.length; acc.qa += c.qa.c / seeds.length;
+      $('branchMsg').textContent = '計算中… お届け先' + n + '件・トラック' + T + '台';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){ p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa); p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0; });
+  // 分岐点：35%を超え、その先もずっと超えたままになる最初の規模
+  for (var i = pts.length - 1; i >= 0 && pts[i].ratio >= .35; i--) bp = pts[i].n;
+  branch = {pts: pts, bp: bp};
+  $('branchMsg').innerHTML = bp ? 'この「きつさ」では、<b>お届け先' + bp + '件</b>あたりが分岐点です。これより大きい配達では量子方式が必要になってきます。'
+                                : 'お届け先160件・トラック23台までに分岐点はありません（従来の最適化で足ります）。';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, B = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.15;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R - 10); };
+  var Y = function(v){ return H - B - Math.min(v, maxY) / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">分岐点（お届け先' + bp + '件）</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">基準 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + '件・' + p.T + '台</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">上乗せ</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">お届け先の件数・トラックの台数（1台あたり約7件・橋が1本通れない日）</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && allDone());
+}
+
+// ---- 現実に流す：運転手ごとの道順表 ----
+function sheet(k){
+  var S = st.B, ev = S.its[k], rows = [], no = 0, arr = null;
+  ev.forEach(function(e, i){
+    if (e.k === 'm' && arr === null) arr = e.t1;
+    if (e.k === 'm') arr = e.t1;
+    if (e.k === 'l' && e.load.length){ rows.push({no: '', to: '工場で積み込み', at: e.t0, win: '', dem: e.load.reduce(function(s, c){ return s + st.cust[c].dem; }, 0), memo: e.load.length + '件分', c: -1, done: st.t >= e.t1}); }
+    if (e.k === 's'){ var cu = st.cust[e.c], prev = ev[i - 1], at = prev && prev.k === 'w' ? prev.t0 : e.t0; no++;
+      rows.push({no: no, to: cu.name, at: at, win: hhmm(cu.ws) + '〜' + hhmm(cu.we), dem: cu.dem, memo: (cu.urgent ? '急ぎ' : '') + (e.t0 > cu.we ? (cu.urgent ? '・' : '') + Math.round(e.t0 - cu.we) + '分遅れの見込み' : ''), c: e.c, done: !!S.del[e.c], late: e.t0 > cu.we}); }
+  });
+  var lastM = null; ev.forEach(function(e){ if (e.k === 'm') lastM = e; });
+  if (no) rows.push({no: '', to: '工場へ戻る', at: lastM ? lastM.t1 : 0, win: '', dem: '', memo: '', c: -1, done: false});
+  return rows;
+}
+function usedTrucks(){ var u = []; for (var k = 0; k < st.T; k++) if (st.B.its[k] && st.B.its[k].some(function(e){ return e.k === 's'; })) u.push(k); return u; }
+function fillDrivers(){
+  if (!st || !st.B.its.length) return;
+  var sel = $('dvSel'), cur = +sel.value, u = usedTrucks();
+  sel.innerHTML = u.map(function(k){ return '<option value="' + k + '">運転手' + DRV[k] + '（' + tName(k) + '）</option>'; }).join('');
+  if (u.indexOf(cur) >= 0) sel.value = cur;
+  showSheet();
+}
+function showSheet(){
+  if (!st || !st.B.its.length || $('dvSel').value === '') return;
+  var k = +$('dvSel').value, rows = sheet(k);
+  $('dvTable').innerHTML = '<tr><th>順番</th><th>お届け先</th><th class="num">着く時刻</th><th>時間帯</th><th class="num">荷物</th><th>状態</th></tr>' +
+    rows.map(function(r){ var stt = r.done ? (r.late ? '<span class="dv-st late">遅れて済</span>' : '<span class="dv-st done">済</span>') : (r.late ? '<span class="dv-st late">遅れそう</span>' : '<span class="dv-st plan">これから</span>');
+      return '<tr><td>' + r.no + '</td><td>' + r.to + (r.memo && r.c >= 0 && st.cust[r.c].urgent ? ' <b style="color:#c62f3a">急ぎ</b>' : '') + '</td><td class="num">' + hhmm(r.at) + '</td><td>' + r.win + '</td><td class="num">' + (r.dem === '' ? '' : r.dem + '個') + '</td><td>' + (r.c >= 0 ? stt : '') + '</td></tr>'; }).join('');
+  $('dvNote').innerHTML = (sent && sent.v === replans.length ? '<span class="dv-ok">配車係が確かめ、運転手のスマホへ送った版です（模擬・' + hhmm(sent.t) + '）。</span>' : '配車係の確認待ちの版です（組み直し' + replans.length + '回目）。') + '　着く時刻は、事故の回り道と積み込み（' + VR.LOADT + '分）・受け渡し（' + VR.SERV + '分）を入れた見込みです。';
+  mapSvg(k);
+}
+function mapSvg(k){
+  var ev = st.B.its[k], sx = 440 / ((NX - 1) * G + 12), sz = 300 / ((NZ - 1) * G + 4), sc = Math.min(sx, sz), ox = 40, oz = 22;
+  function P(nd){ var p = nodeXZ(nd); return [ox + p[0] * sc, oz + p[1] * sc]; }
+  var s = '<rect x="0" y="0" width="440" height="340" fill="#071226"/>';
+  for (var j = 0; j < NZ; j++){ var a = P(j * NX), b = P(j * NX + st.C.rc), c = P(j * NX + st.C.rc + 1), d = P(j * NX + NX - 1); s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#1b4a7a" stroke-width="3"/><line x1="' + c[0] + '" y1="' + c[1] + '" x2="' + d[0] + '" y2="' + d[1] + '" stroke="#1b4a7a" stroke-width="3"/>'; }
+  for (var i = 0; i < NX; i++){ var a2 = P(i), b2 = P((NZ - 1) * NX + i); s += '<line x1="' + a2[0] + '" y1="' + a2[1] + '" x2="' + b2[0] + '" y2="' + b2[1] + '" stroke="#1b4a7a" stroke-width="3"/>'; }
+  var rx = ox + (st.C.rc + .5) * G * sc; s += '<rect x="' + (rx - G * sc * .3) + '" y="0" width="' + (G * sc * .6) + '" height="340" fill="#0c3a8a" opacity=".6"/>';
+  st.C.bridges.forEach(function(bj){ var p = P(bj * NX + st.C.rc), q = P(bj * NX + st.C.rc + 1); s += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#9fd8ff" stroke-width="4"/>'; });
+  st.acc.forEach(function(a){ var p = P(a.e.a), q = P(a.e.b); s += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#ff2a3a" stroke-width="6"/><text x="' + ((p[0] + q[0]) / 2) + '" y="' + ((p[1] + q[1]) / 2 - 8) + '" fill="#ff8a96" font-size="11" text-anchor="middle" font-weight="700">通行止め</text>'; });
+  var pts = [], col = TCSS[k % TCSS.length];
+  ev.forEach(function(e){ if (e.k === 'm'){ if (!pts.length){ var a3 = P(e.a); pts.push(a3[0] + ',' + a3[1]); } var b3 = P(e.b); pts.push(b3[0] + ',' + b3[1]); } });
+  s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" opacity=".9"/>';
+  var dp = P(st.C.depot); s += '<rect x="' + (dp[0] - 30) + '" y="' + (dp[1] - 9) + '" width="26" height="18" fill="#ff9a3c"/><text x="' + (dp[0] - 17) + '" y="' + (dp[1] + 4) + '" font-size="10" text-anchor="middle" fill="#2a1200" font-weight="800">工場</text>';
+  var no = 0;
+  ev.forEach(function(e){ if (e.k !== 's') return; no++; var p = P(st.cust[e.c].node), u = st.cust[e.c].urgent; s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + (u ? '#ff3a3a' : '#0b1630') + '" stroke="' + col + '" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] + 4) + '" font-size="10" text-anchor="middle" fill="#fff" font-weight="800">' + no + '</text>'; });
+  $('dvMap').innerHTML = s;
+}
+function csvAll(){
+  var lines = ['運転手,号車,順番,お届け先,着く時刻,時間帯,荷物（個）,メモ'];
+  usedTrucks().forEach(function(k){ sheet(k).forEach(function(r){ lines.push(['運転手' + DRV[k], tName(k), r.no, r.to, hhmm(r.at), r.win, r.dem, r.memo].map(function(v){ v = String(v); return /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')); }); });
+  var blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '運転手別の道順表_' + hhmm(st.t).replace(':', '') + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function printSheet(){
+  var k = +$('dvSel').value, rows = sheet(k), w = window.open('', '_blank');
+  if (!w) return;
+  var html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>道順表 運転手' + DRV[k] + '</title><style>body{font-family:sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}th,td{border:1px solid #888;padding:6px 8px;text-align:left}th{background:#eee}.ck{width:60px}svg{width:100%;max-width:520px;border:1px solid #888;margin-top:12px}p{font-size:12px;color:#444}</style></head><body>' +
+    '<h1>運転手向けの道順表　運転手' + DRV[k] + '（' + tName(k) + '）</h1><div>作成 ' + hhmm(st.t) + '（組み直し' + replans.length + '回目）・架空のサンプル</div>' +
+    '<table><tr><th>順番</th><th>お届け先</th><th>着く時刻</th><th>時間帯</th><th>荷物</th><th>メモ</th><th class="ck">確認</th></tr>' +
+    rows.map(function(r){ return '<tr><td>' + r.no + '</td><td>' + r.to + '</td><td>' + hhmm(r.at) + '</td><td>' + r.win + '</td><td>' + (r.dem === '' ? '' : r.dem + '個') + '</td><td>' + r.memo + '</td><td></td></tr>'; }).join('') +
+    '</table>' + $('dvMap').outerHTML.replace('class="dv-map"', '') + '<p>通行止めの道は赤い線です。道順が変わったときは、配車係からスマホに新しい版が届きます。</p><script>setTimeout(function(){print()},300)<\/script></body></html>';
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+// ---- 操作 ----
+function doAccident(){
+  if (!st || !st.B.its.length) return;
+  VR.advance(st.A, st.cust, st.t); VR.advance(st.B, st.cust, st.t);
+  var e = VR.pickAccident(st.C, st.B, st.t);
+  if (!e){ logLine('交通AI', 'w-maint', 'これ以上止めると街がつながらなくなるため、事故は起こしません。'); return; }
+  st.acc.push({e: e, t: st.t}); st.accN++;
+  var a = nodeXZ(e.a), b = nodeXZ(e.b), where = e.br ? '川の橋' : VR.townOf(st.C, e.a) + 'の交差点の近く';
+  logLine('交通AI', 'w-maint', where + 'で事故が起き、道が通れなくなりました。復旧は今日中には無い見込みです。');
+  logLine('今のやり方', 'w-rule', 'カーナビで回り道をするだけで、回る順番と担当は変えません。');
+  patchA();
+  focus3d((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 5200, 58);
+  replan(where + 'の事故');
+  draw(); kpis();
+}
+function doRush(){
+  if (!st || !st.B.its.length) return;
+  VR.advance(st.A, st.cust, st.t); VR.advance(st.B, st.cust, st.t);
+  var n = Math.max(1, Math.round(st.nCust / 25)), ids = VR.addUrgent(st.C, st.cust, st.t, n, seed + st.urgN); st.urgN++;
+  var cu = st.cust[ids[0]];
+  logLine('営業', 'w-sys', '急ぎの注文が' + n + '件入りました（' + ids.map(function(i){ return st.cust[i].name.replace('（急ぎ）', ''); }).join('、') + '・' + hhmm(cu.we) + 'までに届けたい）。');
+  logLine('今のやり方', 'w-rule', '担当区域のトラックが、今の行き先の次に工場へ戻って積みます。');
+  patchA();
+  var p = nodeXZ(cu.node); focus3d(p[0], 0, p[1], 4800, 58);
+  replan('急ぎの注文' + n + '件');
+  draw(); kpis();
+}
+function curSize(){ var s = {s: [5, 30], m: [8, 50], l: [12, 80]}[$('size').value]; return {T: s[0], n: s[1], opts: {tight: .7}}; }
+function resetAll(start){ var s = curSize(); build(s.T, s.n, s.opts, start); }
+
+function popup(side, ev){
+  var cv = $('cv' + side), rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  var hit = null, bd = Infinity;
+  hits[side].forEach(function(h){ var d = Math.hypot(h.x - x, h.y - y); if (d < 22 && d < bd){ bd = d; hit = h; } });
+  var pop = $('pop' + side);
+  if (!hit){ pop.style.display = 'none'; return; }
+  var S = st[side], cu = st.cust[hit.c], k = -1;
+  S.routes.forEach(function(r, i){ if (r.indexOf(hit.c) >= 0) k = i; });
+  S.its.forEach(function(e, i){ e.forEach(function(x){ if (x.k === 's' && x.c === hit.c) k = i; }); });
+  pop.innerHTML = '<b>' + cu.name + '</b><br>届けてよい時間帯：' + hhmm(cu.ws) + '〜' + hhmm(cu.we) + '<br>荷物：' + cu.dem + '個' + (cu.urgent ? '（急ぎの注文）' : '') + '<br>担当：' + (k >= 0 ? tName(k) : 'まだ決まっていない') + '<br>状態：' + (S.del[hit.c] ? (S.lateF[hit.c] ? hhmm(S.delT[hit.c]) + 'に遅れて届けた' : hhmm(S.delT[hit.c]) + 'に届けた') : (st.t > cu.we ? '時間を過ぎている' : 'これから'));
+  pop.style.left = Math.min(rect.width - 250, Math.max(4, x - 120)) + 'px'; pop.style.top = Math.min(rect.height - 40, y + 40) + 'px';
+  pop.style.display = 'block';
+  setTimeout(function(){ pop.style.display = 'none'; }, 6000);
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+window.setBig = setBig;
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('一時停止') >= 0 ? '⏸ 止める' : '▶ 動かす'; bp.disabled = p.disabled; } }, 250);
+setInterval(function(){ if (running && st) showSheet(); }, 3000);
+$('play').onclick = function(){
+  if (st && allDone()) resetAll();
+  running = !running; $('play').textContent = running ? '⏸ 一時停止' : '▶ 配達を始める';
+};
+$('acc').onclick = doAccident;
+$('rush').onclick = doRush;
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+['pen', 'kmc', 'trc', 'days'].forEach(function(id){ $(id).oninput = function(){ if (lastCmp) showResult(!running && allDone()); }; });
+$('cvA').onclick = function(e){ popup('A', e); };
+$('cvB').onclick = function(e){ popup('B', e); };
+$('dvSel').onchange = showSheet;
+$('dvCsv').onclick = csvAll;
+$('dvPrint').onclick = printSheet;
+$('dvSend').onclick = function(){
+  sent = {v: replans.length, t: st.t};
+  logLine('配車係AI', 'w-boss', '配車係が組み直し' + replans.length + '回目の道順を確かめ、' + usedTrucks().length + '人の運転手のスマホへ送りました（このデモでは実際には送りません）。');
+  showSheet();
+};
+$('own').onclick = function(){
+  var T = Math.max(2, Math.min(15, Math.round(+$('o0').value || 8)));
+  var n = Math.max(10, Math.min(80, Math.round(+$('o1').value || 50)));
+  var h0 = +$('o2').value, h1 = Math.max(h0 + 4, +$('o3').value);
+  build(T, n, {tight: +$('o4').value, s0: (h0 - 8) * 60, s1: (h1 - 8) * 60});
+  logLine('配車係AI', 'w-boss', '自社版の配達を建てました（トラック' + T + '台・お届け先' + n + '件・' + h0 + '時〜' + h1 + '時）。');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: 'パソコンの中に建てた街です。工場から全トラックが出発します。左は今のやり方、右は量子方式です。', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: '橋で事故が起き、道が通れなくなりました。右では全トラックの回る順番を、量子方式が組み直します。', hl: '', run: function(){ setTimeout(function(){ doAccident(); }, 600); }},
+  {say: '急ぎの注文が入りました。左は担当のトラックが工場へ戻りますが、右は運ぶトラックから選び直します。', hl: '', run: function(){ doRush(); }},
+  {say: '今のやり方・従来の最適化・量子方式の3つで、遅れと走る距離とトラックの台数を並べます。', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: '決めた道順は運転手ごとの道順表になり、配車係が確かめてから運転手のスマホへ届きます。', hl: '#sec-physical', run: function(){}},
+  {say: 'では、どこから量子方式が要るのか。お届け先とトラックを増やしながら、分岐点を確かめます。', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
+];
+
+resetAll();
+setEval(5, '1営業所・2週間の実データで自社版の街を建て、今の配車と並べて比べる（下の6）');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

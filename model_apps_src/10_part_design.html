@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造現場）No.10 部品の形｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:270px}.cf-calc{height:270px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:18px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:390px;display:block}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:390px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray);margin:6px 0}
+.legend i{display:inline-block;width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2a5cff,#22d3ff,#3dff8a,#ffd23f,#ff3030)}
+.phys{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:800px){.phys{grid-template-columns:1fr}}
+#physCv{width:100%;height:auto;aspect-ratio:2/1.15;background:#06101f;border-radius:10px;display:block}
+.ok{color:var(--green);font-weight:800}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.10</span>
+  <h1>部品の形：軽くて壊れない形を、量子方式で選んで3Dプリンタで出す</h1>
+  <span class="tag">架空のサンプルのデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：機械に付ける腕金具（ブラケット）を、小さな立方体（ボクセル）の集まりとしてパソコンの中で何千回も試し、壊れない範囲でどこまで軽くできるか。人が決めた「穴あきの板」と、量子方式で「残す所」を選んだ骨のような形を比べ、決めた形をそのまま3Dプリンタ用のファイル（STL）にして現実に出します。部品を細かく分けるほど、どこから量子方式が必要になるかも確かめます。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>同じ部品を2つ並べて比べる</h2>
+      <div class="controls">
+        <label>部品の細かさ（大きさは長さ80mm・高さ40mm・厚さ10mm）
+          <select id="size"><option value="s">粗い（立方体 864個）</option><option value="m" selected>ふつう（立方体 2,048個）</option><option value="l">細かい（立方体 4,000個）</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ 形を決める</button>
+        <button class="btn warn" id="load">⚠ 荷重を変える</button>
+        <button class="btn orange" id="mat">⚙ 材料を変える</button>
+        <button class="btn sub" id="reset">最初から</button>
+        <button class="btn sub" id="big" type="button">⛶ 大画面で見せる</button>
+        <span class="cf-clock" id="clock"></span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">部品の形</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ 形を決める</button>
+        <button class="btn warn" type="button" data-click="load">⚠ 荷重を変える</button>
+        <button class="btn orange" type="button" data-click="mat">⚙ 材料を変える</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ 元に戻す（Esc）</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（人が決めた形）<small>一枚板に、規則正しく丸い穴を開ける</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">量子方式で残す所を選ぶ<small>残す・消すの組合せを何千通りも試す</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>計算中…</span></div>
+          <div class="cf-kpis" id="kB"></div></div>
+      </div>
+      <div class="legend">力のきつさ <i></i> 低い → 許せる上限（安全率2）　※変形は見やすいよう大きくしています</div>
+      <div class="cf-diff" id="diff">▶ を押すと、左は人が穴を大きくしながら試作を重ね、右は量子方式が残す所を選んで形が溶けるように変わります。</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI社員の判断（設計・解析・製造）</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">左右は同じ大きさ・同じボルト・同じ力・同じ材料です。違うのは「どこに材料を残すか」の決め方だけです。どちらの形も、このブラウザの中で、小さな立方体ごとに力のきつさを計算して確かめています（3通りの力：先の主な力・横からの力・途中に載る物）。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。AI社員の言葉は、このデモでは決まった文で出しています。</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる（従来の最適化も並べる）</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">「従来の最適化」は、量子方式と同じ出発点（棒の候補を全部つないだ形）から、同じ手（棒を1本足す・消す、近くの棒とつけかえる）を同じ回数だけ試し、軽くなる手だけを採る方法（山登り法）です。量子方式は、初めは重くなる手も受け入れて行き止まりを抜け、ゆらぎを少しずつ弱めます。どちらも最後に、立方体ごとの計算で安全率2以上を確かめ、足りなければ棒を太くします。計算時間はこのパソコンのブラウザで実際に測った値です。</p>
+      <div class="verdict" id="verdict">形を決めると、ここに結果が出ます。</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">同じ部品（長さ80mm）を、だんだん細かい立方体に分けながら計算します（細かいほど、残す・消すの組合せが増えます。架空の条件2通りの平均）。量子方式の上乗せ（従来の最適化よりさらに軽くできた分）が、従来の最適化の効果（今のやり方より軽くできた分）の<b>35%</b>を超えた所を「分岐点」とします（No.4・No.7 と同じ基準です）。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる部品</b><br>部品1つ、力のかかり方が数通りで、分け方も粗い場合。軽くなる手だけを採る従来の最適化で、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる部品</b><br>細かく分けた大きな部品、いくつもの部品を同時に決める組立品、力のかかり方が何十通りもある場合。組合せが桁違いに増え、少しずつの手直しでは抜け出せない「行き止まり」が増えます。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモは立方体4,000個までです。実際の部品の設計では、数十万〜数百万個に分けて計算します。</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>現実に流す（フィジカル）：3Dプリンタ用のファイルを作る</h2>
+      <div class="phys">
+        <div><canvas id="physCv" width="900" height="520"></canvas></div>
+        <div>
+          <div class="scroll"><table class="t" id="physTab"></table></div>
+          <div class="cf-bar">
+            <button class="btn orange" id="stlFull" type="button">⬇ STL（実寸）</button>
+            <button class="btn" id="stlHalf" type="button">⬇ STL（半分の大きさ・展示用）</button>
+          </div>
+          <p class="note" id="physMsg"></p>
+        </div>
+      </div>
+      <p class="note"><b>本物の3Dプリンタにつなぐ場合：</b>このSTL（単位mm・残した立方体の外側の面だけを三角形で閉じた立体）を、3Dプリンタに付いてくる「スライサー」（印刷の手順を作るソフト）で開き、向きと支えを確かめて印刷します。イベントでは半分の大きさの樹脂の模型をその場で印刷して、形を手に取ってもらいます。本番の部品は、金属の3Dプリンタや削り出しで作り、<b>実物に力をかけて壊れないかを確かめる強度試験を、必ず人が行います</b>。パソコンの中の計算は「試作の回数を減らす」ためのもので、最後の確認を置きかえるものではありません。</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>自分の会社の部品に置き換えて試す</h2>
+      <p class="note" style="margin:0 0 8px">部品の大きさ・かかる力・材料を入れると、その場で自社版の部品が建ちます（数字はこのパソコンの中だけで使い、どこにも送りません）。</p>
+      <div class="cf-own">
+        <label>長さ（mm）<input type="number" id="oL" min="40" max="240" value="120"></label>
+        <label>高さ（mm）<input type="number" id="oH" min="20" max="120" value="50"></label>
+        <label>厚さ（mm）<input type="number" id="oT" min="4" max="40" value="12"></label>
+        <label>先にかかる力（N）<input type="number" id="oF" min="50" max="20000" value="1200"></label>
+        <label>材料<select id="oM"><option value="al" selected>アルミ</option><option value="resin">樹脂</option><option value="steel">鉄</option></select></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">自社版の部品を建てる</button><span class="note">建てたら、上の部品が入れ替わります。</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>1年に作る数（個）<input type="number" id="cQty" value="20000" step="1000" min="0"></label>
+        <label>材料と加工の費用（円/g）<input type="number" id="cYen" value="12" step="1" min="0"></label>
+        <label>実物の試作1回の費用（円）<input type="number" id="cProto" value="300000" step="50000" min="0"></label>
+        <label>1年に新しく設計する部品（種類）<input type="number" id="cKinds" value="6" step="1" min="0"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果／月＝（軽くなった重さ×作る数×円/g ＋ 減らせた試作の回数×試作1回の費用×設計する種類）÷12。初期費用・月額はすべて架空の仮定です（量子クラウドや量子インスパイアード（疑似量子）の利用料は契約の形で大きく変わります）。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>小さく試す道</h2>
+      <div class="trial"><ol>
+        <li>今ある部品を1つ選び、図面の大きさ・ボルトの位置・かかる力で、自社版の部品をパソコンの中に建てる。</li>
+        <li>今の形と、従来の最適化・量子方式で選んだ形を、同じ力・同じ安全率で並べ、重さを比べる。</li>
+        <li>一番良い形を樹脂の3Dプリンタで小さく出して手に取り、組み付けを確かめる。本番の材料で1個作り、強度試験を人が行う。</li>
+        <li>部品の細かさと効果が分岐点を越えていれば、量子クラウドでの本格運用を検討する。越えていなければ、従来の最適化で十分と判断する。</li>
+      </ol></div>
+      <p class="note">導入評価サービスでは、このデモと同じ物差しで、提案された「形の自動設計」や最適化の効果を中立の立場で確かめます。工場全体の流れは<a href="/model-apps/07_cyber_factory">サイバー工場（No.7）</a>で試せます。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプル部品のものです。実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var PD = (function(){
+  'use strict';
+  // 材料（架空の代表値）：E＝かたさ(MPa)、sy＝こわれ始める力(MPa)、rho＝密度(g/cm3)
+  var MATS = {
+    al:    {key: 'al', name: 'アルミ', E: 70000, nu: .33, sy: 200, rho: 2.70},
+    resin: {key: 'resin', name: '樹脂', E: 8000, nu: .36, sy: 80, rho: 1.40},
+    steel: {key: 'steel', name: '鉄', E: 205000, nu: .30, sy: 245, rho: 7.85}
+  };
+  var SF = 2.0;            // 目標の安全率（こわれ始める力の半分までしか使わない）
+  var XMIN = 1e-3;         // 抜いた所のかたさ（計算を安定させるため、ほぼ0）
+  var GAP = 3.6;           // 棒の候補をつなぐ点の間隔（ます）
+  var CFG = {T0: 2, T1: .05, K: 20, pair: .4, abs: 1, kd: 1, unit: function(P){ return P.h * P.h * P.nz * P.h * P.mat.rho / 1000 * 4; }};
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+
+  // 四角い要素1つのかたさ（平面の応力・辺の長さ1・厚さ1・E=1）
+  function makeKE(nu){
+    var A11 = [[12,3,-6,-3],[3,12,3,0],[-6,3,12,-3],[-3,0,-3,12]];
+    var A12 = [[-6,-3,0,3],[-3,-6,-3,-6],[0,-3,-6,3],[3,-6,3,-6]];
+    var B11 = [[-4,3,-2,9],[3,-4,-9,4],[-2,-9,-4,-3],[9,4,-3,-4]];
+    var B12 = [[2,-3,4,-9],[-3,2,9,-2],[4,9,2,3],[-9,-2,3,2]];
+    var K = new Float64Array(64), f = 1 / (1 - nu * nu) / 24;
+    for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++){
+      var a, b, ii = i & 3, jj = j & 3;
+      if (i < 4 && j < 4){ a = A11[ii][jj]; b = B11[ii][jj]; }
+      else if (i < 4){ a = A12[ii][jj]; b = B12[ii][jj]; }
+      else if (j < 4){ a = A12[jj][ii]; b = B12[jj][ii]; }
+      else { a = A11[ii][jj]; b = B11[ii][jj]; }
+      K[i * 8 + j] = f * (a + nu * b);
+    }
+    return K;
+  }
+  function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+
+  // ---- 部品（腕金具）をつくる ----
+  // nx×ny のます目（1ます＝h mm）、厚さ nz ます。左にボルト2本で固定、右の先に力がかかる。
+  // ます目の座標：x は右へ、y は上から下へ。
+  function makePart(o){
+    var nx = o.nx, ny = o.ny, nz = o.nz || 4, h = o.h || 2.5;
+    var P = {nx: nx, ny: ny, nz: nz, h: h, F: o.F || 900, ang: o.ang || 0, mat: MATS[o.mat || 'al'], k2: .5, k3: .5};
+    var r = Math.max(1.1, ny * .09);               // ボルトの座の半径（ます）
+    var bx = r + 1, y0 = Math.max(r + .9, ny * .16), y1 = ny - y0, lx = nx - 1.6;
+    // 棒の候補の点（列×行）。ボルト2本・先の力・途中の力は、この点の上に置く
+    var nC = Math.max(4, Math.round((lx - bx) / GAP) + 1), nR = 2 * Math.round((y1 - y0) / GAP / 2 + .25) + 1;
+    var nodes = [];
+    for (var i = 0; i < nC; i++) for (var j = 0; j < nR; j++) nodes.push({x: bx + (lx - bx) * i / (nC - 1), y: y0 + (y1 - y0) * j / (nR - 1), c: i, r: j});
+    P.nC = nC; P.nR = nR; P.nodes = nodes;
+    P.fixN = [0, nR - 1];                                          // ボルト（左の列の上と下）
+    P.loadN = (nC - 1) * nR + (nR - 1) / 2;                        // 先の力（右の列の真ん中）
+    P.load2N = Math.round((nC - 1) * .55) * nR;                    // 途中の上に載る物
+    P.bolts = P.fixN.map(function(k){ return [nodes[k].x, nodes[k].y]; });
+    P.boltR = r;
+    P.load = [nodes[P.loadN].x, nodes[P.loadN].y];
+    P.load2 = [nodes[P.load2N].x, nodes[P.load2N].y];
+    // 棒の候補：近くの点どうし（2列・2行先まで、同じ向きで重なるものは除く）
+    var bars = [];
+    for (var a = 0; a < nodes.length; a++) for (var b = a + 1; b < nodes.length; b++){
+      var dc = nodes[b].c - nodes[a].c, dr = Math.abs(nodes[b].r - nodes[a].r);
+      if (Math.abs(dc) > 2 || dr > 2 || gcd(Math.abs(dc), dr) !== 1) continue;
+      if (P.fixN.indexOf(a) >= 0 && P.fixN.indexOf(b) >= 0) continue;
+      var L = Math.hypot(nodes[b].x - nodes[a].x, nodes[b].y - nodes[a].y) * h;
+      bars.push({a: a, b: b, L: L, c: (nodes[b].x - nodes[a].x) * h / L, s: -(nodes[b].y - nodes[a].y) * h / L});
+    }
+    P.bars = bars;
+    // 削れない所（ボルトの座・力を受ける座）
+    var nd = new Uint8Array(nx * ny);
+    for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+      var cx = ex + .5, cy = ey + .5, k = ex * ny + ey;
+      P.bolts.forEach(function(q){ if (Math.hypot(cx - q[0], cy - q[1]) <= r + .7) nd[k] = 1; });
+      [P.load, P.load2].forEach(function(q){ if (Math.abs(cx - q[0]) <= 1.3 && Math.abs(cy - q[1]) <= 1.3) nd[k] = 1; });
+    }
+    P.nd = nd;
+    // ます目の計算で固定する点（ボルトの中）
+    var fixed = new Uint8Array(2 * (nx + 1) * (ny + 1));
+    for (var ix = 0; ix <= nx; ix++) for (var iy = 0; iy <= ny; iy++){
+      P.bolts.forEach(function(q){ if (Math.hypot(ix - q[0], iy - q[1]) <= r * .7 + .3){ var n = ix * (ny + 1) + iy; fixed[2 * n] = fixed[2 * n + 1] = 1; } });
+    }
+    P.fixed = fixed;
+    P.KE = makeKE(P.mat.nu);
+    setLoad(P, P.F, P.ang);
+    return P;
+  }
+  // 力は3通りを考える：①先の主な力（F・向き ang 度、0＝真下）②先に横から（主な力の半分）③途中の上に載る物（主な力の半分・真下）
+  function setLoad(P, F, ang){
+    P.F = F; P.ang = ang;
+    P.cases = [{at: P.load, n: P.loadN, F: F, ang: ang}, {at: P.load, n: P.loadN, F: F * P.k2, ang: ang + 90}, {at: P.load2, n: P.load2N, F: F * P.k3, ang: 0}];
+    P.cases.forEach(function(cs){ var a = cs.ang * Math.PI / 180; cs.fx = cs.F * Math.sin(a); cs.fy = -cs.F * Math.cos(a); });   // y は上向きが正
+    P.fs = P.cases.map(function(cs){
+      var nx = P.nx, ny = P.ny, f = new Float64Array(2 * (nx + 1) * (ny + 1));
+      var nodes = [], lx = Math.round(cs.at[0]), ly = Math.round(cs.at[1]);
+      for (var ix = lx - 1; ix <= lx + 1; ix++) for (var iy = ly - 1; iy <= ly + 1; iy++) nodes.push(ix * (ny + 1) + iy);
+      nodes.forEach(function(n){ f[2 * n] += cs.fx / nodes.length; f[2 * n + 1] += cs.fy / nodes.length; });
+      return f;
+    });
+  }
+  function setMat(P, key){ P.mat = MATS[key]; P.KE = makeKE(P.mat.nu); }
+  function allow(P){ return P.mat.sy / SF; }
+
+  // ---- 帯の形の行列を分解して解く（U^T U）----
+  function bandSolve(A, n, bw, fx, rhs){
+    var W = bw + 1, r, k, c;
+    for (r = 0; r < n; r++){
+      var rw = r * W, sum = A[rw];
+      for (k = Math.max(0, r - bw); k < r; k++){ var u = A[k * W + r - k]; sum -= u * u; }
+      if (sum <= 1e-300) return null;
+      var dg = Math.sqrt(sum); A[rw] = dg;
+      var cmax = Math.min(n - 1, r + bw);
+      for (c = r + 1; c <= cmax; c++){
+        var s2 = A[rw + c - r];
+        for (k = Math.max(0, c - bw); k < r; k++){ var kw = k * W; s2 -= A[kw + r - k] * A[kw + c - k]; }
+        A[rw + c - r] = s2 / dg;
+      }
+    }
+    return rhs.map(function(f){
+      var y = new Float64Array(n);
+      for (r = 0; r < n; r++){
+        var s3 = fx && fx[r] ? 0 : f[r];
+        for (k = Math.max(0, r - bw); k < r; k++) s3 -= A[k * W + r - k] * y[k];
+        y[r] = s3 / A[r * W];
+      }
+      for (r = n - 1; r >= 0; r--){
+        var s4 = y[r], rw2 = r * W;
+        for (c = r + 1; c <= Math.min(n - 1, r + bw); c++) s4 -= A[rw2 + c - r] * y[c];
+        y[r] = s4 / A[rw2];
+      }
+      return y;
+    });
+  }
+
+  // ---- ます目（ボクセル）での確かめ：平面の応力のかたさ計算 ----
+  function solveGrid(P, x){
+    var nx = P.nx, ny = P.ny, n = 2 * (nx + 1) * (ny + 1), bw = 2 * (ny + 1) + 3, W = bw + 1;
+    if (!P._A || P._A.length !== n * W) P._A = new Float64Array(n * W);
+    var A = P._A; A.fill(0);
+    var KE = P.KE, fx = P.fixed, t = P.nz * P.h, E = P.mat.E, ed = new Int32Array(8);
+    for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+      var e = ex * ny + ey, s = E * t * (XMIN + (1 - XMIN) * x[e]);
+      var n1 = (ny + 1) * ex + ey, n2 = (ny + 1) * (ex + 1) + ey;
+      ed[0] = 2 * n1 + 2; ed[1] = 2 * n1 + 3; ed[2] = 2 * n2 + 2; ed[3] = 2 * n2 + 3; ed[4] = 2 * n2; ed[5] = 2 * n2 + 1; ed[6] = 2 * n1; ed[7] = 2 * n1 + 1;
+      for (var i = 0; i < 8; i++){
+        var di = ed[i]; if (fx[di]) continue;
+        for (var j = 0; j < 8; j++){ var dj = ed[j]; if (dj < di || fx[dj]) continue; A[di * W + dj - di] += s * KE[i * 8 + j]; }
+      }
+    }
+    for (var d = 0; d < n; d++) if (fx[d]) A[d * W] = 1;
+    return bandSolve(A, n, bw, fx, P.fs);
+  }
+  // 要素ごとの「力のきつさ」（ミーゼス応力 MPa・3通りのうち一番きついもの）と、一番きつい所・安全率
+  function analyze(P, x){
+    var nx = P.nx, ny = P.ny, ne = nx * ny, Us = solveGrid(P, x), h = P.h, E = P.mat.E, nu = P.mat.nu;
+    var vm = new Float64Array(ne), D = E / (1 - nu * nu);
+    Us.forEach(function(U){
+      for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+        var e = ex * ny + ey; if (!x[e]) continue;
+        var n1 = (ny + 1) * ex + ey, n2 = (ny + 1) * (ex + 1) + ey;
+        // 節点の順：左下・右下・右上・左上（変位の y は上向きが正）
+        var u1 = U[2 * n1 + 2], v1 = U[2 * n1 + 3], u2 = U[2 * n2 + 2], v2 = U[2 * n2 + 3], u3 = U[2 * n2], v3 = U[2 * n2 + 1], u4 = U[2 * n1], v4 = U[2 * n1 + 1];
+        var exx = (-u1 + u2 + u3 - u4) / (2 * h), eyy = (-v1 - v2 + v3 + v4) / (2 * h), gxy = ((-u1 - u2 + u3 + u4) + (-v1 + v2 + v3 - v4)) / (2 * h);
+        var sx = D * (exx + nu * eyy), sy = D * (eyy + nu * exx), txy = D * (1 - nu) / 2 * gxy;
+        var v = Math.sqrt(Math.max(0, sx * sx + sy * sy - sx * sy + 3 * txy * txy));
+        if (v > vm[e]) vm[e] = v;
+      }
+    });
+    // 角のとがりで数字が跳ねないよう、まわりの残っている所と少しならして見る
+    var smax = 0, sv = new Float64Array(ne), at = -1;
+    for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+      var e = ex * ny + ey; if (!x[e]) continue;
+      var s = 2 * vm[e], w = 2;
+      if (ex > 0 && x[e - ny]){ s += vm[e - ny]; w++; } if (ex < nx - 1 && x[e + ny]){ s += vm[e + ny]; w++; }
+      if (ey > 0 && x[e - 1]){ s += vm[e - 1]; w++; } if (ey < ny - 1 && x[e + 1]){ s += vm[e + 1]; w++; }
+      sv[e] = s / w;
+      if (!P.nd[e] && sv[e] > smax){ smax = sv[e]; at = e; }
+    }
+    var U0 = Us[0], nn = Math.round(P.load[0]) * (ny + 1) + Math.round(P.load[1]);
+    return {U: U0, vm: sv, smax: smax, at: at, sf: P.mat.sy / Math.max(1e-9, smax), tip: Math.hypot(U0[2 * nn], U0[2 * nn + 1])};
+  }
+
+  function volOf(P, x){ var v = 0; for (var i = 0; i < x.length; i++) v += x[i]; return v; }
+  function ccOf(P, x){ return volOf(P, x) * P.nz * P.h * P.h * P.h / 1000; }                 // cm3
+  function massOf(P, x){ return ccOf(P, x) * P.mat.rho; }                                     // g
+
+  // 印刷できる形にととのえる：ボルトにつながっていない島を消し、斜めだけで接する所を埋める
+  function tidy(P, x){
+    var nx = P.nx, ny = P.ny, ne = nx * ny, seen = new Uint8Array(ne), st = [], e, ex, ey;
+    var b0 = Math.floor(P.bolts[0][0]) * ny + Math.floor(P.bolts[0][1]), b1 = Math.floor(P.bolts[1][0]) * ny + Math.floor(P.bolts[1][1]);
+    [b0, b1].forEach(function(k){ if (x[k] && !seen[k]){ seen[k] = 1; st.push(k); } });
+    while (st.length){
+      var k = st.pop(); ex = (k / ny) | 0; ey = k % ny;
+      if (ex > 0 && x[k - ny] && !seen[k - ny]){ seen[k - ny] = 1; st.push(k - ny); }
+      if (ex < nx - 1 && x[k + ny] && !seen[k + ny]){ seen[k + ny] = 1; st.push(k + ny); }
+      if (ey > 0 && x[k - 1] && !seen[k - 1]){ seen[k - 1] = 1; st.push(k - 1); }
+      if (ey < ny - 1 && x[k + 1] && !seen[k + 1]){ seen[k + 1] = 1; st.push(k + 1); }
+    }
+    for (e = 0; e < ne; e++) if (x[e] && !seen[e] && !P.nd[e]) x[e] = 0;
+    for (var it = 0; it < 3; it++) for (ex = 0; ex < nx - 1; ex++) for (ey = 0; ey < ny - 1; ey++){
+      var a = ex * ny + ey, b = a + ny, c = a + 1, d = b + 1;
+      if (x[a] && x[d] && !x[b] && !x[c]) x[b] = 1;
+      else if (x[b] && x[c] && !x[a] && !x[d]) x[a] = 1;
+    }
+    return x;
+  }
+
+  // ---- 今のやり方：人が決めた形（一枚板に、規則正しく丸い穴を開ける）----
+  function holeDesign(P, rad){
+    var nx = P.nx, ny = P.ny, x = new Uint8Array(nx * ny).fill(1);
+    if (rad <= 0) return x;
+    var pitch = Math.max(3, Math.round(rad * 2 + 1.6)), m = 1.0;
+    var x0 = P.bolts[0][0] + P.boltR + 1, x1 = nx - 3.2;
+    var cols = Math.max(1, Math.floor((x1 - x0) / pitch) + 1), rows = Math.max(1, Math.floor((ny - 2 * m - 2 * rad) / pitch) + 1);
+    var ox = (x0 + x1 - (cols - 1) * pitch) / 2, oy = (ny - (rows - 1) * pitch) / 2;
+    for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++){
+      var hx = ox + i * pitch, hy = oy + j * pitch;
+      for (var ex = Math.max(0, Math.floor(hx - rad - 1)); ex < Math.min(nx, hx + rad + 1); ex++) for (var ey = Math.max(0, Math.floor(hy - rad - 1)); ey < Math.min(ny, hy + rad + 1); ey++){
+        var e = ex * ny + ey;
+        if (!P.nd[e] && Math.hypot(ex + .5 - hx, ey + .5 - hy) < rad) x[e] = 0;
+      }
+    }
+    return x;
+  }
+  // 人のやり方：穴を少しずつ大きくして、実物を作って確かめる（1回の確認＝実物の試作1回）
+  function humanDesign(P){
+    var tries = [], best = 0, rads = [0, .07, .1, .13, .16, .19, .22, .25];
+    for (var i = 0; i < rads.length; i++){
+      var x = holeDesign(P, rads[i] * P.ny), A = analyze(P, x);
+      tries.push({x: x, sf: A.sf, mass: massOf(P, x), A: A, rad: rads[i]});
+      if (A.sf >= SF) best = tries.length - 1; else break;
+    }
+    return {x: tries[best].x, A: tries[best].A, tries: tries, best: best, protos: tries.length, ok: tries[best].sf >= SF};
+  }
+
+  // ---- 量子方式・従来の最適化：どの棒を残すか（0か1か）の組合せを選ぶ ----
+  // 点と点を結ぶ棒の候補を全部並べ、残す・消すの組合せを選ぶ。棒はみな同じ太さ（作りやすさ）。
+  // 1つの組合せの重さ＝（棒の長さの合計）×（一番きつい棒が許せる力に収まる太さ）。棒が足りず形がぐらつく組合せは不可。
+  function trussEval(P, on){
+    var N = P.nodes.length, n = 2 * N, bw = 2 * (2 * P.nR + 2) + 1, W = bw + 1;
+    if (!P._T || P._T.length !== n * W) P._T = new Float64Array(n * W);
+    var A = P._T; A.fill(0);
+    var fx = P._tfx; if (!fx){ fx = P._tfx = new Uint8Array(n); P.fixN.forEach(function(k){ fx[2 * k] = fx[2 * k + 1] = 1; }); }
+    var bars = P.bars, Ltot = 0, deg = new Uint8Array(N), EPS = 1e-9;
+    for (var i = 0; i < bars.length; i++){
+      if (!on[i]) continue;
+      var B = bars[i], k = 1 / B.L, cc = B.c * B.c * k, ss = B.s * B.s * k, cs = B.c * B.s * k;
+      Ltot += B.L; deg[B.a]++; deg[B.b]++;
+      var da = 2 * B.a, db = 2 * B.b;
+      // [cc cs -cc -cs; cs ss -cs -ss; ...] の上半分だけを足す
+      add(da, da, cc); add(da, da + 1, cs); add(da + 1, da + 1, ss);
+      add(db, db, cc); add(db, db + 1, cs); add(db + 1, db + 1, ss);
+      add(da, db, -cc); add(da, db + 1, -cs); add(da + 1, db, -cs); add(da + 1, db + 1, -ss);
+    }
+    function add(p, q, v){ if (fx[p] || fx[q]) return; if (q < p){ var t = p; p = q; q = t; } A[p * W + q - p] += v; }
+    if (!deg[P.loadN] || !deg[P.load2N]) return {bad: true, L: Ltot};
+    for (var d = 0; d < n; d++) A[d * W] += fx[d] ? 1 : EPS;      // ぐらつきを見つけるための、ごく弱いばね
+    var rhs = P.cases.map(function(cs){ var f = new Float64Array(n); f[2 * cs.n] = cs.fx; f[2 * cs.n + 1] = cs.fy; return f; });
+    var Us = bandSolve(A, n, bw, fx, rhs);
+    if (!Us) return {bad: true, L: Ltot};
+    var Nmax = 0, Nb = new Float64Array(bars.length);
+    for (var ci = 0; ci < Us.length; ci++){
+      var U = Us[ci], leak = 0;
+      for (d = 0; d < n; d++) if (!fx[d]) leak += Math.abs(U[d]) * EPS;
+      if (leak > 1e-4 * P.F) return {bad: true, L: Ltot};       // 力が棒でなく「ばね」に逃げている＝ぐらつく形
+      for (i = 0; i < bars.length; i++){
+        if (!on[i]) continue; B = bars[i];
+        var N2 = ((U[2 * B.b] - U[2 * B.a]) * B.c + (U[2 * B.b + 1] - U[2 * B.a + 1]) * B.s) / B.L;
+        if (Math.abs(N2) > Math.abs(Nb[i])) Nb[i] = N2;
+        if (Math.abs(N2) > Nmax) Nmax = Math.abs(N2);
+      }
+    }
+    var T = P.nz * P.h, wmin = 1.7 * P.h;                       // 棒の太さの下限（3Dプリンタ・鋳物で作れる細さ）
+    var w = Math.max(wmin, Nmax * CFG.kd / (allow(P) * T));     // 一番きつい棒が許せる力に収まる太さ（mm）。kd＝つなぎ目に力が集まる分の見込み
+    return {bad: false, L: Ltot, N: Nb, Nmax: Nmax, w: w, mass: Ltot * w * T * P.mat.rho / 1000};
+  }
+  function score(r){ return r.bad ? 1e9 + r.L : r.mass; }
+
+  // 解く：anneal=true なら焼きなまし（量子アニーリングの計算方式を模擬）、false なら山登り（良くなる手だけ）
+  // 手は「棒を1本、足すか消す」と「1本消して近くの1本を足す（つけかえ）」。どちらの方法も同じ手・同じ回数。
+  function search(P, anneal, seed, budget, onFrame){
+    var r = rng(seed), nb = P.bars.length, on = new Uint8Array(nb).fill(1);
+    var cur = trussEval(P, on), cs = score(cur), best = on.slice(), bs = cs, bR = cur, frames = [], ev = 1;
+    var near = P._near;
+    if (!near){ near = P._near = P.bars.map(function(B, i){ var l = []; P.bars.forEach(function(C, j){ if (j !== i && (C.a === B.a || C.a === B.b || C.b === B.a || C.b === B.b)) l.push(j); }); return l; }); }
+    var T0 = CFG.T0, T1 = CFG.T1, every = Math.max(1, Math.floor(budget / 40));
+    frames.push({on: on.slice(), mass: cur.mass, ev: 0});
+    var bars = P.bars, deg = new Int16Array(P.nodes.length), fixN = P.fixN, spin = 0;
+    bars.forEach(function(B, k){ if (on[k]){ deg[B.a]++; deg[B.b]++; } });
+    function tg(k){ var B = bars[k], d = on[k] ? -1 : 1; on[k] ^= 1; deg[B.a] += d; deg[B.b] += d; }
+    while (ev < budget && spin < budget * 50){
+      var T = T0 * Math.pow(T1 / T0, ev / budget);
+      var i = (r() * nb) | 0, j = -1;
+      // 何ともつながっていない所に棒を足す手は試さない
+      if (!on[i] && !deg[bars[i].a] && !deg[bars[i].b]){ spin++; continue; }
+      tg(i);
+      if (r() < CFG.pair){ var l = near[i]; j = l[(r() * l.length) | 0]; if (on[j] === on[i]) tg(j); else j = -1; }
+      var nx = trussEval(P, on), ns = score(nx); ev++;
+      var dlt = CFG.abs ? (ns - cs) / CFG.unit(P) : (ns - cs) / Math.max(1e-9, bs);
+      if (ns <= cs || (anneal && r() < Math.exp(-dlt / T))){ cur = nx; cs = ns; if (ns < bs){ bs = ns; best = on.slice(); bR = nx; } }
+      else { tg(i); if (j >= 0) tg(j); }
+      if (ev % every === 0) frames.push({on: (anneal ? on : on).slice(), mass: cur.mass, ev: ev});
+    }
+    // 仕上げ：どの力でも働いていない棒（力0の棒）を外す（どちらの方法にも同じようにかける）
+    if (!bR.bad){ var pr = best.slice(), ch = false; bars.forEach(function(B, k){ if (pr[k] && Math.abs(bR.N[k]) < 1e-6 * bR.Nmax){ pr[k] = 0; ch = true; } });
+      if (ch){ var R2 = trussEval(P, pr); if (!R2.bad && R2.mass <= bR.mass){ best = pr; bR = R2; } } }
+    frames.push({on: best.slice(), mass: bR.mass, ev: ev});
+    return {on: best, R: bR, evals: ev, frames: frames};
+  }
+
+  // 棒の組合せを、ます目（ボクセル）に描く
+  function voxelize(P, on, wv){
+    var nx = P.nx, ny = P.ny, x = new Uint8Array(nx * ny), hw = wv / 2;
+    for (var e = 0; e < x.length; e++) if (P.nd[e]) x[e] = 1;
+    P.bars.forEach(function(B, i){
+      if (!on[i]) return;
+      var A = P.nodes[B.a], C = P.nodes[B.b], dx = C.x - A.x, dy = C.y - A.y, L2 = dx * dx + dy * dy;
+      var xa = Math.max(0, Math.floor(Math.min(A.x, C.x) - hw - 1)), xb = Math.min(nx - 1, Math.ceil(Math.max(A.x, C.x) + hw + 1));
+      var ya = Math.max(0, Math.floor(Math.min(A.y, C.y) - hw - 1)), yb = Math.min(ny - 1, Math.ceil(Math.max(A.y, C.y) + hw + 1));
+      for (var ex = xa; ex <= xb; ex++) for (var ey = ya; ey <= yb; ey++){
+        var px = ex + .5, py = ey + .5, t = Math.max(0, Math.min(1, ((px - A.x) * dx + (py - A.y) * dy) / L2));
+        if (Math.hypot(px - A.x - t * dx, py - A.y - t * dy) <= hw + .05) x[ex * ny + ey] = 1;
+      }
+    });
+    return tidy(P, x);
+  }
+
+  // 選んだ棒の組合せを、ます目で確かめる。安全率が足りなければ、棒を少し太くしてやり直す（これもサイバーでの試し）
+  function finish(P, on, R){
+    var wv = R.w / P.h, x, A, tries = 0;
+    for (var k = 0; k < 6; k++){
+      x = voxelize(P, on, wv); A = analyze(P, x); tries++;
+      if (A.sf >= SF) break;
+      wv += .5;
+    }
+    return {x: x, A: A, tries: tries, wv: wv};
+  }
+
+  function budgetFor(P){ return Math.round(Math.max(800, P.bars.length * CFG.K)); }
+  function optimize(P, anneal, seed, budget){
+    var t0 = now(), s = search(P, anneal, seed, budget || budgetFor(P)), t1 = now(), f = finish(P, s.on, s.R);
+    return {x: f.x, A: f.A, on: s.on, R: s.R, evals: s.evals, fe: f.tries, frames: s.frames, wv: f.wv, ms: t1 - t0, msAll: now() - t0, mass: massOf(P, f.x), ok: f.A.sf >= SF};
+  }
+  function compare(P, seed, budget){
+    var t0 = now(), hu = humanDesign(P), t1 = now();
+    var hc = optimize(P, false, seed, budget), qa = optimize(P, true, seed, budget);
+    return {human: {x: hu.x, A: hu.A, mass: massOf(P, hu.x), protos: hu.protos, tries: hu.tries, best: hu.best, ms: t1 - t0, ok: hu.ok}, hc: hc, qa: qa, budget: budget || budgetFor(P)};
+  }
+
+  // ---- 3Dプリンタ用の STL（残すますの外側の面だけ・閉じた立体・単位 mm）----
+  function stl(P, x, scale){
+    scale = scale || 1;
+    var nx = P.nx, ny = P.ny, nz = P.nz, h = P.h * scale, tris = [];
+    function on(ix, iy, iz){ return ix >= 0 && iy >= 0 && iz >= 0 && ix < nx && iy < ny && iz < nz && x[ix * ny + iy] === 1; }
+    function V(ix, iy, iz){ return [ix * h, (ny - iy) * h, iz * h]; }    // X＝長さ、Y＝高さ（上が正）、Z＝厚さ
+    var faces = [
+      [-1, 0, 0, [[0,0,0],[0,0,1],[0,1,1],[0,1,0]]], [1, 0, 0, [[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],
+      [0, -1, 0, [[0,0,0],[1,0,0],[1,0,1],[0,0,1]]], [0, 1, 0, [[0,1,0],[0,1,1],[1,1,1],[1,1,0]]],
+      [0, 0, -1, [[0,0,0],[0,1,0],[1,1,0],[1,0,0]]], [0, 0, 1, [[0,0,1],[1,0,1],[1,1,1],[0,1,1]]]];
+    for (var ix = 0; ix < nx; ix++) for (var iy = 0; iy < ny; iy++) if (x[ix * ny + iy]) for (var iz = 0; iz < nz; iz++){
+      for (var f = 0; f < 6; f++){
+        var F = faces[f]; if (on(ix + F[0], iy + F[1], iz + F[2])) continue;
+        var q = F[3].map(function(c){ return V(ix + c[0], iy + c[1], iz + c[2]); });
+        var nrm = [F[0], -F[1], F[2]];                                         // 上下を反転したので、法線の y と巻き方向を直す
+        tris.push([nrm, q[0], q[2], q[1]]); tris.push([nrm, q[0], q[3], q[2]]);
+      }
+    }
+    var buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf), hd = 'model app No.10 bracket, unit mm';
+    for (var i = 0; i < 80; i++) dv.setUint8(i, i < hd.length ? hd.charCodeAt(i) : 32);
+    dv.setUint32(80, tris.length, true);
+    var o = 84;
+    tris.forEach(function(t){ for (var k = 0; k < 4; k++){ for (var c = 0; c < 3; c++){ dv.setFloat32(o, t[k][c], true); o += 4; } } dv.setUint16(o, 0, true); o += 2; });
+    return {buf: buf, tris: tris};
+  }
+  // 閉じた立体かを確かめる：どの辺も、向きが逆の三角形とちょうど1回ずつ共有されているか（0なら閉じている）。符号付き体積も返す
+  function checkClosed(tris){
+    var m = new Map(), key = function(a){ return Math.round(a[0] * 100) + ',' + Math.round(a[1] * 100) + ',' + Math.round(a[2] * 100); }, vol = 0;
+    tris.forEach(function(t){
+      for (var i = 1; i <= 3; i++){ var k = key(t[i]) + '|' + key(t[i % 3 + 1]); m.set(k, (m.get(k) || 0) + 1); }
+      var a = t[1], b = t[2], c = t[3];
+      vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    });
+    var bad = 0; m.forEach(function(v, k){ var p = k.split('|'); if (v !== 1 || m.get(p[1] + '|' + p[0]) !== 1) bad++; });
+    return {bad: bad, vol: vol};
+  }
+  // 3Dプリンタの見込み（樹脂PLA・充てん40%・外壁0.8mm の目安）
+  function printEstimate(P, x, scale){
+    var vol = ccOf(P, x) * scale * scale * scale, area = 0, nx = P.nx, ny = P.ny;
+    for (var e = 0; e < x.length; e++){ if (!x[e]) continue; var ex = (e / ny) | 0, ey = e % ny;
+      if (ex === 0 || !x[e - ny]) area++; if (ex === nx - 1 || !x[e + ny]) area++; if (ey === 0 || !x[e - 1]) area++; if (ey === ny - 1 || !x[e + 1]) area++; }
+    area = (area * P.h * P.nz * P.h + 2 * volOf(P, x) * P.h * P.h) * scale * scale / 100;   // cm2
+    var shell = Math.min(vol, area * .08), g = (shell + (vol - shell) * .4) * 1.24;
+    return {g: g, min: 6 + g / 14 * 60, cm3: vol};                                        // 1時間に14gの目安＋準備6分
+  }
+
+  var SIZES = {s: [24, 12], m: [32, 16], l: [40, 20]};
+  return {CFG: CFG, MATS: MATS, SF: SF, rng: rng, now: now, makePart: makePart, setLoad: setLoad, setMat: setMat, allow: allow, analyze: analyze,
+          volOf: volOf, ccOf: ccOf, massOf: massOf, tidy: tidy, holeDesign: holeDesign, humanDesign: humanDesign, trussEval: trussEval,
+          search: search, voxelize: voxelize, finish: finish, budgetFor: budgetFor, optimize: optimize, compare: compare,
+          stl: stl, checkClosed: checkClosed, printEstimate: printEstimate, SIZES: SIZES};
+})();
+if (typeof module !== 'undefined') module.exports = PD;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP', {minimumFractionDigits: 1, maximumFractionDigits: 1}); };
+var f2 = function(x){ return (Math.round(x * 100) / 100).toFixed(2); };
+
+var LOADS = [{F: 900, ang: 0, name: '真下に900N'}, {F: 1350, ang: 35, name: '斜め35°に1,350N'}];
+var st = null, seed = 3, branch = null, busyCalc = false;
+var anim = null;   // {t0, dur} 形が変わっていく動き
+
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  var tm = new Date(), hh = tm.getHours() + ':' + String(tm.getMinutes()).padStart(2, '0') + ':' + String(tm.getSeconds()).padStart(2, '0');
+  d.innerHTML = '<span class="t">' + hh + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function partOpts(){
+  if (st && st.own) return st.own;
+  var s = PD.SIZES[$('size').value], h = 80 / s[0];
+  return {nx: s[0], ny: s[1], nz: Math.max(2, Math.round(10 / h)), h: h};
+}
+
+// ---- 計算（右に「計算中」を出してから）----
+function compute(why, after){
+  busyCalc = true;
+  ['load', 'mat', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = '量子方式で、' + st.P.bars.length + '本の棒の候補から残す組合せを選んでいます…';
+  setTimeout(function(){
+    var P = st.P, prevA = st.dA, c = PD.compare(P, seed + st.runs);
+    st.runs++; st.cmp = c;
+    // 今のやり方：今の形がまだ持てば作り直さない。持たなければ、穴の大きさを試し直す（試作が増える）
+    var keepA = prevA && PD.analyze(P, prevA).sf >= PD.SF && why !== '最初の設計';
+    if (keepA){ st.dA = prevA; st.triesA = [{x: prevA, A: PD.analyze(P, prevA), keep: true}]; }
+    else { st.dA = c.human.x; st.triesA = c.human.tries; st.protosA += c.human.protos; }
+    st.AA = PD.analyze(P, st.dA);
+    st.cyber += c.qa.evals + c.qa.fe; st.realB += 1;
+    st.dB = c.qa.x; st.AB = c.qa.A;
+    // 動きのための途中の形（量子方式が試していった組合せ）
+    st.framesB = c.qa.frames.map(function(fr){ return {x: PD.voxelize(P, fr.on, c.qa.wv), ev: fr.ev}; });
+    st.framesB.push({x: c.qa.x, ev: c.qa.evals, fin: true});
+    st.why = why;
+    ['A', 'B'].forEach(function(k){ if (V[k] && V[k].sig === sig(P)){ V[k].P = P; placeArrows(V[k]); } });
+    $('calcB').style.display = 'none';
+    ['load', 'mat', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false;
+    logs(why, keepA);
+    showResult(); physical();
+    if (typeof pulse3d === 'function') pulse3d();
+    if (after) after();
+  }, 60);
+}
+function logs(why, keepA){
+  var c = st.cmp, P = st.P;
+  if (why === '最初の設計'){
+    logLine('設計AI', 'w-boss', '腕金具（' + fmt(P.nx * P.h) + '×' + fmt(P.ny * P.h) + '×' + fmt(P.nz * P.h) + 'mm・' + P.mat.name + '）を立方体' + fmt(P.nx * P.ny * P.nz) + '個に分けました。棒の候補は' + P.bars.length + '本です。');
+    logLine('今のやり方', 'w-rule', '一枚板に丸い穴を開け、穴を大きくしながら試作します（' + c.human.protos + '回）。');
+  } else {
+    logLine('解析AI', 'w-maint', '「' + why + '」：今の形の一番きつい所を計算し直します。');
+    logLine('今のやり方', 'w-rule', keepA ? '今の穴あきの板のままで持ちます（安全率' + f1(st.AA.sf) + '）。' : '今の板では持ちません。穴の大きさを決め直し、試作をやり直します（' + c.human.protos + '回）。');
+  }
+  logLine('設計AI', 'w-boss', '量子方式で残す棒の組合せを' + fmt(c.qa.evals) + '通り試しました（' + f1(c.qa.ms / 1000) + '秒）。重さ ' + f1(c.qa.mass) + 'g・安全率 ' + f1(c.qa.A.sf) + '。今のやり方より <b>' + f1(st.cmp.human.mass - c.qa.mass) + 'g</b> 軽い形です。');
+  logLine('製造AI', 'w-logi', '3Dプリンタ用のファイル（STL）を作り直しました。展示用の模型は約' + fmt(PD.printEstimate(P, c.qa.x, .5).min) + '分で印刷できます。');
+}
+
+function build(start){
+  var o = partOpts();
+  var P = PD.makePart({nx: o.nx, ny: o.ny, nz: o.nz, h: o.h, F: o.F || LOADS[0].F, ang: 0, mat: o.mat || 'al'});
+  st = {P: P, loadI: 0, runs: 0, protosA: 0, cyber: 0, realB: 0, dA: null, dB: null, own: st && st.own ? st.own : null};
+  var full = new Uint8Array(P.nx * P.ny).fill(1), A0 = PD.analyze(P, full);
+  st.full = full; st.A0 = A0;
+  $('log').innerHTML = '';
+  anim = null;
+  setView('A', full, A0, true); setView('B', full, A0, true);
+  compute('最初の設計', function(){
+    setView('A', full, A0); setView('B', full, A0);
+    kpis(true);
+    $('diff').innerHTML = '▶ を押すと、左は人が穴を大きくしながら試作を重ね、右は量子方式が残す所を選んで形が溶けるように変わります。';
+    if (start) play();
+  });
+}
+
+// ---- 動き：左は試作を1回ずつ、右は量子方式が試した組合せを順に見せる ----
+function play(dur){
+  if (!st) return;
+  if (busyCalc || !st.cmp){ setTimeout(function(){ play(dur); }, 200); return; }
+  anim = {t0: performance.now(), dur: (dur || 11) * 1000, iA: -1, iB: -1};
+  $('play').textContent = '▶ もう一度見る';
+}
+function animTick(){
+  if (!anim || !st) return;
+  var k = Math.min(1, (performance.now() - anim.t0) / anim.dur), tries = st.triesA;
+  var iA = Math.min(tries.length, Math.floor(k * (tries.length + 1)));
+  if (iA !== anim.iA){
+    anim.iA = iA;
+    if (iA < tries.length){ var tr = tries[iA]; setView('A', tr.x, tr.A); V.A && (V.A.tag = tr.keep ? '今の形のまま' : ('試作 ' + (iA + 1) + '回目' + (tr.sf < PD.SF ? '：割れた（安全率' + f1(tr.sf) + '）' : '：安全率' + f1(tr.sf)))); V.A && (V.A.flash = tr.sf < PD.SF ? 1 : 0); }
+    else { setView('A', st.dA, st.AA); if (V.A){ V.A.tag = '決めた形（試作' + st.protosA + '回）'; V.A.flash = 0; } }
+  }
+  var fr = st.framesB, iB = Math.min(fr.length - 1, Math.floor(Math.pow(k, .8) * fr.length));
+  if (iB !== anim.iB){
+    anim.iB = iB;
+    var F = fr[iB];
+    if (!F.A) F.A = F.fin ? st.AB : PD.analyze(st.P, F.x);
+    setView('B', F.x, F.A);
+    if (V.B) V.B.tag = F.fin ? '決めた形（サイバーで' + fmt(st.cmp.qa.evals) + '回）' : 'サイバーで試した形 ' + fmt(F.ev) + '通り目';
+    if (typeof pulse3d === 'function' && !F.fin) pulse3d(500);
+  }
+  kpis(false, k);
+  if (k >= 1){ anim = null; kpis(true); $('diff').innerHTML = diffText(); }
+}
+function diffText(){
+  var a = st.AA, b = st.AB, ma = PD.massOf(st.P, st.dA), mb = PD.massOf(st.P, st.dB);
+  return '重さ：今のやり方 <b>' + f1(ma) + 'g</b> ／ 量子方式 <b>' + f1(mb) + 'g</b>　→ ' + (ma > mb ? '<b>' + Math.round(100 * (ma - mb) / ma) + '%</b> 軽い形で、' : '') + '安全率はどちらも2以上（' + f1(a.sf) + '／' + f1(b.sf) + '）。実物の試作は ' + st.protosA + '回 → 1回';
+}
+
+// ---- 画面：サイバー空間に浮かぶホログラムの部品（three.js・このサイトの中に置いた部品だけで描く）----
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// 立方体1つの面：中は暗く、ふちが光る（ホログラムの立方体）
+function voxTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  g.fillStyle = '#16233a'; g.fillRect(0, 0, 64, 64);
+  var gr = g.createRadialGradient(32, 32, 4, 32, 32, 44); gr.addColorStop(0, 'rgba(70,110,160,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.strokeRect(2.5, 2.5, 59, 59);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.strokeRect(9, 9, 46, 46);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.1}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// 部品の上に浮かぶ「計算の核」：右（量子方式）は光る量子の核、左（今のやり方）は動かない決まりの板
+function makeCore(scene, isQ, x, y, z, s){
+  var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('人が決めた形', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('板に丸い穴を並べる', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+// 力の矢印（光る）
+function arrow(col, len){
+  var g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color: new THREE.Color(col).multiplyScalar(2.6), transparent: true});
+  var sh = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, len * .72, 12), m); sh.position.y = len * .64; g.add(sh);
+  var hd = new THREE.Mesh(new THREE.ConeGeometry(.22, len * .28, 16), m); hd.position.y = len * .14; hd.rotation.x = Math.PI; g.add(hd);
+  g.userData.m = m; return g;   // 先が原点、+y の向きに伸びる（＝力は -y の向き）
+}
+function sig(P){ return P.nx + 'x' + P.ny + 'x' + P.nz; }
+function wx(P, U, ex){ return (ex + .5 - P.nx / 2) * U; }
+function wy(P, U, ey){ return 1.3 + (P.ny - ey - .5) * U; }
+
+function build3d(key){
+  var P = st.P, cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sig(P)){ old.P = P; placeArrows(old); return old; }
+  var keep = old ? {x: old.x, A: old.A} : null;
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene(); scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .02);
+  var U = 12 / P.nx, L = P.nx * U, Hh = P.ny * U, D = P.nz * U, ne = P.nx * P.ny, nv = ne * P.nz;
+  var x0 = -L / 2 - .6, yTop = 1.3 + Hh;
+  // 床と奥のデータの壁、漂う光の粒
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set(30, 20);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({map: ft, color: new THREE.Color(1, 1, 1).multiplyScalar(.9)}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -4); scene.add(floor);
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set(10, 3);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(60, 16), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set(0, 7, -12); scene.add(dwall);
+  if (!SPR) SPR = {glow: spriteTex(), vox: voxTex()};
+  var ND = 500, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = -14 + Math.random() * 28; dp[di * 3 + 1] = Math.random() * 10; dp[di * 3 + 2] = -11 + Math.random() * 16; }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .06, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  // 取り付ける壁（ホログラム）とボルト
+  var wallT = gridTex('#03142a', '#3ad0ff', 4, 4); wallT.repeat.set(2, 3);
+  var wall = new THREE.Mesh(new THREE.BoxGeometry(.35, Hh + 2.2, D + 2.4), new THREE.MeshBasicMaterial({map: wallT, color: new THREE.Color(1, 1, 1).multiplyScalar(1.2), transparent: true, opacity: .55, depthWrite: false}));
+  wall.position.set(x0 - .2, 1.3 + Hh / 2, 0); scene.add(wall);
+  wall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wall.geometry), new THREE.LineBasicMaterial({color: new THREE.Color(0x3ad0ff).multiplyScalar(2.2)})));
+  var boltM = new THREE.MeshBasicMaterial({color: new THREE.Color(0xffd23f).multiplyScalar(2.2)});
+  var bolts = P.bolts.map(function(b){
+    var g = new THREE.Group(), X = (b[0] - P.nx / 2) * U, Y = 1.3 + (P.ny - b[1]) * U, r = P.boltR * .5 * U;
+    var sh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, D + .8, 16), boltM); sh.rotation.x = Math.PI / 2; g.add(sh);
+    var hd = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.8, r * 1.8, .22, 6), boltM); hd.rotation.x = Math.PI / 2; hd.position.z = D / 2 + .3; g.add(hd);
+    g.position.set(X, Y, 0); scene.add(g); return g;
+  });
+  // 部品：立方体の集まり（1つずつ大きさ・色・位置を動かす）
+  var geo = new THREE.BoxGeometry(U * .93, U * .93, U * .93);
+  var mat = new THREE.MeshBasicMaterial({map: SPR.vox, transparent: true, opacity: .93});
+  var vox = new THREE.InstancedMesh(geo, mat, nv); vox.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  vox.setColorAt(0, new THREE.Color(1, 1, 1)); vox.instanceColor.setUsage(THREE.DynamicDrawUsage); vox.frustumCulled = false; scene.add(vox);
+  // 光の粒（立方体が消える・現れるときに飛ぶ）
+  var NP = 900, pg = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  for (var i = 0; i < NP; i++) pos[i * 3 + 1] = -50;
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(pg, new THREE.PointsMaterial({color: new THREE.Color(0x8fe8ff).multiplyScalar(2), size: U * .55, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  // 力の矢印（主な力・横からの力・途中に載る物）
+  var arr = [arrow(0xff8a2a, 2.6), arrow(0xff8a2a, 1.6), arrow(0xffb15c, 1.6)];
+  arr.forEach(function(a){ scene.add(a); });
+  // 計算の核と光の線
+  var core = makeCore(scene, key === 'B', L / 2 - 1.4, yTop + 1.9, -1.2, .62);
+  var bgm = new THREE.BufferGeometry(), bp = new Float32Array(40 * 6); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  var camera = new THREE.PerspectiveCamera(32, 1.6, .3, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sig(P), P: P, U: U, renderer: renderer, scene: scene, camera: camera, vox: vox, ne: ne, nv: nv, sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0,
+    arr: arr, bolts: bolts, core: core, beams: beams, dust: dust, ov: ov, cv: cv, bloom: makeBloom(renderer), last: performance.now(), visible: true, pulseUntil: 0,
+    box: {x: [x0 - .5, L / 2 + .3], y: [.2, yTop + 2.6], z: [-D / 2 - .4, D / 2 + .6]},
+    s: new Float32Array(ne), t: new Uint8Array(ne), rate: new Float32Array(ne), col: new Float32Array(ne * 3), dx: new Float32Array(ne), dy: new Float32Array(ne),
+    nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search)};
+  for (i = 0; i < ne; i++) o.rate[i] = 1.6 + Math.random() * 2.6;
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o;
+  placeArrows(o);
+  if (keep && keep.x && keep.x.length === ne) setView(key, keep.x, keep.A, true);
+  return o;
+}
+function placeArrows(o){
+  var P = o.P, U = o.U;
+  P.cases.forEach(function(cs, i){
+    var a = o.arr[i], X = (cs.at[0] - P.nx / 2) * U, Y = 1.3 + (P.ny - cs.at[1]) * U, ang = Math.atan2(cs.fx, -cs.fy);
+    // 矢印は +y に伸びる形なので、力の向き（fx, fy）の逆に向ける
+    a.position.set(X, Y, P.nz * U / 2 + .15); a.rotation.set(0, 0, Math.atan2(cs.fx, -cs.fy));
+    a.userData.lab = cs; a.userData.ang = ang;
+  });
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A'); build3d('B'); }
+
+// 見せる形を変える（立方体が溶ける・現れる）。力のきつさで色を付け、変形の大きさも入れる
+function stressCol(r, out, k){
+  var stops = [[0, .16, .36, 1], [.3, .13, .83, 1], [.55, .24, 1, .54], [.8, 1, .82, .25], [1, 1, .19, .19]];
+  r = Math.max(0, Math.min(1.15, r));
+  for (var i = 1; i < stops.length; i++) if (r <= stops[i][0] || i === stops.length - 1){
+    var a = stops[i - 1], b = stops[i], f = Math.max(0, Math.min(1, (r - a[0]) / (b[0] - a[0])));
+    var gl = 1.25 + r * 1.3;
+    out[k] = (a[1] + (b[1] - a[1]) * f) * gl; out[k + 1] = (a[2] + (b[2] - a[2]) * f) * gl; out[k + 2] = (a[3] + (b[3] - a[3]) * f) * gl; return;
+  }
+}
+function setView(key, x, A, instant){
+  var o = V[key] || (st && st.P && typeof THREE !== 'undefined' ? build3d(key) : null);
+  if (!o) return;
+  var P = st.P, ne = o.ne, allow = P.mat.sy / PD.SF, U = A.U, mx = 0;
+  o.x = x; o.A = A;
+  for (var e = 0; e < ne; e++){
+    o.t[e] = x[e]; if (instant) o.s[e] = x[e];
+    stressCol(x[e] ? A.vm[e] / allow : 0, o.col, e * 3);
+    var ex = (e / P.ny) | 0, ey = e % P.ny, n1 = (P.ny + 1) * ex + ey, n2 = n1 + P.ny + 1;
+    o.dx[e] = (U[2 * n1] + U[2 * n1 + 2] + U[2 * n2] + U[2 * n2 + 2]) / 4; o.dy[e] = (U[2 * n1 + 1] + U[2 * n1 + 3] + U[2 * n2 + 1] + U[2 * n2 + 3]) / 4;
+    if (x[e]) mx = Math.max(mx, Math.hypot(o.dx[e], o.dy[e]));
+  }
+  o.dk = mx > 0 ? .55 / mx : 0;          // 一番動く所が 0.55ます分になるように大きく見せる
+  // 光の線：核から、残っている所のあちこちへ
+  var bp = o.beams.geometry.attributes.position.array, cp = o.core.g.position, kept = [];
+  for (e = 0; e < ne; e++) if (x[e]) kept.push(e);
+  for (var i = 0; i < 40; i++){
+    var k = kept[(i * 9973) % Math.max(1, kept.length)] || 0, kx = (k / P.ny) | 0, ky = k % P.ny;
+    bp.set([cp.x, cp.y, cp.z, wx(P, o.U, kx), wy(P, o.U, ky), P.nz * o.U / 2], i * 6);
+  }
+  o.beams.geometry.attributes.position.needsUpdate = true;
+}
+function emit(o, x, y, z, n, col){
+  for (var i = 0; i < n; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = x + (Math.random() - .5) * o.U; o.pos[k * 3 + 1] = y; o.pos[k * 3 + 2] = z + (Math.random() - .5) * o.U;
+    o.vel[k * 3] = (Math.random() - .5) * .8; o.vel[k * 3 + 1] = .6 + Math.random() * 1.6; o.vel[k * 3 + 2] = (Math.random() - .5) * .8;
+    o.life[k] = .6 + Math.random() * .7;
+  }
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _c = new THREE.Color();
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 30, tg = o.tg || new THREE.Vector3((B.x[0] + B.x[1]) / 2, (B.y[0] + B.y[1]) / 2, 0);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(B.x[i & 1], B.y[(i >> 1) & 1], B.z[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 / .94, (e - c) / 2 / .9);
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone(), f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){ var fp = new THREE.Vector3(o.box.x[1] - 2.2, 1.3 + o.P.ny * o.U / 2, 0), cp = fp.clone().addScaledVector(dir, d * f.z); pos.lerp(cp, k); look.lerp(fp, k); }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(z, ms){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {z: .88, start: performance.now(), until: performance.now() + (ms || 4000)}; }); }
+function pulse3d(ms){ var o = V.B; if (o) o.pulseUntil = Math.max(o.pulseUntil, performance.now() + (ms || 2200)); }
+
+function render3d(o, now){
+  var P = o.P, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h || !o.x) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  fitCam(o, .52 + Math.sin(T * .13) * .1, .26);
+  // 立方体：消える所は小さくなって浮き上がり、光の粒になる。現れる所は光りながら大きくなる
+  var ne = o.ne, U = o.U, nz = P.nz, flex = o.dk * (.65 + .35 * Math.sin(T * 2.2)), n = 0, flash = o.flash ? (Math.sin(T * 12) > 0 ? 1 : .3) : 0;
+  for (var e = 0; e < ne; e++){
+    var s0 = o.s[e], tg = o.t[e];
+    if (s0 !== tg){
+      var s1 = tg ? Math.min(1, s0 + dt * o.rate[e] * .9) : Math.max(0, s0 - dt * o.rate[e] * .9);
+      if ((s0 >= .5) !== (s1 >= .5) && Math.random() < .5){ var ex0 = (e / P.ny) | 0, ey0 = e % P.ny; emit(o, wx(P, U, ex0), wy(P, U, ey0), (Math.random() - .5) * nz * U, 2); }
+      o.s[e] = s1;
+    }
+    var s = o.s[e]; if (s <= .01) continue;
+    var ex = (e / P.ny) | 0, ey = e % P.ny, rise = (1 - s) * (tg ? -.6 : 1.4) * U;
+    var X = wx(P, U, ex) + o.dx[e] * flex * U, Y = wy(P, U, ey) + o.dy[e] * flex * U + rise, k = e * 3, wh = 1 - s;
+    var cr = o.col[k] * s + 2.2 * wh * .4, cg = o.col[k + 1] * s + 2.6 * wh, cb = o.col[k + 2] * s + 3 * wh;
+    if (flash && tg){ cr = cr * .5 + 2.6 * flash; cg *= .4; cb *= .4; }
+    for (var iz = 0; iz < nz; iz++){
+      _v.set(X, Y, (iz + .5 - nz / 2) * U); _s.setScalar(s); _m.compose(_v, _q, _s);
+      o.vox.setMatrixAt(n, _m); o.vox.setColorAt(n, _c.setRGB(cr, cg, cb)); n++;
+    }
+  }
+  o.vox.count = n; o.vox.instanceMatrix.needsUpdate = true; o.vox.instanceColor.needsUpdate = true;
+  for (var i = 0; i < o.NP; i++){
+    if (o.life[i] <= 0){ o.pos[i * 3 + 1] = -50; continue; }
+    o.life[i] -= dt; o.pos[i * 3] += o.vel[i * 3] * dt; o.pos[i * 3 + 1] += o.vel[i * 3 + 1] * dt; o.pos[i * 3 + 2] += o.vel[i * 3 + 2] * dt;
+  }
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  // 力の矢印は脈を打つ
+  o.arr.forEach(function(a, i){ var p = .85 + .15 * Math.sin(T * 4 - i); a.scale.setScalar(p); a.userData.m.opacity = i === 1 ? .75 : 1; });
+  // 計算の核
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .08 + pu * .8 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .05; }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 10) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+  // 重いパソコンでは、発光の後処理をやめて軽く描く（動き出してからの90コマの平均が1秒20コマを切ったら）
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var P = o.P, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), U = o.U;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 760, sz = big ? 16 : (w < 520 ? 11 : 13);
+  function tag(x, y, text, bg, fg, s){
+    s = s || sz; g.font = '800 ' + s + 'px sans-serif'; var tw = g.measureText(text).width + 14, th = s + 9;
+    x = Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, x)); y = Math.max(th + 2, Math.min(h - 6, y));
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 5, tw, th, 6); else g.rect(x - tw / 2, y - th + 5, tw, th); g.fill();
+    g.strokeStyle = 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var D = P.nz * U / 2;
+  // ボルト
+  var b0 = scr(o, o.box.x[0] + .4, 1.3 + P.ny * U + 1.1, 0, w, h);
+  tag(b0[0] + 20, b0[1], 'ボルト2本で固定', 'rgba(60,45,0,.85)', '#ffd23f');
+  // 力
+  var cs = P.cases[0], la = o.arr[0], tail = new THREE.Vector3(0, 2.7, 0).applyMatrix4(la.matrixWorld), tp = scr(o, tail.x, tail.y, tail.z, w, h);
+  tag(tp[0], tp[1] - 8, '力 ' + fmt(cs.F) + 'N', 'rgba(90,40,0,.88)', '#ffcf9a');
+  var c3 = P.cases[2], t3 = new THREE.Vector3(0, 1.7, 0).applyMatrix4(o.arr[2].matrixWorld), p3 = scr(o, t3.x, t3.y, t3.z, w, h);
+  tag(p3[0], p3[1] - 8, '載る物 ' + fmt(c3.F) + 'N', 'rgba(90,40,0,.75)', '#ffcf9a', sz - 2);
+  // 一番きつい所
+  if (o.A && o.A.at >= 0){
+    var e = o.A.at, ex = (e / P.ny) | 0, ey = e % P.ny, p = scr(o, wx(P, U, ex), wy(P, U, ey), D, w, h), sf = o.A.sf;
+    g.strokeStyle = sf < PD.SF ? '#ff4050' : '#ffe08a'; g.lineWidth = 2; g.beginPath(); g.arc(p[0], p[1], big ? 14 : 10, 0, 7); g.stroke();
+    tag(p[0], p[1] + (ey > P.ny / 2 ? 38 : -18), '一番きつい所 安全率' + f2(sf), sf < PD.SF ? 'rgba(170,20,35,.92)' : 'rgba(8,14,26,.85)', '#fff');
+  }
+  // 状態（上の帯）
+  var m = PD.massOf(P, o.x);
+  tag(w / 2, big ? 30 : 24, (o.tag || (o.key === 'A' ? '一枚板（穴なし）' : '一枚板（ここから削る）')) + '　重さ ' + f1(m) + 'g', o.key === 'B' ? 'rgba(122,61,6,.9)' : 'rgba(19,37,74,.9)', '#fff', sz + 1);
+}
+function loop3d(now){
+  animTick();
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  if (anim) kpis();
+  requestAnimationFrame(loop3d);
+}
+requestAnimationFrame(loop3d);
+
+// ---- KPI ----
+function kpiHtml(side, k){
+  var P = st.P, v = V[side], x = v ? v.x : st.full, A = v ? v.A : st.A0;
+  var m = PD.massOf(P, x), cc = PD.ccOf(P, x), sf = A.sf, other = V[side === 'A' ? 'B' : 'A'];
+  var mo = other ? PD.massOf(P, other.x) : m;
+  var cls = m < mo - .05 ? 'good' : (m > mo + .05 ? 'bad' : '');
+  var trial = side === 'A' ? st.protosA + '回' : fmt(anim ? curEv() : st.cyber) + '回';
+  return '<div>重さ<b class="' + cls + '">' + f1(m) + 'g</b></div><div>一番きつい所（安全率）<b class="' + (sf < PD.SF ? 'bad' : '') + '">' + f2(sf) + '</b></div><div>材料の量<b>' + f1(cc) + 'cm³</b></div><div>' + (side === 'A' ? '試作の回数（実物）' : 'サイバーで試した回数') + '<b>' + trial + '</b></div>';
+}
+function curEv(){ var fr = st.framesB, i = anim ? Math.max(0, anim.iB) : fr.length - 1; return st.cyber - st.cmp.qa.evals - st.cmp.qa.fe + (fr[i] ? fr[i].ev : 0); }
+function kpis(){
+  if (!st) return;
+  $('kA').innerHTML = kpiHtml('A'); $('kB').innerHTML = kpiHtml('B');
+  var L = LOADS[st.loadI], txt = (st.P.own ? '' : '') + '力：' + (st.P.F === L.F ? L.name : fmt(st.P.F) + 'N') + '・材料：' + st.P.mat.name;
+  $('clock').textContent = txt;
+}
+
+// ---- 結果の表と評価のポイント ----
+function showResult(){
+  var c = st.cmp, P = st.P;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">今のやり方（穴あきの板）</div><div class="v">' + f1(c.human.mass) + '<small>g</small></div></div>' +
+    '<div class="kpi warn"><div class="k">従来の最適化</div><div class="v">' + f1(c.hc.mass) + '<small>g</small></div></div>' +
+    '<div class="kpi good"><div class="k">量子方式（模擬）</div><div class="v">' + f1(c.qa.mass) + '<small>g</small></div></div>' +
+    '<div class="kpi"><div class="k">実物の試作</div><div class="v">' + c.human.protos + '→1<small>回</small></div></div>';
+  function row(name, m, sf, cc, tries, ms){ return '<tr><td>' + name + '</td><td class="num">' + f1(m) + 'g</td><td class="num">' + f2(sf) + '</td><td class="num">' + f1(cc) + 'cm³</td><td class="num">' + tries + '</td><td class="num">' + (ms < 1 ? '1ミリ秒未満' : ms < 1000 ? fmt(ms) + 'ミリ秒' : f1(ms / 1000) + '秒') + '</td></tr>'; }
+  $('cmp').innerHTML = '<tr><th>方法</th><th class="num">重さ</th><th class="num">安全率</th><th class="num">材料の量</th><th class="num">試した形の数</th><th class="num">計算時間</th></tr>' +
+    row('今のやり方（一枚板に丸い穴）', c.human.mass, c.human.A.sf, PD.ccOf(P, c.human.x), '実物 ' + c.human.protos + '回', c.human.ms) +
+    row('従来の最適化（山登り法）', c.hc.mass, c.hc.A.sf, PD.ccOf(P, c.hc.x), 'サイバー ' + fmt(c.hc.evals + c.hc.fe) + '回', c.hc.msAll) +
+    row('量子方式（模擬・アニーリング）', c.qa.mass, c.qa.A.sf, PD.ccOf(P, c.qa.x), 'サイバー ' + fmt(c.qa.evals + c.qa.fe) + '回', c.qa.msAll);
+  var gH = c.human.mass - c.hc.mass, gQ = c.hc.mass - c.qa.mass, v = $('verdict');
+  v.className = 'verdict' + (gQ <= .05 ? ' warn' : '');
+  v.innerHTML = gQ > .05
+    ? 'この部品・この条件では、量子方式が従来の最適化より<b>さらに' + f1(gQ) + 'g</b>軽い形を見つけました（今のやり方からは' + f1(c.human.mass - c.qa.mass) + 'g減）。ただし上乗せは、従来の最適化の効果（' + f1(gH) + 'g）の' + Math.round(100 * gQ / Math.max(.01, gH)) + '%です。'
+    : 'この部品・この条件では、従来の最適化と量子方式の差はありません。<b>従来の最適化で十分</b>です。細かく分けた大きな部品で差が出るかを、下の「分岐点」で確かめてください。';
+  var nv = P.nx * P.ny * P.nz;
+  setEval(1, branch ? (branch.bp ? '立方体' + fmt(branch.bp) + '個あたりが分岐点。この部品（' + fmt(nv) + '個）は' + (nv >= branch.bp ? '分岐点の先＝量子方式の出番' : '分岐点の手前＝従来の最適化で足りる') : 'このデモの規模（立方体4,000個まで）では分岐点なし＝従来の最適化で足りる') : 'この部品（立方体' + fmt(nv) + '個）での上乗せ：' + (gQ > .05 ? f1(gQ) + 'g' : 'なし') + '。「分岐点を調べる」で細かさごとに判定');
+  setEval(2, '重さ：今のやり方 ' + f1(c.human.mass) + 'g／従来の最適化 ' + f1(c.hc.mass) + 'g／量子方式 ' + f1(c.qa.mass) + 'g（安全率はどれも2以上）');
+  setEval(3, '同じ部品・同じ力・同じ材料で、立方体ごとの力のきつさをこのブラウザで実際に計算（量子方式 ' + fmt(c.qa.evals) + '通り・' + f1(c.qa.ms / 1000) + '秒）');
+  costTable();
+  setEval(5, '今ある部品1つで自社版を建て、樹脂の模型を出して組み付けを確かめ、本番材料の1個で強度試験（下の6）');
+}
+function costTable(){
+  if (!st || !st.cmp) return;
+  var c = st.cmp, qty = +$('cQty').value || 0, yen = +$('cYen').value || 0, pr = +$('cProto').value || 0, kinds = +$('cKinds').value || 0;
+  var saveProto = Math.max(0, c.human.protos - 1) * pr * kinds / 12;
+  var mH = Math.max(0, c.human.mass - c.hc.mass) * qty * yen / 12 + saveProto, mQ = Math.max(0, c.human.mass - c.qa.mass) * qty * yen / 12 + saveProto;
+  var rows = [['従来の最適化（設計ソフトの導入）', 3000000, 150000, mH], ['量子方式（量子クラウド・疑似量子の利用）', 5000000, 400000, mQ]];
+  $('cost').innerHTML = '<tr><th>方法</th><th class="num">初期費用（仮定）</th><th class="num">月額（仮定）</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1]) + '円</td><td class="num">' + fmt(r[2]) + '円</td><td class="num">' + fmt(r[3]) + '円</td><td class="num">' + (net > 0 ? f1(r[1] / net) + 'か月' : '元が取れない') + '</td></tr>'; }).join('');
+  var nq = mQ - 400000, nh = mH - 150000;
+  setEval(4, '量子方式：効果 月' + fmt(mQ / 10000) + '万円 → ' + (nq > 0 ? f1(5000000 / nq) + 'か月で元が取れる' : '<span style="color:#c62f3a">この規模では元が取れない</span>') + '（従来の最適化は' + (nh > 0 ? f1(3000000 / nh) + 'か月' : '元が取れない') + '）');
+}
+
+// ---- 現実に流す：STL と印刷の見込み ----
+function physical(){
+  var P = st.P, x = st.cmp.qa.x, cv = $('physCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.fillStyle = '#06101f'; g.fillRect(0, 0, W, H);
+  var pad = 60, sc = Math.min((W - 2 * pad) / P.nx, (H - 2 * pad - 30) / P.ny), ox = (W - P.nx * sc) / 2, oy = 40 + (H - 70 - P.ny * sc) / 2;
+  g.strokeStyle = 'rgba(30,168,255,.18)'; g.lineWidth = 1;
+  for (var i = 0; i <= P.nx; i++){ g.beginPath(); g.moveTo(ox + i * sc, oy); g.lineTo(ox + i * sc, oy + P.ny * sc); g.stroke(); }
+  for (i = 0; i <= P.ny; i++){ g.beginPath(); g.moveTo(ox, oy + i * sc); g.lineTo(ox + P.nx * sc, oy + i * sc); g.stroke(); }
+  for (var ex = 0; ex < P.nx; ex++) for (var ey = 0; ey < P.ny; ey++){
+    if (!x[ex * P.ny + ey]) continue;
+    g.fillStyle = P.nd[ex * P.ny + ey] ? '#ffb15c' : '#3fc8ff'; g.fillRect(ox + ex * sc + .5, oy + ey * sc + .5, sc - 1, sc - 1);
+  }
+  g.fillStyle = '#06101f'; P.bolts.forEach(function(b){ g.beginPath(); g.arc(ox + b[0] * sc, oy + b[1] * sc, P.boltR * .55 * sc, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.stroke(); });
+  g.fillStyle = '#cfe0ff'; g.font = '700 22px sans-serif'; g.textAlign = 'center';
+  g.fillText('長さ ' + fmt(P.nx * P.h) + ' mm', W / 2, oy + P.ny * sc + 34);
+  g.save(); g.translate(ox - 22, oy + P.ny * sc / 2); g.rotate(-Math.PI / 2); g.fillText('高さ ' + fmt(P.ny * P.h) + ' mm', 0, 0); g.restore();
+  g.textAlign = 'left'; g.fillText('量子方式で決めた形（正面から・厚さ ' + f1(P.nz * P.h) + ' mm）', 16, 28);
+  var full = PD.stl(P, x, 1), chk = PD.checkClosed(full.tris), e1 = PD.printEstimate(P, x, 1), e2 = PD.printEstimate(P, x, .5), mm = function(m){ return Math.floor(m / 60) + '時間' + String(Math.round(m % 60)).padStart(2, '0') + '分'; };
+  st.stl = {full: full, chk: chk};
+  $('physTab').innerHTML = '<tr><th>項目</th><th class="num">実寸</th><th class="num">半分（展示用）</th></tr>' +
+    '<tr><td>大きさ（mm）</td><td class="num">' + fmt(P.nx * P.h) + '×' + fmt(P.ny * P.h) + '×' + f1(P.nz * P.h) + '</td><td class="num">' + f1(P.nx * P.h / 2) + '×' + f1(P.ny * P.h / 2) + '×' + f1(P.nz * P.h / 2) + '</td></tr>' +
+    '<tr><td>印刷の時間（目安）</td><td class="num">' + mm(e1.min) + '</td><td class="num">' + mm(e2.min) + '</td></tr>' +
+    '<tr><td>使う樹脂（目安）</td><td class="num">' + f1(e1.g) + 'g</td><td class="num">' + f1(e2.g) + 'g</td></tr>' +
+    '<tr><td>本番の部品（' + P.mat.name + '）の重さ</td><td class="num">' + f1(st.cmp.qa.mass) + 'g</td><td class="num">―</td></tr>' +
+    '<tr><td>三角形の数</td><td class="num" colspan="2">' + fmt(full.tris.length) + '</td></tr>';
+  $('physMsg').innerHTML = (chk.bad === 0 ? '<span class="ok">✔ 閉じた立体（すき間・裏返りなし）を確認済み</span>' : '<span style="color:#c62f3a">閉じていない辺が' + chk.bad + 'あります</span>') + '　体積 ' + f1(chk.vol / 1000) + 'cm³（立方体の数から計算した ' + f1(PD.ccOf(P, x)) + 'cm³ と一致）。印刷の見込みは、樹脂（PLA）・中の詰め具合40%・外壁0.8mm・1時間に約14gの目安です。';
+}
+function download(scale){
+  var P = st.P, s = scale === 1 ? st.stl.full : PD.stl(P, st.cmp.qa.x, scale);
+  var url = URL.createObjectURL(new Blob([s.buf], {type: 'model/stl'})), a = document.createElement('a');
+  a.href = url; a.download = 'bracket_no10_' + (scale === 1 ? 'full' : 'half') + '.stl'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  logLine('製造AI', 'w-logi', '3Dプリンタ用のファイル（' + (scale === 1 ? '実寸' : '半分の大きさ') + '・三角形' + fmt(s.tris.length) + '枚）を書き出しました。');
+}
+
+// ---- 分岐点 ----
+function branchSweep(){
+  var sizes = [[16, 8], [20, 10], [24, 12], [28, 14], [32, 16], [40, 20]], seeds = [11, 23], conds = [{F: 900, ang: 0}, {F: 1350, ang: 35}];
+  var pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = '計算中…'; $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var s = sizes[i], h = 80 / s[0], nz = Math.max(2, Math.round(10 / h));
+      if (!acc) acc = {n: s[0] * s[1] * nz, h: 0, hc: 0, qa: 0};
+      var P = PD.makePart({nx: s[0], ny: s[1], nz: nz, h: h, F: conds[j].F, ang: conds[j].ang, mat: 'al'});
+      var c = PD.compare(P, seeds[j]);
+      acc.h += c.human.mass / seeds.length; acc.hc += c.hc.mass / seeds.length; acc.qa += c.qa.mass / seeds.length;
+      $('branchMsg').textContent = '計算中… 立方体' + fmt(acc.n) + '個';
+      j++; if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){ p.gH = Math.max(0, p.h - p.hc); p.gQ = Math.max(0, p.hc - p.qa); p.ratio = p.gH > 0 ? p.gQ / p.gH : 0; if (bp === null && p.ratio >= .35) bp = p.n; });
+  branch = {pts: pts, bp: bp};
+  var mx = Math.max.apply(null, pts.map(function(p){ return p.ratio; }));
+  $('branchMsg').innerHTML = bp ? '立方体<b>' + fmt(bp) + '個</b>あたりが分岐点です。これより細かく分ける部品では量子方式が必要になってきます（2通りの平均で、点ごとのばらつきがあります。分岐点は目安です）。'
+    : 'このデモの規模（立方体4,000個まで）では<b>分岐点はありません</b>。量子方式の上乗せは最大でも従来の最適化の効果の' + Math.round(mx * 100) + '%で、<b>従来の最適化で足ります</b>。';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, B = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max(.5, mx) * 1.15;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R - 30); }, Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp) g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">分岐点（立方体' + fmt(bp) + '個）</text>';
+  else g += '<text x="' + (W - R) + '" y="' + (T + 14) + '" text-anchor="end" font-size="13" font-weight="700" fill="#1f5fbf">この範囲はすべて「従来で足りる」側</text>';
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(.35) + '" y2="' + Y(.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (Lm + 4) + '" y="' + (Y(.35) - 4) + '" font-size="11" fill="#c62f3a">基準 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + fmt(p.n) + '</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">上乗せ</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">部品を分けた立方体の数（同じ80mmの部品・力2通りの平均）</text>';
+  $('branchChart').innerHTML = g;
+  if (st && st.cmp) showResult();
+}
+
+// ---- 出来事 ----
+function doLoad(){
+  if (!st || busyCalc) return;
+  st.loadI = 1 - st.loadI; var L = LOADS[st.loadI];
+  PD.setLoad(st.P, st.P.own ? st.P.F0 * L.F / 900 : L.F, L.ang);
+  logLine('営業', 'w-sys', '使い方が変わり、先にかかる力が「' + L.name + '」になりました。');
+  if (typeof focus3d === 'function') focus3d(.9, 4500);
+  compute('荷重の変更（' + L.name + '）', function(){ play(7); });
+}
+function doMat(){
+  if (!st || busyCalc) return;
+  var to = st.P.mat.key === 'al' ? 'resin' : 'al';
+  PD.setMat(st.P, to);
+  logLine('設計AI', 'w-boss', '材料を' + (to === 'resin' ? 'アルミから樹脂（軽いが弱い）' : '樹脂からアルミ') + 'に変えます。こわれ始める力は ' + PD.MATS[to].sy + 'MPa です。');
+  compute('材料の変更（' + PD.MATS[to].name + '）', function(){ play(7); });
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ $('clock2').textContent = $('clock').textContent; $('bPlay').textContent = $('play').textContent; $('bPlay').disabled = $('play').disabled; }, 250);
+$('play').onclick = function(){ play(); };
+$('load').onclick = doLoad;
+$('mat').onclick = doMat;
+$('reset').onclick = function(){ st && (st.own = null); build(); };
+$('size').onchange = function(){ st && (st.own = null); build(); };
+$('branchBtn').onclick = branchSweep;
+['cQty', 'cYen', 'cProto', 'cKinds'].forEach(function(id){ $(id).oninput = costTable; });
+$('stlFull').onclick = function(){ download(1); };
+$('stlHalf').onclick = function(){ download(.5); };
+$('own').onclick = function(){
+  var L = Math.max(40, Math.min(240, +$('oL').value || 120)), Hh = Math.max(20, Math.min(120, +$('oH').value || 50)), T = Math.max(4, Math.min(40, +$('oT').value || 12));
+  var F = Math.max(50, Math.min(20000, +$('oF').value || 1200)), m = $('oM').value;
+  var h = Math.max(L / 40, Hh / 20, 1);           // 長い方が40ますに収まる大きさに分ける
+  var nx = Math.max(16, Math.round(L / h)), ny = Math.max(8, Math.round(Hh / h)); h = L / nx;
+  st = st || {}; st.own = {nx: nx, ny: ny, nz: Math.max(2, Math.round(T / h)), h: h, F: F, mat: m};
+  build();
+  st.P.own = true; st.P.F0 = F;
+  logLine('設計AI', 'w-boss', '自社版の部品を建てました（' + fmt(L) + '×' + fmt(Hh) + '×' + fmt(T) + 'mm・力' + fmt(F) + 'N・' + PD.MATS[m].name + '）。');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: '機械に付ける腕金具です。左は人が決めた穴あきの板、右は量子方式が残す所を選び、骨のような形にしていきます。', hl: '', run: function(){ setBig(true); play(); }},
+  {say: '力の向きと大きさが変わりました。左は今の板で持つかを確かめ、右はパソコンの中で何千通りも試して形を作り直します。', hl: '', run: function(){ doLoad(); }},
+  {say: '材料をアルミから樹脂に変えます。弱い材料なので、右は棒を太くして、安全率2を守る形にします。', hl: '', run: function(){ doMat(); }},
+  {say: '今のやり方・従来の最適化・量子方式の3つで、重さと安全率、試作の回数を並べます。', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: '決めた形は、そのまま3Dプリンタ用のファイルになります。展示用の模型をその場で印刷できます。', hl: '#sec-physical', run: function(){}},
+  {say: 'どこから量子方式が必要か。部品を細かく分けながら計算し、従来の方法で足りる範囲を確かめます。', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
+];
+
+build();
+setEval(5, '今ある部品1つで自社版を建て、樹脂の模型を出して組み付けを確かめ、本番材料の1個で強度試験（下の6）');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模範アプリの例（製造業）No.15 調達先の切り替え｜導入評価サービス</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:300px}.cf-calc{height:300px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:22px}
+.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a;gap:8px}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px;text-align:right}
+.cf-side canvas{width:100%;height:400px;display:block;cursor:pointer}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none;cursor:default}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:400px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.cf-pop{position:absolute;z-index:5;background:#fff;color:#1d2433;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;width:240px;display:none}
+.cf-pop b{color:var(--navy)}
+.cf-pop a,.cf-pop button{display:block;margin-top:6px;font-size:12.5px}
+.cf-pop button{background:var(--red);color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;width:100%}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.po-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.po-flow div{background:#f5f8fc;border:1px solid #cfd8e6;border-radius:8px;padding:8px 10px;font-size:13px;position:relative}
+.po-flow div b{display:block;color:var(--navy);font-size:13.5px;margin-bottom:2px}
+.po-flow div.h{background:#fff7ee;border-color:#f0c9a0}
+@media (max-width:700px){.po-flow{grid-template-columns:1fr 1fr}}
+#poTbl td,#poTbl th{font-size:13px}
+#poPrint{display:none}
+@media print{
+  body.po-printing > *:not(#poPrint){display:none !important}
+  body.po-printing #poPrint{display:block;color:#000;font-size:12px}
+  #poPrint .sheet{page-break-after:always;padding:8mm}
+  #poPrint table{width:100%;border-collapse:collapse}
+  #poPrint th,#poPrint td{border:1px solid #444;padding:4px 6px;text-align:left}
+  #poPrint td.num{text-align:right}
+  #poPrint .sign{display:flex;gap:10px;margin-top:10px}
+  #poPrint .sign div{border:1px solid #444;width:90px;height:60px;font-size:11px;padding:3px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">模範アプリ No.15</span>
+  <h1>調達先の切り替え：港が止まっても、部品を止めない</h1>
+  <span class="tag">架空のサンプルのデータで動くデモ</span>
+</header>
+<div class="app-sub">このアプリで分かること：港が止まる・仕入れ先の工場が止まる、といった出来事が起きたとき、今のやり方（部品ごとに決まった仕入れ先・足りなくなってから切り替え）と、量子方式（全部品の仕入れ先・運ぶ道・数量をその瞬間にまとめて決め直す）で、ラインが止まる日数と調達の費用がどれだけ変わるか。そして、部品と仕入れ先がどこまで増えると量子方式が必要になるか。</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>同じ調達網を2つ動かして比べる</h2>
+      <div class="controls">
+        <label>調達網の大きさ
+          <select id="size"><option value="s">小さい（部品8点・仕入れ先6社）</option><option value="m" selected>中くらい（部品16点・仕入れ先10社）</option><option value="l">大きい（部品32点・仕入れ先16社）</option></select></label>
+        <label>動く速さ
+          <select id="speed"><option value="0.6">ゆっくり</option><option value="1.2" selected>ふつう</option><option value="2.5">速い</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ 動かす</button>
+        <button class="btn warn" id="port">⚓ 港を止める</button>
+        <button class="btn orange" id="sup">⚠ 仕入れ先の工場を止める</button>
+        <button class="btn sub" id="reset">最初から</button>
+        <button class="btn sub" id="big" type="button">⛶ 大画面で見せる</button>
+        <span class="cf-clock" id="clock">1日目</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">調達先の切り替え</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ 動かす</button>
+        <button class="btn warn" type="button" data-click="port">⚓ 港を止める</button>
+        <button class="btn orange" type="button" data-click="sup">⚠ 仕入れ先を止める</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ 元に戻す（Esc）</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">今のやり方（決まった仕入れ先）<small>足りなくなってから二番手へ切り替える</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div>
+          <div class="cf-pop" id="popA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">量子方式で調達を組み直す<small>出来事の瞬間に、全部品の仕入れ先・運ぶ道・数量を同時に決める</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>計算中…</span></div>
+          <div class="cf-kpis" id="kB"></div>
+          <div class="cf-pop" id="popB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">▶ を押すと、同じ部品・同じ仕入れ先の調達網2つが同時に動き出します。地図の港や仕入れ先をクリックすると、そこを止めることもできます。</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI社員の判断（調達・物流・見張り）</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">左右は同じ部品・同じ仕入れ先・同じ港・同じ出来事です。違うのは「どこから・どの道で・どれだけ買うか」の決め方だけです。光の弧は部品の流れ（水色＝いつもの流れ、だいだい＝切り替えた流れ、赤＝止まっている流れ）、工場の前の棒は部品ごとの在庫の日数です。量子方式は「量子アニーリングの計算方式をパソコン上で模擬」したもので、本物の量子計算機は使っていません。地図は簡略化した形で、仕入れ先の社名はすべて架空です。AI社員の言葉は、このデモでは決まった文で出しています。</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>結果を比べる（従来の最適化も並べる）</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">「従来の最適化」は、量子方式と同じ回数だけ「部品1〜2点の仕入れ先・運ぶ道・数量」を入れ替えて試し、良くなる入れ替えだけを採る手法（山登り法）です。3つとも、同じ時点の調達網の状態から40日目まで（足りなければ出来事から26日先まで）計算した見込みです。物差しは「ラインが止まる損失＋調達の費用−残った在庫の価値＋仕入れ先のリスク」です。計算時間はこのパソコンのブラウザで実際に測った値です。</p>
+      <div class="verdict" id="verdict">動かして港や仕入れ先を止めると、ここに結果が出ます。</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>量子が必要になる「分岐点」</h2>
+      <p class="note" style="margin:0 0 8px">同じ出来事（いちばん荷の多い港が12日止まり、いちばん大きな仕入れ先の工場が14日止まる）のまま、部品の数と仕入れ先の数を増やしながら計算します（架空の調達網3通りの平均）。量子方式の上乗せ（従来の最適化よりさらに減らせた損失）が、従来の最適化の効果の<b>35%</b>を超え、それより大きい規模でも下回らない所を「分岐点」とします。</p>
+      <button class="btn" id="branchBtn" type="button">分岐点を調べる</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">分岐点の手前：従来の最適化で足りる調達網</b><br>部品が少なく、仕入れ先の候補も少ない会社。1点ずつ仕入れ先を入れ替えて良くする従来の最適化だけで、効果のほとんどが出ます。</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">分岐点の先：量子方式が必要になる調達網</b><br>部品も仕入れ先も多く、同じ仕入れ先や同じ港を何点もの部品が取り合う会社。1点ずつの入れ替えでは抜け出せない「行き止まり」が増え、全部品を同時に組み直す量子方式の上乗せが大きくなります。</div>
+      </div>
+      <p class="note" style="margin-top:8px">このデモは部品40点・仕入れ先20社までです。実際の会社は数千点の部品と数百社の仕入れ先を扱い、組み合わせは桁違いに増えます。</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>現実に流す（フィジカル）：発注書の案</h2>
+      <p class="note" style="margin:0 0 8px">サイバーで決めた手を、そのまま購買の仕事に渡せる形にします。右（量子方式）が最後に組み直した計画から、仕入れ先ごとの「発注書の案」をその場で作ります。</p>
+      <div class="scroll"><table class="t" id="poTbl"></table></div>
+      <div class="cf-bar"><button class="btn" id="csvBtn" type="button">発注の案をCSVで書き出す</button><button class="btn sub" id="printBtn" type="button">発注書の案を印刷する</button><span class="note" id="poMsg"></span></div>
+      <div class="po-flow">
+        <div><b>① 案を書き出す</b>部品・仕入れ先・数量・運ぶ道・届く日・単価をCSVにします。</div>
+        <div class="h"><b>② 購買担当が承認</b>数量・単価・届く日・最小発注数を人が確かめ、承認した行だけを残します。</div>
+        <div class="h"><b>③ 仕入れ先に確かめる</b>受けられる数量と届く日の回答をもらいます（受注の確認）。</div>
+        <div><b>④ 答えを入れて計算し直す</b>回答が案と違えば、その答えを入れて、もう一度組み直します。</div>
+      </div>
+      <p class="note"><b>本物の購買の仕組みにつなぐ場合：</b>このCSVを、今お使いの購買の仕組み（発注を管理するシステム）に「発注の下書き」として取り込みます。下書きのまま止め、購買担当が1行ずつ確かめて承認したものだけを、仕入れ先に送ります。仕入れ先からの回答（受けられる数量・届く日）が来たら、その答えを入れてもう一度計算し、ずれた分だけを直します。港の止まり具合や仕入れ先の工場の様子は、船会社・仕入れ先からの知らせを人が確かめてから入れます。<b>このデモは、どこにも送りません。</b></p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>自分の会社に置き換えて試す</h2>
+      <p class="note" style="margin:0 0 8px">部品の数・仕入れ先の数・ふだんの在庫の日数を入れると、その場で自社版の調達網が地図の上に建ちます（数字はこのパソコンの中だけで使い、どこにも送りません）。</p>
+      <div class="cf-own">
+        <label>部品の数（点）<input type="number" id="o0" min="4" max="40" value="20"></label>
+        <label>仕入れ先の数（社）<input type="number" id="o1" min="4" max="24" value="12"></label>
+        <label>ふだんの在庫の日数（日）<input type="number" id="o2" min="2" max="20" value="7"></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">自社版の調達網を建てる</button><span class="note">建てたら、上の地図が入れ替わります。</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>費用の総額と元が取れるまでの期間</h2>
+      <div class="controls">
+        <label>ラインが1日止まったときの損失（円）<input type="number" id="pen" value="0" step="1000000" min="0"></label>
+        <label>このような出来事が1年に起きる回数<input type="number" id="days" value="3" step="1" min="0"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">効果（1回の出来事あたり）＝（今のやり方のライン停止の日数 − 各方法のライン停止の日数）× 1日の損失 ＋（調達の費用の差）。月の効果は、それに年の回数を掛けて12で割ったものです。初期費用・月額はすべて架空の仮定です（クラウドの量子アニーリングや量子インスパイアード（疑似量子）の利用料は契約形態で大きく変わります）。</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>小さく試す道</h2>
+      <div class="trial"><ol>
+        <li>主な製品1つ分の部品表と、仕入れ先・港・運ぶ道・単価・最小発注数の表で、自社の調達網をパソコンの中に建てる。</li>
+        <li>過去に実際に起きた「港が止まった」「仕入れ先が止まった」出来事を入れ、当時の対応と量子方式の組み直しを並べて比べる。</li>
+        <li>差が出たら、出来事が起きたときに購買担当が「組み直しの案」を見て判断する形で3か月試す（発注は必ず人が承認する）。</li>
+        <li>部品と仕入れ先の規模と効果が分岐点を越えていれば、量子クラウドでの本格運用を検討する。越えていなければ、従来の最適化で十分と判断する。</li>
+      </ol></div>
+      <p class="note">導入評価サービスでは、このデモと同じ物差しで、提案された「調達のデジタルツイン（パソコンの中の写し）」や最適化の効果を中立の立場で確かめます。</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>評価のポイント</h2>
+      <ol>
+        <li data-eval="1"><b>① 本当にAI（量子）が要るか</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② 今のやり方・従来の手法との比較</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ 主張の根拠</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ 費用の総額と効果が出るまでの期間</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ 小さく試す道</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">導入評価サービスでは、提案がこの5点を満たしているかを中立の立場で確かめます。</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">数字はすべて架空のサンプルの調達網のものです。仕入れ先の名前は架空で、実在の会社・製品とは関係ありません。<br>
+<a href="https://www.jgaia.org/ai-evaluation">生成AI 導入評価サービス（JGAIA）</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">量子技術 導入評価サービス（JQCA）</a></footer>
+<div id="poPrint"></div>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var SW = (function(){
+  'use strict';
+  var END = 40;            // 画面で動かす日数（40日）
+  var R = 64;              // 運んでいる途中の荷物を持つ日数の枠
+  var QD = [0, 4, 8, 14];  // 追加で頼む量（何日分）
+  var RULE_Q = 7;          // 今のやり方：二番手へ頼む量（何日分）
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  // 架空の仕入れ先（場所は地図の上の目安。社名はすべて架空）
+  var CITY = [
+    {n: '大陸金属', lon: 121.4, lat: 31.2, d: 0}, {n: '関西電装', lon: 135.8, lat: 35.0, d: 1},
+    {n: '南洋基板', lon: 120.6, lat: 24.1, d: 0}, {n: '東海精機', lon: 136.55, lat: 35.5, d: 1},
+    {n: '半島電子', lon: 129.0, lat: 35.2, d: 0}, {n: '九州樹脂', lon: 130.7, lat: 33.15, d: 1},
+    {n: '華南部材', lon: 114.1, lat: 22.6, d: 0}, {n: '北部品工業', lon: 140.9, lat: 38.3, d: 1},
+    {n: '山東機械', lon: 120.4, lat: 36.1, d: 0}, {n: '関東精工', lon: 139.1, lat: 36.45, d: 1},
+    {n: '浙江部材', lon: 120.2, lat: 29.2, d: 0}, {n: '瀬戸内鋼材', lon: 133.9, lat: 34.65, d: 1},
+    {n: '京畿半導', lon: 127.0, lat: 37.4, d: 0}, {n: '北陸化成', lon: 136.6, lat: 36.7, d: 1},
+    {n: '閩江電機', lon: 119.3, lat: 26.1, d: 0}, {n: '遼東工業', lon: 121.6, lat: 38.9, d: 0},
+    {n: '渤海鋳造', lon: 117.4, lat: 39.0, d: 0}, {n: '北海素材', lon: 141.3, lat: 43.1, d: 1}
+  ];
+  var PORTS = [
+    {n: '京浜の港', lon: 139.75, lat: 35.45, inl: 2, wh: 1, bias: .3},
+    {n: '中部の港', lon: 136.85, lat: 34.95, inl: 1, wh: 0, bias: 0},
+    {n: '阪神の港', lon: 135.2, lat: 34.62, inl: 1, wh: 0, bias: -.3},
+    {n: '博多の港', lon: 130.4, lat: 33.62, inl: 3, wh: 0, bias: .2}
+  ];
+  var FACT = {n: '自社工場', lon: 137.75, lat: 34.75};
+  var WH = [{n: '中部の倉庫', lon: 137.2, lat: 35.2}, {n: '関東の倉庫', lon: 139.55, lat: 36.05}];
+  var AIR = {n: '空港', lon: 136.8, lat: 34.7};
+  var PN = ['制御基板', 'モーター', 'ベアリング', '樹脂ケース', '配線ハーネス', 'センサー', 'ねじ', '鋳物フレーム', 'ギア', 'ばね', '電源ユニット', '液晶パネル',
+    'ゴムパッキン', '銅線', 'アルミ板', 'コネクタ', 'ポンプ', 'バルブ', '冷却ファン', '表示灯', 'リレー', 'ホース', 'ガラス窓', 'ブレーキ部品', 'シャフト', '電池',
+    'スイッチ', 'カバー', 'ヒーター', 'フィルター', 'ローラー', '基板ケース'];
+  function km(a, b){ var dx = (a.lon - b.lon) * 91, dy = (a.lat - b.lat) * 111; return Math.sqrt(dx * dx + dy * dy); }
+  function routeName(W, s, ri){
+    var rt = W.sup[s].routes[ri];
+    return rt.k === 'truck' ? 'トラック' : (rt.k === 'air' ? '航空便' : '船（' + PORTS[rt.j].n + '）');
+  }
+
+  // ---- 架空の調達網をつくる ----
+  function makeWorld(P, nS, inv, seed){
+    var r = rng(seed * 7919 + P * 31 + nS * 7);
+    var sup = [], i, j, p;
+    for (i = 0; i < nS; i++){
+      var c = CITY[i % CITY.length], ex = i >= CITY.length;
+      var s = {n: c.n + (ex ? '第二' : ''), lon: c.lon + (ex ? (r() - .5) * 1.4 : 0), lat: c.lat + (ex ? (r() - .5) * 1.0 : 0), dom: c.d,
+        pm: c.d ? 1.08 + r() * .2 : .78 + r() * .14, moq: 500 * Math.round(3 + r() * 6), risk: c.d ? .1 + r() * .2 : .25 + r() * .45, cap: 0, routes: []};
+      if (s.dom){
+        s.routes.push({k: 'truck', L: 1 + Math.round(km(s, FACT) / 400), tc: .03, j: -1});
+      } else {
+        var cand = PORTS.map(function(pt, jj){ var Ls = 2 + Math.round(km(s, pt) / 650); return {k: 'sea', j: jj, L: Ls, tc: .05, sc: Ls + pt.inl + pt.bias + r() * 1.6}; });
+        cand.sort(function(a, b){ return a.sc - b.sc; });
+        cand.forEach(function(x){ s.routes.push({k: 'sea', j: x.j, L: x.L, tc: x.tc}); });
+        s.routes.push({k: 'air', L: 3, tc: .32, j: -1});
+      }
+      sup.push(s);
+    }
+    var parts = [];
+    for (p = 0; p < P; p++){
+      var k = Math.min(nS, 3), cs = [];
+      while (cs.length < k){ var x = Math.floor(r() * nS); if (cs.indexOf(x) < 0) cs.push(x); }
+      var b = 10 * Math.round(20 + r() * 280);
+      cs.sort(function(a, c2){ return sup[a].pm * (1 + sup[a].routes[0].tc) - sup[c2].pm * (1 + sup[c2].routes[0].tc); });
+      // 4点に1点くらいは、国内の仕入れ先を一番手にしている
+      if (r() < .3){ var di = cs.filter(function(x){ return sup[x].dom; })[0]; if (di !== undefined){ cs.splice(cs.indexOf(di), 1); cs.unshift(di); } }
+      var opts = [{s: cs[0], ri: 0}];
+      if (cs.length > 1) opts.push({s: cs[1], ri: 0});
+      cs.forEach(function(sx){ sup[sx].routes.forEach(function(rt, ri){ if (!opts.some(function(o){ return o.s === sx && o.ri === ri; })) opts.push({s: sx, ri: ri}); }); });
+      var u = 10 * Math.round(20 + r() * 80);
+      parts.push({n: PN[p % PN.length] + (p >= PN.length ? '（' + (Math.floor(p / PN.length) + 1) + '）' : ''), u: u, b: b, cs: cs, opts: opts,
+        inv0: inv * (.6 + r() * .8)});
+    }
+    // 仕入れ先の1日の作れる量・港の1日にさばける量（ふだんの量に少し余裕）
+    var load = new Float64Array(nS), cload = new Float64Array(nS), pload = new Float64Array(PORTS.length), seaAll = 0;
+    parts.forEach(function(pt){
+      load[pt.cs[0]] += pt.u;
+      pt.cs.slice(1).forEach(function(sx){ cload[sx] += pt.u; });
+      var rt = sup[pt.cs[0]].routes[0];
+      if (rt.k === 'sea'){ pload[rt.j] += pt.u; seaAll += pt.u; }
+    });
+    sup.forEach(function(s, si){ s.cap = Math.max(150, load[si] * 1.25 + cload[si] * .45); });
+    var ports = PORTS.map(function(pt, jj){ return {n: pt.n, inl: pt.inl, wh: pt.wh, lon: pt.lon, lat: pt.lat, cap: Math.max(300, pload[jj] * 1.35, seaAll * .28)}; });
+    var dv = 0; parts.forEach(function(pt){ dv += pt.u * pt.b; });
+    // ラインが1日止まったときの損失（架空）＝1日に使う部品の金額の2.5倍（売れなかった分の利益・取り戻す残業など）
+    return {P: P, nS: nS, inv: inv, sup: sup, parts: parts, ports: ports, NP: ports.length, seed: seed, dayValue: dv, stopCost: Math.round(dv * 2.5 / 1e5) * 1e5, chgCost: Math.round(dv * .15 / 1e4) * 1e4};
+  }
+
+  function newState(W){
+    var P = W.P, NP = W.NP;
+    var S = {t: 0, stock: new Float64Array(P), src: new Int32Array(P), arrF: new Float64Array(P * R), arrP: new Float64Array(NP * P * R),
+      portQ: new Float64Array(NP * P), supStop: new Float64Array(W.nS), portClose: new Float64Array(NP), supQ: new Float64Array(W.nS),
+      cost: 0, stop: 0, short: new Uint8Array(P), sw: new Uint8Array(P), frac: 1, nowShort: 0, orders: [], emg: new Float64Array(P)};
+    W.parts.forEach(function(pt, p){
+      S.stock[p] = pt.inv0 * pt.u;
+      var o = pt.opts[0], rt = W.sup[o.s].routes[o.ri], d;
+      if (rt.k === 'sea'){ for (d = 0; d < rt.L; d++) S.arrP[(rt.j * P + p) * R + d] = pt.u; for (d = 0; d < W.ports[rt.j].inl; d++) S.arrF[p * R + d] += pt.u; }
+      else for (d = 0; d < rt.L; d++) S.arrF[p * R + d] = pt.u;
+    });
+    return S;
+  }
+  function clone(S, keepOrders){
+    return {t: S.t, stock: S.stock.slice(), src: S.src.slice(), arrF: S.arrF.slice(), arrP: S.arrP.slice(), portQ: S.portQ.slice(),
+      supStop: S.supStop.slice(), portClose: S.portClose.slice(), supQ: S.supQ.slice(), cost: S.cost, stop: S.stop, short: S.short.slice(),
+      chg: S.chg || 0, sw: S.sw.slice(), frac: S.frac, nowShort: S.nowShort, orders: keepOrders ? S.orders.slice() : null, emg: S.emg.slice()};
+  }
+
+  function unitPrice(W, p, o){ var s = W.sup[o.s]; return W.parts[p].b * s.pm * (1 + s.routes[o.ri].tc); }
+  // 荷物を送り出す（届く日を返す）
+  function ship(W, S, p, o, amt, tShip){
+    var rt = W.sup[o.s].routes[o.ri], P = W.P, arr = tShip + rt.L;
+    if (arr > S.t + R - 6) arr = S.t + R - 6;
+    if (rt.k === 'sea'){ S.arrP[(rt.j * P + p) * R + (arr % R)] += amt; arr += W.ports[rt.j].inl; }
+    else S.arrF[p * R + (arr % R)] += amt;
+    S.cost += amt * unitPrice(W, p, o);
+    return arr;
+  }
+  function supLoad(W, S, s){ var l = 0; for (var p = 0; p < W.P; p++) if (W.parts[p].opts[S.src[p]].s === s) l += W.parts[p].u; return l; }
+  // 追加の注文：仕入れ先の余っている力で作ってから送る（同じ仕入れ先に頼むほど遅くなる）
+  function emergency(W, S, p, oi, Q, why){
+    var o = W.parts[p].opts[oi], s = W.sup[o.s];
+    var ex = Math.max(s.cap - supLoad(W, S, o.s), s.cap * .3);
+    var start = Math.max(S.t, S.supStop[o.s], S.supQ[o.s]), fin = start + Q / ex;
+    S.supQ[o.s] = fin;
+    var arr = ship(W, S, p, o, Q, Math.ceil(fin));
+    S.emg[p] += Q;
+    if (S.orders) S.orders.push({p: p, s: o.s, ri: o.ri, Q: Q, arr: arr, price: unitPrice(W, p, o), why: why, t: S.t});
+    return arr;
+  }
+  function switchSrc(W, S, p, oi){ S.src[p] = oi; S.sw[p] = 1; }
+
+  // ---- 1日進める（画面の動きも、計算の中の見込みも同じ決まり）----
+  function day(W, S, rule){
+    var t = S.t, P = W.P, ti = t % R, j, p, k, parts = W.parts;
+    for (j = 0; j < W.NP; j++){
+      var open = S.portClose[j] <= t, base = j * P, tot = 0;
+      for (p = 0; p < P; p++){ k = (base + p) * R + ti; if (S.arrP[k]){ S.portQ[base + p] += S.arrP[k]; S.arrP[k] = 0; } tot += S.portQ[base + p]; }
+      if (open && tot > 0){
+        var f = Math.min(1, W.ports[j].cap / tot), di = (t + W.ports[j].inl) % R;
+        for (p = 0; p < P; p++){ var q = S.portQ[base + p]; if (q > 0){ var rel = q * f; S.portQ[base + p] = q - rel; S.arrF[p * R + di] += rel; } }
+      }
+    }
+    var frac = 1, ns = 0;
+    for (p = 0; p < P; p++){
+      k = p * R + ti; S.stock[p] += S.arrF[k]; S.arrF[k] = 0;
+      var fr = S.stock[p] / parts[p].u; if (fr < frac) frac = fr;
+    }
+    if (frac < 0) frac = 0;
+    var shortNow = rule ? [] : null;
+    for (p = 0; p < P; p++){
+      if (S.stock[p] < parts[p].u * .999){ S.short[p] = 1; ns++; if (shortNow) shortNow.push(p); }
+      S.stock[p] -= frac * parts[p].u;
+    }
+    S.stop += 1 - frac; S.frac = frac; S.nowShort = ns;
+    // 今のやり方：足りなくなった部品が見えてから、決まった二番手へ切り替える
+    if (rule) shortNow.forEach(function(pp){
+      if (S.sw[pp] || S.src[pp] !== 0 || parts[pp].opts.length < 2) return;
+      switchSrc(W, S, pp, 1);
+      emergency(W, S, pp, 1, Math.max(RULE_Q * parts[pp].u, W.sup[parts[pp].opts[1].s].moq), 'rule');
+    });
+    // 毎日の定期の分（仕入れ先の作れる量を超えたら、みんな少しずつ減る）
+    var load = new Float64Array(W.nS);
+    for (p = 0; p < P; p++) load[parts[p].opts[S.src[p]].s] += parts[p].u;
+    for (p = 0; p < P; p++){
+      var o = parts[p].opts[S.src[p]];
+      if (S.supStop[o.s] > t) continue;
+      ship(W, S, p, o, parts[p].u * Math.min(1, W.sup[o.s].cap / load[o.s]), t);
+    }
+    S.t = t + 1;
+  }
+
+  // 計画（全部品の 仕入れ先と運ぶ道＝o、追加で頼む量＝q）を当てる
+  function applyPlan(W, S, plan, why){
+    for (var p = 0; p < W.P; p++){
+      var oi = plan.o[p], q = plan.q[p];
+      if (oi !== S.src[p]){ switchSrc(W, S, p, oi); S.chg = (S.chg || 0) + 1; }
+      if (q > 0) emergency(W, S, p, oi, Math.max(QD[q] * W.parts[p].u, W.sup[W.parts[p].opts[oi].s].moq), why || 'plan');
+    }
+  }
+  // 残った在庫の価値（運んでいる途中・港で待っている分も含める）
+  function stockValue(W, S){
+    var v = 0, P = W.P, p, k, j;
+    for (p = 0; p < P; p++){
+      var q = Math.max(0, S.stock[p]);
+      for (k = 0; k < R; k++) q += S.arrF[p * R + k];
+      for (j = 0; j < W.NP; j++){ q += S.portQ[j * P + p]; for (k = 0; k < R; k++) q += S.arrP[(j * P + p) * R + k]; }
+      v += q * W.parts[p].b;
+    }
+    return v;
+  }
+  function risk(W, S){ var v = 0; for (var p = 0; p < W.P; p++){ var pt = W.parts[p], s = W.sup[pt.opts[S.src[p]].s]; v += s.risk * pt.u * pt.b * 3; } return v; }
+  function summary(W, G){
+    var inv = 0, n = 0;
+    for (var p = 0; p < W.P; p++){ inv += Math.max(0, G.stock[p]) / W.parts[p].u; n += G.short[p]; }
+    return {stop: G.stop, cost: G.cost, shortN: n, inv: inv / W.P, obj: G.stop * W.stopCost + G.cost - .85 * stockValue(W, G) + risk(W, G) + (G.chg || 0) * W.chgCost};
+  }
+  // この時点から先の見込み（rule=今のやり方で動かす／plan=その計画で動かす）
+  function project(W, S, rule, plan, end){
+    var G = clone(S, false);
+    if (plan) applyPlan(W, G, plan);
+    end = end || END;
+    while (G.t < end) day(W, G, rule);
+    return summary(W, G);
+  }
+  function horizon(S){ return Math.max(END, S.t + 26); }
+
+  // 計画の小さな組み替え（従来の最適化と量子方式で同じものを使う）
+  function move(W, x, r){
+    var p = Math.floor(r() * W.P), a = r(), m = [[p, x.o[p], x.q[p]]];
+    x.o[p] = Math.floor(r() * W.parts[p].opts.length); x.q[p] = Math.floor(r() * QD.length);
+    if (a < .25){ var p2 = Math.floor(r() * W.P); if (p2 !== p){ m.push([p2, x.o[p2], x.q[p2]]); x.o[p2] = Math.floor(r() * W.parts[p2].opts.length); x.q[p2] = Math.floor(r() * QD.length); } }
+    return m;
+  }
+  function undo(x, m){ for (var i = m.length - 1; i >= 0; i--){ x.o[m[i][0]] = m[i][1]; x.q[m[i][0]] = m[i][2]; } }
+  function startPlan(W, S){ return {o: S.src.slice(), q: new Int8Array(W.P)}; }
+  function copyPlan(x){ return {o: x.o.slice(), q: x.q.slice()}; }
+
+  // 従来の最適化（山登り法）：良くなる組み替えだけを採る
+  function hillClimb(W, S, budget, seed){
+    var r = rng(seed + 17), x = startPlan(W, S), end = horizon(S), cur = project(W, S, false, x, end).obj, e = 1;
+    while (e < budget){ var m = move(W, x, r); var c = project(W, S, false, x, end).obj; e++; if (c <= cur) cur = c; else undo(x, m); }
+    return {plan: x, evals: e};
+  }
+  // 量子方式（模擬）：アニーリング。初めは悪くなる組み替えも受け入れて行き止まりを飛び越え、ゆらぎを少しずつ弱める
+  function anneal(W, S, budget, seed){
+    var r = rng(seed + 29), x = startPlan(W, S), end = horizon(S), cur = project(W, S, false, x, end).obj, best = cur, bx = copyPlan(x), e = 1;
+    var T0 = W.stopCost * .15, T1 = W.stopCost * .002;
+    while (e < budget){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var m = move(W, x, r), c = project(W, S, false, x, end).obj; e++;
+      if (c <= cur || r() < Math.exp((cur - c) / T)){ cur = c; if (c < best){ best = c; bx = copyPlan(x); } }
+      else undo(x, m);
+    }
+    return {plan: bx, evals: e};
+  }
+  function budgetFor(W){ return Math.max(600, W.P * 90); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  function compare(W, S, budget, seed){
+    budget = budget || budgetFor(W);
+    var end = horizon(S);
+    var t0 = now(), rp = project(W, S, true, null, end), t1 = now();
+    var hc = hillClimb(W, S, budget, seed), t2 = now(), hcR = project(W, S, false, hc.plan, end);
+    var t3 = now(), qa = anneal(W, S, budget, seed), t4 = now(), qaR = project(W, S, false, qa.plan, end);
+    rp.ms = t1 - t0; hcR.ms = t2 - t1; qaR.ms = t4 - t3; hcR.plan = hc.plan; qaR.plan = qa.plan; qaR.evals = qa.evals;
+    return {budget: budget, end: end, rule: rp, hc: hcR, qa: qaR};
+  }
+  // 出来事
+  function closePort(W, S, j, days){ S.portClose[j] = Math.max(S.portClose[j], S.t + days); }
+  function stopSupplier(W, S, s, days){ S.supStop[s] = Math.max(S.supStop[s], S.t + days); }
+
+  var SIZES = {s: [8, 6], m: [16, 10], l: [32, 16]};
+  return {END: END, R: R, QD: QD, PORTS: PORTS, FACT: FACT, WH: WH, AIR: AIR, rng: rng, makeWorld: makeWorld, newState: newState, clone: clone,
+    day: day, applyPlan: applyPlan, project: project, summary: summary, compare: compare, hillClimb: hillClimb, anneal: anneal, budgetFor: budgetFor,
+    closePort: closePort, stopSupplier: stopSupplier, routeName: routeName, unitPrice: unitPrice, horizon: horizon, SIZES: SIZES, km: km};
+})();
+if (typeof module !== 'undefined') module.exports = SW;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP', {minimumFractionDigits: 1, maximumFractionDigits: 1}); };
+var msTxt = function(ms){ return ms < 1 ? '1ミリ秒未満' : ms < 1000 ? fmt(ms) + 'ミリ秒' : f1(ms / 1000) + '秒'; };
+var man = function(yen){ return fmt(yen / 1e4) + '万円'; };
+var END = SW.END, PORT_DAYS = 12, SUP_DAYS = 14;
+
+var st = null;          // {W: 調達網, A: 今のやり方, B: 量子方式}
+var running = false, lastTs = 0, simSpeed = 1.2, tf = 0, seed = 5;
+var replans = [], lastCmp = null, branch = null, hits = {A: [], B: []}, lastPlanOrders = [], lastPlanT = 0;
+var BASE = new Date(); BASE.setHours(0, 0, 0, 0);
+
+function dayLabel(t){ return Math.min(END, Math.floor(t) + 1) + '日目'; }
+function dateOf(d){ var x = new Date(BASE.getTime() + Math.round(d) * 86400000); return (x.getMonth() + 1) + '月' + x.getDate() + '日'; }
+function isoOf(d){ var x = new Date(BASE.getTime() + Math.round(d) * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + (st ? dayLabel(st.B.t) : '') + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function supName(s){ return st.W.sup[s].n + '（架空）'; }
+
+function build(P, nS, inv, start){
+  var W = SW.makeWorld(P, nS, inv, seed);
+  st = {W: W, A: SW.newState(W), B: SW.newState(W), portN: 0, supN: 0, lineA: false, lineB: false};
+  replans = []; lastCmp = null; lastPlanOrders = []; tf = 0;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ 動かす';
+  var dom = W.sup.filter(function(s){ return s.dom; }).length;
+  logLine('調達AI', 'w-boss', '部品' + P + '点・仕入れ先' + nS + '社（国内' + dom + '社・海外' + (nS - dom) + '社）・港4か所の調達網です。ふだんは部品ごとに一番安い仕入れ先から、いつもの港を通して買っています。');
+  logLine('見張りAI', 'w-maint', '港の混み具合と、仕入れ先の工場の動きを見張ります。ラインが1日止まると約' + man(W.stopCost) + 'の損失（架空）です。');
+  $('pen').value = W.stopCost;
+  draw(); kpis(true); showPO(); costTable();
+  $('diff').textContent = '▶ を押すと、同じ部品・同じ仕入れ先の調達網2つが同時に動き出します。地図の港や仕入れ先をクリックすると、そこを止めることもできます。';
+  if (start){ running = true; $('play').textContent = '⏸ 一時停止'; }
+}
+
+var busyCalc = false;
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  ['port', 'sup', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = '量子方式で 部品' + st.W.P + '点 × 仕入れ先' + st.W.nS + '社 × 運ぶ道 の組み合わせを、まとめて組み直しています…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    ['port', 'sup', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var W = st.W, B = st.B;
+  var c = SW.compare(W, B, 0, seed + replans.length * 13);
+  var n0 = B.orders.length, src0 = B.src.slice();
+  SW.applyPlan(W, B, c.qa.plan, 'plan');
+  var newOrders = B.orders.slice(n0), sw = [];
+  for (var p = 0; p < W.P; p++) if (B.src[p] !== src0[p]) sw.push(p);
+  lastPlanOrders = {orders: newOrders, sw: sw, src0: src0, t: B.t};
+  var ruleA = SW.project(W, st.A, true, null, c.end);
+  replans.push({why: why, t: B.t, c: c, ruleA: ruleA});
+  lastCmp = c;
+  if (typeof pulse3d === 'function') pulse3d();
+  var nSup = sw.filter(function(pp){ return W.parts[pp].opts[B.src[pp]].s !== W.parts[pp].opts[src0[pp]].s; }).length;
+  var air = sw.filter(function(pp){ return W.sup[W.parts[pp].opts[B.src[pp]].s].routes[W.parts[pp].opts[B.src[pp]].ri].k === 'air'; }).length;
+  logLine('調達AI', 'w-boss', '「' + why + '」を受けて、部品' + W.P + '点の仕入れ先・運ぶ道・数量をまとめて組み直しました（' + msTxt(c.qa.ms) + '）。仕入れ先の切り替え' + nSup + '点・運ぶ道だけの切り替え' + (sw.length - nSup) + '点' + (air ? '（うち航空便' + air + '点）' : '') + '・追加の注文' + newOrders.length + '件。ライン停止の見込み：今のやり方なら' + f1(c.rule.stop) + '日 → <b>' + f1(c.qa.stop) + '日</b>。');
+  if (newOrders.length){
+    var o = newOrders[0];
+    logLine('物流AI', 'w-logi', W.parts[o.p].n + 'を' + supName(o.s) + 'から' + SW.routeName(W, o.s, o.ri) + 'で' + fmt(o.Q) + '個。' + dateOf(o.arr) + 'に届く見込みです。');
+  }
+  showResult(); showPO();
+}
+
+function tick(ts){
+  if (!running || busyCalc || !st){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  tf = Math.min(END, tf + dt * simSpeed);
+  while (st.A.t < Math.floor(tf) && st.A.t < END) dayStep();
+  kpis();
+  if (st.A.t >= END){ running = false; $('play').textContent = '▶ もう一度動かす'; finish(); }
+  requestAnimationFrame(tick);
+}
+function dayStep(){
+  var W = st.W, A = st.A, B = st.B, sw0 = A.sw.slice(), n0 = A.orders.length;
+  SW.day(W, A, true); SW.day(W, B, false);
+  for (var p = 0; p < W.P; p++) if (A.sw[p] && !sw0[p]){
+    var o = A.orders.slice(n0).filter(function(x){ return x.p === p; })[0];
+    logLine('今のやり方', 'w-rule', W.parts[p].n + 'が足りなくなりました。決まった二番手の' + supName(W.parts[p].opts[1].s) + 'へ切り替えます' + (o ? '（' + SW.routeName(W, o.s, o.ri) + '・届くのは' + dayLabel(o.arr) + '）' : '') + '。');
+  }
+  if (A.frac < .999 && !st.lineA){ st.lineA = true; logLine('見張りAI', 'w-maint', '左（今のやり方）のラインが止まり始めました。部品' + A.nowShort + '点が足りません。'); }
+  if (A.frac >= .999) st.lineA = false;
+  if (B.frac < .999 && !st.lineB){ st.lineB = true; logLine('見張りAI', 'w-maint', '右（量子方式）のラインが止まり始めました。部品' + B.nowShort + '点が足りません。'); }
+  if (B.frac >= .999) st.lineB = false;
+  W.ports.forEach(function(pt, j){ if (B.portClose[j] === B.t) logLine('物流AI', 'w-logi', pt.n + 'の荷役が再開しました。待っていた荷物を順に下ろします。'); });
+  W.sup.forEach(function(s, i){ if (B.supStop[i] === B.t) logLine('物流AI', 'w-logi', supName(i) + 'の工場が動き出しました。'); });
+}
+function finish(){
+  var a = SW.summary(st.W, st.A), b = SW.summary(st.W, st.B);
+  logLine('調達AI', 'w-boss', END + '日が終わりました。ラインが止まった日数：今のやり方 ' + f1(a.stop) + '日／量子方式 <b>' + f1(b.stop) + '日</b>。調達の費用：' + man(a.cost) + '／' + man(b.cost) + '。');
+  showResult(true);
+}
+
+// ---- 画面：日本とアジアのホログラムの地図（three.js・このサイトの中に置いた部品だけで描く）----
+var V = {A: null, B: null}, SPR = null;
+var MC = {lon: 135.6, lat: 35.0}, MSC = .62, FR = 11, FM = 2.0;
+// 地図の形（経度・緯度のおおよその点。簡略化した形）
+var HOK = [[141.9,45.5],[142.9,44.7],[144.3,44.1],[145.3,44.3],[145.8,43.4],[144.8,42.9],[143.3,42.0],[141.7,42.6],[140.4,41.8],[140.0,42.6],[140.5,43.3],[141.4,43.4],[141.6,44.4]];
+var HON = [[141.4,41.4],[141.5,40.5],[142.0,39.6],[141.6,38.4],[141.0,38.2],[140.9,37.0],[140.6,36.3],[140.9,35.7],[140.0,35.0],[139.8,35.3],[139.6,35.3],[139.2,35.2],[138.8,34.7],[138.2,34.6],[137.3,34.6],[136.9,34.3],[136.3,34.2],[135.8,33.5],[135.2,33.8],[135.4,34.6],[134.5,34.7],[133.4,34.4],[132.4,34.3],[131.0,33.9],[130.9,34.3],[131.4,34.5],[132.6,35.4],[133.3,35.6],[134.3,35.6],[135.4,35.5],[136.0,35.7],[136.1,36.3],[136.7,37.0],[136.8,37.4],[137.3,37.5],[137.0,36.8],[137.6,36.9],[138.5,37.3],[139.4,38.1],[139.9,39.1],[140.0,40.2],[140.3,41.1],[140.9,41.5]];
+var SHI = [[132.5,33.3],[133.0,32.75],[133.6,33.4],[134.2,33.2],[134.7,33.8],[134.6,34.2],[133.6,34.35],[132.9,34.05],[132.0,33.8]];
+var KYU = [[130.9,33.9],[131.7,33.4],[131.9,32.6],[131.4,31.4],[130.7,31.0],[130.2,31.3],[130.3,32.1],[130.0,32.6],[129.7,33.1],[129.9,33.5],[130.4,33.6]];
+var TAI = [[121.5,25.3],[122.0,24.8],[121.4,23.0],[120.9,22.0],[120.2,22.6],[120.1,23.5],[121.0,25.0]];
+var CONT = [[137.5,46.5],[135.5,45.0],[133.2,43.3],[131.9,43.1],[130.6,42.4],[129.7,41.6],[129.7,40.9],[128.3,40.0],[127.5,39.8],[128.6,38.3],[129.4,37.1],[129.5,36.0],[129.3,35.3],[128.6,34.9],[127.5,34.7],[126.3,34.6],[126.5,35.2],[126.2,36.3],[126.6,37.0],[126.1,37.7],[124.8,38.1],[125.4,38.6],[125.2,39.5],[124.4,40.0],[122.3,40.5],[121.2,40.9],[121.9,39.6],[121.2,38.8],[120.9,39.6],[119.5,39.8],[118.0,39.2],[117.8,38.4],[118.9,37.4],[119.6,37.1],[120.7,37.8],[122.5,37.4],[121.0,36.5],[120.3,36.0],[119.3,35.0],[120.3,34.3],[120.9,32.6],[121.9,31.7],[121.9,30.9],[121.3,30.3],[122.0,29.8],[121.6,28.5],[120.7,27.6],[119.7,26.2],[119.5,25.4],[118.6,24.6],[117.6,23.8],[116.5,23.0],[115.0,22.6],[114.2,22.3],[113.5,22.2],[112.0,21.6]];
+var CONT_FILL = [[110,21],[110,47.5],[137.5,47.5]];
+// 日本の中央を大きく見せる地図の投影（虫めがね）
+function mp(lon, lat){
+  var x = (lon - MC.lon) * .82 * MSC, z = -(lat - MC.lat) * MSC, r = Math.sqrt(x * x + z * z);
+  if (r < 1e-6) return [0, 0];
+  var q = r / FR, f = q < 1 ? q * (1 + FM) / (1 + FM * q) : 1 + (q - 1) / (1 + FM), k = f * FR / r;
+  return [x * k, z * k];
+}
+function subdiv(ll, closed, step){
+  var out = [], n = ll.length, m = closed ? n : n - 1;
+  for (var i = 0; i < m; i++){
+    var a = ll[i], b = ll[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(d / step));
+    for (var j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
+  }
+  if (!closed) out.push(ll[n - 1]);
+  return out.map(function(p){ return mp(p[0], p[1]); });
+}
+function nodeXZ(kind, i){
+  var W = st.W, o = kind === 'S' ? W.sup[i] : kind === 'P' ? W.ports[i] : kind === 'W' ? SW.WH[i] : kind === 'A' ? SW.AIR : SW.FACT;
+  return mp(o.lon, o.lat);
+}
+function spriteTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// 物を「ホログラム」にする：半透明の青いガラス＋光る輪郭
+function holoize(root, hex, keepAll){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .62});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    if (!keepAll) o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+// 発光（ブルーム）を自前で：明るい所だけ取り出してぼかし、重ねる
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .7}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// 地図の上に浮かぶ「計算の核」：右（量子方式）は光る量子の核、左（今のやり方）は動かないルールの板
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.8, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.34, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.1 + i * .18, .016, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 320; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 320, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 316, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('決まった仕入れ先', 160, 54); cx.font = '600 21px sans-serif'; cx.fillText('足りなくなってから切り替え', 160, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.85), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+function lineFrom(pts, y, mat){
+  var a = new Float32Array(pts.length * 3);
+  pts.forEach(function(p, i){ a[i * 3] = p[0]; a[i * 3 + 1] = y; a[i * 3 + 2] = p[1]; });
+  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  return new THREE.Line(g, mat);
+}
+function inPoly(x, z, poly){
+  var c = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    var a = poly[i], b = poly[j];
+    if (((a[1] > z) !== (b[1] > z)) && (x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0])) c = !c;
+  }
+  return c;
+}
+var MAPGEO = null;
+function mapGeo(){
+  if (MAPGEO) return MAPGEO;
+  var outl = [subdiv(HOK, true, .3), subdiv(HON, true, .3), subdiv(SHI, true, .3), subdiv(KYU, true, .3), subdiv(TAI, true, .3)];
+  var coast = subdiv(CONT, false, .3), fill = subdiv(CONT.concat(CONT_FILL), true, .6);
+  var polys = outl.concat([fill]), dots = [], x, z, i;
+  for (x = -14; x < 11; x += .2) for (z = -10; z < 11; z += .2){
+    for (i = 0; i < polys.length; i++) if (inPoly(x, z, polys[i])){ dots.push(x + (Math.random() - .5) * .04, .02, z + (Math.random() - .5) * .04); break; }
+  }
+  var edge = [];
+  outl.concat([coast]).forEach(function(pl){ for (var k = 0; k < pl.length - 1; k++){ var a = pl[k], b = pl[k + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / .08)); for (var m = 0; m < n; m++) edge.push(a[0] + (b[0] - a[0]) * m / n, .04, a[1] + (b[1] - a[1]) * m / n); } });
+  var grat = [];
+  for (var lo = 110; lo <= 150; lo += 5){ var l = []; for (var la = 20; la <= 48; la += .5) l.push(mp(lo, la)); grat.push(l); }
+  for (la = 20; la <= 48; la += 5){ l = []; for (lo = 108; lo <= 152; lo += .5) l.push(mp(lo, la)); grat.push(l); }
+  MAPGEO = {outl: outl, coast: coast, fill: fill, dots: new Float32Array(dots), edge: new Float32Array(edge), grat: grat};
+  return MAPGEO;
+}
+var C_DOM = 0x46d2ff, C_OVS = 0xb48cff, C_FLOW = 0x3fd8ff, C_SW = 0xffa13c, C_BAD = 0xff3040;
+
+function build3d(key){
+  var W = st.W, cv = $('cv' + key), old = V[key], sg = [W.P, W.nS, W.seed, W.inv].join('|');
+  if (old && old.sig === sg){ old.S = st[key]; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; cv.onclick = function(e){ popup(key, e); }; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .014);
+  if (!SPR) SPR = spriteTex();
+  var G = mapGeo();
+  // 海：光る格子
+  var ft = gridTex('#020a18', '#1e88ff', 4, 2); ft.repeat.set(24, 24);
+  var sea = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({map: ft, color: new THREE.Color(.75, .85, 1)}));
+  sea.rotation.x = -Math.PI / 2; sea.position.y = -.02; scene.add(sea);
+  // 経線・緯線
+  var gm = new THREE.LineBasicMaterial({color: 0x1d5fae, transparent: true, opacity: .45});
+  G.grat.forEach(function(l){ scene.add(lineFrom(l, 0, gm)); });
+  // 陸：うっすら塗り＋点の並び＋光る海岸線
+  var landM = new THREE.MeshBasicMaterial({color: 0x0c3466, transparent: true, opacity: .55, depthWrite: false});
+  G.outl.concat([G.fill]).forEach(function(pl){
+    var sh = new THREE.Shape(); pl.forEach(function(p, i){ if (i) sh.lineTo(p[0], -p[1]); else sh.moveTo(p[0], -p[1]); });
+    var m = new THREE.Mesh(new THREE.ShapeGeometry(sh), landM); m.rotation.x = -Math.PI / 2; m.position.y = .005; scene.add(m);
+  });
+  var dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(G.dots, 3));
+  scene.add(new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x2fa8ff).multiplyScalar(1.1), size: .07, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})));
+  var eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(G.edge, 3));
+  scene.add(new THREE.Points(eg, new THREE.PointsMaterial({color: new THREE.Color(0x6fe6ff).multiplyScalar(2.2), size: .09, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})));
+  var cm = new THREE.LineBasicMaterial({color: new THREE.Color(0x58d8ff).multiplyScalar(2.2)});
+  G.outl.forEach(function(pl){ scene.add(lineFrom(pl.concat([pl[0]]), .05, cm)); });
+  scene.add(lineFrom(G.coast, .05, cm));
+  // 漂う光の粒
+  var ND = 500, dsg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = -13 + Math.random() * 24; dp[di * 3 + 1] = Math.random() * 5; dp[di * 3 + 2] = -10 + Math.random() * 20; }
+  dsg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  var dust = new THREE.Points(dsg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.4), size: .05, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .6));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.2); sun.position.set(6, 14, 10); scene.add(sun);
+  var glowMat = function(hex, k){ return new THREE.MeshBasicMaterial({color: new THREE.Color(hex).multiplyScalar(k || 1.8), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false}); };
+  // 仕入れ先：光る柱
+  var maxCap = Math.max.apply(null, W.sup.map(function(s){ return s.cap; }));
+  var sups = W.sup.map(function(s, i){
+    var p = nodeXZ('S', i), g = new THREE.Group(); g.position.set(p[0], 0, p[1]); scene.add(g);
+    var h = .7 + 1.5 * Math.sqrt(s.cap / maxCap), col = s.dom ? C_DOM : C_OVS;
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(.26, .02, 6, 40), glowMat(col, 2)); ring.rotation.x = Math.PI / 2; ring.position.y = .03; g.add(ring);
+    var core = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1, 12), glowMat(col, 2.2)); core.scale.y = h; core.position.y = h / 2; g.add(core);
+    var sheath = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, 1, 18, 1, true), new THREE.MeshBasicMaterial({color: new THREE.Color(col).multiplyScalar(.7), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}));
+    sheath.scale.y = h; sheath.position.y = h / 2; g.add(sheath);
+    var top = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR, color: new THREE.Color(col).multiplyScalar(1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+    top.position.y = h + .05; top.scale.setScalar(.7); g.add(top);
+    return {g: g, ring: ring, core: core, sheath: sheath, top: top, h: h, col: col};
+  });
+  // 港：輪とクレーン
+  var ports = W.ports.map(function(pt, j){
+    var p = nodeXZ('P', j), g = new THREE.Group(); g.position.set(p[0], 0, p[1]); scene.add(g);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(.36, .035, 6, 48), glowMat(0x2fe0c0, 2)); ring.rotation.x = Math.PI / 2; ring.position.y = .04; g.add(ring);
+    var ring2 = new THREE.Mesh(new THREE.RingGeometry(.5, .56, 48), glowMat(0x2fe0c0, 1.2)); ring2.rotation.x = -Math.PI / 2; ring2.position.y = .03; g.add(ring2);
+    var cr = new THREE.Group(); g.add(cr);
+    var M = new THREE.MeshStandardMaterial({color: 0x0a2a3a});
+    [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]].forEach(function(q){ var l = new THREE.Mesh(new THREE.BoxGeometry(.04, .6, .04), M); l.position.set(q[0], .3, q[1]); cr.add(l); });
+    var arm = new THREE.Mesh(new THREE.BoxGeometry(.75, .06, .1), M); arm.position.set(.12, .62, 0); cr.add(arm);
+    var holo = holoize(cr, 0x2fe0c0);
+    var x1 = new THREE.Mesh(new THREE.BoxGeometry(.9, .05, .1), glowMat(C_BAD, 3)), x2 = x1.clone(); x1.rotation.y = .8; x2.rotation.y = -.8; x1.position.y = x2.position.y = .08; x1.visible = x2.visible = false; g.add(x1); g.add(x2);
+    var wave = new THREE.Mesh(new THREE.RingGeometry(.4, .46, 48), glowMat(C_BAD, 2.5)); wave.rotation.x = -Math.PI / 2; wave.position.y = .05; wave.visible = false; g.add(wave);
+    return {g: g, ring: ring, ring2: ring2, holo: holo, x1: x1, x2: x2, wave: wave};
+  });
+  // 倉庫・空港
+  SW.WH.forEach(function(w, k){
+    var p = nodeXZ('W', k), g = new THREE.Group(); g.position.set(p[0], 0, p[1]); scene.add(g);
+    var b = new THREE.Mesh(new THREE.BoxGeometry(.55, .28, .38), new THREE.MeshStandardMaterial()); b.position.y = .14; g.add(b);
+    var r = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, .42), new THREE.MeshStandardMaterial()); r.position.y = .3; g.add(r);
+    holoize(g, 0x7ee2a2);
+  });
+  (function(){
+    var p = nodeXZ('A'), g = new THREE.Group(); g.position.set(p[0], 0, p[1]); scene.add(g);
+    var r = new THREE.Mesh(new THREE.RingGeometry(.22, .26, 32), glowMat(0xffd23f, 2)); r.rotation.x = -Math.PI / 2; r.position.y = .03; g.add(r);
+    var t = new THREE.Mesh(new THREE.ConeGeometry(.09, .3, 4), new THREE.MeshStandardMaterial()); t.position.y = .2; g.add(t); holoize(g, 0xffd23f);
+  })();
+  // 自社工場：ホログラムの建物と、部品ごとの在庫の棒
+  var fp = nodeXZ('F'), fac = new THREE.Group(); fac.position.set(fp[0], 0, fp[1]); scene.add(fac);
+  var FM_ = new THREE.MeshStandardMaterial();
+  var mb = new THREE.Mesh(new THREE.BoxGeometry(1.2, .4, .7), FM_); mb.position.y = .2; fac.add(mb);
+  for (var sb = 0; sb < 4; sb++){ var saw = new THREE.Mesh(new THREE.BoxGeometry(.28, .16, .7), FM_); saw.position.set(-.45 + sb * .3, .46, 0); saw.rotation.z = .5; fac.add(saw); }
+  var ch = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .7, 10), FM_); ch.position.set(.5, .55, -.25); fac.add(ch);
+  var facHolo = holoize(fac, 0xffa040);
+  var facGlow = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); facGlow.position.set(fp[0], .6, fp[1]); facGlow.scale.setScalar(2.2); scene.add(facGlow);
+  var barW = Math.min(.1, 2.2 / W.P);
+  var bars = new THREE.InstancedMesh(new THREE.BoxGeometry(barW * .75, 1, barW * .75), new THREE.MeshBasicMaterial({color: 0xffffff}), W.P);
+  bars.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(bars);
+  // 流れ（光の弧）と、流れる光の粒
+  var NPT = 900, ptg = new THREE.BufferGeometry(), ppos = new Float32Array(NPT * 3), pcol = new Float32Array(NPT * 3);
+  ptg.setAttribute('position', new THREE.BufferAttribute(ppos, 3)); ptg.setAttribute('color', new THREE.BufferAttribute(pcol, 3));
+  var parts = new THREE.Points(ptg, new THREE.PointsMaterial({size: .22, map: SPR, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  parts.frustumCulled = false; scene.add(parts);
+  var flowG = new THREE.Group(); scene.add(flowG);
+  // 計算の核と、核から仕入れ先への光の線
+  var cp = mp(122, 45.5);
+  var core = makeCore(scene, key === 'B', cp[0], 2.9, cp[1]);
+  var bp = new Float32Array(W.nS * 6);
+  sups.forEach(function(s, i){ bp.set([core.g.position.x, core.g.position.y, core.g.position.z, s.g.position.x, s.h, s.g.position.z], i * 6); });
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .08, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  var camera = new THREE.PerspectiveCamera(32, 1.6, .5, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  // カメラに収める範囲：使っている仕入れ先・港・工場と、計算の核
+  var xs = [cp[0]], zs = [cp[1]];
+  W.sup.forEach(function(s, i){ var p = nodeXZ('S', i); xs.push(p[0]); zs.push(p[1]); });
+  W.ports.forEach(function(s, j){ var p = nodeXZ('P', j); xs.push(p[0]); zs.push(p[1]); });
+  xs.push(fp[0]); zs.push(fp[1]);
+  var box = {x0: Math.min.apply(null, xs) - .7, x1: Math.max.apply(null, xs) + .9, zB: Math.min.apply(null, zs) - .6, zF: Math.max.apply(null, zs) + .6};
+  var o = {key: key, sig: sg, S: st[key], renderer: renderer, scene: scene, camera: camera, sups: sups, ports: ports, fac: facHolo, facGlow: facGlow, bars: bars, barW: barW, fp: fp,
+           parts: parts, ppos: ppos, pcol: pcol, NPT: NPT, flowG: flowG, lanes: [], laneSig: '', ov: ov, cv: cv, box: box, last: performance.now(), visible: true,
+           bloom: makeBloom(renderer), core: core, beams: beams, dust: dust, pulseUntil: 0, nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search)};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+
+// 今の流れ（どの仕入れ先から・どの道で）を「線の組」にする
+function lanesOf(S){
+  var W = st.W, m = {}, list = [];
+  function add(s, ri, u, kind){
+    var k = s + ':' + ri;
+    if (!m[k]){ m[k] = {s: s, ri: ri, u: 0, kind: kind}; list.push(m[k]); }
+    m[k].u += u; if (kind === 'sw') m[k].kind = 'sw';
+  }
+  for (var p = 0; p < W.P; p++){ var o = W.parts[p].opts[S.src[p]]; add(o.s, o.ri, W.parts[p].u, S.src[p] === 0 ? 'main' : 'sw'); }
+  S.orders.forEach(function(x){ if (x.arr > S.t) add(x.s, x.ri, x.Q / 14, 'sw'); });
+  list.forEach(function(l){
+    var rt = W.sup[l.s].routes[l.ri];
+    l.stopS = S.supStop[l.s] > S.t; l.closed = rt.k === 'sea' && S.portClose[rt.j] > S.t; l.rt = rt;
+  });
+  return list;
+}
+function laneNodes(l){
+  var rt = l.rt, n = [['S', l.s]];
+  if (rt.k === 'sea'){ n.push(['P', rt.j]); n.push(['W', st.W.ports[rt.j].wh]); }
+  else if (rt.k === 'air') n.push(['A', 0]);
+  n.push(['F', 0]);
+  return n;
+}
+function nodeY(n){ return n[0] === 'S' ? .12 : n[0] === 'F' ? .35 : .1; }
+function rebuildLanes(o){
+  var S = o.S, lanes = lanesOf(S), sg = lanes.map(function(l){ return l.s + ':' + l.ri + ':' + l.kind + (l.stopS ? 'x' : '') + (l.closed ? 'c' : '') + ':' + Math.round(l.u / 50); }).join('|');
+  if (sg === o.laneSig){ o.lanes.forEach(function(l, i){ l.u = lanes[i].u; }); return; }
+  o.laneSig = sg;
+  while (o.flowG.children.length){ var c = o.flowG.children.pop(); c.geometry.dispose(); }
+  var legs = {}, maxU = 1;
+  lanes.forEach(function(l){ maxU = Math.max(maxU, l.u); });
+  lanes.forEach(function(l){
+    var ns = laneNodes(l), curves = [];
+    for (var i = 0; i < ns.length - 1; i++){
+      var a = nodeXZ(ns[i][0], ns[i][1]), b = nodeXZ(ns[i + 1][0], ns[i + 1][1]), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      var hgt = (ns[i][0] === 'S' && l.rt.k !== 'truck' ? .45 : .2) + d * (l.rt.k === 'air' && i === 0 ? .32 : .18);
+      var cv3 = new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0], nodeY(ns[i]), a[1]), new THREE.Vector3((a[0] + b[0]) / 2, hgt, (a[1] + b[1]) / 2), new THREE.Vector3(b[0], nodeY(ns[i + 1]), b[1]));
+      cv3.len = d + .01; curves.push(cv3);
+      var key = ns[i].join('') + '>' + ns[i + 1].join('') + (i === 0 ? ':' + l.ri : '');
+      var bad = l.stopS || (l.closed && i >= 1), state = bad ? 2 : (l.kind === 'sw' ? 1 : 0);
+      if (l.closed && i === 0) state = Math.max(state, l.kind === 'sw' ? 1 : 0);
+      var lg = legs[key] || (legs[key] = {c: cv3, u: 0, st: -1, closedIn: false});
+      lg.u += l.u; lg.st = Math.max(lg.st, state); if (l.closed && i === 0) lg.closedIn = true;
+    }
+    l.curves = curves; l.maxU = maxU;
+  });
+  Object.keys(legs).forEach(function(k){
+    var lg = legs[k], r = .018 + .035 * Math.min(1, lg.u / maxU), col = lg.st === 2 ? C_BAD : lg.st === 1 ? C_SW : C_FLOW;
+    var tube = new THREE.Mesh(new THREE.TubeGeometry(lg.c, 28, r, 5, false), new THREE.MeshBasicMaterial({color: new THREE.Color(col).multiplyScalar(lg.st === 2 ? 1.3 : 1.7), transparent: true, opacity: lg.st === 2 ? .55 : .85, blending: THREE.AdditiveBlending, depthWrite: false}));
+    tube.userData.bad = lg.st === 2; o.flowG.add(tube);
+  });
+  o.lanes = lanes;
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 30, tg = o.tg || new THREE.Vector3((B.x0 + B.x1) / 2, .5, (B.zB + B.zF) / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0, B.x1], ys = [0, 2.6], zs = [B.zB, B.zF];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2, (e - c) / 2) / .97;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  // 出来事（港・仕入れ先が止まる）が起きたら、その場所に数秒寄る
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(.15) * Math.cos(.85), Math.sin(.85), Math.cos(.15) * Math.cos(.85));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 9);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function render3d(o, now){
+  var S = o.S, W = st.W, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.0; fitCam(o, Math.sin(T * .1) * .07, por ? 1.15 : 1.0);
+  var t = S.t;
+  rebuildLanes(o);
+  // 流れの線：止まっている所は赤く点滅
+  var fl = Math.sin(T * 8) > 0;
+  o.flowG.children.forEach(function(m){ if (m.userData.bad) m.material.opacity = fl ? .75 : .25; });
+  // 光の粒：荷物が流れる。港が止まっていれば港の前で溜まる
+  var n = 0, tf2 = tf;
+  o.lanes.forEach(function(l, li){
+    if (!l.curves || l.stopS) return;
+    var cnt = Math.max(2, Math.round(3 + 9 * l.u / l.maxU)), legs = l.curves.length, col = l.kind === 'sw' ? C_SW : C_FLOW;
+    _c.set(col).multiplyScalar(2.2);
+    for (var i = 0; i < cnt && n < o.NPT; i++){
+      var ph = (T * .16 + i / cnt + li * .137) % 1, pos = ph * legs, li2 = Math.floor(pos), f = pos - li2;
+      if (l.closed && li2 >= 1){
+        var pp = nodeXZ('P', l.rt.j), a2 = (i * 2.4 + li) % 6.283, rr = .12 + (i % 4) * .07;
+        o.ppos[n * 3] = pp[0] + Math.cos(a2) * rr; o.ppos[n * 3 + 1] = .12 + (i % 3) * .06; o.ppos[n * 3 + 2] = pp[1] + Math.sin(a2) * rr;
+        o.pcol[n * 3] = 2.6; o.pcol[n * 3 + 1] = .35; o.pcol[n * 3 + 2] = .4; n++; continue;
+      }
+      l.curves[li2].getPoint(f, _v);
+      o.ppos[n * 3] = _v.x; o.ppos[n * 3 + 1] = _v.y + .02; o.ppos[n * 3 + 2] = _v.z;
+      o.pcol[n * 3] = _c.r; o.pcol[n * 3 + 1] = _c.g; o.pcol[n * 3 + 2] = _c.b; n++;
+    }
+  });
+  for (var k = n; k < o.NPT; k++){ o.ppos[k * 3 + 1] = -50; }
+  o.parts.geometry.attributes.position.needsUpdate = true; o.parts.geometry.attributes.color.needsUpdate = true;
+  // 仕入れ先の柱：止まると赤く点滅して縮む
+  o.sups.forEach(function(s, i){
+    var stop = S.supStop[i] > t, used = false;
+    for (var p = 0; p < W.P && !used; p++) if (W.parts[p].opts[S.src[p]].s === i) used = true;
+    var hh = stop ? s.h * (.35 + .1 * Math.sin(T * 6)) : s.h * (used ? 1 : .75);
+    s.core.scale.y = hh; s.core.position.y = hh / 2; s.sheath.scale.y = hh; s.sheath.position.y = hh / 2; s.top.position.y = hh + .05;
+    var col = stop ? C_BAD : s.col, kk = stop ? (fl ? 3 : 1) : (used ? 2.2 : 1.0);
+    s.core.material.color.setHex(col).multiplyScalar(kk); s.ring.material.color.setHex(col).multiplyScalar(stop ? kk : 2); s.top.material.color.setHex(col).multiplyScalar(stop ? kk : (used ? 1.6 : .7));
+    s.ring.scale.setScalar(1 + (stop ? .3 * Math.sin(T * 6) : 0));
+  });
+  // 港：止まると赤い輪とバツ、広がる波
+  o.ports.forEach(function(pt, j){
+    var cl = S.portClose[j] > t, col = cl ? C_BAD : 0x2fe0c0;
+    pt.ring.material.color.setHex(col).multiplyScalar(cl ? (fl ? 3.2 : 1.2) : 2); pt.ring2.material.color.setHex(col).multiplyScalar(cl ? 1.5 : 1);
+    pt.holo.edge.color.setHex(col).multiplyScalar(cl ? 2.5 : 2.2);
+    pt.x1.visible = pt.x2.visible = cl; pt.wave.visible = cl;
+    if (cl){ var ph = (T * .7) % 1; pt.wave.scale.setScalar(1 + ph * 2.5); pt.wave.material.opacity = 1 - ph; }
+  });
+  // 工場：ラインが止まると赤く点滅
+  var stopNow = S.frac < .999 && t > 0;
+  o.fac.edge.color.setHex(stopNow ? C_BAD : 0xffa040).multiplyScalar(stopNow ? (fl ? 3 : 1) : 2.4);
+  o.fac.body.emissive.setHex(stopNow ? C_BAD : 0xffa040); o.fac.body.emissiveIntensity = stopNow ? (fl ? .6 : .2) : .25;
+  o.facGlow.material.color.setHex(stopNow ? C_BAD : 0xffa040); o.facGlow.scale.setScalar(stopNow ? 2.4 + .6 * Math.sin(T * 8) : 2.0);
+  // 在庫の棒（部品ごとの在庫の日数）
+  for (var p2 = 0; p2 < W.P; p2++){
+    var dd = Math.max(0, S.stock[p2]) / W.parts[p2].u, hb = .04 + Math.min(dd, 16) * .055;
+    _v.set(o.fp[0] - (W.P - 1) * o.barW / 2 + p2 * o.barW, hb / 2, o.fp[1] + .75); _s.set(1, hb, 1); _m.compose(_v, _q, _s); o.bars.setMatrixAt(p2, _m);
+    o.bars.setColorAt(p2, _c.set(dd < 1 ? C_BAD : dd < 4 ? 0xffc040 : 0x3fffb0).multiplyScalar(dd < 1 ? (fl ? 3 : 1.2) : 1.8));
+  }
+  _s.set(1, 1, 1);
+  o.bars.instanceMatrix.needsUpdate = true; if (o.bars.instanceColor) o.bars.instanceColor.needsUpdate = true;
+  cyberTick(o, T, dt);
+  // 重いパソコンでは、発光の後処理をやめて軽く描く（動き出してからの90コマの平均が1秒20コマを切ったら）
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF !== undefined && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function cyberTick(o, T, dt){
+  var now = performance.now(), pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .08 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .05; }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .2; if (dp[i] > 5) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h, _v.z]; }
+function overlay(o, w, h){
+  var S = o.S, W = st.W, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), t = S.t;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 760, small = w < 520, placed = [];
+  function tag(x, y, text, bg, fg, sz, bd, must){
+    g.font = '800 ' + sz + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = sz + 8;
+    var tries = must ? [0, -1, 1, -2, 2, 0] : [0, -1, 1, -2, 2];
+    for (var k = 0; k < tries.length; k++){
+      var last = must && k === tries.length - 1, yy = y + tries[k] * (th + 2), r = [x - tw / 2, yy - th + 4, tw, th];
+      if (!last && (r[0] < 2 || r[0] + tw > w - 2 || r[1] < 2 || r[1] + th > h - 2)) continue;
+      var hit = false;
+      for (var q = 0; q < placed.length && !hit; q++){ var P2 = placed[q]; if (r[0] < P2[0] + P2[2] && r[0] + r[2] > P2[0] && r[1] < P2[1] + P2[3] && r[1] + r[3] > P2[1]) hit = true; }
+      if (hit && !last) continue;
+      placed.push(r);
+      g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(r[0], r[1], tw, th, 5); else g.rect(r[0], r[1], tw, th); g.fill();
+      g.strokeStyle = bd || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = fg; g.fillText(text, x, yy);
+      return true;
+    }
+    return false;
+  }
+  var fs = big ? 14 : small ? 10 : 12;
+  hits[o.key] = [];
+  // 大事なもの（止まっている所・工場）から先に置く
+  W.ports.forEach(function(pt, j){
+    if (S.portClose[j] > t){ var p = nodeXZ('P', j), s = scr(o, p[0], .9, p[1], w, h); tag(s[0], s[1], pt.n + ' 停止 あと' + Math.ceil(S.portClose[j] - t) + '日', 'rgba(200,20,40,.92)', '#fff', fs + 1, '#ffb0b8', true); }
+  });
+  W.sup.forEach(function(sp, i){
+    if (S.supStop[i] > t){ var p = nodeXZ('S', i), s = scr(o, p[0], o.sups[i].h * .5 + .9, p[1], w, h); tag(s[0], s[1], sp.n + ' 工場停止 あと' + Math.ceil(S.supStop[i] - t) + '日', 'rgba(200,20,40,.92)', '#fff', fs, '#ffb0b8', true); }
+  });
+  var fp = o.fp, fsx = scr(o, fp[0], 1.25, fp[1], w, h), stopNow = S.frac < .999 && t > 0;
+  tag(fsx[0], fsx[1], stopNow ? '自社工場 ライン停止中（部品' + S.nowShort + '点不足）' : '自社工場 稼働中', stopNow ? 'rgba(200,20,40,.92)' : 'rgba(120,60,0,.9)', '#fff', fs + 1, '#ffc27a', true);
+  var bs = scr(o, fp[0], 0, fp[1] + 1.15, w, h);
+  var avg = 0; for (var p = 0; p < W.P; p++) avg += Math.max(0, S.stock[p]) / W.parts[p].u;
+  tag(bs[0], bs[1] + 10, '部品の在庫 平均' + f1(avg / W.P) + '日', 'rgba(8,14,26,.8)', '#9fffe0', fs - 1, null, true);
+  W.ports.forEach(function(pt, j){
+    var pp = nodeXZ('P', j), s = scr(o, pp[0], 0, pp[1], w, h);
+    hits[o.key].push({kind: 'P', i: j, x: s[0], y: s[1], r: Math.max(16, w / 40)});
+    if (S.portClose[j] <= t) tag(s[0], s[1] + fs + 10, pt.n, 'rgba(4,40,40,.82)', '#8ff5e0', fs - 1, 'rgba(47,224,192,.8)');
+  });
+  var used = {};
+  for (p = 0; p < W.P; p++) used[W.parts[p].opts[S.src[p]].s] = 1;
+  W.sup.forEach(function(sp, i){
+    var q = nodeXZ('S', i), hh = o.sups[i].h, s = scr(o, q[0], hh + .3, q[1], w, h), s0 = scr(o, q[0], hh * .5, q[1], w, h);
+    hits[o.key].push({kind: 'S', i: i, x: s0[0], y: s0[1], r: Math.max(16, w / 40)});
+    if (S.supStop[i] > t) return;
+    if (!used[i] && W.nS > 12 && !big) return;
+    tag(s[0], s[1], sp.n, used[i] ? 'rgba(8,14,26,.82)' : 'rgba(8,14,26,.55)', used[i] ? (sp.dom ? '#9fe6ff' : '#d8c4ff') : '#7f8fb0', fs - (used[i] ? 0 : 1));
+  });
+  SW.WH.forEach(function(wh, k){ var q = nodeXZ('W', k), s = scr(o, q[0], 0, q[1], w, h); tag(s[0], s[1] + fs + 8, wh.n, 'rgba(8,30,18,.7)', '#9fffc0', fs - 2); });
+  var aq = nodeXZ('A'), as = scr(o, aq[0], 0, aq[1], w, h); tag(as[0], as[1] + fs + 8, '空港', 'rgba(40,34,4,.7)', '#ffe27a', fs - 2);
+}
+function loop3d(now){
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A'); build3d('B'); V.A.S = st.A; V.B.S = st.B; }
+requestAnimationFrame(loop3d);
+
+// ---- 数字（KPI）----
+var lastProj = 0, projA = null, projB = null;
+function kpiHtml(S, pr, other){
+  var W = st.W, n = 0, inv = 0;
+  for (var p = 0; p < W.P; p++){ n += S.short[p]; inv += Math.max(0, S.stock[p]) / W.parts[p].u; }
+  var cls = pr && other ? (pr.stop < other.stop - .05 ? 'good' : pr.stop > other.stop + .05 ? 'bad' : '') : '';
+  var nOther = 0; if (other){ var So = S === st.A ? st.B : st.A; for (p = 0; p < W.P; p++) nOther += So.short[p]; }
+  var cn = n < nOther ? 'good' : n > nOther ? 'bad' : '';
+  return '<div>止まった部品の数<b class="' + cn + '">' + n + '点</b></div><div>ラインが止まる見込み<b class="' + cls + '">' + (pr ? f1(pr.stop) : '0.0') + '日</b></div><div>調達の費用（' + END + '日）<b>' + (pr ? man(pr.cost) : '—') + '</b></div><div>在庫の日数（平均）<b>' + f1(inv / W.P) + '日</b></div>';
+}
+function kpis(force){
+  if (!st) return;
+  var nowMs = performance.now();
+  if (force || !projA || (running && nowMs - lastProj > 700)){
+    lastProj = nowMs;
+    projA = SW.project(st.W, st.A, true, null, END); projB = SW.project(st.W, st.B, false, null, END);
+    var pa = projA, pb = projB;
+    if (lastCmp) $('diff').innerHTML = END + '日間でラインが止まる見込み：今のやり方 <b>' + f1(pa.stop) + '日</b> ／ 量子方式 <b>' + f1(pb.stop) + '日</b>' + (pa.stop - pb.stop > .05 ? '　→ 量子方式は <b>' + f1(pa.stop - pb.stop) + '日</b> 短く済む見込み' : '') + '（調達の費用 ' + man(pa.cost) + ' ／ ' + man(pb.cost) + '）';
+  }
+  $('kA').innerHTML = kpiHtml(st.A, projA, projB); $('kB').innerHTML = kpiHtml(st.B, projB, projA);
+  $('clock').textContent = dayLabel(tf) + '／' + END + '日';
+}
+
+// ---- 結果の表と評価のポイント ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, W = st.W;
+  var fa = final ? SW.summary(W, st.A) : null, fb = final ? SW.summary(W, st.B) : null;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">今のやり方（決まった仕入れ先）</div><div class="v">' + f1(c.rule.stop) + '<small>日 ライン停止の見込み</small></div></div>' +
+    '<div class="kpi warn"><div class="k">従来の最適化</div><div class="v">' + f1(c.hc.stop) + '<small>日</small></div></div>' +
+    '<div class="kpi good"><div class="k">量子方式（模擬）</div><div class="v">' + f1(c.qa.stop) + '<small>日</small></div></div>' +
+    '<div class="kpi"><div class="k">組み直しの回数</div><div class="v">' + replans.length + '<small>回</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + f1(r.stop) + '</td><td class="num">' + r.shortN + '</td><td class="num">' + man(r.cost) + '</td><td class="num">' + f1(r.inv) + '日</td><td class="num">' + man(r.obj) + '</td><td class="num">' + msTxt(r.ms) + '</td></tr>'; }
+  $('cmp').innerHTML = '<tr><th>方法</th><th class="num">ライン停止（日）</th><th class="num">止まる部品（点）</th><th class="num">調達の費用</th><th class="num">最後の在庫</th><th class="num">損失込みの物差し</th><th class="num">計算時間</th></tr>' +
+    row('今のやり方（足りなくなってから二番手へ）', c.rule) + row('従来の最適化（山登り法）', c.hc) + row('量子方式（模擬・アニーリング）', c.qa) +
+    (final ? '<tr class="best"><td colspan="7"><b>' + END + '日の実績：</b>ライン停止　今のやり方 ' + f1(fa.stop) + '日 ／ 量子方式 ' + f1(fb.stop) + '日。調達の費用 ' + man(fa.cost) + ' ／ ' + man(fb.cost) + '（左右を最後まで動かした結果）</td></tr>' : '');
+  var gainHc = c.rule.obj - c.hc.obj, gainQa = c.hc.obj - c.qa.obj, big = gainQa > Math.max(1, Math.abs(gainHc)) * .1 && gainQa > W.stopCost * .2;
+  var v = $('verdict');
+  v.className = 'verdict' + (big ? '' : ' warn');
+  v.innerHTML = big
+    ? 'この時点では、量子方式が従来の最適化より<b>さらに' + man(gainQa) + '</b>損失を減らす見込みです（ライン停止 ' + f1(c.hc.stop) + '日 → ' + f1(c.qa.stop) + '日。今のやり方からは' + f1(c.rule.stop - c.qa.stop) + '日短縮）。'
+    : 'この規模・この出来事では、従来の最適化と量子方式の差は小さく、<b>従来の最適化で十分</b>です。部品と仕入れ先が多い会社で差が出るかを、下の「分岐点」で確かめてください。';
+  var n = W.P + '点×' + W.nS + '社';
+  setEval(1, branch ? (branch.bp ? '部品<b>' + branch.bp.P + '点×仕入れ先' + branch.bp.S + '社</b>あたりが分岐点。この調達網（' + n + '）は' + (W.P >= branch.bp.P ? '分岐点の先＝量子方式の出番' : '分岐点の手前＝従来の最適化で足りる') : '部品40点までに分岐点は無し＝従来の最適化で足りる') : 'この調達網（' + n + '）での上乗せ：' + (gainQa > 0 ? man(gainQa) : 'なし') + '。「分岐点を調べる」で規模ごとに判定');
+  setEval(2, 'ライン停止の見込み：今のやり方 ' + f1(c.rule.stop) + '日／従来の最適化 ' + f1(c.hc.stop) + '日／量子方式 ' + f1(c.qa.stop) + '日' + (final ? '。' + END + '日の実績 ' + f1(fa.stop) + '日→' + f1(fb.stop) + '日' : ''));
+  setEval(3, '同じ架空の調達網・同じ出来事で、このブラウザで実際に計算（組み直し' + replans.length + '回・量子方式の計算 平均' + msTxt(avg) + '・' + c.qa.evals + '通りを試行）');
+  costTable();
+  setEval(5, '主な製品1つ分の部品表と過去の出来事で、今の対応と組み直しの案を並べて比べる（下の6）');
+}
+function costTable(){
+  if (!lastCmp){ $('cost').innerHTML = '<tr><td>港や仕入れ先を止めると、ここに費用と効果が出ます。</td></tr>'; return; }
+  var pen = +$('pen').value || 0, ev = +$('days').value || 0, c = lastCmp;
+  function gain(r){ return Math.max(0, (c.rule.stop - r.stop) * pen + (c.rule.cost - r.cost)); }
+  var mH = gain(c.hc) * ev / 12, mQ = gain(c.qa) * ev / 12;
+  var rows = [['従来の最適化（ソフトの導入・つなぎ込み）', 15000000, 500000, mH], ['量子方式（量子クラウド・疑似量子の利用・つなぎ込み）', 30000000, 1000000, mQ]];
+  $('cost').innerHTML = '<tr><th>方法</th><th class="num">初期費用（仮定）</th><th class="num">月額（仮定）</th><th class="num">効果／月</th><th class="num">元が取れるまで</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1]) + '円</td><td class="num">' + fmt(r[2]) + '円</td><td class="num">' + fmt(r[3]) + '円</td><td class="num">' + (net > 0 ? f1(r[1] / net) + 'か月' : '元が取れない') + '</td></tr>'; }).join('');
+  var nq = mQ - 1000000;
+  setEval(4, '量子方式：効果 月' + fmt(mQ / 10000) + '万円（出来事 年' + ev + '回・停止1日' + fmt(pen / 10000) + '万円の仮定）→ ' + (nq > 0 ? f1(30000000 / nq) + 'か月で元が取れる' : '<span style="color:#c62f3a">この条件では元が取れない</span>'));
+}
+
+// ---- 現実に流す：発注書の案 ----
+function poRows(){
+  if (!st || !lastPlanOrders || !lastPlanOrders.orders) return [];
+  var W = st.W, L = lastPlanOrders, rows = [], seen = {};
+  L.orders.forEach(function(x){
+    seen[x.p] = 1;
+    rows.push({p: W.parts[x.p].n, s: x.s, sup: supName(x.s), q: Math.round(x.Q), route: SW.routeName(W, x.s, x.ri), arr: x.arr, price: Math.round(x.price), note: L.src0[x.p] !== st.B.src[x.p] ? '仕入れ先・運ぶ道を切り替え（追加の注文）' : 'いつもの仕入れ先に追加の注文'});
+  });
+  L.sw.forEach(function(p){
+    if (seen[p]) return;
+    var o = W.parts[p].opts[st.B.src[p]], rt = W.sup[o.s].routes[o.ri];
+    rows.push({p: W.parts[p].n, s: o.s, sup: supName(o.s), q: W.parts[p].u * 7, route: SW.routeName(W, o.s, o.ri), arr: L.t + rt.L + (rt.k === 'sea' ? W.ports[rt.j].inl : 0), price: Math.round(SW.unitPrice(W, p, o)), note: '毎日の定期分を切り替え（1週間分）'});
+  });
+  rows.sort(function(a, b){ return a.sup < b.sup ? -1 : a.sup > b.sup ? 1 : a.arr - b.arr; });
+  return rows;
+}
+function showPO(){
+  var rows = poRows();
+  if (!rows.length){ $('poTbl').innerHTML = '<tr><td>まだ組み直しをしていません。上で「港を止める」か「仕入れ先の工場を止める」を押すと、量子方式が決めた発注の案がここに出ます。</td></tr>'; $('poMsg').textContent = ''; return; }
+  $('poTbl').innerHTML = '<tr><th>部品</th><th>仕入れ先</th><th class="num">数量（個）</th><th>運ぶ道</th><th>届く日</th><th class="num">単価（円）</th><th>備考</th></tr>' +
+    rows.map(function(r){ return '<tr><td>' + r.p + '</td><td>' + r.sup + '</td><td class="num">' + fmt(r.q) + '</td><td>' + r.route + '</td><td>' + dateOf(r.arr) + '</td><td class="num">' + fmt(r.price) + '</td><td>' + r.note + '</td></tr>'; }).join('');
+  var tot = rows.reduce(function(a, r){ return a + r.q * r.price; }, 0), ns = {}; rows.forEach(function(r){ ns[r.sup] = 1; });
+  $('poMsg').textContent = rows.length + '行・仕入れ先' + Object.keys(ns).length + '社・合計 ' + man(tot) + '（' + dateOf(lastPlanOrders.t) + 'の組み直し。日付は今日を1日目とした例）';
+}
+function csvCell(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportCSV(){
+  var rows = poRows();
+  if (!rows.length){ $('poMsg').textContent = '先に港か仕入れ先を止めて、組み直してください。'; return; }
+  var lines = [['部品', '仕入れ先', '数量', '運ぶ道', '届く日', '単価', '備考'].join(',')];
+  rows.forEach(function(r){ lines.push([r.p, r.sup, r.q, r.route, isoOf(r.arr), r.price, r.note + '（承認前の案）'].map(csvCell).join(',')); });
+  var blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '発注の案_調達の切り替え.csv'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  $('poMsg').textContent = 'CSVを書き出しました（' + rows.length + '行）。購買担当の承認と仕入れ先の確認の前の「案」です。';
+}
+function printPO(){
+  var rows = poRows();
+  if (!rows.length){ $('poMsg').textContent = '先に港か仕入れ先を止めて、組み直してください。'; return; }
+  var by = {}; rows.forEach(function(r){ (by[r.sup] = by[r.sup] || []).push(r); });
+  var html = Object.keys(by).map(function(s){
+    var rs = by[s], tot = rs.reduce(function(a, r){ return a + r.q * r.price; }, 0);
+    return '<div class="sheet"><h2 style="margin:0">発注書（案）— 承認前・未送信</h2><p>' + s + ' 御中<br>発注元：自社工場（架空）購買担当　作成日：' + dateOf(lastPlanOrders.t) + '</p>' +
+      '<table><tr><th>部品</th><th>数量（個）</th><th>運ぶ道</th><th>希望の届く日</th><th>単価（円）</th><th>金額（円）</th></tr>' +
+      rs.map(function(r){ return '<tr><td>' + r.p + '</td><td class="num">' + fmt(r.q) + '</td><td>' + r.route + '</td><td>' + dateOf(r.arr) + '</td><td class="num">' + fmt(r.price) + '</td><td class="num">' + fmt(r.q * r.price) + '</td></tr>'; }).join('') +
+      '<tr><td colspan="5"><b>合計</b></td><td class="num"><b>' + fmt(tot) + '</b></td></tr></table>' +
+      '<p>この案は、パソコンの中で計算した組み直しの結果です。購買担当が数量・単価・届く日・最小発注数を確かめて承認してから、仕入れ先に送ります。</p>' +
+      '<div class="sign"><div>購買担当</div><div>責任者</div><div style="width:260px">仕入れ先の回答（受けられる数量・届く日）</div></div></div>';
+  }).join('');
+  $('poPrint').innerHTML = html;
+  document.body.classList.add('po-printing');
+  var done = function(){ document.body.classList.remove('po-printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1500);
+}
+
+// ---- 分岐点 ----
+var SWEEP = [[6, 4], [10, 6], [16, 8], [24, 12], [32, 16], [40, 20]], SEEDS = [11, 23, 37];
+function busiestPort(W, S){ var l = new Float64Array(W.NP); W.parts.forEach(function(pt, p){ var o = pt.opts[S.src[p]], rt = W.sup[o.s].routes[o.ri]; if (rt.k === 'sea') l[rt.j] += pt.u; }); var b = 0; for (var j = 1; j < W.NP; j++) if (l[j] > l[b]) b = j; return b; }
+function busiestSup(W, S, skip){ var l = new Float64Array(W.nS); W.parts.forEach(function(pt, p){ l[pt.opts[S.src[p]].s] += pt.u; }); var b = -1; for (var j = 0; j < W.nS; j++) if (!(skip && skip(j)) && (b < 0 || l[j] > l[b])) b = j; return b; }
+function branchSweep(){
+  var pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = '計算中…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= SWEEP.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var sz = SWEEP[i];
+      if (!acc) acc = {P: sz[0], S: sz[1], rule: 0, hc: 0, qa: 0};
+      var W = SW.makeWorld(sz[0], sz[1], 7, SEEDS[j]), S = SW.newState(W);
+      for (var d = 0; d < 4; d++) SW.day(W, S, true);
+      SW.closePort(W, S, busiestPort(W, S), PORT_DAYS); SW.stopSupplier(W, S, busiestSup(W, S), SUP_DAYS);
+      var c = SW.compare(W, S, 0, SEEDS[j]);
+      acc.rule += c.rule.obj / SEEDS.length; acc.hc += c.hc.obj / SEEDS.length; acc.qa += c.qa.obj / SEEDS.length;
+      $('branchMsg').textContent = '計算中… 部品' + sz[0] + '点×仕入れ先' + sz[1] + '社';
+      j++;
+      if (j >= SEEDS.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){ p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa); p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0; });
+  for (var k = 0; k < pts.length; k++){ var ok = true; for (var m = k; m < pts.length; m++) if (pts[m].ratio < .35) ok = false; if (ok){ bp = pts[k]; break; } }
+  branch = {pts: pts, bp: bp};
+  $('branchMsg').innerHTML = bp ? 'この出来事では、<b>部品' + bp.P + '点×仕入れ先' + bp.S + '社</b>あたりが分岐点です。これより大きい調達網では量子方式が必要になってきます。'
+                                : '部品40点・仕入れ先20社までに分岐点はありません（従来の最適化で足ります）。';
+  var W = 800, H = 260, Lm = 56, R = 48, T = 20, B = 44, n = pts.length;
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.6])) * 1.12;
+  var X = function(i){ return Lm + i / (n - 1) * (W - Lm - R); };
+  var Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ var bi = pts.indexOf(bp); g += '<rect x="' + X(bi) + '" y="' + T + '" width="' + (W - R - X(bi)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bi) + '" x2="' + X(bi) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bi) + 6) + '" y="' + (H - B - 8) + '" font-size="13" font-weight="700" fill="#e07a1f">分岐点（部品' + bp.P + '点×' + bp.S + '社）</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">基準 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p, i){ return X(i) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p, i){ g += '<circle cx="' + X(i) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(i) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.P + '点×' + p.S + '社</text><text x="' + X(i) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">上乗せ</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">部品の数 × 仕入れ先の数（港1か所が12日・仕入れ先1社が14日止まる）</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && st.A.t >= END);
+}
+
+// ---- 操作 ----
+function doPort(j){
+  if (!st) return;
+  var W = st.W;
+  if (j === undefined){
+    var order = [busiestPort(W, SW.newState(W))]; for (var k = 0; k < W.NP; k++) if (order.indexOf(k) < 0) order.push(k);
+    order = order.filter(function(x){ return st.B.portClose[x] <= st.B.t; });
+    if (!order.length) return; j = order[0];
+  }
+  SW.closePort(W, st.A, j, PORT_DAYS); SW.closePort(W, st.B, j, PORT_DAYS); st.portN++;
+  var pt = W.ports[j], nP = 0; W.parts.forEach(function(p, i){ var o = p.opts[st.B.src[i]], rt = W.sup[o.s].routes[o.ri]; if (rt.k === 'sea' && rt.j === j) nP++; });
+  logLine('見張りAI', 'w-maint', pt.n + 'が止まりました（荒天と設備の故障・約' + PORT_DAYS + '日の見込み）。この港を通る部品は' + nP + '点です。');
+  logLine('今のやり方', 'w-rule', 'いつもの仕入れ先・いつもの港のまま待ちます。足りなくなったら二番手へ切り替えます。');
+  var p = nodeXZ('P', j); focus3d(p[0], .3, p[1], 5000, 9);
+  replan(pt.n + 'の停止');
+  draw(); kpis(true);
+}
+function doSup(s){
+  if (!st) return;
+  var W = st.W;
+  if (s === undefined) s = busiestSup(W, st.B, function(x){ return st.B.supStop[x] > st.B.t; });
+  if (s < 0) return;
+  SW.stopSupplier(W, st.A, s, SUP_DAYS); SW.stopSupplier(W, st.B, s, SUP_DAYS); st.supN++;
+  var nP = 0; W.parts.forEach(function(p, i){ if (p.opts[st.B.src[i]].s === s) nP++; });
+  logLine('見張りAI', 'w-maint', supName(s) + 'の工場が止まりました（停電と設備の点検・約' + SUP_DAYS + '日の見込み）。ここから買っている部品は' + nP + '点です。');
+  logLine('今のやり方', 'w-rule', '在庫があるうちは、そのまま待ちます。');
+  var p = nodeXZ('S', s); focus3d(p[0], .5, p[1], 5000, 9);
+  replan(W.sup[s].n + 'の工場の停止');
+  draw(); kpis(true);
+}
+function curSize(){ var s = SW.SIZES[$('size').value]; return {P: s[0], S: s[1], inv: 7}; }
+function resetAll(start){ var s = curSize(); build(s.P, s.S, s.inv, start); }
+function popup(side, ev){
+  if (!st) return;
+  var cv = $('cv' + side), rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  var hit = null, bd = Infinity;
+  hits[side].forEach(function(h){ var d = Math.hypot(h.x - x, h.y - y); if (d < Math.max(18, h.r) && d < bd){ bd = d; hit = h; } });
+  var pop = $('pop' + side);
+  if (!hit){ pop.style.display = 'none'; return; }
+  var W = st.W, S = side === 'A' ? st.A : st.B, html;
+  if (hit.kind === 'P'){
+    var pt = W.ports[hit.i], cl = S.portClose[hit.i] > S.t, n = 0;
+    W.parts.forEach(function(p, i){ var o = p.opts[S.src[i]], rt = W.sup[o.s].routes[o.ri]; if (rt.k === 'sea' && rt.j === hit.i) n++; });
+    html = '<b>' + pt.n + '</b><br>状態：' + (cl ? '停止中（あと' + Math.ceil(S.portClose[hit.i] - S.t) + '日）' : '動いている') + '<br>この港を通る部品：' + n + '点<br>1日にさばける量：' + fmt(pt.cap) + '個' + (cl ? '' : '<button type="button" id="popGo">この港を止める（左右とも）</button>');
+  } else {
+    var sp = W.sup[hit.i], stp = S.supStop[hit.i] > S.t, m = 0;
+    W.parts.forEach(function(p, i){ if (p.opts[S.src[i]].s === hit.i) m++; });
+    html = '<b>' + sp.n + '（架空）</b><br>' + (sp.dom ? '国内' : '海外') + '・最小発注数 ' + fmt(sp.moq) + '個<br>状態：' + (stp ? '工場停止（あと' + Math.ceil(S.supStop[hit.i] - S.t) + '日）' : '動いている') + '<br>ここから買っている部品：' + m + '点' + (stp ? '' : '<button type="button" id="popGo">この工場を止める（左右とも）</button>');
+  }
+  pop.innerHTML = html + '<a href="/model-apps/07_cyber_factory">→ サイバー工場（No.7）で工場の中を見る</a>';
+  pop.style.left = Math.min(rect.width - 250, Math.max(4, x - 120)) + 'px'; pop.style.top = Math.min(rect.height - 40, y + 40) + 'px';
+  pop.style.display = 'block';
+  var b = $('popGo'); if (b) b.onclick = function(){ pop.style.display = 'none'; if (hit.kind === 'P') doPort(hit.i); else doSup(hit.i); };
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('一時停止') >= 0 ? '⏸ 止める' : '▶ 動かす'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && st.A.t >= END) resetAll();
+  running = !running; $('play').textContent = running ? '⏸ 一時停止' : '▶ 動かす';
+};
+$('port').onclick = function(){ doPort(); };
+$('sup').onclick = function(){ doSup(); };
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('pen').oninput = costTable; $('days').oninput = costTable;
+$('csvBtn').onclick = exportCSV; $('printBtn').onclick = printPO;
+$('cvA').onclick = function(e){ popup('A', e); };
+$('cvB').onclick = function(e){ popup('B', e); };
+$('own').onclick = function(){
+  var P = Math.max(4, Math.min(40, Math.round(+$('o0').value || 20)));
+  var nS = Math.max(4, Math.min(24, Math.round(+$('o1').value || 12)));
+  var inv = Math.max(2, Math.min(20, Math.round(+$('o2').value || 7)));
+  build(P, nS, inv);
+  logLine('調達AI', 'w-boss', '自社版の調達網を建てました（部品' + P + '点・仕入れ先' + nS + '社・ふだんの在庫' + inv + '日分）。');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: '日本とアジアの地図に、仕入れ先と港と自社工場を置きました。左は今のやり方、右は量子方式です。', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: 'いちばん荷の多い港が止まりました。右は、その瞬間に全部品の仕入れ先と運ぶ道と数量を組み直します。', hl: '', run: function(){ setTimeout(function(){ doPort(); }, 600); }},
+  {say: '仕入れ先の工場も止まりました。左は部品が足りなくなってから、決まった二番手に切り替えます。', hl: '', run: function(){ doSup(); }},
+  {say: '今のやり方・従来の最適化・量子方式で、ラインが止まる日数と調達の費用を並べて比べます。', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: '決めた手は、発注書の案として書き出せます。送る前に購買担当が承認し、仕入れ先の回答をもらいます。', hl: '#sec-physical', run: function(){}},
+  {say: '部品と仕入れ先が増えると、どこから量子方式が必要になるのか。分岐点を調べます。', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
+];
+
+resetAll();
+setEval(5, '主な製品1つ分の部品表と過去の出来事で、今の対応と組み直しの案を並べて比べる（下の6）');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
