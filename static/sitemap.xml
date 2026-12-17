@@ -23,4 +23,10 @@
   <url><loc>https://www.jgaia.org/vibe-coding/logistics</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.jgaia.org/vibe-coding/construction</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.jgaia.org/tokutei</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.jgaia.org/en</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.jgaia.org/en/certification</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.jgaia.org/en/services</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.jgaia.org/en/membership</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.jgaia.org/en/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

@@ -1,0 +1,31 @@
+{# 英語版（/en, /en/*）の PC メニュー。base.html の .nav-item の中身を英語にしたもの。クラス名は日本語版と同じ #}
+            <div class="nav-item">
+                <ul class="nav-menu-list">
+                    <li class="nav-menu-list__item"><a href="/en"><strong>Home</strong><span>JGAIA</span></a></li>
+                    <li class="nav-menu-list__item dropdown">
+                        <a href="/en/about"><strong>About</strong><span>Association</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/en/about">About JGAIA</a></li>
+                            <li><a href="/en/about#team">Team</a></li>
+                            <li><a href="/en/about#members">Member organizations</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-menu-list__item dropdown">
+                        <a href="/en/certification"><strong>Certification</strong><span>Exams &amp; courses</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/en/certification">Certification exams</a></li>
+                            <li><a href="/en/certification#courses">Generative AI courses</a></li>
+                            <li><a href="/en/certification#solo-ceo">AI management for solo companies</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-menu-list__item"><a href="/en/services"><strong>Services</strong><span>Evaluation</span></a></li>
+                    <li class="nav-menu-list__item"><a href="/en/membership"><strong>Join Us</strong><span>Membership</span></a></li>
+                    <li class="nav-menu-list__item"><a href="/en/contact"><strong>Contact</strong><span>Inquiries</span></a></li>
+                </ul>
+                <div class="nav-profile">
+                    <a class="link-button btn-white nav-lang" href="{{ ja_path|default('/') }}" lang="ja" hreflang="ja">日本語</a>
+                    <a class="link-button nav-register" href="https://member.jgaia.org/auth/register">Sign up</a>
+                    <a class="link-button btn-white nav-login" href="https://member.jgaia.org/auth/login">Log in</a>
+                </div>
+            </div>
+        </nav>
