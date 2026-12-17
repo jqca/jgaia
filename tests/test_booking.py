@@ -3520,16 +3520,22 @@ class Test請求書と入金(unittest.TestCase):
         self.assertEqual(d2['登録番号'], 'T2010001240988')
         self.assertEqual(d2['注記'], '')
 
-    def test_登録番号は実在の法人番号(self):
-        # 2026-08-17 国税庁の法人番号公表サイトで照合済み
-        #   2010001240988 = 株式会社ＺｅｂｒａＱｕａｎｔｕｍ（所在地も一致）
-        # ⛔ 検査用数字が合わない番号を置かないこと（請求書が無効になる）
-        no = self._seller['invoice_no']
-        self.assertTrue(no.startswith('T') and len(no) == 14, no)
-        body = no[1:]
-        rev = [int(x) for x in body[1:][::-1]]
-        s = sum(d * (1 if (i + 1) % 2 else 2) for i, d in enumerate(rev))
-        self.assertEqual(int(body[0]), 9 - (s % 9), '検査用数字が合いません')
+    def test_登録番号は未登録のあいだ空(self):
+        # 2026-12-10 社長ご回答「登録通知書は無い」。T2010001240988 は
+        # 法人番号に T を付けただけで、国税庁の公表サイトでは「存在しません」。
+        # ⛔ 登録通知書が届き公表サイトで確かめるまで、番号を入れないこと。
+        #    入れるときはこのテストを「検査用数字が合う」に書き換える。
+        self.assertEqual(self._seller['invoice_no'], '')
+
+    def test_いまの請求書は番号なしで注記が出る(self):
+        # 2026-12-10 社長決定：免税事業者として番号なしで出す
+        rec = self._book()
+        booking.SELLER['invoice_no'] = self._seller['invoice_no']
+        d, err = booking.invoice_data(rec['id'])
+        self.assertIsNone(err)
+        self.assertEqual(d['登録番号'], '')
+        self.assertNotIn('T2010001240988', str(d))
+        self.assertIn('適格請求書ではありません', d['注記'])
 
     def test_設定できているかを外から確かめられる(self):
         # ⛔ 「入ったかどうか」を推測で済ませないこと。振込先が未設定だと
@@ -3537,6 +3543,7 @@ class Test請求書と入金(unittest.TestCase):
         #    ＝「請求書をお送りします」の約束だけが積み上がる。
         # ⛔ 口座番号そのものを出さないこと。
         import json
+        booking.SELLER['invoice_no'] = 'T1234567890123'
         d = json.loads(self.c.get('/healthz').get_data(as_text=True))
         self.assertEqual(d['seller_bank'], 'configured')
         self.assertEqual(d['invoice_no'], 'configured')
