@@ -301,6 +301,19 @@
         @media screen and (min-width: 700px) and (max-width: 1200px) {
             .catchphrase-area { height: calc(100vw / 1.1); }
         }
+        /* 601〜1200px：ボタン4つは「2つずつ2段」で画面幅に収める（2026-12-18 社長「直して」）。
+           以前は2列の枠それぞれに2つずつ並べたうえで1つの最小幅が画面の約43%あり、
+           1段に4つ並んで画面の右へ最大1.4倍はみ出していた（タブレット幅でページが横に広がる）。 */
+        @media screen and (min-width: 601px) and (max-width: 1200px) {
+            .catchphrase-area__links { grid-template-columns: 1fr; gap: 0; }
+            .catchphrase-area__links__row { gap: 20px; }
+            .catchphrase-area__links a.link-button { flex: 1 1 0; min-width: 0; font-size: min(calc(100vw / 22), 1.6rem); }
+        }
+        /* 1200px以下：ボタンは見出しのすぐ下に並べる（以前は枠の下端に固定で、見出しが長いと重なっていた）。 */
+        @media screen and (max-width: 1200px) {
+            .catchphrase-area { height: auto; padding: 1rem 0 2rem; }
+            .catchphrase-area__links { position: static; }
+        }
         @media screen and (max-width: 600px) {
             .catchphrase-area__links {
                 grid-template-columns: 1fr !important;
