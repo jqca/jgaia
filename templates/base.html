@@ -347,6 +347,20 @@
             gap: 1rem;
             align-items: center;
         }
+        /* ヘッダーの言語切替（2026-12-18 日本語版のヘッダーにEnglishが無かった）。
+           ⛔ 日本語版と英語版の両方に置くこと＝片方だけだと行き来できない。
+           ボタン2つ（登録・ログイン）より控えめな文字リンクにして、メニューの幅を食わない。 */
+        .nav-profile .nav-lang {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            padding: 0.3rem 0.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.6);
+        }
+        .nav-profile .nav-lang:hover { opacity: 0.8; }
+        .nav-profile .link-button { white-space: nowrap; }
         /* ── アイコン（Lucide・icons.py）──
            ⛔ 色を指定しないこと＝currentColor で親の文字色を継ぐ。これで
               濃紺のヘッダーでも白地の本文でも、同じ指定のまま正しく見える。
@@ -819,11 +833,12 @@
         }
         .footer__copyright .legal-link:hover { opacity: 0.8; }
 
-        /* PCメニューが出る幅のうち狭い側（1201〜1400px）は、文字と間隔を少し詰めて右端からはみ出さないようにする */
-        @media screen and (min-width: 1201px) and (max-width: 1400px) {
+        /* PCメニューが出る幅のうち狭い側（1201〜1500px・言語切替を足したので1400→1500）は、文字と間隔を少し詰めて右端からはみ出さないようにする */
+        @media screen and (min-width: 1201px) and (max-width: 1500px) {
             .nav-menu-list__item a { font-size: 0.88rem; }
             .header-nav nav .nav-item { gap: 0.5rem; padding-left: 1rem; }
             .header-nav nav .nav-item .nav-menu-list { gap: 0.9rem; }
+            .nav-profile { gap: 0.6rem; }
         }
         /* ── レスポンシブ ── */
         @media screen and (max-width: 1200px) {
@@ -966,6 +981,7 @@
                     <li class="nav-menu-list__item"><a href="/contact"><strong>Contact</strong><span>お問い合わせ</span></a></li>
                 </ul>
                 <div class="nav-profile">
+                    <a class="nav-lang" href="{{ en_path|default('/en') }}" lang="en" hreflang="en">English</a>
                     <a class="link-button nav-register" href="https://member.jgaia.org/auth/register">登録</a>
                     <a class="link-button btn-white nav-login" href="https://member.jgaia.org/auth/login">ログイン</a>
                 </div>
