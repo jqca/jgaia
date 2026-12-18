@@ -23,10 +23,28 @@
   <url><loc>https://www.jgaia.org/vibe-coding/logistics</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.jgaia.org/vibe-coding/construction</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.jgaia.org/tokutei</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://www.jgaia.org/en</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.jgaia.org/en/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.jgaia.org/en/certification</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.jgaia.org/en/services</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.jgaia.org/en/membership</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://www.jgaia.org/en/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <!-- 英語版（日本語版の各ページに /en を前に付けた同じページ） -->
+  <url><loc>https://www.jgaia.org/en</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.jgaia.org/en/company-info</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/team-members</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.jgaia.org/en/course</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/member</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.jgaia.org/en/join-us</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/contact</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.jgaia.org/en/ai-evaluation</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/gpu-guide</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/course-ga</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/course-gb</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/course-gc</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/course-gd</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/course-ge</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/kids</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/kids/robot-kit</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/manufacturing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/healthcare</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/finance</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/logistics</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/vibe-coding/construction</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.jgaia.org/en/tokutei</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

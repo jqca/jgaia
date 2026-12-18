@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Logistics & Manufacturing) No.8 AGV Swarm | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:270px}.cf-calc{height:270px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}
+.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:390px;display:block;cursor:pointer}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none;cursor:default}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:390px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.cf-pop{position:absolute;z-index:5;background:#fff;color:#1d2433;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;width:240px;display:none}
+.cf-pop b{color:var(--navy)}
+.cf-pop a,.cf-pop button{display:block;margin-top:6px;font-size:12.5px}
+.cf-pop button{background:var(--red);color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;width:100%}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.ph-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:900px){.ph-grid{grid-template-columns:minmax(0,1fr)}}
+.ph-mat{background:#06101f;border-radius:10px;padding:6px}
+.ph-mat svg{width:100%;height:auto;display:block}
+table.t.ph td,table.t.ph th{font-size:12px;padding:4px 6px}
+.ph-ok{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--navy);margin:8px 0}
+.ph-ok input{width:18px;height:18px}
+.ph-msg{font-size:13px;color:#7a3d06;font-weight:700;min-height:18px}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model App No.8</span>
+  <h1>AGV Swarm: Do You Need Collective Planning, or Is Traffic Control Enough?</h1>
+  <span class="tag">A demo running on fictional sample data</span>
+</header>
+<div class="app-sub">What this app shows: in a warehouse built inside your computer (a cyber warehouse), as transport robots carry goods from picking stations to shipping docks, whether congestion and throughput differ between the current method, where each robot takes its own shortest path under one-way, first-come-first-served traffic control, and the quantum method (simulated), which decides the routes and departure times of all robots together. As the number of robots grows, whether there is a fleet size (branch point) at which collective planning becomes necessary, or whether traffic control alone is enough. And the format of the table that sends the chosen routes to real robots.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>Run two identical warehouses and compare</h2>
+      <div class="controls">
+        <label>Number of robots
+          <select id="size"><option value="16">16 robots</option><option value="24" selected>24 robots</option><option value="32">32 robots</option><option value="40">40 robots</option></select></label>
+        <label>Speed
+          <select id="speed"><option value="4">Slow</option><option value="10" selected>Normal</option><option value="20">Fast</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ Run the warehouse</button>
+        <button class="btn warn" id="blk">⛔ Block an aisle</button>
+        <button class="btn orange" id="surge">📦 Order surge</button>
+        <button class="btn sub" id="reset">Start over</button>
+        <button class="btn sub" id="big" type="button">⛶ Show full screen</button>
+        <span class="cf-clock" id="clock">9:00:00</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">Cyber Warehouse / AGV Swarm</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ Run</button>
+        <button class="btn warn" type="button" data-click="blk">⛔ Block an aisle</button>
+        <button class="btn orange" type="button" data-click="surge">📦 Order surge</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ Exit (Esc)</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">Current method (each robot's shortest path, one-way + first come, first served)<small>Wait until the way ahead clears</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div>
+          <div class="cf-pop" id="popA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">Quantum method (simulated): routes and departures of all robots decided together<small>Check whether it makes a difference</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>Calculating…</span></div>
+          <div class="cf-kpis" id="kB"></div>
+          <div class="cf-pop" id="popB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">Press ▶ and two warehouses with the same orders and the same number of robots start running at the same time. You can also click an aisle on the floor to block it.</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">Decisions by AI staff (Fleet Management, Site Supervisor, Sales)</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">Left and right have the same warehouse, the same number of robots, the same orders and the same road closures. The only difference is how they decide "which route to take and when to depart". Robots glowing red are stopped because their way is blocked; yellow ones are waiting to depart as planned. The quantum method "simulates the quantum annealing calculation method on a PC" and does not use a real quantum computer. In this demo, the AI staff messages are fixed, predefined sentences.</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results (with conventional optimization alongside)</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">All three are forecasts of running the warehouse for about a minute and a half from the same moment, using each decision method. "Conventional optimization" is a method (hill climbing) that tries changing the route or departure time of one robot at a time, the same number of times as the quantum method, and keeps only changes that do not worsen the score. "Potential conflicts" is the number of pairs that, at the planning stage, look likely to enter the same place at the same time. The calculation times are actually measured in this browser on this PC.</p>
+      <div class="verdict" id="verdict">Run the warehouse and block aisles or add orders, and the results will appear here.</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The "branch point" where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">In the same warehouse (aisles one robot wide), we calculate while increasing the number of robots from 5 to 60 (average of six fictional scenarios). The "branch point" is where the quantum method's extra gain (time reduced beyond conventional optimization) exceeds <b>35%</b> of the effect of conventional optimization (the same criterion as No.4 and No.7). The yardstick is "the total time until all robots arrive" when actually run with that plan.</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Before the branch point: warehouses where conventional optimization is enough</b><br>Warehouses with few robots that rarely meet in the aisles. Conventional optimization, which slightly changes the route or departure of one robot at a time, delivers almost all of the effect.</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">Beyond the branch point: warehouses that need the quantum method</b><br>Warehouses with many robots where merging and queuing pile up even with one-way aisles. "Dead ends", where moving one robot makes another pair collide, increase, and the extra gain from the quantum method, which re-plans all robots' combinations at once, grows larger.</div>
+      </div>
+      <p class="note" style="margin-top:8px">The more robots there are, the more the results vary between scenarios. This demo goes up to 60 robots in a 30×18-cell warehouse. Real distribution centers handle hundreds of robots and tens of thousands of shelves, and the number of combinations grows by orders of magnitude.</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>Send to the real world (physical)</h2>
+      <p class="note" style="margin:0 0 8px">The "which route, and when to depart" decided in the cyber warehouse is turned into a route table to hand to real robots. From the current plan of the warehouse on the right (quantum method), it writes out each robot's path (turns and stops) for the next minute.</p>
+      <div class="cf-bar">
+        <button class="btn" id="phMake" type="button">Create a route table from the current plan</button>
+        <button class="btn sub" id="phCsv" type="button" disabled>Save route table (CSV)</button>
+        <button class="btn sub" id="phJson" type="button" disabled>Save for desktop robots (JSON)</button>
+      </div>
+      <div class="ph-grid">
+        <div><div class="scroll"><table class="t ph" id="phTable"><tr><td>Press "Create a route table from the current plan" and the beginning of the route table will appear here.</td></tr></table></div>
+          <div class="note" id="phSum"></div></div>
+        <div class="ph-mat"><svg id="phMat" viewBox="0 0 600 380"></svg></div>
+      </div>
+      <label class="ph-ok"><input type="checkbox" id="phOk">The operator has checked the route table (closures, pedestrian paths, remaining battery)</label>
+      <div class="cf-bar" style="margin-top:0"><button class="btn orange" id="phSend" type="button" disabled>Send to the fleet management system (demo)</button><span class="ph-msg" id="phMsg"></span></div>
+      <p class="note"><b>When connecting to real robots:</b> the same route table can be used as is in two kinds of settings. (1) At an event venue, lay out a mat with the warehouse map printed on it and have palm-sized small robots (desktop robots) read the JSON; they reproduce the on-screen movement on the mat. (2) In a real distribution center, import the CSV route table into the "fleet management system" that runs the transport robots (the system that hands out destinations and routes to the whole fleet). In both cases, always go through the step where <b>the operator checks the route table and presses "Send"</b> before sending (because the people on site know best where closures are, when people walk through, and how much battery the robots have left). The safety mechanisms for stopping and avoiding stay on the robot side; the route table is handed over as "a plan for how to drive".</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>Try it with your own warehouse</h2>
+      <p class="note" style="margin:0 0 8px">Enter the number of robots, the aisle width and the number of items per hour, and your own version of the cyber warehouse is built on the spot (the numbers are used only on this PC and are not sent anywhere).</p>
+      <div class="cf-own">
+        <label>Number of robots<input type="number" id="o0" min="5" max="60" value="30"></label>
+        <label>Aisle width<select id="o1"><option value="1" selected>Narrow (1 robot wide)</option><option value="2">Wide (2 robots wide)</option></select></label>
+        <label>Items per hour<input type="number" id="o2" min="100" max="3000" value="1000"></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">Build your own warehouse</button><span class="note">Once built, it replaces the warehouse above.</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and payback period</h2>
+      <div class="controls">
+        <label>Value of carrying one item (yen)<input type="number" id="pen" value="60" step="10" min="0"></label>
+        <label>Operating hours per day<input type="number" id="hours" value="16" step="1" min="1" max="24"></label>
+        <label>Operating days per month<input type="number" id="days" value="25" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Effect = (additional items per hour carried with the quantum method) × value per item × operating hours × operating days. Carrying more with the same number of robots can also be seen as not having to buy more robots. All initial and monthly costs are fictional assumptions (usage fees for cloud quantum annealing and quantum-inspired computing vary greatly depending on the contract).</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>A path to a small-scale trial</h2>
+      <div class="trial"><ol>
+        <li>Build your own cyber warehouse using two weeks of travel logs (where robots stopped) and order records from one zone with 10–20 robots.</li>
+        <li>Compare the current way of running robots side by side with routes and departure times decided together by the quantum method, under the same closures and the same order peaks.</li>
+        <li>If there is a difference, run a one-month trial only during some night or holiday hours, with the operator checking the route table before sending it (do not leave everything to the robots).</li>
+        <li>If the fleet size and effect are beyond the branch point, consider full-scale operation on a quantum cloud. If not, conclude that conventional optimization is sufficient.</li>
+      </ol></div>
+      <p class="note">The Adoption Evaluation Service uses the same yardstick as this demo to verify, from a neutral standpoint, the effects of proposed "transport robot swarm control" and optimization. You can try the overall flow inside a factory in <a href="/en/model-apps/07_cyber_factory">Cyber Factory (No.7)</a> and weekly production planning in <a href="/en/model-apps/01_schedule">Production Scheduling (No.1)</a>.</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current method and conventional techniques</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for the claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until results</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small-scale trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">The Adoption Evaluation Service verifies, from a neutral standpoint, whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are from a fictional sample warehouse and are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// App core (no external libraries; calculated in the browser only)
+/*ENGINE-START*/
+var AG = (function(){
+  'use strict';
+  var GW = 30, GH = 18, NN = GW * GH;
+  var DW_PICK = 3, DW_DOCK = 2, REROUTE = 6, HOR = 90;
+  var DELAYS = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12], ND = DELAYS.length, TH = 90, WC = 15;
+  var INF = 32767;
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function id(x, y){ return y * GW + x; }
+
+  // ---- Fictional warehouse: shelf rows, aisles, picking stations (left), shipping docks (right), waiting area (bottom) ----
+  function makeLayout(aisle){
+    aisle = aisle === 2 ? 2 : 1;
+    var type = new Uint8Array(NN), x, y;          // 0 floor 1 shelf 2 wall 3 picking station 4 shipping dock 5 waiting area
+    for (y = 0; y < GH; y++){ type[id(0, y)] = 2; type[id(GW - 1, y)] = 2; }
+    var stations = [], docks = [], parking = [], shelves = [];
+    // Picking stations are at the left ends of aisles (a person stands beside them), shipping docks at the right ends. While a robot stops to load/unload, others can pass in the next lane
+    for (y = 1; y <= 15; y += 2){ type[id(1, y)] = 3; stations.push(id(1, y)); type[id(GW - 2, y)] = 4; docks.push(id(GW - 2, y)); }
+    for (x = 3; x <= GW - 4; x++){ type[id(x, GH - 1)] = 5; parking.push(id(x, GH - 1)); }
+    // Shelves: 7 cells wide, 2 cells tall. The gaps are aisles
+    var rows = [], cols = [];
+    y = 1; while (y + 1 <= 15){ rows.push(y); y += 2 + aisle; }
+    x = 3; while (x <= GW - 4){ var x1 = Math.min(GW - 4, x + 6); if (x1 - x >= 3) cols.push([x, x1]); x = x1 + 1 + aisle; }
+    rows.forEach(function(r){ cols.forEach(function(c){
+      for (var yy = r; yy <= r + 1; yy++) for (var xx = c[0]; xx <= c[1]; xx++) type[id(xx, yy)] = 1;
+      shelves.push({x0: c[0], x1: c[1], y0: r, y1: r + 1});
+    }); });
+    // On-site traffic control: one-way. Horizontal aisles between shelves and crossing vertical aisles alternate direction (if width is 2, two lanes: one each way)
+    var hdir = new Int8Array(GH), vdir = new Int8Array(GW);
+    function bands(list){ var g = [], cur = []; list.forEach(function(v){ if (cur.length && v !== cur[cur.length - 1] + 1){ g.push(cur); cur = []; } cur.push(v); }); if (cur.length) g.push(cur); return g; }
+    var aRows = []; for (y = 1; y <= 15; y++) if (rows.every(function(r){ return y !== r && y !== r + 1; })) aRows.push(y);
+    bands(aRows).forEach(function(b, i){ if (b.length === 1) hdir[b[0]] = i % 2 ? -1 : 1; else { hdir[b[0]] = 1; hdir[b[1]] = -1; } });
+    var aCols = []; for (x = 3; x <= GW - 4; x++) if (cols.every(function(c){ return x < c[0] || x > c[1]; })) aCols.push(x);
+    bands(aCols).forEach(function(b, i){ if (b.length === 1) vdir[b[0]] = i % 2 ? -1 : 1; else { vdir[b[0]] = 1; vdir[b[1]] = -1; } });
+    hdir[0] = 1; hdir[GH - 2] = -1; vdir[1] = -1; vdir[2] = 1; vdir[GW - 3] = -1; vdir[GW - 2] = 1;
+    var L = {W: GW, H: GH, N: NN, aisle: aisle, type: type, stations: stations, docks: docks, parking: parking, shelves: shelves, hdir: hdir, vdir: vdir,
+             ob: new Uint8Array(NN), cache: new Map(), cacheN: 0};
+    rebuild(L);
+    return L;
+  }
+  // One-way rule: horizontal moves follow the row direction, vertical moves follow the column direction (0 = both directions)
+  function allowed(L, x, y, px, py){
+    if (py === y){ var inReg = x >= 3 && x <= GW - 4 && px >= 3 && px <= GW - 4, lane = y === 0 || y === GH - 2; if ((inReg || lane) && L.hdir[y] && L.hdir[y] !== px - x) return false; }
+    else if (y <= GH - 2 && py <= GH - 2 && L.vdir[x] && L.vdir[x] !== py - y) return false;
+    return true;
+  }
+  function passable(L, c){ var t = L.type[c]; return t !== 1 && t !== 2 && !L.ob[c]; }
+  // Connectivity (no passing sideways between waiting spots) and shortest step counts between all cells
+  function rebuild(L){
+    var nb = [], c, x, y, k;
+    for (c = 0; c < NN; c++){
+      var a = [];
+      if (passable(L, c)){
+        x = c % GW; y = (c / GW) | 0;
+        var cand = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+        for (k = 0; k < 4; k++){
+          var px = cand[k][0], py = cand[k][1];
+          if (px < 0 || py < 0 || px >= GW || py >= GH) continue;
+          var d = id(px, py);
+          if (!passable(L, d)) continue;
+          if (L.type[c] === 5 && L.type[d] === 5) continue;
+          if (!allowed(L, x, y, px, py)) continue;
+          a.push(d);
+        }
+      }
+      nb.push(a);
+    }
+    L.nb = nb;
+    var rv = []; for (c = 0; c < NN; c++) rv.push([]);
+    for (c = 0; c < NN; c++) for (k = 0; k < nb[c].length; k++) rv[nb[c][k]].push(c);
+    var D = new Int16Array(NN * NN); D.fill(INF);
+    var q = new Int16Array(NN);
+    for (var b = 0; b < NN; b++){
+      if (!passable(L, b)) continue;
+      var base = b * NN, h = 0, tl = 0; D[base + b] = 0; q[tl++] = b;
+      while (h < tl){ var u = q[h++], du = D[base + u] + 1, nu = rv[u]; for (k = 0; k < nu.length; k++){ var v = nu[k]; if (D[base + v] > du){ D[base + v] = du; q[tl++] = v; } } }
+    }
+    L.D = D;
+    var hubs = [];
+    for (c = 0; c < NN; c++) if (L.type[c] === 0 && !L.ob[c] && nb[c].length >= 3){
+      // Only intersections of narrow and wide aisles are candidate "waypoints"
+      x = c % GW; y = (c / GW) | 0;
+      if (x === 2 || x === GW - 3 || y === 0 || y === GH - 2 || (L.type[id(x, y - 1)] === 1 || L.type[id(x, y + 1)] === 1) && (x > 2 && x < GW - 3)) hubs.push(c);
+    }
+    L.hubs = hubs;
+    L.cache = new Map(); L.cacheN = 0;
+  }
+  function dist(L, a, b){ return L.D[b * NN + a]; }
+  function descend(L, a, b, pref){
+    var base = b * NN; if (L.D[base + a] >= INF) return null;
+    var p = [a], cur = a, guard = 0;
+    while (cur !== b && guard++ < 2000){
+      var want = L.D[base + cur] - 1, nu = L.nb[cur], pick = -1, alt = -1, cy = (cur / GW) | 0;
+      for (var k = 0; k < nu.length; k++){
+        var v = nu[k]; if (L.D[base + v] !== want) continue;
+        var horiz = ((v / GW) | 0) === cy;
+        if ((pref === 0) === horiz){ pick = v; break; }
+        if (alt < 0) alt = v;
+      }
+      cur = pick >= 0 ? pick : alt; p.push(cur);
+    }
+    return p;
+  }
+  // "Route candidates" for one robot: shortest (horizontal first / vertical first) and routes via other aisles (up to 4)
+  function cands(L, a, b){
+    var key = a * NN + b, hit = L.cache.get(key);
+    if (hit) return hit;
+    var list = [], seen = {};
+    function add(p){ if (!p) return; var s = p.length + ':' + p[(p.length / 3) | 0] + ':' + p[(p.length * 2 / 3) | 0]; if (seen[s]) return; seen[s] = 1; list.push(p); }
+    add(descend(L, a, b, 0)); add(descend(L, a, b, 1));
+    var d0 = dist(L, a, b);
+    if (d0 < INF && d0 > 2){
+      var hs = [];
+      for (var i = 0; i < L.hubs.length; i++){ var w = L.hubs[i], l = dist(L, a, w) + dist(L, w, b); if (l <= d0 + 10) hs.push([l, w]); }
+      hs.sort(function(p, q){ return p[0] - q[0] || p[1] - q[1]; });
+      for (i = 0; i < hs.length && list.length < 4 && i < 40; i++){
+        var p1 = descend(L, a, hs[i][1], (i & 1)), p2 = descend(L, hs[i][1], b, 1 - (i & 1));
+        if (!p1 || !p2) continue;
+        var p = p1.concat(p2.slice(1)), set = new Set(p);
+        if (set.size !== p.length) continue;
+        add(p);
+      }
+    }
+    if (L.cacheN++ > 30000){ L.cache = new Map(); L.cacheN = 0; }
+    L.cache.set(key, list);
+    return list;
+  }
+
+  // ---- Orders (same sequence on both sides) ----
+  function orderAt(seed, k, L){ var r = rng(seed * 100003 + k * 7919 + 11); r(); return {s: Math.floor(r() * L.stations.length), d: Math.floor(r() * L.docks.length)}; }
+
+  function makeSim(L, n, perHour, seed){
+    var F = {L: L, n: n, t: 0, seed: seed, rate: perHour / 3600, init: Math.round(n * 0.7), surge: 0, taken: 0,
+      c: new Int16Array(n), prev: new Int16Array(n), goal: new Int16Array(n), pi: new Int16Array(n), hold: new Int32Array(n), dwell: new Int8Array(n),
+      streak: new Int16Array(n), st: new Uint8Array(n), mode: new Uint8Array(n), gone: new Uint8Array(n), ord: new Int32Array(n), paths: new Array(n),
+      waitR: new Int32Array(n), holdR: new Int32Array(n), distR: new Int32Array(n), claim: new Int16Array(n).fill(-1), occ: new Int16Array(NN),
+      delivered: 0, waitTot: 0, holdTot: 0, distTot: 0, fin: 0, nGone: 0, log: [], surgeQ: [], sq: 0, dockN: new Int32Array(L.docks.length), legDist: 0};
+    var r = rng(seed * 31 + n), free = L.parking.slice();
+    var lanes = []; for (var c = 0; c < NN; c++) if (L.type[c] === 0 && !L.ob[c]) lanes.push(c);
+    for (var i = 0; i < n; i++){
+      var cell;
+      if (free.length){ cell = free.splice(Math.floor(r() * free.length), 1)[0]; F.claim[i] = cell; }
+      else { do { cell = lanes[Math.floor(r() * lanes.length)]; } while (F.occ[cell]); }
+      F.c[i] = F.prev[i] = cell; F.occ[cell] = i + 1; F.paths[i] = null; F.ord[i] = -1;
+    }
+    return F;
+  }
+  function arrived(F){ return Math.min(1e6, F.init + Math.floor(F.t * F.rate)); }
+  function backlog(F){ return Math.max(0, arrived(F) - F.taken) + (F.surgeQ ? F.surgeQ.length - F.sq : 0); }
+  function setLeg(F, i, g){
+    F.goal[i] = g; F.pi[i] = 0; F.hold[i] = 0; F.streak[i] = 0;
+    var cs = cands(F.L, F.c[i], g); F.paths[i] = cs.length ? cs[0] : null;
+    if (F.c[i] === g){ F.paths[i] = null; var dw = F.mode[i] === 1 ? DW_PICK : F.mode[i] === 2 ? DW_DOCK : 0; if (dw) F.dwell[i] = dw; else F.mode[i] = 0; }
+  }
+  // Accept bulk orders (the surge) first, then the rest in order of arrival
+  function takeOrder(F, i){
+    var k, o;
+    if (F.surgeQ && F.sq < F.surgeQ.length){ o = F.surgeQ[F.sq]; k = -1 - F.sq; F.sq++; }
+    else { k = F.taken++; o = orderAt(F.seed, k, F.L); }
+    F.ord[i] = k; F.mode[i] = 1; F.claim[i] = -1;
+    setLeg(F, i, F.L.stations[o.s]);
+  }
+  function orderOf(F, k){ return k < 0 ? F.surgeQ[-1 - k] : orderAt(F.seed, k, F.L); }
+  function park(F, i){
+    var L = F.L, best = -1, bd = INF, claimed = {};
+    for (var j = 0; j < F.n; j++) if (F.claim[j] >= 0) claimed[F.claim[j]] = 1;
+    for (var k = 0; k < L.parking.length; k++){ var p = L.parking[k]; if (claimed[p] || (F.occ[p] && F.occ[p] !== i + 1)) continue; var d = dist(L, F.c[i], p); if (d < bd){ bd = d; best = p; } }
+    if (best < 0){ F.mode[i] = 0; F.paths[i] = null; return; }
+    F.claim[i] = best; F.mode[i] = 3; setLeg(F, i, best);
+  }
+  function arrive(F, i, ev){
+    if (ev){ F.gone[i] = 1; F.occ[F.c[i]] = 0; F.fin += F.t - F.t0; F.nGone++; return; }
+    if (F.mode[i] === 1){ F.mode[i] = 2; var o = orderOf(F, F.ord[i]); setLeg(F, i, F.L.docks[o.d]); if (F.log) F.log.push({t: F.t, i: i, k: 'pick'}); }
+    else if (F.mode[i] === 2){ F.delivered++; var od = orderOf(F, F.ord[i]); F.dockN[od.d]++; F.mode[i] = 0; F.ord[i] = -1; F.paths[i] = null; if (F.log) F.log.push({t: F.t, i: i, k: 'dock'}); if (backlog(F) > 0) takeOrder(F, i); else park(F, i); }
+    else { F.mode[i] = 0; F.paths[i] = null; }
+  }
+  var BG = new Int16Array(NN), BP = new Int16Array(NN), BM = new Int32Array(NN), HP = new Int32Array(8192), stamp = 1;
+  // When stuck: avoid cells currently occupied by other robots and re-search a route on the spot (yielding). Search nearby first, guided by shortest step counts
+  function bfsAvoid(F, i){
+    var L = F.L, s = F.c[i], g = F.goal[i], base = g * NN, D = L.D, occ = F.occ, nb = L.nb; stamp++;
+    if (D[base + s] >= INF) return null;
+    var lim = D[base + s] + 40, hn = 0, cnt = 0;
+    BM[s] = stamp; BG[s] = 0; BP[s] = -1;
+    HP[hn++] = (D[base + s] << 16) | s;
+    while (hn > 0){
+      var top = HP[0], u = top & 65535;
+      var last = HP[--hn], j = 0;
+      if (hn > 0){ while (true){ var l = 2 * j + 1; if (l >= hn) break; var r = l + 1, m = (r < hn && HP[r] < HP[l]) ? r : l; if (HP[m] >= last) break; HP[j] = HP[m]; j = m; } HP[j] = last; }
+      if (u === g){ var p = []; while (u !== -1){ p.push(u); u = BP[u]; } return p.reverse(); }
+      if (++cnt > 90) return null;
+      var nu = nb[u], gu = BG[u] + 1;
+      for (var k = 0; k < nu.length; k++){
+        var v = nu[k]; if (occ[v] && v !== g) continue;
+        if (BM[v] === stamp && BG[v] <= gu) continue;
+        BM[v] = stamp; BG[v] = gu; BP[v] = u;
+        var fv = gu + D[base + v]; if (fv > lim || hn >= 8190) continue;
+        var key = (fv << 16) | v, c = hn++;
+        while (c > 0){ var pa = (c - 1) >> 1; if (HP[pa] <= key) break; HP[c] = HP[pa]; c = pa; }
+        HP[c] = key;
+      }
+    }
+    return null;
+  }
+  // When boxed in with no route: step aside into a free neighboring cell and re-route from there
+  function sidestep(F, i, ev){
+    var L = F.L, nu = L.nb[F.c[i]], n = nu.length;
+    for (var k = 0; k < n; k++){
+      var v = nu[(k + F.t + i) % n];
+      if (F.occ[v] || L.ob[v] || L.type[v] === 5) continue;
+      F.occ[F.c[i]] = 0; F.occ[v] = i + 1; F.c[i] = v; F.distR[i]++; F.distTot++;
+      var cs = cands(L, v, F.goal[i]); F.paths[i] = cs.length ? cs[0] : null; F.pi[i] = 0; F.st[i] = 1;
+      if (v === F.goal[i]){ F.paths[i] = null; var dw = F.mode[i] === 1 ? DW_PICK : F.mode[i] === 2 ? DW_DOCK : 0; if (dw) F.dwell[i] = dw; else arrive(F, i, ev); }
+      return true;
+    }
+    return false;
+  }
+  // Advance 1 second (the on-screen warehouse and the internal forecasts follow the same rules). ev = forecast calculation (arrived robots disappear)
+  function advance(F, ev){
+    var t = ++F.t;
+    var L = F.L, occ = F.occ, ob = L.ob, n = F.n, i;
+    var gone = F.gone, prev = F.prev, C = F.c, dwell = F.dwell, st = F.st, paths = F.paths, PI = F.pi, hold = F.hold, streak = F.streak, goal = F.goal, mode = F.mode;
+    if (!ev){ for (i = 0; i < n && backlog(F) > 0; i++) if (mode[i] === 0 || mode[i] === 3) takeOrder(F, i); }
+    for (i = 0; i < n; i++){
+      if (gone[i]) continue;
+      var ci = C[i]; prev[i] = ci;
+      if (dwell[i] > 0){ dwell[i]--; st[i] = 4; if (dwell[i] === 0) arrive(F, i, ev); continue; }
+      var p = paths[i], pi = PI[i];
+      if (p === null || p === undefined || pi >= p.length - 1){ st[i] = 0; continue; }
+      if (t <= hold[i]){ st[i] = 3; F.holdR[i]++; F.holdTot++; continue; }
+      var nx = p[pi + 1];
+      if (occ[nx] === 0 && ob[nx] === 0){
+        occ[ci] = 0; occ[nx] = i + 1; C[i] = nx; PI[i] = pi + 1; F.distR[i]++; F.distTot++; streak[i] = 0; st[i] = 1;
+        if (nx === goal[i]){ var dw = mode[i] === 1 ? DW_PICK : mode[i] === 2 ? DW_DOCK : 0; if (dw) dwell[i] = dw; else arrive(F, i, ev); }
+      } else {
+        var sk = ++streak[i]; F.waitR[i]++; F.waitTot++; st[i] = 2;
+        if (sk % REROUTE === 0){
+          var q = bfsAvoid(F, i);
+          if (q && q.length > 1){ paths[i] = q; PI[i] = 0; }
+          else if (sk >= 2 * REROUTE) sidestep(F, i, ev);
+        }
+      }
+    }
+  }
+  function clone(F, light){
+    var G = {L: F.L, n: F.n, t: F.t, t0: F.t, seed: F.seed, rate: F.rate, init: F.init, surge: F.surge, taken: F.taken,
+      c: F.c.slice(), prev: F.prev.slice(), goal: F.goal.slice(), pi: F.pi.slice(), hold: F.hold.slice(), dwell: F.dwell.slice(), streak: F.streak.slice(),
+      st: F.st.slice(), mode: F.mode.slice(), gone: F.gone.slice(), ord: F.ord.slice(), paths: F.paths.slice(), claim: F.claim.slice(), occ: F.occ.slice(),
+      waitR: light ? new Int32Array(F.n) : F.waitR.slice(), holdR: light ? new Int32Array(F.n) : F.holdR.slice(), distR: light ? new Int32Array(F.n) : F.distR.slice(),
+      delivered: F.delivered, waitTot: 0, holdTot: 0, distTot: 0, fin: 0, nGone: 0, log: null, surgeQ: F.surgeQ, sq: F.sq, dockN: F.dockN.slice()};
+    if (!light){ G.waitTot = F.waitTot; G.holdTot = F.holdTot; G.distTot = F.distTot; G.log = []; }
+    return G;
+  }
+
+  // ---- Decide the "routes" and "departure times" of all robots together ----
+  function active(F){ var a = []; for (var i = 0; i < F.n; i++){ var p = F.paths[i]; if (!F.gone[i] && F.dwell[i] === 0 && p && F.pi[i] < p.length - 1) a.push(i); } return a; }
+  // Route candidates for one robot: #0 = remainder of the current route, #1 onward = newly drawn routes
+  function candsFor(F, r){
+    var L = F.L, cs = cands(L, F.c[r], F.goal[r]), p = F.paths[r], out = [];
+    if (p && F.pi[r] < p.length - 1) out.push(F.pi[r] === 0 ? p : p.slice(F.pi[r]));
+    for (var k = 0; k < cs.length; k++){ var q = cs[k]; if (out.length && q.length === out[0].length && q[(q.length / 2) | 0] === out[0][(q.length / 2) | 0]) continue; out.push(q); if (out.length >= 5) break; }
+    if (!out.length) out.push([F.c[r]]);
+    return out;
+  }
+  function applyPlan(F, idx, route, delay, csList){
+    for (var k = 0; k < idx.length; k++){
+      var i = idx[k], cs = csList ? csList[k] : candsFor(F, i), ro = Math.min(route[k], cs.length - 1);
+      if (ro > 0 || F.pi[i] > 0){ F.paths[i] = cs[ro]; F.pi[i] = 0; }
+      F.hold[i] = F.t + delay[k];
+    }
+  }
+  function evalPlan(F, idx, route, delay, hor, csList){
+    var G = clone(F, true); hor = hor || HOR;
+    applyPlan(G, idx, route, delay, csList);
+    for (var s = 0; s < hor; s++) advance(G, true);
+    var un = 0, c = G.fin;
+    for (var k = 0; k < idx.length; k++){ var i = idx[k]; if (!G.gone[i]){ un++; c += hor + 1.5 * Math.min(60, dist(G.L, G.c[i], G.goal[i])) + 10; } }
+    // Robots stopped short (in a queue) also block others, so weight them slightly heavier
+    c += 0.3 * G.waitTot;
+    return {c: c, wait: G.waitTot, hold: G.holdTot, un: un};
+  }
+  // ---- Score the combination of all robots with a time-stamped map (how many robots are in which cell at which second) ----
+  // Score E = sum of all robots' "seconds to arrival" + WC × (number of pairs likely to enter the same cell at the same time)
+  // A combinatorial problem of choosing one "route candidate × departure delay" per robot (the kind of problem quantum annealing is good at)
+  var RZ = 40;
+  var PCNT = new Uint8Array(TH * NN), PENT = new Uint8Array(TH * NN);
+  function Planner(F, idx){
+    var L = F.L, m = idx.length, i, k;
+    this.F = F; this.idx = idx; this.m = m;
+    this.cnt = PCNT; this.ent = PENT; PCNT.fill(0); PENT.fill(0);
+    this.cs = idx.map(function(r){ return candsFor(F, r); });
+    this.dw = idx.map(function(r){ return F.mode[r] === 1 ? DW_PICK : F.mode[r] === 2 ? DW_DOCK : 0; });
+    this.cur = new Int16Array(m);
+    var inPlan = new Uint8Array(F.n); idx.forEach(function(r){ inPlan[r] = 1; });
+    // Robots not in the plan (loading/unloading, waiting) are placed as obstacles blocking their cells
+    for (i = 0; i < F.n; i++){
+      if (inPlan[i] || F.gone[i]) continue;
+      var until = F.dwell[i] > 0 ? Math.min(TH, F.dwell[i] + 1) : TH;
+      for (k = 0; k < until; k++){ var q = k * NN + F.c[i]; if (this.cnt[q] < 250) this.cnt[q] += 3; }
+    }
+    this.arr = new Float64Array(m); this.conf = 0; this.sumArr = 0;
+    for (k = 0; k < m; k++){ this.cur[k] = 0; this.add(k, 0, 1); this.sumArr += this.arrOf(k, 0); }
+    this.conf = 0; for (k = 0; k < m; k++){ this.add(k, this.cur[k], -1); this.conf += this.confOf(k, this.cur[k]); this.add(k, this.cur[k], 1); }
+    this.conf /= 2;
+  }
+  Planner.prototype.nopt = function(k){ return this.cs[k].length * ND; };
+  Planner.prototype.arrOf = function(k, o){ var p = this.cs[k][(o / ND) | 0], d = DELAYS[o % ND], a = d + p.length - 1; return a < TH ? a : TH + (a - TH) * 1.5; };
+  // Add/remove one robot's motion (wait, move, arrive and load/unload) to/from the time-stamped map
+  Planner.prototype.add = function(k, o, sg){ this.addD(k, (o / ND) | 0, DELAYS[o % ND], sg); };
+  Planner.prototype.addD = function(k, ri, d, sg){
+    var p = this.cs[k][ri], cnt = this.cnt, ent = this.ent, t, j;
+    for (t = 0; t <= d && t < TH; t++) cnt[t * NN + p[0]] += sg;
+    for (j = 1; j < p.length; j++){ t = d + j; if (t >= TH) return; cnt[t * NN + p[j]] += sg; ent[t * NN + p[j]] += sg; }
+    var g = p[p.length - 1], e = d + p.length - 1;
+    for (j = 1; j <= this.dw[k] + 1; j++){ t = e + j; if (t >= TH) return; cnt[t * NN + g] += sg; }
+  };
+  // Number of likely conflicts of that motion with other robots (same time and cell / entering a cell just vacated)
+  Planner.prototype.confOf = function(k, o){ return this.confD(k, (o / ND) | 0, DELAYS[o % ND]); };
+  Planner.prototype.confD = function(k, ri, d){
+    var p = this.cs[k][ri], cnt = this.cnt, ent = this.ent, t, j, c = 0, q;
+    for (t = 0; t <= d && t < TH; t++){ q = t * NN + p[0]; c += cnt[q]; if (t + 1 < TH) c += ent[q + NN]; }
+    for (j = 1; j < p.length; j++){
+      t = d + j; if (t >= TH) return c; q = t * NN + p[j];
+      c += cnt[q] + cnt[q - NN]; if (t + 1 < TH) c += ent[q + NN];
+    }
+    var g = p[p.length - 1], e = d + p.length - 1;
+    for (j = 1; j <= this.dw[k] + 1; j++){ t = e + j; if (t >= TH) return c; q = t * NN + g; c += cnt[q]; if (t + 1 < TH) c += ent[q + NN]; }
+    return c;
+  };
+  // Finalize the plan into a runnable form: place robots one by one in ID order, and if conflicts remain, delay departure until there are none (reserve and wait)
+  // Returns: total seconds until all robots arrive (R) and each robot's departure delay (s)
+  Planner.prototype.realize = function(){
+    var m = this.m, k, dl = new Int16Array(m), R = 0, left = 0, base = 0;
+    for (k = 0; k < m; k++) this.add(k, this.cur[k], -1);
+    for (k = 0; k < m; k++){
+      var ri = (this.cur[k] / ND) | 0, d0 = DELAYS[this.cur[k] % ND], bestD = d0, bestC = 1e9;
+      for (var x = 0; x <= RZ; x++){ var c = this.confD(k, ri, d0 + x); if (c < bestC){ bestC = c; bestD = d0 + x; } if (c === 0) break; }
+      dl[k] = bestD; this.addD(k, ri, bestD, 1);
+      if (bestC > 0) left++;
+      var a = bestD + this.cs[k][ri].length - 1; R += a + bestC * 8;
+      base += this.cs[k][this.cs[k].length > 1 ? 1 : 0].length - 1;
+    }
+    for (k = 0; k < m; k++) this.addD(k, (this.cur[k] / ND) | 0, dl[k], -1);
+    for (k = 0; k < m; k++) this.add(k, this.cur[k], 1);
+    return {R: R, delays: dl, left: left};
+  };
+  Planner.prototype.E = function(){ return this.sumArr + WC * this.conf; };
+  // Score change when robot k's choice is changed to o (the caller decides whether to revert)
+  Planner.prototype.tryMove = function(k, o){
+    var old = this.cur[k];
+    this.add(k, old, -1);
+    var c0 = this.confOf(k, old), c1 = this.confOf(k, o);
+    var dE = (this.arrOf(k, o) - this.arrOf(k, old)) + WC * (c1 - c0);
+    this._k = k; this._o = o; this._old = old; this._dc = c1 - c0; this._da = this.arrOf(k, o) - this.arrOf(k, old);
+    return dE;
+  };
+  Planner.prototype.accept = function(){ this.cur[this._k] = this._o; this.add(this._k, this._o, 1); this.conf += this._dc; this.sumArr += this._da; };
+  Planner.prototype.reject = function(){ this.add(this._k, this._old, 1); };
+  Planner.prototype.plan = function(){
+    var route = new Int8Array(this.m), rz = this.realize();
+    for (var k = 0; k < this.m; k++) route[k] = (this.cur[k] / ND) | 0;
+    return {route: route, delay: rz.delays, R: rz.R, left: rz.left};
+  };
+  function pickMove(P, r){
+    if (!P.m) return null;
+    var k = Math.floor(r() * P.m), n = P.nopt(k), o = P.cur[k];
+    if (n < 2) return null;
+    var v;
+    if (r() < 0.6){ var rr = (o / ND) | 0, d = o % ND; d = Math.max(0, Math.min(ND - 1, d + (r() < 0.5 ? -1 : 1) * (1 + Math.floor(r() * 2)))); if (r() < 0.35) rr = Math.floor(r() * P.cs[k].length); v = rr * ND + d; }
+    else v = Math.floor(r() * n);
+    if (v === o) return null;
+    return [k, v];
+  }
+  // Conventional optimization (hill climbing): change one robot's choice at a time and accept only changes that do not worsen the score
+  function hillClimb(F, idx, budget, seed){
+    var r = rng(seed + 17), P = new Planner(F, idx), e = 0;
+    while (e < budget){ var mv = pickMove(P, r); e++; if (!mv) continue; var d = P.tryMove(mv[0], mv[1]); if (d <= 0) P.accept(); else P.reject(); }
+    var pl = P.plan(); pl.E = P.E(); pl.conf = P.conf; pl.evals = e; return pl;
+  }
+  // Quantum method (simulated): annealing. At first it also accepts worsening changes to escape "dead ends", then weakens the fluctuation to settle
+  function anneal(F, idx, budget, seed){
+    var r = rng(seed + 29), P = new Planner(F, idx), e = 0, best = P.E(), bc = P.cur.slice(), bconf = P.conf, lastBest = 0;
+    var T0 = 40, T1 = .2;
+    while (e < budget){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var mv = pickMove(P, r); e++; if (!mv) continue;
+      var d = P.tryMove(mv[0], mv[1]);
+      if (d <= 0 || r() < Math.exp(-d / T)){ P.accept(); var E = P.E(); if (E < best - 1e-9){ best = E; bc.set(P.cur); bconf = P.conf; } }
+      else P.reject();
+    }
+    for (var k = 0; k < P.m; k++){ if (P.cur[k] !== bc[k]){ P.add(k, P.cur[k], -1); P.cur[k] = bc[k]; P.add(k, bc[k], 1); } }
+    var pl = P.plan(); pl.E = best; pl.conf = bconf; pl.evals = e; return pl;
+  }
+  function budgetFor(m){ return Math.max(2000, m * 300); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  // Compare three methods on the same scenario. Output both the score (plan) and the forecast (waiting time) of actually running that plan for about a minute
+  function compare(F, budget, seed){
+    var idx = active(F); budget = budget || budgetFor(idx.length);
+    var z = new Int8Array(idx.length);
+    var t0 = now(), P0 = new Planner(F, idx), ru = evalPlan(F, idx, z, z), t1 = now(), rz = P0.realize();
+    ru.E = P0.E(); ru.conf = P0.conf; ru.R = rz.R; ru.left = rz.left;
+    var hc = hillClimb(F, idx, budget, seed), t2 = now(), hcR = evalPlan(F, idx, hc.route, hc.delay);
+    var t3 = now(), qa = anneal(F, idx, budget, seed), t4 = now(), qaR = evalPlan(F, idx, qa.route, qa.delay);
+    hcR.E = hc.E; hcR.conf = hc.conf; qaR.E = qa.E; qaR.conf = qa.conf; hcR.R = hc.R; qaR.R = qa.R; hcR.left = hc.left; qaR.left = qa.left;
+    ru.ms = t1 - t0; hcR.ms = t2 - t1; qaR.ms = t4 - t3;
+    return {idx: idx, budget: budget, rule: ru, hc: hcR, qa: qaR, plan: qa};
+  }
+  // Scenario for the branch point: the moment when n robots from all over the warehouse are heading to picking stations or shipping docks
+  function scenario(L, n, seed){
+    var F = makeSim(L, n, 0, seed), r = rng(seed * 977 + n);
+    F.occ.fill(0);
+    var lanes = []; for (var c = 0; c < NN; c++) if (L.type[c] === 0 && !L.ob[c]) lanes.push(c);
+    for (var i = 0; i < n; i++){
+      var cell; do { cell = lanes[Math.floor(r() * lanes.length)]; } while (F.occ[cell]);
+      F.c[i] = F.prev[i] = cell; F.occ[cell] = i + 1; F.claim[i] = -1;
+      var toDock = r() < 0.5; F.mode[i] = toDock ? 2 : 1;
+      setLeg(F, i, toDock ? L.docks[Math.floor(r() * L.docks.length)] : L.stations[Math.floor(r() * L.stations.length)]);
+    }
+    F.taken = 1e6;
+    return F;
+  }
+  // Immediately hand pending orders to waiting robots
+  function assign(F){ for (var i = 0; i < F.n && backlog(F) > 0; i++) if (F.mode[i] === 0 || F.mode[i] === 3) takeOrder(F, i); }
+  function block(L, cells){ cells.forEach(function(c){ L.ob[c] = 1; }); rebuild(L); }
+  function unblockAll(L){ L.ob.fill(0); rebuild(L); }
+
+  return {GW: GW, GH: GH, NN: NN, DELAYS: DELAYS, HOR: HOR, rng: rng, id: id, makeLayout: makeLayout, rebuild: rebuild, dist: dist, cands: cands,
+          makeSim: makeSim, advance: advance, clone: clone, active: active, applyPlan: applyPlan, evalPlan: evalPlan, hillClimb: hillClimb, anneal: anneal,
+          compare: compare, budgetFor: budgetFor, scenario: scenario, block: block, unblockAll: unblockAll, setLeg: setLeg, orderAt: orderAt, orderOf: orderOf, arrived: arrived, backlog: backlog, passable: passable, candsFor: candsFor, assign: assign, DW_PICK: DW_PICK, DW_DOCK: DW_DOCK};
+})();
+if (typeof module !== 'undefined') module.exports = AG;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+var GW = AG.GW, GH = AG.GH, CELL_M = 1.2, SHIFT = 600, RP = 5;
+
+var st = null;        // {L, A: current-method warehouse, B: quantum-method warehouse, n, aisle, rate}
+var running = false, lastTs = 0, simSpeed = 10, acc = 0, seed = 3;
+var replans = [], small = 0, lastCmp = null, branch = null, hits = {A: [], B: []}, route = null;
+
+function pad(v){ return String(v).padStart(2, '0'); }
+function hhmm(t){ var s = 9 * 3600 + Math.round(t); return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + hhmm(st ? st.B.t : 0) + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  while (el.childNodes.length > 120) el.removeChild(el.firstChild);
+}
+function cx(c){ return (c % GW) - GW / 2 + .5; }
+function cz(c){ return Math.floor(c / GW) - GH / 2 + .5; }
+
+// ---- Aisle segments (unit for blocking): between shelves, from one crossing aisle to the next ----
+function segments(L){
+  var out = [];
+  L.shelves.forEach(function(s){
+    var cells = [];
+    for (var y = s.y1 + 1; y <= s.y1 + L.aisle && y <= GH - 3; y++){
+      for (var x = s.x0; x <= s.x1; x++){ var c = AG.id(x, y); if (L.type[c] === 0) cells.push(c); }
+    }
+    if (cells.length) out.push({cells: cells, x: (s.x0 + s.x1) / 2, y: s.y1 + 1});
+  });
+  var ys = out.map(function(g){ return g.y; }).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; });
+  out.forEach(function(g){ g.name = 'Aisle ' + (ys.indexOf(g.y) + 1) + ' from the top (' + (g.x < GW * .38 ? 'left' : g.x > GW * .62 ? 'right' : 'center') + ')'; });
+  out.forEach(function(g){ g.score = Math.abs(g.y - GH / 2 + 1) * 1.6 + Math.abs(g.x - GW / 2) * .5; });
+  out.sort(function(a, b){ return a.score - b.score; });
+  return out;
+}
+
+function build(n, aisle, rate, start){
+  var L = AG.makeLayout(aisle);
+  st = {L: L, n: n, aisle: aisle, rate: rate, A: AG.makeSim(L, n, rate, seed), B: AG.makeSim(L, n, rate, seed), segs: segments(L), blocks: [], surgeN: 0};
+  replans = []; small = 0; lastCmp = null; acc = 0; route = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ Run the warehouse';
+  logLine('Fleet Management AI', 'w-boss', 'Starting today\'s operation with ' + n + ' transport robots and ' + fmt(rate) + ' items per hour.');
+  draw(); kpis();
+  replan('Morning plan', start ? function(){ running = true; $('play').textContent = '⏸ Pause'; } : null);
+  $('diff').textContent = 'Press ▶ and two warehouses with the same orders and the same number of robots start running at the same time. You can also click an aisle on the floor to block it.';
+}
+
+var busyCalc = false;
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  ['blk', 'surge', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = 'Re-planning routes and departure times of ' + AG.active(st.B).length + ' moving robots with the quantum method…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    ['blk', 'surge', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var F = st.B, c = AG.compare(F, 0, seed + replans.length * 7);
+  AG.applyPlan(F, c.idx, c.plan.route, c.plan.delay);
+  replans.push({why: why, t: F.t, c: c});
+  lastCmp = c;
+  pulse3d(1);
+  var rw = c.rule.wait + c.rule.hold, qw = c.qa.wait + c.qa.hold;
+  if (why !== 'Morning plan'){
+    logLine('Fleet Management AI', 'w-boss', 'In response to "' + why + '", re-planned the routes and departure times of ' + c.idx.length + ' moving robots together with the quantum method (' + Math.max(1, Math.round(c.qa.ms)) + ' ms). Forecast stopped time over the next 1.5 minutes: ' + fmt(rw) + ' s → <b>' + fmt(qw) + ' s</b>.');
+  } else {
+    logLine('Fleet Management AI', 'w-boss', 'Morning plan: with each robot on its shortest path, there are ' + c.rule.conf + ' potential conflicts. Deciding routes and departures together with the quantum method gives <b>' + c.qa.conf + '</b> (calculated in ' + Math.max(1, Math.round(c.qa.ms)) + ' ms).');
+  }
+  showResult();
+}
+// Small re-plans while running (include robots that just received items and re-plan all robots every few seconds)
+function smallReplan(){
+  var F = st.B, idx = AG.active(F);
+  if (!idx.length) return;
+  var p = AG.anneal(F, idx, Math.max(400, idx.length * 110), seed + F.t);
+  AG.applyPlan(F, idx, p.route, p.delay);
+  small++; pulse3d(.45);
+  if (small % 14 === 3) logLine('Fleet Management AI', 'w-boss', 'Re-planned routes and departure times of ' + idx.length + ' robots, including those that just received items (every few seconds, #' + small + ').');
+}
+
+function stepBoth(){
+  var A = st.A, B = st.B, dA = A.delivered, dB = B.delivered;
+  AG.advance(A, false); AG.advance(B, false);
+  if (B.t % RP === 0) smallReplan();
+  if (A.t % 40 === 0){
+    var stuck = 0; for (var i = 0; i < A.n; i++) if (A.st[i] === 2 && A.streak[i] >= 6) stuck++;
+    if (stuck >= 3) logLine('Current method', 'w-rule', stuck + ' robots are queued behind the robot ahead in a one-way aisle (waiting their turn where destinations overlap).');
+  }
+  if (B.delivered > dB && Math.random() < .12) logLine('Logistics AI', 'w-logi', 'Delivered an item to the shipping dock (quantum method, item #' + B.delivered + ').');
+}
+
+function tick(ts){
+  if (!running || !st){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  acc += dt * simSpeed;
+  var k = 0;
+  while (acc >= 1 && k < 3 && st.B.t < SHIFT){ acc -= 1; stepBoth(); k++; }
+  if (acc > 1) acc = 1;
+  kpis();
+  if (st.B.t >= SHIFT){
+    running = false; acc = 0; $('play').textContent = '▶ Run again';
+    finish();
+  }
+  requestAnimationFrame(tick);
+}
+function finish(){
+  logLine('Fleet Management AI', 'w-boss', 'The 10-minute operation has finished. Items carried: current method ' + st.A.delivered + ' / quantum method <b>' + st.B.delivered + '</b>.');
+  showResult(true);
+}
+
+// ---- Display: warehouse in cyberspace (three.js; drawn only with assets hosted on this site) ----
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(kind){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (kind === 'ring'){ gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.08)'); gr.addColorStop(.75, 'rgba(255,255,255,.8)'); gr.addColorStop(.85, 'rgba(255,255,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function hazardTex(){
+  var c = document.createElement('canvas'); c.width = 128; c.height = 32; var g = c.getContext('2d');
+  g.fillStyle = '#ff2a3a'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#1b0508';
+  for (var x = -32; x < 160; x += 24){ g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 12, 32); g.lineTo(x + 28, 0); g.lineTo(x + 16, 0); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function screenTex(color){
+  var c = document.createElement('canvas'); c.width = 64; c.height = 40; var g = c.getContext('2d');
+  g.fillStyle = '#06121f'; g.fillRect(0, 0, 64, 40); g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+  for (var x = 0; x < 64; x += 4) g.lineTo(x, 22 + Math.sin(x / 5) * 8 + Math.random() * 4); g.stroke();
+  g.fillStyle = color; for (var i = 0; i < 4; i++) g.fillRect(4 + i * 15, 4, 10, 4);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function envFor(renderer){
+  var s = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), new THREE.MeshStandardMaterial({color: 0x30353d, side: THREE.BackSide}));
+  room.position.y = 5; s.add(room); s.add(new THREE.AmbientLight(0xffffff, 1));
+  var lm = new THREE.MeshBasicMaterial({color: 0xffffff}); lm.color.setScalar(9);
+  for (var i = -2; i <= 2; i++){ var l = new THREE.Mesh(new THREE.BoxGeometry(2.5, .1, 14), lm); l.position.set(i * 5.5, 10.9, 0); s.add(l); }
+  var wm = new THREE.MeshBasicMaterial({color: 0xbfd6ff}); wm.color.multiplyScalar(2.5);
+  var w = new THREE.Mesh(new THREE.BoxGeometry(24, 3, .1), wm); w.position.set(0, 7, -14.9); s.add(w);
+  var pm = new THREE.PMREMGenerator(renderer), tx = pm.fromScene(s, 0.03).texture; pm.dispose();
+  return tx;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }
+function cy(r1, r2, h, m, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 16), m); o.position.set(x, y, z); par.add(o); return o; }
+// Merge many boxes into one geometry (shelves are hundreds of posts and boards, so draw them in one call)
+function mergeBoxes(list){
+  var arrP = [], arrN = [], tot = 0;
+  list.forEach(function(b){ var g = new THREE.BoxGeometry(b[0], b[1], b[2]).toNonIndexed(); g.translate(b[3], b[4], b[5]); arrP.push(g.attributes.position.array); arrN.push(g.attributes.normal.array); tot += g.attributes.position.array.length; g.dispose(); });
+  var P = new Float32Array(tot), N = new Float32Array(tot), o = 0;
+  for (var i = 0; i < arrP.length; i++){ P.set(arrP[i], o); N.set(arrN[i], o); o += arrP[i].length; }
+  var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return geo;
+}
+
+// ---- Cyberspace look (same as No.7: glowing outlines, grid floor, glow) ----
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flowTex(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 32; var g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 32);
+  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(0,200,255,.0)'); gr.addColorStop(.5, 'rgba(0,200,255,.18)'); gr.addColorStop(1, 'rgba(0,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (var x = 0; x < 256; x += 32){ var a = g.createLinearGradient(x, 0, x + 26, 0); a.addColorStop(0, 'rgba(120,230,255,0)'); a.addColorStop(1, 'rgba(160,240,255,.95)'); g.fillStyle = a; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 22, 10); g.lineTo(x + 28, 16); g.lineTo(x + 22, 22); g.lineTo(x, 22); g.lineTo(x + 6, 16); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function holoize(root, hex, keepAll){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .62});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    if (!keepAll) o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// "Computation core" floating above the warehouse: right (quantum method) is a glowing quantum core, left (current method) is a static rule panel
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx2 = c.getContext('2d');
+    cx2.fillStyle = 'rgba(20,30,48,.9)'; cx2.fillRect(0, 0, 256, 128); cx2.strokeStyle = '#8fa6cf'; cx2.lineWidth = 4; cx2.strokeRect(2, 2, 252, 124);
+    cx2.fillStyle = '#cfe0ff'; cx2.font = '800 30px sans-serif'; cx2.textAlign = 'center'; cx2.fillText('Own shortest path', 128, 56); cx2.font = '600 20px sans-serif'; cx2.fillText('One-way + FCFS', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+// Draw the warehouse map on the floor (aisles, main lanes, picking stations, shipping docks, waiting area)
+function mapTex(L){
+  var S = 32, c = document.createElement('canvas'); c.width = GW * S; c.height = GH * S; var g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  for (var i = 0; i < L.N; i++){
+    var x = (i % GW) * S, y = Math.floor(i / GW) * S, t = L.type[i];
+    if (t === 0){
+      var lane = (i % GW) === 2 || (i % GW) === GW - 3 || Math.floor(i / GW) === 0 || Math.floor(i / GW) === GH - 2;
+      g.fillStyle = lane ? 'rgba(40,170,255,.22)' : 'rgba(40,170,255,.10)'; g.fillRect(x + 1, y + 1, S - 2, S - 2);
+    } else if (t === 3){ g.fillStyle = 'rgba(190,140,255,.55)'; g.fillRect(x + 2, y + 2, S - 4, S - 4); g.strokeStyle = 'rgba(230,200,255,.95)'; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, S - 6, S - 6); }
+    else if (t === 4){ g.fillStyle = 'rgba(60,240,150,.5)'; g.fillRect(x + 2, y + 2, S - 4, S - 4); g.strokeStyle = 'rgba(170,255,210,.95)'; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, S - 6, S - 6); }
+    else if (t === 5){ g.strokeStyle = 'rgba(80,230,210,.7)'; g.lineWidth = 2; g.strokeRect(x + 4, y + 4, S - 8, S - 8); g.fillStyle = 'rgba(80,230,210,.12)'; g.fillRect(x + 4, y + 4, S - 8, S - 8); }
+    else if (t === 1){ g.fillStyle = 'rgba(10,40,90,.35)'; g.fillRect(x, y, S, S); }
+  }
+  // Main lane center lines
+  g.strokeStyle = 'rgba(140,230,255,.55)'; g.lineWidth = 2; g.setLineDash([10, 8]);
+  [[0, 0, GW, 0], [0, GH - 2, GW, GH - 2]].forEach(function(l){ g.beginPath(); g.moveTo(S, l[1] * S + S / 2); g.lineTo((GW - 1) * S, l[1] * S + S / 2); g.stroke(); });
+  [2, GW - 3].forEach(function(x){ g.beginPath(); g.moveTo(x * S + S / 2, S / 2); g.lineTo(x * S + S / 2, (GH - 1.5) * S); g.stroke(); });
+  g.setLineDash([]);
+  // One-way directions (arrows)
+  g.fillStyle = 'rgba(170,235,255,.75)';
+  for (i = 0; i < L.N; i++){
+    if (L.type[i] !== 0) continue;
+    var cx = i % GW, cy = Math.floor(i / GW), dx = 0, dy = 0;
+    if (L.hdir[cy] && cx >= 3 && cx <= GW - 4 && (cx % 3 === 1)) dx = L.hdir[cy];
+    else if (L.vdir[cx] && cy % 3 === 1 && cy <= GH - 2 && (cx <= 2 || cx >= GW - 3 || L.type[i - GW] === 0 && L.type[i + GW] === 0 && !L.hdir[cy])) dy = L.vdir[cx];
+    if (!dx && !dy) continue;
+    var px = cx * S + S / 2, py = cy * S + S / 2, a = 9;
+    g.beginPath();
+    if (dx){ g.moveTo(px + dx * a, py); g.lineTo(px - dx * a * .6, py - a * .7); g.lineTo(px - dx * a * .6, py + a * .7); }
+    else { g.moveTo(px, py + dy * a); g.lineTo(px - a * .7, py - dy * a * .6); g.lineTo(px + a * .7, py - dy * a * .6); }
+    g.closePath(); g.fill();
+  }
+  var t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; t2.anisotropy = 8; return t2;
+}
+function chevronGeo(){
+  var s = new THREE.Shape(); s.moveTo(.3, 0); s.lineTo(-.22, .24); s.lineTo(-.1, 0); s.lineTo(-.22, -.24); s.lineTo(.3, 0);
+  var g = new THREE.ExtrudeGeometry(s, {depth: .04, bevelEnabled: false}); g.rotateX(-Math.PI / 2); return g;
+}
+var COL = {move: 0x39d0ff, wait: 0xff2a3a, hold: 0xffc23a, work: 0xb98cff, idle: 0x3fb8a8, dock: 0x3cf09a};
+
+function build3d(key, F){
+  var cv = $('cv' + key), old = V[key];
+  if (old && old.L === F.L && old.n === F.n){ old.F = F; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; cv.onclick = function(e){ popup(key, e); }; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene(), L = F.L, n = F.n, isQ = key === 'B';
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .012);
+  scene.environment = envFor(renderer);
+  var x0 = -GW / 2, x1 = GW / 2, zB = -GH / 2, zF = GH / 2;
+  // Floor (grid) and the warehouse map drawn on it
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set((GW + 16) / 4, (GH + 16) / 4);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(GW + 16, GH + 16), M({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .7, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  var mp = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), new THREE.MeshBasicMaterial({map: mapTex(L), color: new THREE.Color(1, 1, 1).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  mp.rotation.x = -Math.PI / 2; mp.position.y = .004; scene.add(mp);
+  // Light flowing along the main lanes (top, bottom, left, right)
+  var walkTex = flowTex(); walkTex.repeat.set(GW / 1.8, 1);
+  var wmat = new THREE.MeshBasicMaterial({map: walkTex, color: new THREE.Color(1, 1, 1).multiplyScalar(1.3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+  [[0, cz(AG.id(0, 0)), GW - 2, 0], [0, cz(AG.id(0, GH - 2)), GW - 2, Math.PI]].forEach(function(l){ var m = new THREE.Mesh(new THREE.PlaneGeometry(l[2], .9), wmat); m.rotation.x = -Math.PI / 2; m.rotation.z = l[3]; m.position.set(l[0], .006, l[1]); scene.add(m); });
+  var walkTex2 = flowTex(); walkTex2.repeat.set(GH / 1.8, 1);
+  var wmat2 = new THREE.MeshBasicMaterial({map: walkTex2, color: new THREE.Color(1, 1, 1).multiplyScalar(1.3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+  [[cx(2), Math.PI / 2], [cx(GW - 3), -Math.PI / 2]].forEach(function(l){ var m = new THREE.Mesh(new THREE.PlaneGeometry(GH - 2, .9), wmat2); m.rotation.x = -Math.PI / 2; m.rotation.z = l[1]; m.position.set(l[0], .006, -.5); scene.add(m); });
+  // Glowing perimeter lines
+  var edgeM = new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(2)});
+  [[0, zB, GW, .06], [0, zF, GW, .06]].forEach(function(e){ var s = new THREE.Mesh(new THREE.PlaneGeometry(e[2], e[3]), edgeM); s.rotation.x = -Math.PI / 2; s.position.set(e[0], .01, e[1]); scene.add(s); });
+  [[x0, 0], [x1, 0]].forEach(function(e){ var s = new THREE.Mesh(new THREE.PlaneGeometry(.06, GH), edgeM); s.rotation.x = -Math.PI / 2; s.position.set(e[0], .01, e[1]); scene.add(s); });
+  // Data wall at the back and drifting light particles
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set((GW + 40) / 6, 2);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(GW + 40, 14), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set(0, 6, zB - 5); scene.add(dwall);
+  var ND = 600, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = x0 - 6 + Math.random() * (GW + 12); dp[di * 3 + 1] = Math.random() * 8; dp[di * 3 + 2] = zB - 4 + Math.random() * (GH + 6); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = {glow: spriteTex('glow'), ring: spriteTex('ring')};
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .06, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .5));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.2); sun.position.set(10, 16, 14); scene.add(sun);
+  var fill = new THREE.DirectionalLight(0x9fc0ff, .6); fill.position.set(-12, 8, 10); scene.add(fill);
+  // Shelves (hologram shelves: posts and tiers merged into one)
+  var RH = 1.05, boxes = [], items = [];
+  L.shelves.forEach(function(s){
+    var ax = cx(AG.id(s.x0, 0)) - .5 + .06, bx2 = cx(AG.id(s.x1, 0)) + .5 - .06, az = cz(AG.id(0, s.y0)) - .5 + .06, bz = cz(AG.id(0, s.y1)) + .5 - .06;
+    var w = bx2 - ax, d = bz - az, mx = (ax + bx2) / 2, mz = (az + bz) / 2;
+    for (var x = ax; x <= bx2 + .01; x += Math.max(1, w / Math.round(w / 2))){ boxes.push([.07, RH, .07, x, RH / 2, az]); boxes.push([.07, RH, .07, x, RH / 2, bz]); boxes.push([.05, RH, .05, x, RH / 2, mz]); }
+    [.06, .5, RH].forEach(function(h){ boxes.push([w, .035, d, mx, h, mz]); });
+    for (var yy = s.y0; yy <= s.y1; yy++) for (var xx = s.x0; xx <= s.x1; xx++) for (var lv = 0; lv < 2; lv++) if (Math.random() < .55) items.push([cx(AG.id(xx, yy)) + (Math.random() - .5) * .15, [.08, .52][lv] + .13, cz(AG.id(xx, yy)) + (yy === s.y0 ? -.12 : .12), lv]);
+  });
+  var rackGeo = mergeBoxes(boxes), rack = new THREE.Mesh(rackGeo, M({})); scene.add(rack); holoize(rack, 0x3aa0ff);
+  var itemM = new THREE.MeshBasicMaterial({color: 0xffffff});
+  var itemI = new THREE.InstancedMesh(new THREE.BoxGeometry(.46, .24, .38), itemM, items.length), _m0 = new THREE.Matrix4(), _c0 = new THREE.Color();
+  var ICOL = [0x2a7fd0, 0xd08a2a, 0x7a5ad8, 0x2ab08a];
+  items.forEach(function(it, i){ _m0.makeTranslation(it[0], it[1], it[2]); itemI.setMatrixAt(i, _m0); itemI.setColorAt(i, _c0.setHex(ICOL[(i * 7 + it[3]) % 4]).multiplyScalar(.18 + Math.random() * .2)); });
+  scene.add(itemI);
+  // Picking stations (platforms where people stand), shipping docks (doors) and waiting area (charging)
+  L.stations.forEach(function(c, k){
+    var g = new THREE.Group(); g.position.set(cx(c) - 1.0, 0, cz(c)); scene.add(g);
+    bx(.7, .8, .9, M({}), 0, .4, 0, g);
+    var sc = new THREE.Mesh(new THREE.PlaneGeometry(.5, .32), new THREE.MeshBasicMaterial({map: screenTex('#b48cff')})); sc.position.set(.2, 1.05, 0); sc.rotation.y = Math.PI / 2; g.add(sc);
+    cy(.13, .16, .75, M({}), -.2, 1.15, .32, g, 12); var hd = new THREE.Mesh(new THREE.SphereGeometry(.13, 16, 12), M({})); hd.position.set(-.2, 1.68, .32); g.add(hd);
+    cy(.07, .07, .75, M({}), -.27, .38, .26, g, 8); cy(.07, .07, .75, M({}), -.13, .38, .38, g, 8);
+    holoize(g, 0xb48cff);
+  });
+  L.docks.forEach(function(c, k){
+    var g = new THREE.Group(); g.position.set(cx(c) + 1.0, 0, cz(c)); scene.add(g);
+    bx(.12, 2.2, .12, M({}), 0, 1.1, -.5, g); bx(.12, 2.2, .12, M({}), 0, 1.1, .5, g); bx(.12, .14, 1.12, M({}), 0, 2.2, 0, g);
+    var sh = bx(.05, .9, .95, M({}), 0, 1.7, 0, g);
+    bx(.5, .1, .95, M({}), -.2, .05, 0, g);
+    holoize(g, 0x2fe08a);
+  });
+  var shipI = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, .26, .32), new THREE.MeshBasicMaterial({color: 0xffffff}), L.docks.length * 24);
+  shipI.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shipI.count = 0; scene.add(shipI);
+  var chg = []; L.parking.forEach(function(c){ chg.push([.28, .42, .12, cx(c), .21, cz(c) + .42]); });
+  var chM = new THREE.Mesh(mergeBoxes(chg), M({})); scene.add(chM); holoize(chM, 0x3fb8a8);
+  // Transport robots (glowing robots with light trails behind them)
+  var bodyG = new THREE.CylinderGeometry(.36, .38, .2, 6); bodyG.rotateY(Math.PI / 6);
+  var bodyI = new THREE.InstancedMesh(bodyG, M({color: 0x0b1a30, metalness: .75, roughness: .28, emissive: 0x0a2a55, emissiveIntensity: .8}), n);
+  var topI = new THREE.InstancedMesh(chevronGeo(), new THREE.MeshBasicMaterial({color: 0xffffff}), n);
+  var rimI = new THREE.InstancedMesh(new THREE.CylinderGeometry(.385, .385, .05, 6, 1, true), new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide}), n);
+  var haloI = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({map: SPR.ring, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}), n);
+  var loadI = new THREE.InstancedMesh(new THREE.BoxGeometry(.44, .3, .44), new THREE.MeshStandardMaterial({color: 0xffb347, emissive: 0xff7a10, emissiveIntensity: 1.1, metalness: .2, roughness: .5}), n);
+  [bodyI, topI, rimI, haloI, loadI].forEach(function(m){ m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); });
+  for (var ii = 0; ii < n; ii++){ topI.setColorAt(ii, _c0.setHex(0xffffff)); rimI.setColorAt(ii, _c0); haloI.setColorAt(ii, _c0); }
+  var TL = 18, trailPos = new Float32Array(n * (TL - 1) * 6), trailCol = new Float32Array(n * (TL - 1) * 6);
+  var tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(trailPos, 3)); tg.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
+  var trails = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); trails.frustumCulled = false; scene.add(trails);
+  var PL = 8, planPos = new Float32Array(n * PL * 6);
+  var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(planPos, 3));
+  var plans = new THREE.LineSegments(pg, new THREE.LineBasicMaterial({color: new THREE.Color(isQ ? 0xffa040 : 0x5ab8ff).multiplyScalar(1.4), transparent: true, opacity: isQ ? .55 : .3, blending: THREE.AdditiveBlending, depthWrite: false})); plans.frustumCulled = false; scene.add(plans);
+  // Computation core and light lines from the core to robots
+  var core = makeCore(scene, isQ, 0, 6.2, zB - 1.2);
+  var bp = new Float32Array(n * 6), bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(isQ ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  // Sparks
+  var NP = 400, pg2 = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  pg2.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(pg2, new THREE.PointsMaterial({color: 0xffc46b, size: .09, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  var camera = new THREE.PerspectiveCamera(34, 1.6, .5, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var rp = new Float32Array(n * 2), hd2 = new Float32Array(n), hist = new Float32Array(n * TL * 2);
+  for (ii = 0; ii < n; ii++){ rp[ii * 2] = cx(F.c[ii]); rp[ii * 2 + 1] = cz(F.c[ii]); for (var h = 0; h < TL; h++){ hist[(ii * TL + h) * 2] = rp[ii * 2]; hist[(ii * TL + h) * 2 + 1] = rp[ii * 2 + 1]; } hd2[ii] = -Math.PI / 2; }
+  var o = {key: key, L: L, n: n, F: F, renderer: renderer, scene: scene, camera: camera, bodyI: bodyI, topI: topI, rimI: rimI, haloI: haloI, loadI: loadI, shipI: shipI,
+           trails: trails, trailPos: trailPos, trailCol: trailCol, TL: TL, hist: hist, plans: plans, planPos: planPos, PL: PL, rp: rp, hd: hd2,
+           sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0, ov: ov, cv: cv, barriers: [], obSig: '',
+           box: {x0: x0, x1: x1, zB: zB, zF: zF}, last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, bp: bp, walkTex: walkTex, walkTex2: walkTex2, dust: dust, pulseUntil: 0, pulseK: 1, nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search), logI: 0};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+// Closure fences (red hologram fences on blocked cells)
+function syncBarriers(o){
+  var L = o.L, sig = '', i;
+  for (i = 0; i < L.N; i++) if (L.ob[i]) sig += i + ',';
+  if (sig === o.obSig) return;
+  o.obSig = sig;
+  o.barriers.forEach(function(b){ o.scene.remove(b); });
+  o.barriers = [];
+  var hz = new THREE.MeshBasicMaterial({map: hazardTex(), color: new THREE.Color(1, 1, 1).multiplyScalar(1.3)});
+  for (i = 0; i < L.N; i++) if (L.ob[i]){
+    var g = new THREE.Group(); g.position.set(cx(i), 0, cz(i));
+    bx(.9, .5, .9, M({}), 0, .25, 0, g);
+    var t = bx(.92, .12, .92, hz, 0, .56, 0, g); t.userData.keep = true;
+    var cone = cy(.0, .16, .45, M({}), 0, .85, 0, g, 12);
+    holoize(g, 0xff3040);
+    o.scene.add(g); o.barriers.push(g);
+  }
+}
+function emit(o, x, y, z, nn, speed){
+  for (var i = 0; i < nn; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = x; o.pos[k * 3 + 1] = y; o.pos[k * 3 + 2] = z;
+    var an = Math.random() * 6.283, up = Math.random();
+    o.vel[k * 3] = Math.cos(an) * speed * (.4 + Math.random()); o.vel[k * 3 + 1] = up * speed * 1.3; o.vel[k * 3 + 2] = Math.sin(an) * speed * (.4 + Math.random());
+    o.life[k] = .4 + Math.random() * .5;
+  }
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color(), _e = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0);
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 40, tg = o.tg || new THREE.Vector3(0, .5, 0);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0 - 1.3, B.x1 + 1.3], ys = [0, 2.0], zs = [B.zB + .2, B.zF - .2];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 * .97, (e - c) / 2 * .97) / .97;
+  }
+  o.d = d; o.tg = tg; o.ang = ang;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var ca = ang + .25, cdir = new THREE.Vector3(Math.sin(ca) * Math.cos(.85), Math.sin(.85), Math.cos(ca) * Math.cos(.85));
+    var cpos = f.p.clone().addScaledVector(cdir, Math.max(f.d || 12, d * .55));
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function stateCol(F, i, T){
+  var s = F.st[i];
+  if (s === 2) return F.streak[i] >= 2 ? _c.setHex(COL.wait).multiplyScalar(Math.sin(T * 10 + i) > 0 ? 3.2 : 1.6) : _c.setHex(COL.move).multiplyScalar(2.2);
+  if (s === 3) return _c.setHex(COL.hold).multiplyScalar(2.2);
+  if (s === 4) return _c.setHex(F.mode[i] === 2 ? COL.dock : COL.work).multiplyScalar(2.4);
+  if (s === 0) return _c.setHex(COL.idle).multiplyScalar(1.1);
+  return _c.setHex(F.mode[i] === 2 ? 0xffb347 : COL.move).multiplyScalar(2.2);
+}
+function render3d(o, now){
+  var F = o.F, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var tall = w / h < 1.3; fitCam(o, (tall ? -Math.PI / 2 + .12 : 0) + Math.sin(T * .1) * .06, tall ? .98 : .92);
+  syncBarriers(o);
+  var n = o.n, fr = running ? Math.min(1, acc) : 1, i, TL = o.TL;
+  var ss = fr * fr * (3 - 2 * fr);
+  // Robot positions (smoothly interpolated between per-second grid cells)
+  for (i = 0; i < n; i++){
+    var a = F.prev[i], b = F.c[i];
+    var x = cx(a) + (cx(b) - cx(a)) * ss, z = cz(a) + (cz(b) - cz(a)) * ss;
+    if (a !== b){ var want = Math.atan2(-(cz(b) - cz(a)), cx(b) - cx(a)), dh = want - o.hd[i]; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); o.hd[i] += dh * Math.min(1, dt * 12); }
+    o.rp[i * 2] = x; o.rp[i * 2 + 1] = z;
+    var bob = F.st[i] === 1 ? Math.sin(T * 14 + i) * .01 : 0;
+    _q.setFromAxisAngle(_up, o.hd[i]);
+    _v.set(x, .2 + bob, z); _s.set(1.3, 1.3, 1.3); _m.compose(_v, _q, _s); o.bodyI.setMatrixAt(i, _m);
+    _v.set(x, .345 + bob, z); _m.compose(_v, _q, _s); o.rimI.setMatrixAt(i, _m);
+    _v.set(x, .37 + bob, z); _m.compose(_v, _q, _s); o.topI.setMatrixAt(i, _m);
+    var col = stateCol(F, i, T);
+    o.topI.setColorAt(i, col); o.rimI.setColorAt(i, col);
+    var stuck = F.st[i] === 2 && F.streak[i] >= 2;
+    _q.setFromEuler(_e.set(-Math.PI / 2, 0, 0)); _v.set(x, .02, z); var hs = stuck ? 1.5 + .2 * Math.sin(T * 8) : 1.25; _s.set(hs, hs, hs); _m.compose(_v, _q, _s); o.haloI.setMatrixAt(i, _m);
+    o.haloI.setColorAt(i, _c.copy(col).multiplyScalar(stuck ? .9 : .55));
+    var loaded = F.mode[i] === 2 && !(F.st[i] === 4);
+    _q.setFromAxisAngle(_up, o.hd[i]); _v.set(x, .58 + bob, z); _s.setScalar(loaded ? 1.3 : .0001); _m.compose(_v, _q, _s); o.loadI.setMatrixAt(i, _m); _s.set(1, 1, 1);
+    // Light trails
+    var hb = i * TL * 2, lx = o.hist[hb], lz = o.hist[hb + 1];
+    if ((x - lx) * (x - lx) + (z - lz) * (z - lz) > .02){ o.hist.copyWithin(hb + 2, hb, hb + (TL - 1) * 2); o.hist[hb] = x; o.hist[hb + 1] = z; }
+    else if (F.st[i] !== 1){ /* shrink the trail while stopped */ for (var q = TL - 1; q > 0; q--){ var qi = hb + q * 2; o.hist[qi] += (o.hist[qi - 2] - o.hist[qi]) * Math.min(1, dt * 1.5); o.hist[qi + 1] += (o.hist[qi - 1] - o.hist[qi + 1]) * Math.min(1, dt * 1.5); } }
+    o.hist[hb] = x; o.hist[hb + 1] = z;
+    var tc = F.mode[i] === 2 ? [1.0, .55, .15] : [.2, .75, 1.0];
+    if (stuck){ tc = [1.0, .15, .2]; }
+    for (q = 0; q < TL - 1; q++){
+      var si = (i * (TL - 1) + q) * 6, f0 = 1 - q / (TL - 1), f1b = 1 - (q + 1) / (TL - 1);
+      o.trailPos[si] = o.hist[hb + q * 2]; o.trailPos[si + 1] = .12; o.trailPos[si + 2] = o.hist[hb + q * 2 + 1];
+      o.trailPos[si + 3] = o.hist[hb + q * 2 + 2]; o.trailPos[si + 4] = .12; o.trailPos[si + 5] = o.hist[hb + q * 2 + 3];
+      o.trailCol[si] = tc[0] * f0 * 1.6; o.trailCol[si + 1] = tc[1] * f0 * 1.6; o.trailCol[si + 2] = tc[2] * f0 * 1.6;
+      o.trailCol[si + 3] = tc[0] * f1b * 1.6; o.trailCol[si + 4] = tc[1] * f1b * 1.6; o.trailCol[si + 5] = tc[2] * f1b * 1.6;
+    }
+    // Path ahead (right: planned route, left: own shortest path)
+    var p = F.paths[i], pi = F.pi[i];
+    for (q = 0; q < o.PL; q++){
+      var pj = (i * o.PL + q) * 6;
+      if (p && pi + q + 1 < p.length && F.st[i] !== 4){
+        var c0 = q === 0 ? null : p[pi + q], c1 = p[pi + q + 1];
+        o.planPos[pj] = q === 0 ? x : cx(c0); o.planPos[pj + 1] = .05; o.planPos[pj + 2] = q === 0 ? z : cz(c0);
+        o.planPos[pj + 3] = cx(c1); o.planPos[pj + 4] = .05; o.planPos[pj + 5] = cz(c1);
+      } else { for (var u = 0; u < 6; u++) o.planPos[pj + u] = 0; o.planPos[pj + 1] = o.planPos[pj + 4] = -5; }
+    }
+    o.bp[i * 6] = o.core.g.position.x; o.bp[i * 6 + 1] = o.core.g.position.y; o.bp[i * 6 + 2] = o.core.g.position.z;
+    o.bp[i * 6 + 3] = x; o.bp[i * 6 + 4] = .35; o.bp[i * 6 + 5] = z;
+  }
+  [o.bodyI, o.topI, o.rimI, o.haloI, o.loadI].forEach(function(m){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  o.trails.geometry.attributes.position.needsUpdate = true; o.trails.geometry.attributes.color.needsUpdate = true;
+  o.plans.geometry.attributes.position.needsUpdate = true;
+  o.beams.geometry.attributes.position.needsUpdate = true;
+  // Boxes piling up at shipping docks
+  var si2 = 0, L = o.L;
+  for (var d = 0; d < L.docks.length; d++){
+    var cnt = Math.min(24, F.dockN[d]), dx = cx(L.docks[d]) + 1.55, dz = cz(L.docks[d]);
+    for (var b2 = 0; b2 < cnt; b2++){
+      var c4 = b2 % 2, r4 = Math.floor(b2 / 2) % 3, l4 = Math.floor(b2 / 6);
+      _q.identity(); _v.set(dx + c4 * .36, .13 + l4 * .27, dz - .36 + r4 * .36); _s.set(1, 1, 1); _m.compose(_v, _q, _s);
+      o.shipI.setMatrixAt(si2, _m); o.shipI.setColorAt(si2, _c.setHex(0x2fe08a).multiplyScalar(.9 + (b2 % 3) * .25)); si2++;
+    }
+  }
+  o.shipI.count = si2; o.shipI.instanceMatrix.needsUpdate = true; if (o.shipI.instanceColor) o.shipI.instanceColor.needsUpdate = true;
+  // Sparks on delivery/loading
+  if (F.log && F.log.length > o.logI){
+    for (var li = o.logI; li < F.log.length; li++){ var ev = F.log[li], rr = ev.i; if (ev.k === 'dock') emit(o, cx(F.c[rr]) + .3, .5, cz(F.c[rr]), 14, 1.6); }
+    o.logI = F.log.length;
+  }
+  if (Math.random() < .25) o.barriers.forEach(function(g){ emit(o, g.position.x + (Math.random() - .5) * .6, .7, g.position.z + (Math.random() - .5) * .6, 1, .8); });
+  for (var k = 0; k < o.NP; k++){
+    if (o.life[k] <= 0){ o.pos[k * 3 + 1] = -50; continue; }
+    o.life[k] -= dt; o.vel[k * 3 + 1] -= 9.8 * dt;
+    o.pos[k * 3] += o.vel[k * 3] * dt; o.pos[k * 3 + 1] += o.vel[k * 3 + 1] * dt; o.pos[k * 3 + 2] += o.vel[k * 3 + 2] * dt;
+    if (o.pos[k * 3 + 1] < .02){ o.pos[k * 3 + 1] = .02; o.vel[k * 3 + 1] *= -.3; o.vel[k * 3] *= .5; o.vel[k * 3 + 2] *= .5; }
+  }
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  cyberTick(o, T, dt);
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF !== undefined && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function cyberTick(o, T, dt){
+  var now = performance.now();
+  o.walkTex.offset.x -= dt * .55; o.walkTex2.offset.x -= dt * .55;
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 1600)) * o.pulseK;
+  var c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .05 + pu * .55 * (.6 + .4 * Math.sin(T * 30));
+  } else {
+    c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .025;
+  }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 8) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(k){ var o = V.B; if (o){ o.pulseUntil = performance.now() + 1600; o.pulseK = k || 1; } }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var F = o.F, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), L = o.L;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 700, sz = big ? 15 : (w < 520 ? 10 : 12);
+  function tag(x, y, text, bg, fg, s2, edge){
+    g.font = '800 ' + (s2 || sz) + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = (s2 || sz) + 8;
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 5); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.strokeStyle = edge || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var p = scr(o, cx(L.stations[3]) - 1.6, 2.0, cz(L.stations[3]), w, h);
+  tag(p[0], p[1], 'Picking', 'rgba(40,16,70,.85)', '#e2ccff', sz, 'rgba(190,140,255,.9)');
+  var bl = AG.backlog(F);
+  if (bl > 0){ var pb = scr(o, cx(L.stations[3]) - 1.6, 2.0, cz(L.stations[3]), w, h); tag(pb[0], pb[1] + sz + 10, 'Orders left ' + bl, bl > F.n ? 'rgba(150,20,35,.9)' : 'rgba(8,14,26,.8)', '#fff', sz - 1); }
+  p = scr(o, cx(L.docks[4]) + 1.6, 2.4, cz(L.docks[4]), w, h);
+  tag(p[0], p[1], 'Shipping ' + F.delivered, 'rgba(10,70,40,.88)', '#c9ffe2', sz, 'rgba(60,240,150,.9)');
+  p = scr(o, 0, .3, cz(L.parking[0]) + .9, w, h);
+  tag(p[0], p[1] + 6, 'Waiting / charging', 'rgba(8,40,40,.8)', '#bff5ee', sz - 1, 'rgba(80,230,210,.8)');
+  st.blocks.forEach(function(sg){ var q = scr(o, cx(AG.id(Math.round(sg.x), sg.y)), 1.5, cz(AG.id(Math.round(sg.x), sg.y)), w, h); tag(q[0], q[1], '⛔ Closed (construction)', 'rgba(200,20,40,.92)', '#fff', sz); });
+  // Robots stopped longest (top 4)
+  var list = [];
+  for (var i = 0; i < F.n; i++) if (F.st[i] === 2 && F.streak[i] >= 6) list.push(i);
+  list.sort(function(a, b){ return F.streak[b] - F.streak[a]; });
+  list.slice(0, 4).forEach(function(i){ var q = scr(o, o.rp[i * 2], .9, o.rp[i * 2 + 1], w, h); tag(q[0], q[1], 'Stopped ' + F.streak[i] + ' s', 'rgba(170,15,30,.88)', '#fff', sz - 2, 'rgba(255,90,100,.9)'); });
+  hits[o.key] = [];
+  for (i = 0; i < F.n; i++){ var c = scr(o, o.rp[i * 2], .3, o.rp[i * 2 + 1], w, h); hits[o.key].push({i: i, x: c[0], y: c[1]}); }
+}
+function loop3d(now){
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A', st.A); build3d('B', st.B); }
+requestAnimationFrame(loop3d);
+
+function kpiHtml(F, other){
+  var w = (F.waitTot + F.holdTot) / 60, wo = (other.waitTot + other.holdTot) / 60;
+  var jam = 0, jo = 0, i;
+  for (i = 0; i < F.n; i++) if (F.st[i] === 2) jam++;
+  for (i = 0; i < other.n; i++) if (other.st[i] === 2) jo++;
+  var dist = F.delivered ? F.distTot * CELL_M / F.delivered : 0, distO = other.delivered ? other.distTot * CELL_M / other.delivered : 0;
+  function cl(a, b, hi){ return a === b ? '' : ((hi ? a > b : a < b) ? 'good' : 'bad'); }
+  return '<div>Items carried<b class="' + cl(F.delivered, other.delivered, true) + '">' + F.delivered + '</b></div>' +
+    '<div>Total waiting time<b class="' + (Math.abs(w - wo) < .5 ? '' : cl(w, wo)) + '">' + f1(w) + ' min</b></div>' +
+    '<div>Congestion (stopped robots)<b class="' + cl(jam, jo) + '">' + jam + '</b></div>' +
+    '<div>Avg. distance / item<b>' + (dist ? Math.round(dist) + 'm' : '—') + '</b></div>';
+}
+var lastProj = 0;
+function kpis(force){
+  if (!st) return;
+  var nowMs = performance.now();
+  if (!force && nowMs - lastProj < 250) return;
+  lastProj = nowMs;
+  $('kA').innerHTML = kpiHtml(st.A, st.B); $('kB').innerHTML = kpiHtml(st.B, st.A);
+  $('clock').textContent = hhmm(st.B.t) + ' (' + Math.floor(st.B.t / 60) + ' min ' + pad(st.B.t % 60) + ' s elapsed)';
+  if (st.B.t > 0){
+    var a = st.A.delivered, b = st.B.delivered, wa = (st.A.waitTot + st.A.holdTot) / 60, wb = (st.B.waitTot + st.B.holdTot) / 60;
+    $('diff').innerHTML = 'Items carried so far: current method <b>' + a + '</b> / quantum method <b>' + b + '</b>  Total waiting time: ' + f1(wa) + ' min / ' + f1(wb) + ' min' + (b > a ? ' → the quantum method has carried <b>' + (b - a) + '</b> more' : '');
+  }
+}
+
+// ---- Results table and evaluation points ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, n = st.n;
+  function tw(r){ return r.wait + r.hold; }
+  var mn = Math.min(c.rule.c, c.hc.c, c.qa.c), mx = Math.max(c.rule.c, c.hc.c, c.qa.c);
+  function kc(r){ return r.c === mn ? 'good' : r.c === mx ? 'bad' : 'warn'; }
+  $('kpis').innerHTML =
+    '<div class="kpi ' + kc(c.rule) + '"><div class="k">Current method (each on shortest path)</div><div class="v">' + fmt(c.rule.c) + '<small> s until all arrive</small></div></div>' +
+    '<div class="kpi ' + kc(c.hc) + '"><div class="k">Conventional optimization</div><div class="v">' + fmt(c.hc.c) + '<small> s</small></div></div>' +
+    '<div class="kpi ' + kc(c.qa) + '"><div class="k">Quantum method (simulated)</div><div class="v">' + fmt(c.qa.c) + '<small> s</small></div></div>' +
+    '<div class="kpi"><div class="k">Re-plans</div><div class="v">' + (replans.length + small) + '<small> times</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>Method</th><th class="num">Time until all arrive (s equiv.)</th><th class="num">Time stopped by blocked path (s)</th><th class="num">Planned departure wait (s)</th><th class="num">Potential conflicts</th><th class="num">Calc. time</th></tr>' +
+    row('Current method (each on shortest path, one-way + FCFS)', c.rule) + row('Conventional optimization (hill climbing)', c.hc) + row('Quantum method (simulated annealing)', c.qa) +
+    '<tr><td colspan="6" class="note">"Planned departure wait" is the few seconds of departure delay added to avoid collisions. The current method has no departure wait, so comparing total waiting alone makes the two planned methods look worse. Compare them by "time until all arrive" (speed of arrival including departure waits).</td></tr>' +
+    (final ? '<tr class="best"><td colspan="6"><b>Actual over 10 minutes:</b> items carried: current method ' + st.A.delivered + ' / quantum method ' + st.B.delivered + ' (total waiting time ' + f1((st.A.waitTot + st.A.holdTot) / 60) + ' min / ' + f1((st.B.waitTot + st.B.holdTot) / 60) + ' min)</td></tr>' : '');
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + fmt(r.c) + '</td><td class="num">' + fmt(r.wait) + '</td><td class="num">' + fmt(r.hold) + '</td><td class="num">' + r.conf + '</td><td class="num">' + (r.ms < 1 ? '< 1 ms' : r.ms < 1000 ? Math.round(r.ms) + ' ms' : f1(r.ms / 1000) + ' s') + '</td></tr>'; }
+  var gainHc = c.rule.c - c.hc.c, gainQa = c.hc.c - c.qa.c;
+  var v = $('verdict');
+  var sig = gainQa > Math.max(8, c.hc.c * .03) && c.qa.c < c.rule.c;
+  v.className = 'verdict' + (sig ? '' : ' warn');
+  v.innerHTML = c.qa.c >= c.rule.c && c.hc.c >= c.rule.c
+    ? 'At this point, the current method with only one-way and first-come-first-served traffic control is <b>expected to arrive as fast as or faster than</b> the two collective planning methods (current method ' + fmt(c.rule.c) + ' s / conventional optimization ' + fmt(c.hc.c) + ' s / quantum method ' + fmt(c.qa.c) + ' s). In this scenario, there is no role for collective planning.'
+    : sig
+    ? 'At this point, deciding all robots\' routes and departures together is expected to get everyone there <b>' + fmt(c.rule.c - c.qa.c) + ' s</b> sooner overall than each robot taking its shortest path, and the quantum method shortens it by <b>a further ' + fmt(gainQa) + ' s</b> beyond conventional optimization.'
+    : 'At this point, most of the effect of deciding routes and departures together (' + fmt(Math.max(0, gainHc)) + ' s) <b>can also be achieved with conventional optimization</b>. The quantum method\'s extra gain is small, and at this scale conventional optimization is sufficient. Use the "branch point" section below to check whether a difference appears in warehouses with many robots.';
+  setEval(1, branch ? (branch.bp ? 'The branch point is around ' + branch.bp + ' robots. This warehouse (' + n + ' robots) is ' + (n >= branch.bp ? 'beyond the branch point = time for the quantum method' : 'before the branch point = conventional optimization is enough') : 'No branch point up to 60 robots = conventional optimization is enough') : 'Extra gain in this warehouse (' + n + ' robots): ' + (sig ? fmt(gainQa) + ' s' : 'almost none') + '. Use "Find the branch point" to judge by fleet size');
+  setEval(2, 'Until all arrive (incl. departure waits): current method ' + fmt(c.rule.c) + ' s / conventional optimization ' + fmt(c.hc.c) + ' s / quantum method ' + fmt(c.qa.c) + ' s' + (final ? '. Actual over 10 min: ' + st.A.delivered + ' → ' + st.B.delivered + ' items' : ''));
+  setEval(3, 'Actually calculated in this browser with the same fictional warehouse, orders and closures (' + replans.length + ' major re-plans averaging ' + Math.round(avg) + ' ms; ' + small + ' re-plans while running)');
+  costTable();
+  setEval(5, 'Build your own cyber warehouse with two weeks of travel logs from one zone with 10–20 robots and compare it with the current way of running (see 6 below)');
+}
+function costTable(){
+  if (!lastCmp || !st) return;
+  var val = +$('pen').value || 0, hours = +$('hours').value || 16, days = +$('days').value || 25;
+  var c = lastCmp, perH = 0, est = false;
+  if (st.B.t >= 120){ perH = Math.max(0, st.B.delivered - st.A.delivered) / (st.B.t / 3600); }
+  else { est = true; perH = st.n * 30 * Math.max(0, (c.rule.c - c.qa.c) / Math.max(1, c.rule.c)) * .6; }
+  var shareH = (c.rule.c - c.qa.c) > 0 ? Math.max(0, Math.min(1, (c.rule.c - c.hc.c) / (c.rule.c - c.qa.c))) : 1;
+  var mQ = perH * val * hours * days, mH = perH * shareH * val * hours * days;
+  var rows = [['Conventional optimization (fleet management software upgrade)', 3000000, 100000, mH], ['Quantum method (quantum cloud / quantum-inspired usage)', 5000000, 300000, mQ]];
+  $('cost').innerHTML = '<tr><th>Method</th><th class="num">Initial cost (assumed)</th><th class="num">Monthly fee (assumed)</th><th class="num">Effect / month</th><th class="num">Payback period</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + '¥' + fmt(r[1]) + '</td><td class="num">¥' + fmt(r[2]) + '</td><td class="num">¥' + fmt(r[3]) + '</td><td class="num">' + (net > 0 ? f1(r[1] / net) + ' months' : 'No payback') + '</td></tr>'; }).join('') +
+    '<tr><td colspan="5" class="note">Additional items carried per hour: quantum method ' + f1(perH) + (est ? ' (provisional value from the calculated forecast until the warehouse has run for 2 minutes or more)' : ' (from the actual results of both warehouses)') + '</td></tr>';
+  var nq = mQ - 300000;
+  setEval(4, 'Quantum method: effect ¥' + fmt(mQ) + '/month (assuming ¥' + fmt(val) + ' per item) → ' + (nq > 0 ? 'pays back in ' + f1(5000000 / nq) + ' months' : '<span style="color:#c62f3a">no payback at this scale</span>'));
+}
+
+// ---- Branch point ----
+function branchSweep(){
+  var sizes = [5, 10, 20, 30, 40, 50, 60], seeds = [11, 23, 37, 41, 53, 67], pts = [], i = 0, j = 0, acc2 = null, L = AG.makeLayout(1);
+  $('branchMsg').textContent = 'Calculating…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var n = sizes[i];
+      if (!acc2) acc2 = {n: n, rule: 0, hc: 0, qa: 0};
+      var F = AG.scenario(L, n, seeds[j]);
+      var c = AG.compare(F, 0, seeds[j]);
+      acc2.rule += c.rule.c / seeds.length; acc2.hc += c.hc.c / seeds.length; acc2.qa += c.qa.c / seeds.length;
+      $('branchMsg').textContent = 'Calculating… ' + n + ' robots (' + (j + 1) + '/' + seeds.length + ')';
+      j++;
+      if (j >= seeds.length){ pts.push(acc2); acc2 = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = p.hc - p.qa;
+    p.ratio = p.gHc > 0 ? Math.max(0, p.gQa) / p.gHc : 0;
+    if (bp === null && p.ratio >= 0.35) bp = p.n;
+  });
+  branch = {pts: pts, bp: bp};
+  var dips = bp ? pts.filter(function(p){ return p.n > bp && p.ratio < 0.35; }).map(function(p){ return p.n + ' robots'; }) : [];
+  var ruleWins = pts.filter(function(p){ return p.rule <= p.hc && p.rule <= p.qa; }).map(function(p){ return p.n + ' robots'; });
+  var tbl = '<div class="scroll"><table class="t" style="margin-top:8px"><tr><th>Number of robots</th>' + pts.map(function(p){ return '<th class="num">' + p.n + '</th>'; }).join('') + '</tr>' +
+    [['Current method (one-way + FCFS)', 'rule'], ['Conventional optimization', 'hc'], ['Quantum method (simulated)', 'qa']].map(function(r){ return '<tr><td>' + r[0] + '</td>' + pts.map(function(p){ var best = Math.min(p.rule, p.hc, p.qa) === p[r[1]]; return '<td class="num"' + (best ? ' style="font-weight:800;color:#1a7f4b"' : '') + '>' + fmt(p[r[1]]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '<tr><td colspan="' + (pts.length + 1) + '" class="note">Time until all robots arrive (s equiv., incl. departure waits, average of 6 scenarios). Green bold marks the fastest method for that fleet size. Conventional optimization and the quantum method are compared with the same movement rules and the same number of trials.</td></tr></table></div>';
+  $('branchMsg').innerHTML = (bp ? 'In this warehouse, the threshold is first exceeded at around <b>' + bp + ' robots</b>. With more robots than this, situations requiring the quantum method begin to appear. ' + (dips.length ? 'However, at ' + dips.join(', ') + ' it falls below the threshold, showing large variation between scenarios.' : '')
+                                : 'There is no branch point up to 60 robots. ' + (ruleWins.length ? 'The current method with one-way and first-come-first-served traffic control was as fast as or faster than the two planning methods at ' + ruleWins.join(', ') + '; in this warehouse and scenario, the need for collective planning itself is small.' : 'Conventional optimization is enough.')) + tbl;
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, B = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R); };
+  var Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">Branch point (' + bp + ' robots)</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">Threshold 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + '</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">Extra gain</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">Number of robots (30×18-cell warehouse, aisles one robot wide, random destinations)</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && st.B.t >= SHIFT);
+}
+
+// ---- Send to the real world (route table) ----
+function destName(L, F, i){
+  if (F.mode[i] === 1 || F.mode[i] === 2){ var c = F.goal[i]; var k = L.stations.indexOf(c); if (k >= 0) return 'Picking station ' + (k + 1); k = L.docks.indexOf(c); if (k >= 0) return 'Shipping dock ' + (k + 1); }
+  if (F.mode[i] === 3) return 'Waiting area';
+  return 'Idle';
+}
+function makeRoute(){
+  if (!st) return;
+  var L = st.L, G = AG.clone(st.B, false), n = G.n, STEPS = 60, rows = [], tracks = [], lastDir = new Int16Array(n).fill(-999), lastDest = [], t0 = G.t, i;
+  for (i = 0; i < n; i++){ tracks.push([G.c[i]]); lastDest.push(destName(L, G, i)); rows.push({id: i + 1, t: G.t, c: G.c[i], dest: lastDest[i], step: 0}); }
+  for (var s = 1; s <= STEPS; s++){
+    var before = Array.prototype.slice.call(G.c);
+    AG.advance(G, false);
+    for (i = 0; i < n; i++){
+      var dir = G.c[i] - before[i], dn = destName(L, G, i);
+      tracks[i].push(G.c[i]);
+      if (dir !== lastDir[i] || dn !== lastDest[i]){ if (s > 1 || dir !== 0) rows.push({id: i + 1, t: G.t - 1, c: before[i], dest: dn, step: s - 1}); lastDir[i] = dir; lastDest[i] = dn; }
+      if (s === STEPS) rows.push({id: i + 1, t: G.t, c: G.c[i], dest: dn, step: s});
+    }
+  }
+  rows.sort(function(a, b){ return a.id - b.id || a.t - b.t; });
+  var dedup = []; rows.forEach(function(r){ var p = dedup[dedup.length - 1]; if (p && p.id === r.id && p.t === r.t && p.c === r.c) { p.dest = r.dest; return; } dedup.push(r); });
+  route = {rows: dedup, tracks: tracks, t0: t0, steps: STEPS, n: n, L: L};
+  var head = '<tr><th class="num">Robot no.</th><th>Time</th><th class="num">x (m)</th><th class="num">y (m)</th><th>Destination</th></tr>';
+  $('phTable').innerHTML = head + dedup.slice(0, 14).map(function(r){ return '<tr><td class="num">' + r.id + '</td><td>' + hhmm(r.t) + '</td><td class="num">' + ((r.c % GW) * CELL_M).toFixed(1) + '</td><td class="num">' + (Math.floor(r.c / GW) * CELL_M).toFixed(1) + '</td><td>' + r.dest + '</td></tr>'; }).join('') + '<tr><td colspan="5" class="note">…and ' + Math.max(0, dedup.length - 14) + ' more rows</td></tr>';
+  $('phSum').textContent = n + ' robots, 1 minute from ' + hhmm(t0) + ', ' + dedup.length + ' rows (only starts, turns, stops and arrivals are written out). 1 cell = ' + CELL_M + ' m; origin at top left.';
+  drawMat();
+  $('phCsv').disabled = false; $('phJson').disabled = false;
+  logLine('Fleet Management AI', 'w-boss', 'Created a 1-minute route table for ' + n + ' robots (' + dedup.length + ' rows) from the quantum method\'s current plan. Awaiting the operator\'s check.');
+}
+function drawMat(){
+  if (!route) return;
+  var L = route.L, S = 18, ox = 30, oy = 30, g = '';
+  g += '<rect x="0" y="0" width="600" height="380" fill="#06101f"/>';
+  g += '<text x="300" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#cfe6ff">Mat for desktop robots (30×18 cells, 6 cm per cell) and paths for the next minute</text>';
+  for (var c = 0; c < L.N; c++){
+    var x = ox + (c % GW) * S, y = oy + Math.floor(c / GW) * S, t = L.type[c];
+    var fill = t === 1 ? '#173a6e' : t === 2 ? '#0a1426' : t === 3 ? '#5b3a96' : t === 4 ? '#1d7a4c' : t === 5 ? '#164a48' : '#0c1c33';
+    if (L.ob[c]) fill = '#a01828';
+    g += '<rect x="' + x + '" y="' + y + '" width="' + (S - 1) + '" height="' + (S - 1) + '" fill="' + fill + '"/>';
+  }
+  route.tracks.forEach(function(tr, i){
+    var hue = (i * 47) % 360, pts = tr.map(function(cc){ return (ox + (cc % GW) * S + S / 2) + ',' + (oy + Math.floor(cc / GW) * S + S / 2); }).join(' ');
+    g += '<polyline points="' + pts + '" fill="none" stroke="hsl(' + hue + ',90%,62%)" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round"/>';
+    var s0 = tr[0]; g += '<circle cx="' + (ox + (s0 % GW) * S + S / 2) + '" cy="' + (oy + Math.floor(s0 / GW) * S + S / 2) + '" r="4.5" fill="hsl(' + hue + ',90%,62%)"/>';
+    if (i < 40) g += '<text x="' + (ox + (s0 % GW) * S + S / 2) + '" y="' + (oy + Math.floor(s0 / GW) * S + S / 2 - 6) + '" text-anchor="middle" font-size="9" fill="#fff">' + (i + 1) + '</text>';
+  });
+  g += '<text x="' + ox + '" y="' + (oy + GH * S + 16) + '" font-size="11" fill="#9fb6d8">Purple = picking station  Green = shipping dock  Dark blue = shelf  Red = closed  Dot = starting point</text>';
+  $('phMat').innerHTML = g;
+}
+function download(name, text, type){
+  var blob = new Blob([text], {type: type}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function routeCsv(){
+  var lines = ['Robot no.,Time,x(m),y(m),Destination'];
+  route.rows.forEach(function(r){ lines.push(r.id + ',' + hhmm(r.t) + ',' + ((r.c % GW) * CELL_M).toFixed(1) + ',' + (Math.floor(r.c / GW) * CELL_M).toFixed(1) + ',' + r.dest); });
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+function routeJson(){
+  var L = route.L, ob = [], i;
+  for (i = 0; i < L.N; i++) if (L.ob[i]) ob.push([i % GW, Math.floor(i / GW)]);
+  var robots = [];
+  for (i = 0; i < route.n; i++){
+    var wp = route.rows.filter(function(r){ return r.id === i + 1; }).map(function(r){ return {step: r.t - route.t0, col: r.c % GW, row: Math.floor(r.c / GW), dest: r.dest}; });
+    robots.push({id: i + 1, waypoints: wp});
+  }
+  return JSON.stringify({
+    description: 'Route table for the AGV swarm (for desktop robots). Written as mat grid cells (col = from the left, row = from the top) and step numbers from departure (step). Between steps, a robot moves straight or waits in place.',
+    mat: {cols: GW, rows: GH, cell_mm: 60, origin: 'top-left'},
+    step_ms: 600,
+    operator_check: $('phOk').checked ? 'done' : 'not yet (always check before sending)',
+    blocked_cells: ob,
+    robots: robots
+  }, null, 1);
+}
+
+// ---- Controls ----
+function blockSeg(sg){
+  if (!st) return;
+  var A = st.A, B = st.B, cells = sg.cells.filter(function(c){ return !A.occ[c] && !B.occ[c]; });
+  if (!cells.length) return;
+  AG.block(st.L, cells);
+  st.blocks.push(sg);
+  // Current method: each robot re-routes its own shortest path on its own map
+  [A, B].forEach(function(F){
+    for (var i = 0; i < F.n; i++){
+      if (!F.paths[i] || F.dwell[i] > 0) continue;
+      var cs = AG.cands(st.L, F.c[i], F.goal[i]); F.paths[i] = cs.length ? cs[0] : null; F.pi[i] = 0; F.hold[i] = 0;
+    }
+  });
+  logLine('Site Supervisor AI', 'w-maint', sg.name + ' is now impassable due to floor construction (' + cells.length + ' cells).');
+  logLine('Current method', 'w-rule', 'Each robot re-routes its own shortest path. They tend to crowd onto the same detour.');
+  focus3d(cx(AG.id(Math.round(sg.x), sg.y)), .5, cz(AG.id(Math.round(sg.x), sg.y)), 5200, 13);
+  [V.A, V.B].forEach(function(o){ if (o) for (var k = 0; k < 30; k++) emit(o, cx(cells[k % cells.length]), .6, cz(cells[k % cells.length]), 2, 2.2); });
+  replan('Aisle closure');
+  draw(); kpis(true);
+}
+function doBlock(){
+  if (!st) return;
+  var A = st.A, B = st.B;
+  var cand = st.segs.filter(function(sg){ return st.blocks.indexOf(sg) < 0 && sg.cells.every(function(c){ return !A.occ[c] && !B.occ[c]; }); });
+  if (!cand.length) cand = st.segs.filter(function(sg){ return st.blocks.indexOf(sg) < 0; });
+  if (!cand.length || st.blocks.length >= 4){ logLine('Site Supervisor AI', 'w-maint', 'Blocking any more would stop the warehouse from working (up to 4 places in this demo).'); return; }
+  blockSeg(cand[0]);
+}
+function doSurge(){
+  if (!st) return;
+  var k = st.surgeN++, n2 = Math.round(st.n * 1.5), S = st.L.stations.length, D = st.L.docks.length;
+  var s0 = (k * 3 + 2) % (S - 1), d0 = (k * 2 + 5) % (D - 1), list = [];
+  for (var i = 0; i < n2; i++) list.push({s: s0 + (i % 2), d: d0 + ((i >> 1) % 2)});
+  [st.A, st.B].forEach(function(F){ F.surgeQ = F.surgeQ.concat(list); AG.assign(F); });
+  logLine('Sales', 'w-sys', n2 + ' bulk orders came in all at once (from picking stations ' + (s0 + 1) + ' and ' + (s0 + 2) + ' to shipping docks ' + (d0 + 1) + ' and ' + (d0 + 2) + ').');
+  logLine('Current method', 'w-rule', 'Free robots head out in turn, each on its shortest path. They converge on the same places.');
+  var sc = st.L.stations[s0];
+  focus3d(cx(sc) + 3, .5, cz(sc) + 1, 4800, 14);
+  replan(n2 + ' bulk orders');
+  draw(); kpis(true);
+}
+function curSize(){ return {n: +$('size').value, aisle: 1, rate: Math.round(+$('size').value * 37.5)}; }
+function resetAll(start){ var s = curSize(); build(s.n, s.aisle, s.rate, start); }
+
+function popup(side, ev){
+  if (!st) return;
+  var cv = $('cv' + side), rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  var o = V[side], F = side === 'A' ? st.A : st.B, pop = $('pop' + side), hit = null, bd = Infinity;
+  hits[side].forEach(function(h){ var d = Math.hypot(h.x - x, h.y - y); if (d < Math.max(14, rect.width / 60) && d < bd){ bd = d; hit = h; } });
+  if (hit){
+    var i = hit.i, sname = ['Idle', 'Moving', 'Stopped (path blocked)', 'Waiting to depart (as planned)', 'Loading/unloading'][F.st[i]];
+    pop.innerHTML = '<b>Robot #' + (i + 1) + '</b><br>Status: ' + sname + '<br>Destination: ' + destName(st.L, F, i) + (F.mode[i] === 2 ? ' (carrying item)' : '') + '<br>Total stopped time: ' + (F.waitR[i] + F.holdR[i]) + ' s<br>Distance traveled: ' + Math.round(F.distR[i] * CELL_M) + ' m' +
+      '<a href="/en/model-apps/07_cyber_factory">→ See the flow inside a factory in Cyber Factory (No.7)</a>';
+  } else {
+    // Clicked an aisle on the floor: that segment can be blocked
+    var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(x / rect.width * 2 - 1, -(y / rect.height) * 2 + 1);
+    ray.setFromCamera(ndc, o.camera);
+    var t = -ray.ray.origin.y / ray.ray.direction.y;
+    if (!(t > 0)){ pop.style.display = 'none'; return; }
+    var px = ray.ray.origin.x + ray.ray.direction.x * t, pz = ray.ray.origin.z + ray.ray.direction.z * t;
+    var gx = Math.floor(px + GW / 2), gy = Math.floor(pz + GH / 2), cell = AG.id(gx, gy);
+    var sg = (gx >= 0 && gy >= 0 && gx < GW && gy < GH) ? st.segs.filter(function(s){ return s.cells.indexOf(cell) >= 0; })[0] : null;
+    if (!sg){ pop.style.display = 'none'; return; }
+    if (st.blocks.indexOf(sg) >= 0){ pop.innerHTML = '<b>This aisle</b><br>Closed for construction.'; }
+    else {
+      pop.innerHTML = '<b>Aisle between shelves</b><br>' + sg.cells.length + ' cells; ' + sg.cells.filter(function(c){ return F.occ[c]; }).length + ' robots passing now.<button type="button" id="popBlk">Block this aisle (both sides)</button>';
+    }
+    pop.style.left = Math.min(rect.width - 250, Math.max(4, x - 120)) + 'px'; pop.style.top = Math.min(rect.height + 10, y + 40) + 'px';
+    pop.style.display = 'block';
+    var b = $('popBlk'); if (b) b.onclick = function(){ pop.style.display = 'none'; blockSeg(sg); };
+    return;
+  }
+  pop.style.left = Math.min(rect.width - 250, Math.max(4, x - 120)) + 'px'; pop.style.top = Math.min(rect.height + 10, y + 40) + 'px';
+  pop.style.display = 'block';
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('Pause') >= 0 ? '⏸ Stop' : '▶ Run'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && st.B.t >= SHIFT){ resetAll(true); return; }
+  running = !running; $('play').textContent = running ? '⏸ Pause' : '▶ Run the warehouse';
+};
+$('blk').onclick = function(){ doBlock(); };
+$('surge').onclick = function(){ doSurge(); };
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('pen').oninput = costTable; $('hours').oninput = costTable; $('days').oninput = costTable;
+$('cvA').onclick = function(e){ popup('A', e); };
+$('cvB').onclick = function(e){ popup('B', e); };
+$('phMake').onclick = makeRoute;
+$('phCsv').onclick = function(){ if (route) download('agv_route_table.csv', routeCsv(), 'text/csv'); };
+$('phJson').onclick = function(){ if (route) download('desktop_robot_route.json', routeJson(), 'application/json'); };
+$('phOk').onchange = function(){ $('phSend').disabled = !$('phOk').checked || !route; $('phMsg').textContent = ''; };
+$('phSend').onclick = function(){
+  $('phMsg').textContent = 'This demo does not actually send anything. In production, the table is passed to the fleet management system with the name of the operator who checked it and the time, and the robots run only after confirming on screen that all of them have received it.';
+  logLine('Fleet Management AI', 'w-boss', 'Moved the operator-checked route table to the step of sending it to the fleet management system (not sent, since this is a demo).');
+};
+$('own').onclick = function(){
+  var n = Math.max(5, Math.min(60, Math.round(+$('o0').value || 30)));
+  var aisle = +$('o1').value === 2 ? 2 : 1;
+  var rate = Math.max(100, Math.min(3000, Math.round(+$('o2').value || 1000)));
+  build(n, aisle, rate);
+  logLine('Fleet Management AI', 'w-boss', 'Built your own cyber warehouse (' + n + ' robots, ' + (aisle === 2 ? 'wide' : 'narrow') + ' aisles, ' + fmt(rate) + ' items per hour).');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// Guided tour for video (?tour=1)
+window.demoTour = [
+  {say: 'This is a warehouse inside a computer. On the left is the current method, where each robot takes its own shortest path through one-way aisles; on the right, the quantum method decides the routes and departures of all robots together.', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: 'A surge of orders has come in. On both sides robots head to the same places, and queues form in the one-way aisles. Waiting robots glow red.', hl: '', run: function(){ setTimeout(function(){ doSurge(); }, 400); }},
+  {say: 'When an aisle is blocked, waits grow in the one-way queues on the left, while the right re-plans the routes and departures of all robots.', hl: '', run: function(){ doBlock(); }},
+  {say: 'We line up the forecast time until all robots arrive for three approaches: the current method, conventional optimization and the quantum method.', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: 'We looked for the branch point by increasing the robots from 5 to 60. There is no branch point up to 60, and the result is that in this warehouse, one-way and first-come-first-served traffic control alone is enough.', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }},
+  {say: 'The chosen routes go to the site as a route table. Whether to the small robots on the venue mat or to real transport robots, they are sent only after a person checks them.', hl: '#sec-physical', run: function(){ makeRoute(); }}
+];
+
+resetAll();
+setEval(5, 'Build your own cyber warehouse with two weeks of travel logs from one zone with 10–20 robots and compare it with the current way of running (see 6 below)');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

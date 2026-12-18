@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} | AI × Quantum Adoption Evaluation Service{% endblock %}
+{% block description %}A model app for manufacturing sites (a demo running on data from a fictional sample factory). It shows on screen the five points the adoption evaluation service checks.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* 模範アプリ（元：model_apps_src/）を共通の枠に乗せる。アプリのCSSは .ma-app の中だけに効かせる（12/12 社内ルール276・277番） */
+.ma-app{text-align:left;border-radius:12px;overflow:hidden}
+.ma-outer{max-width:1440px;margin:0 auto;padding:0 20px}
+.ma-back{margin:0 0 10px;font-size:14px}
+.ma-app{border:1px solid #e2e8f0}
+.ma-back a{color:#2563eb !important}
+{{ d.css|safe }}
+{% endblock %}
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">Model app examples (manufacturing sites)</div>
+    <h1>{{ d.h1|safe }}</h1>
+    <p class="hero-sub">It runs entirely in the browser using data from a fictional sample factory. The "Evaluation points" on the right side of the screen show the five points the adoption evaluation service checks.</p>
+</section>
+</main>
+<div class="sc-body">
+<section class="sc-section">
+<div class="ma-outer">
+<div class="ma-back"><a href="/en/model-apps">← Back to the list of model app examples</a></div>
+<div class="ma-app">
+{{ d.body|safe }}
+</div>
+</div>
+</section>
+</div>
+{% endblock %}

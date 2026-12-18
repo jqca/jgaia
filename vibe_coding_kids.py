@@ -94,10 +94,37 @@ def register_vibe_coding_kids_routes(app):
 キッズ・バイブコーディング講座 事務局
 https://www.jgaia.org/vibe-coding/kids
 """
+            confirm_from = "JGAIA キッズ講座 <info@jgaia.org>"
+            confirm_subject = "【JGAIA キッズ講座】お問い合わせを受け付けました"
+            # 英語ページ（/en/vibe-coding/kids）から来た申込者本人への自動返信だけ英語に。
+            # 送り先 /api/kids-inquiry は /en の下に無いので、送信データの page_lang で見分ける。
+            # 社内への通知（上）は日本語のまま。
+            if data.get('page_lang') == 'en':
+                confirm_body = f"""Dear {parent_name},
+
+Thank you for your interest in the JGAIA Kids Vibe Coding courses.
+We have received your inquiry with the following details.
+
+--------------------
+Parent/guardian name: {parent_name}
+Child's age: {child_age}
+Course: {course}
+--------------------
+
+A member of our staff will contact you within two business days.
+If you have any questions, please feel free to contact info@jgaia.org.
+Please note that our courses are conducted in Japanese.
+
+Japan Generative AI Association (JGAIA)
+Kids Vibe Coding Courses Office
+https://www.jgaia.org/en/vibe-coding/kids
+"""
+                confirm_from = "JGAIA Kids Courses <info@jgaia.org>"
+                confirm_subject = "[JGAIA Kids Courses] We have received your inquiry"
             resend.Emails.send({
-                "from": "JGAIA キッズ講座 <info@jgaia.org>",
+                "from": confirm_from,
                 "to": [email],
-                "subject": "【JGAIA キッズ講座】お問い合わせを受け付けました",
+                "subject": confirm_subject,
                 "text": confirm_body,
             })
 

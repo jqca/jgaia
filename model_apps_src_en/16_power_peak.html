@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.16 Factory Power | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:300px}.cf-calc{height:300px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}.cf-big .cf-kpis div{font-size:12px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:420px;display:block;cursor:pointer}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none;cursor:default}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px;white-space:nowrap;overflow:hidden}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.btn.gray{background:#5d6b84}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:104px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}.w-sun{background:#ffd23f;color:#2a2000}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:420px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.cf-pop{position:absolute;z-index:5;background:#fff;color:#1d2433;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;font-size:13px;width:240px;display:none}
+.cf-pop b{color:var(--navy)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.phy-box{border:1px solid #cfd8e6;border-radius:10px;padding:10px 12px;background:#f7f9fc}
+.phy-tbl{max-height:260px;overflow:auto;margin-top:8px}
+.phy-tbl table.t td,.phy-tbl table.t th{padding:4px 8px;font-size:12.5px}
+.phy-tbl tr.rush td{background:#fff1f1}
+.hand{background:#eaf6f4;border-left:5px solid var(--teal);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model App No.16</span>
+  <h1>Factory power: shave the peak by staggering machine run times with the quantum method</h1>
+  <span class="tag">Demo running on data from a fictional sample factory</span>
+</header>
+<div class="app-sub">What this app shows: how much the day’s power peak, time over the contracted limit, electricity cost and CO2 change between the current practice of starting furnaces, presses, compressors and chillers all at once at the start of work, and the quantum method, which staggers start times while keeping due times and process order. How to recover when it suddenly turns cloudy or a rush order comes in. And, as the number of machines grows, where the quantum method becomes necessary.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>Run two copies of the same factory and compare</h2>
+      <div class="controls">
+        <label>Factory size
+          <select id="size"><option value="s">Small factory (8 machines)</option><option value="m" selected>Medium factory (16 machines)</option><option value="l">Large factory (32 machines)</option></select></label>
+        <label>Speed
+          <select id="speed"><option value="0.28">Slow</option><option value="0.5" selected>Normal</option><option value="1">Fast</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ Run the factory</button>
+        <button class="btn gray" id="cloud">☁ Sudden clouds</button>
+        <button class="btn orange" id="rush">⚡ Rush order arrives</button>
+        <button class="btn sub" id="reset">Start over</button>
+        <button class="btn sub" id="big" type="button">⛶ Full screen</button>
+        <span class="cf-clock" id="clock">7:45</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">Factory Power</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ Run</button>
+        <button class="btn gray" type="button" data-click="cloud">☁ Sudden clouds</button>
+        <button class="btn orange" type="button" data-click="rush">⚡ Rush order</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ Exit (Esc)</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">Current practice (start everything at once when work begins)<small>All machines start at 8:00</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div>
+          <div class="cf-pop" id="popA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">Quantum method staggers start times<small>Keeps due times and process order, flattens the power peak</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>Calculating…</span></div>
+          <div class="cf-kpis" id="kB"></div>
+          <div class="cf-pop" id="popB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">Press ▶ and two factories with the same machines and the same orders start running at the same time. The floating bars in the back are the day’s power curve; the red line is the contracted limit.</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI staff decisions (Energy, Production, Equipment)</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">Left and right have the same machines, the same orders, the same weather and the same interruptions. The only difference is how they decide “which machine starts when.” The particles of light are electricity flowing from the substation to the machines; the brighter and faster they are, the more power is being drawn. The quantum method is a “simulation of the quantum annealing approach on a PC”; no real quantum computer is used. In this demo, the AI staff’s messages are fixed texts.</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results (with conventional optimization alongside)</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">“Conventional optimization” tries shifting machine start times little by little, the same number of times as the quantum method, and keeps only the shifts that improve the result (hill climbing). All three are projections calculated from the same factory state at the same moment through the end of the day. Electricity cost is a fictional assumption that adds time-of-day energy charges, a daily share of the basic charge (set by the peak), and a surcharge for usage above the limit. Calculation times are actually measured in the browser on this PC.</p>
+      <div class="verdict" id="verdict">Run the factory and trigger clouds or a rush order, and the results will appear here.</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The “branch point” where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">Keeping the same “tightness” (contracted limit and due times), we increase the number of machines, and from 16 machines on we also refine the time slots from 30 to 15 minutes (a scenario with clouds and a rush order; average of four fictional factories). The “branch point” is where the quantum method’s extra gain (the loss it reduces beyond conventional optimization) exceeds <b>35%</b> of the effect of conventional optimization (the same criterion as No.4 and No.7).</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 270"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Before the branch point: factories where conventional optimization is enough</b><br>Factories with around 10 machines and few links between processes. Conventional optimization alone, shifting start times little by little, shaves off almost all of the power peak.</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">Beyond the branch point: factories that need the quantum method</b><br>Factories with many machines, where links such as “press it before it cools after leaving the furnace” overlap with rush orders. There are more “dead ends” that shifting one machine at a time cannot escape, and the extra gain from the quantum method, which reworks all machines’ times at once, grows.</div>
+      </div>
+      <p class="note" style="margin-top:8px">This demo goes up to 40 machines in 15-minute slots. Real factories handle hundreds of pieces of equipment in 5- to 15-minute slots, and the number of combinations grows by orders of magnitude. Results differ from factory to factory, so the ups and downs between points are shown as they are.</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>Put it into the real world (physical)</h2>
+      <p class="note" style="margin:0 0 8px">The plan decided in the cyber factory (the quantum method’s operating schedule on the right) is turned into a form that can be handed directly to the machines and people on site. The schedule below is the same plan now running on the right.</p>
+      <div class="phy-box">
+        <div class="cf-bar" style="margin:0">
+          <button class="btn" id="dlCsv" type="button">Save operating schedule (CSV)</button>
+          <button class="btn orange" id="prt" type="button">Print operating schedule</button>
+          <button class="btn sub" id="dlJson" type="button">For energy management systems (JSON)</button>
+          <span class="note" id="phyMsg"></span>
+        </div>
+        <svg id="gantt" viewBox="0 0 800 300" style="width:100%;display:block;margin-top:8px;background:#fff;border-radius:8px"></svg>
+        <div class="phy-tbl"><table class="t" id="phyTbl"></table></div>
+      </div>
+      <div class="hand"><b>Connecting to a real factory:</b> This operating schedule (CSV) is handed to the factory’s energy management system (which monitors power and manages machine operation) and to the leader of each line. Machines are never started remotely on their own. Every morning, the line leader and the energy manager review the schedule, and <b>only what they approve</b> is issued as that day’s operating instructions. A person actually starts each machine by pressing its start button in front of it. The machine’s own safety devices (door interlocks, emergency stop, temperature and pressure limits) always take priority over this schedule. Automatic load shedding when power approaches the limit is left to the existing power monitoring system; this demo’s calculation does not replace it.</div>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>Try it with your own factory</h2>
+      <p class="note" style="margin:0 0 8px">Enter the number of machines, the contracted limit and the solar capacity, and your own version of the factory is built on the spot (the numbers are used only on this PC and are not sent anywhere).</p>
+      <div class="cf-own">
+        <label>Number of machines<input type="number" id="o0" min="4" max="40" value="16"></label>
+        <label>Contracted limit (kW)<input type="number" id="o1" min="100" max="5000" step="50" value="750"></label>
+        <label>Solar capacity (kW)<input type="number" id="o2" min="0" max="3000" step="10" value="320"></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">Build my factory</button><span class="note" id="ownMsg">Once built, it replaces the factory above. Furnaces, presses, compressors and chillers are placed in equal proportions.</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and payback period</h2>
+      <div class="controls">
+        <label>Operating days per month<input type="number" id="days" value="20" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Benefit = (electricity cost with the current practice − electricity cost with each method) × operating days. Electricity rates, the basic charge, the surcharge, initial costs and monthly fees are all fictional assumptions (in real contracts, exceeding the limit once often raises the basic charge for some time afterward; this demo counts only one day). Fees for quantum annealing cloud services and quantum-inspired (simulated quantum) services vary widely by contract type.</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>A path to a small trial</h2>
+      <div class="trial"><ol>
+        <li>Build your own version of the factory with about 10 high-power machines and two weeks of power, operation and solar records.</li>
+        <li>Compare the current operation (all at once at the start of work) and the quantum method’s schedule side by side on days with the same weather and the same orders.</li>
+        <li>If there is a difference, run a one-month trial in which the line leader and the energy manager review and approve a “draft operating schedule” every morning (people start the machines; nothing is left entirely to the calculation).</li>
+        <li>If the number of machines and the benefit are past the branch point, consider full operation on a quantum cloud. If not, conclude that conventional optimization is enough.</li>
+      </ol></div>
+      <p class="note">Our Adoption Evaluation Service uses the same yardstick as this demo to check, from a neutral standpoint, the effect of proposed “power peak shaving systems” and optimization.</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current practice and conventional methods</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for the claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until results</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">Our Adoption Evaluation Service checks, from a neutral standpoint, whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are from a fictional sample factory and have no relation to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a>　｜　<a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+/*ENGINE-START*/
+var PP = (function(){
+  'use strict';
+  var KR = 1, NS = 32, SH = 4, HR = .5;   // 6:00〜22:00 を30分ずつ32区切り・始業8:00（KR＝30分をいくつに分けるか）
+  function setRes(k){ KR = k; NS = 32 * k; SH = 4 * k; HR = .5 / k; WIN = 2 * k; }
+  var TYPES = [
+    {n: 'Furnace', kw: [150, 230], d: [4, 6], runs: 2},
+    {n: 'Press', kw: [80, 130], d: [2, 4], runs: 2},
+    {n: 'Compressor', kw: [45, 75], d: [9, 15], runs: 1},
+    {n: 'Chiller', kw: [55, 95], d: [6, 10], runs: 1}
+  ];
+  var PAT = [0, 1, 2, 3, 0, 1, 3, 2];
+  var CO2 = 0.45;              // kg / kWh（架空の係数）
+  var KW_DAY = 60;             // 基本料金の日割り 円/kW（1,800円/kW・月 ÷30 の仮定）
+  var OVER_YEN = 30;            // 上限を超えた電力量の割増 円/kWh（仮定）
+  var WIN = 2;                 // 炉から出た材料は1時間以内にプレスする（冷めないうちに）
+  var LATE = 2000000, OVS = 15000;   // 納期遅れ1件・上限超え1区切りの重み（計算用）
+  var JMP = .1;                 // 組み替えのうち、1件を大きく動かす割合
+  var PEN = 80000;             // 探索の中だけで使う罰点（重なり・順番・冷めないうちに、を破った分）
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function ri(r, a, b){ return a + Math.floor(r() * (b - a + 1)); }
+  function price(s){ var h = 6 + s / 2 / KR; return h < 8 ? 16 : (h >= 13 && h < 16 ? 30 : (h < 22 ? 22 : 16)); }
+  function solarShape(s){ var h = 6 + (s + .5) / 2 / KR, x = (h - 6) / 12; return x <= 0 || x >= 1 ? 0 : Math.pow(Math.sin(Math.PI * x), 1.3); }
+
+  // 架空の工場：nM台の機械・契約の上限 limit kW・太陽光 solar kW
+  function makePlant(nM, limit, solar, seed){
+    var r = rng(seed * 7919 + nM * 31), machines = [], jobs = [], lastFurn = [];
+    var cnt = [0, 0, 0, 0];
+    for (var i = 0; i < nM; i++){
+      var ty = PAT[i % PAT.length], T = TYPES[ty];
+      var m = {id: i, ty: ty, k: cnt[ty]++, kw: ri(r, T.kw[0], T.kw[1])};
+      machines.push(m);
+      var link = ty === 1 && lastFurn.length ? lastFurn[lastFurn.length - 1] : null;
+      for (var b = 0; b < T.runs; b++){
+        var dur = ri(r, T.d[0] * KR, T.d[1] * KR);
+        var pred = link ? link[b] : -1;
+        jobs.push({id: jobs.length, m: i, ty: ty, kw: m.kw, dur: dur, early: SH, due: NS, pred: pred, rush: false, b: b});
+      }
+      if (ty === 0) lastFurn.push([jobs.length - 2, jobs.length - 1]);
+    }
+    // 納期（その注文の作業を何時までに終えるか）
+    jobs.forEach(function(J){
+      var need = J.dur + (J.pred >= 0 ? jobs[J.pred].dur : 0);
+      J.due = Math.min(NS, SH + need + ri(r, 4 * KR, 12 * KR) + (J.b ? 6 * KR : 0));
+    });
+    var base = Math.round(30 + nM * 4);
+    var P = {nM: nM, machines: machines, jobs: jobs, base: base, limit: limit, solar: solar, cloud: new Float64Array(NS).fill(1), t: 0, seed: seed};
+    if (!limit) P.limit = autoLimit(P);
+    return P;
+  }
+  function autoLimit(P){
+    var E = 0; P.jobs.forEach(function(J){ E += J.kw * J.dur; });
+    var sol = 0; for (var s = SH; s < NS - 4 * KR; s++) sol += P.solar * solarShape(s);
+    var avg = (E - sol * .35) / (NS - SH - 6 * KR) + P.base;
+    return Math.max(100, Math.round(avg * 1.18 / 50) * 50);
+  }
+  function clonePlant(P){
+    return {nM: P.nM, machines: P.machines, base: P.base, limit: P.limit, solar: P.solar, cloud: Float64Array.from(P.cloud), t: P.t, seed: P.seed,
+      jobs: P.jobs.map(function(J){ return Object.assign({}, J); })};
+  }
+  function solarAt(P, s){ return P.solar * solarShape(s) * P.cloud[s]; }
+
+  // 希望の動かし始め req → 実際の予定（同じ機械は重ならない・前の工程の後・固定済みはそのまま）
+  function decode(P, req, fixed){
+    var J = P.jobs, n = J.length, start = new Int32Array(n), placed = new Uint8Array(n), mfree = new Int32Array(P.nM);
+    var ord = []; for (var j = 0; j < n; j++) ord.push(j);
+    for (j = 0; j < n; j++) if (fixed && fixed[j] >= 0){ start[j] = fixed[j]; placed[j] = 1; var e = fixed[j] + J[j].dur; if (e > mfree[J[j].m]) mfree[J[j].m] = e; }
+    ord.sort(function(a, b){ return (req[a] - req[b]) || (a - b); });
+    var succ = new Int32Array(n).fill(-1); for (j = 0; j < n; j++) if (J[j].pred >= 0) succ[J[j].pred] = j;
+    // 炉が終わったら、プレスが冷めないうちに（WIN以内に）始められるように、炉の動かし始めを合わせる
+    function place(j){
+      if (placed[j]) return;
+      var x = J[j];
+      if (x.pred >= 0 && !placed[x.pred]){ place(x.pred); if (placed[j]) return; }
+      placed[j] = 1;
+      var s = Math.max(req[j], x.early, mfree[x.m]);
+      if (x.pred >= 0) s = Math.max(s, start[x.pred] + J[x.pred].dur);
+      var k = succ[j];
+      if (k >= 0 && !placed[k]) s = Math.max(s, mfree[J[k].m] - x.dur - WIN, req[k] - x.dur - WIN);
+      start[j] = s; mfree[x.m] = s + x.dur;
+      if (k >= 0 && !placed[k]) place(k);
+    }
+    for (j = 0; j < n; j++) if (!placed[j] && J[j].pred >= 0 && placed[J[j].pred]) place(j);   // 炉から出ている材料を先に
+    for (var i = 0; i < n; i++) place(ord[i]);
+    return start;
+  }
+  function loadOf(P, start){
+    var L = new Float64Array(NS).fill(P.base), J = P.jobs;
+    for (var j = 0; j < J.length; j++){ var e = Math.min(NS, start[j] + J[j].dur); for (var s = start[j]; s < e; s++) L[s] += J[j].kw; }
+    return L;
+  }
+  function metrics(P, start){
+    var L = loadOf(P, start), G = new Float64Array(NS), peak = 0, over = 0, overE = 0, kwh = 0, yen = 0, late = 0, lateRush = 0;
+    for (var s = 0; s < NS; s++){
+      var g = Math.max(0, L[s] - solarAt(P, s)); G[s] = g;
+      if (g > peak) peak = g;
+      if (g > P.limit + .5){ over++; overE += (g - P.limit) * HR; }
+      kwh += g * HR; yen += g * HR * price(s);
+    }
+    yen += Math.max(P.limit, peak) * KW_DAY + overE * OVER_YEN;
+    var J = P.jobs, pen = 0, occ = new Uint8Array(P.nM * NS);
+    for (var j = 0; j < J.length; j++){
+      if (start[j] + J[j].dur > J[j].due){ late++; if (J[j].rush) lateRush++; }
+      for (s = start[j]; s < Math.min(NS, start[j] + J[j].dur); s++) if (occ[J[j].m * NS + s]++) pen++;
+      var p = J[j].pred; if (p >= 0){ var pe = start[p] + J[p].dur; if (start[j] < pe) pen += pe - start[j]; else if (start[j] > pe + WIN) pen += start[j] - pe - WIN; }
+    }
+    var c = yen + overE * 400 + Math.max(0, peak - P.limit) * 60 + (late + 2 * lateRush) * LATE + over * OVS + pen * PEN + peak * 3;
+    return {L: L, G: G, peak: peak, over: over, overH: over * HR, pen: pen, overE: overE, kwh: kwh, yen: yen, co2: kwh * CO2, late: late, lateRush: lateRush, c: c};
+  }
+
+  // 固定（動き出した）注文：今の時点 t より前に始まったもの
+  function fixedOf(P, plan){
+    var f = new Int32Array(P.jobs.length).fill(-1);
+    if (plan) for (var j = 0; j < plan.length && j < P.jobs.length; j++) if (plan[j] < P.t) f[j] = plan[j];
+    return f;
+  }
+  function earliestNow(P, j){ return Math.max(P.jobs[j].early, Math.ceil(P.t)); }
+
+  // 今のやり方：始業（または今）になったら全部一斉に動かす
+  function rulePlan(P, plan){
+    var fx = fixedOf(P, plan), req = new Int32Array(P.jobs.length);
+    for (var j = 0; j < req.length; j++) req[j] = earliestNow(P, j);
+    return decode(P, req, fx);
+  }
+
+  // 計算用の速い評価（decode と metrics と同じ決まり。配列を使い回す）
+  function ctxOf(P, plan){
+    var J = P.jobs, n = J.length, c = {n: n, P: P, fx: fixedOf(P, plan), kw: new Float64Array(n), dur: new Int32Array(n), lo: new Int32Array(n), due: new Int32Array(n),
+      pred: new Int32Array(n), m: new Int32Array(n), rush: new Uint8Array(n), sol: new Float64Array(NS), pr: new Float64Array(NS),
+      start: new Int32Array(n), placed: new Uint8Array(n), occ: new Uint8Array(P.nM * NS), L: new Float64Array(NS), fr: []};
+    for (var j = 0; j < n; j++){ var x = J[j]; c.kw[j] = x.kw; c.dur[j] = x.dur; c.lo[j] = earliestNow(P, j); c.due[j] = x.due; c.pred[j] = x.pred; c.m[j] = x.m; c.rush[j] = x.rush ? 1 : 0; if (c.fx[j] < 0) c.fr.push(j); }
+    for (var s = 0; s < NS; s++){ c.sol[s] = solarAt(P, s); c.pr[s] = price(s); }
+    return c;
+  }
+  // 予定の物差し（計算用・速い）。重なり・前後の順・「冷めないうちに」の決まりを破ると大きな罰点
+  function planCost(c, st){
+    var n = c.n, P = c.P, L = c.L, occ = c.occ, lim = P.limit, j, s, pen = 0, late = 0;
+    occ.fill(0); L.fill(P.base);
+    for (j = 0; j < n; j++){
+      var e = st[j] + c.dur[j], mo = c.m[j] * NS;
+      if (e > c.due[j]) late += c.rush[j] ? 3 : 1;
+      if (e > NS) e = NS;
+      for (s = st[j]; s < e; s++){ L[s] += c.kw[j]; if (occ[mo + s]++) pen++; }
+      var p = c.pred[j];
+      if (p >= 0){ var pe = st[p] + c.dur[p]; if (st[j] < pe) pen += pe - st[j]; else if (st[j] > pe + WIN) pen += st[j] - pe - WIN; }
+    }
+    var peak = 0, overE = 0, yen = 0, ovs = 0;
+    for (s = 0; s < NS; s++){ var g = L[s] - c.sol[s]; if (g < 0) g = 0; if (g > peak) peak = g; if (g > lim + .5){ overE += (g - lim) * HR; ovs++; } yen += g * HR * c.pr[s]; }
+    yen += (peak > lim ? peak : lim) * KW_DAY + overE * OVER_YEN;
+    c.pen = pen;
+    return yen + overE * 400 + (peak > lim ? (peak - lim) * 60 : 0) + late * LATE + ovs * OVS + pen * PEN + peak * 3;
+  }
+  // 組み替え：1件の動かし始めを少しずらす（従来の最適化と量子方式で同じものを使う）
+  function move(c, st, r){
+    var j = c.fr[Math.floor(r() * c.fr.length)], old = st[j], lo = c.lo[j], hi = Math.max(lo, NS - c.dur[j]);
+    var v = r() < JMP ? ri(r, lo, hi) : old + (r() < .5 ? -1 : 1) * ri(r, 1, 2);
+    v = Math.max(lo, Math.min(hi, v));
+    if (v === old) return null;
+    st[j] = v; return [j, old];
+  }
+  // 探索の後で、決まりを満たす予定に直す（重なりは後ろへずらす）。決まりを満たした中で一番良かった予定と比べて良い方
+  function finish(P, c, bestAny, bestFeas){
+    var rep = decode(P, bestAny, c.fx), a = metrics(P, rep);
+    if (bestFeas){ var b = metrics(P, bestFeas); if (b.c <= a.c) return bestFeas; }
+    return rep;
+  }
+  function hillClimb(P, plan, budget, seed){
+    var r = rng(seed + 17), c = ctxOf(P, plan), x = rulePlan(P, plan), cur = planCost(c, x), bf = c.pen ? null : x.slice(), bfc = c.pen ? Infinity : cur, e = 1;
+    while (c.fr.length && e < budget){
+      var m = move(c, x, r); e++; if (!m) continue;
+      var v = planCost(c, x);
+      if (v <= cur){ cur = v; if (!c.pen && v < bfc){ bfc = v; bf = x.slice(); } } else x[m[0]] = m[1];
+    }
+    return {plan: finish(P, c, x, bf), evals: e};
+  }
+  // 量子方式（模擬）：初めは悪くなる組み替えも受け入れ（決まりを一時的に破ってでも山を越え）、ゆらぎを少しずつ弱める
+  function anneal(P, plan, budget, seed){
+    var r = rng(seed + 29), c = ctxOf(P, plan), x = rulePlan(P, plan), cur = planCost(c, x), best = cur, bx = x.slice(), bf = c.pen ? null : x.slice(), bfc = c.pen ? Infinity : cur, e = 1;
+    var T0 = Math.max(30000, P.limit * 100), T1 = 20;
+    while (c.fr.length && e < budget){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var m = move(c, x, r); e++; if (!m) continue;
+      var v = planCost(c, x);
+      if (v <= cur || r() < Math.exp((cur - v) / T)){
+        cur = v;
+        if (v < best){ best = v; bx = x.slice(); }
+        if (!c.pen && v < bfc){ bfc = v; bf = x.slice(); }
+      }
+      else x[m[0]] = m[1];
+    }
+    return {plan: finish(P, c, bx, bf), evals: e};
+  }
+  function initReq(c){ var q = new Int32Array(c.n); for (var j = 0; j < c.n; j++) q[j] = c.fx[j] >= 0 ? c.fx[j] : c.lo[j]; return q; }
+  function budgetFor(P){ var n = 0; P.jobs.forEach(function(J, j){ n++; }); return Math.max(1500, n * 250); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  // ruleP は左（今のやり方）の予定、curB は右の今の予定
+  function compare(P, rulePlanArr, curB, budget, seed){
+    budget = budget || budgetFor(P);
+    var t0 = now(), rp = rulePlanArr || rulePlan(P, curB), rm = metrics(P, rp), t1 = now();
+    var hc = hillClimb(P, curB, budget, seed), t2 = now();
+    var qa = anneal(P, curB, budget, seed), t3 = now();
+    var hm = metrics(P, hc.plan), qm = metrics(P, qa.plan);
+    return {budget: budget, rule: Object.assign(rm, {ms: t1 - t0, plan: rp}), hc: Object.assign(hm, {ms: t2 - t1, plan: hc.plan}), qa: Object.assign(qm, {ms: t3 - t2, plan: qa.plan})};
+  }
+  function addCloud(P, from, len, f){ for (var s = Math.max(0, from); s < Math.min(NS, from + len); s++) P.cloud[s] = Math.min(P.cloud[s], f); }
+  // 急ぎの注文：炉で温めてプレスする1組を、今から短い納期で
+  // 急ぎの注文：炉で温めてプレスする組を、今から短い納期で（工場が大きいほど件数も多い）
+  function addRush(P, seed, cnt){
+    var r = rng(seed * 131 + Math.round(P.t * 10)), F = [], Pr = [], ids = [];
+    P.machines.forEach(function(m){ if (m.ty === 0) F.push(m.id); if (m.ty === 1) Pr.push(m.id); });
+    if (!F.length) F = [0]; if (!Pr.length) Pr = F;
+    cnt = cnt || Math.max(1, Math.floor(P.nM / 10));
+    var t0 = Math.ceil(P.t), off = Math.floor(r() * F.length);
+    for (var i = 0; i < cnt; i++){
+      var f = F[(off + i) % F.length], p = Pr[(off + i) % Pr.length], d1 = ri(r, 3 * KR, 4 * KR), d2 = ri(r, 2 * KR, 3 * KR);
+      var a = {id: P.jobs.length, m: f, ty: P.machines[f].ty, kw: P.machines[f].kw, dur: d1, early: t0, pred: -1, rush: true, b: 9};
+      P.jobs.push(a); ids.push(a.id);
+      var b = {id: P.jobs.length, m: p, ty: P.machines[p].ty, kw: P.machines[p].kw, dur: d2, early: t0, pred: a.id, rush: true, b: 9};
+      P.jobs.push(b); ids.push(b.id);
+      var due = Math.min(NS, t0 + d1 + d2 + ri(r, 10 * KR, 13 * KR));
+      a.due = due - d2; b.due = due;
+    }
+    return ids;
+  }
+  var SIZES = {s: 8, m: 16, l: 32};
+  return {setRes: setRes, NS: NS, SH: SH, TYPES: TYPES, CO2: CO2, rng: rng, price: price, solarShape: solarShape, solarAt: solarAt, makePlant: makePlant, autoLimit: autoLimit,
+    clonePlant: clonePlant, decode: decode, loadOf: loadOf, metrics: metrics, rulePlan: rulePlan, hillClimb: hillClimb, anneal: anneal, compare: compare,
+    budgetFor: budgetFor, addCloud: addCloud, addRush: addRush, fixedOf: fixedOf, SIZES: SIZES};
+})();
+if (typeof module !== 'undefined') module.exports = PP;
+/*ENGINE-END*/
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('en-US'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('en-US'); };
+var man = function(y){ return '¥' + fmt(y); };
+var NS = PP.NS, SH = PP.SH;
+
+var st = null;        // {P: 工場, A: 今のやり方の予定, B: 量子方式の予定, t: いまの区切り, mA, mB}
+var running = false, lastTs = 0, simSpeed = 0.5, seed = 7;
+var replans = [], lastCmp = null, branch = null, hits = {A: [], B: []}, own = null;
+
+function hhmm(t){ var m = 360 + Math.round(t * 30); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function hh(s){ return hhmm(s); }
+function mname(m){ return PP.TYPES[m.ty].n + ' #' + (m.k + 1); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + hhmm(st ? st.t : 0) + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function refreshM(){ st.mA = PP.metrics(st.P, st.A); st.mB = PP.metrics(st.P, st.B); }
+
+function build(nM, limit, solar, start){
+  var P = PP.makePlant(nM, 0, solar, seed);
+  P.limit = limit || Math.round(P.limit * 0.9 / 50) * 50;
+  P.t = 3.5;
+  st = {P: P, t: 3.5, A: PP.rulePlan(P, null), B: null, nM: nM, rushN: 0, cloudN: 0, lastSlot: 3, overA: false, overB: false};
+  st.B = Int32Array.from(st.A);
+  // 1日の電力の曲線のものさし（左右で同じ）
+  var tmp = PP.clonePlant(P); PP.addCloud(tmp, 4, 10, .3);
+  st.chartMax = Math.max(P.limit * 1.6, PP.metrics(tmp, st.A).peak * 1.12);
+  refreshM();
+  replans = []; lastCmp = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ Run the factory';
+  logLine('Energy AI', 'w-boss', 'Planning today’s operating schedule for a factory with ' + nM + ' machines, a contracted limit of ' + fmt(P.limit) + ' kW and ' + fmt(solar) + ' kW of solar.');
+  draw(); kpis();
+  replan('朝の計画', start ? function(){ running = true; $('play').textContent = '⏸ Pause'; } : null);
+}
+
+var busyCalc = false, CTRL = ['cloud', 'rush', 'play', 'own', 'reset'];
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  CTRL.forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  var left = st.P.jobs.filter(function(J, j){ return !(st.B[j] < st.t); }).length;
+  $('calcB').querySelector('span').textContent = 'Quantum method is rescheduling ' + left + ' runs that have not started yet…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    CTRL.forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var P = st.P; P.t = st.t;
+  var c = PP.compare(P, st.A, why === '朝の計画' ? null : st.B, 0, seed + replans.length);
+  st.B = c.qa.plan; refreshM();
+  replans.push({why: why, t: st.t, c: c});
+  lastCmp = c;
+  if (typeof pulse3d === 'function') pulse3d();
+  var r = c.rule, q = c.qa;
+  if (why === '朝の計画'){
+    logLine('Energy AI', 'w-boss', 'Morning plan: starting everything at 8:00 is projected to give a peak of ' + fmt(r.peak) + ' kW and ' + f1(r.overH) + ' h over the limit. Staggering start times with the quantum method gives <b>a peak of ' + fmt(q.peak) + ' kW and ' + f1(q.overH) + ' h over the limit</b> (calculated in ' + fmt(q.ms) + ' ms).');
+  } else {
+    logLine('Energy AI', 'w-boss', 'In response to “' + why + '”, the quantum method rescheduled the machines that have not started yet (' + fmt(q.ms) + ' ms). Projected electricity cost for the day: ' + man(r.yen) + ' → <b>' + man(q.yen) + '</b>; time over the limit ' + f1(r.overH) + ' h → <b>' + f1(q.overH) + ' h</b>' + (q.late ? ' (' + q.late + ' runs will miss their due time)' : ' (all due times are met)') + '.');
+  }
+  showResult();
+  renderPhysical();
+}
+
+function tick(ts){
+  if (!running || !st){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  st.t = Math.min(NS, st.t + dt * simSpeed); st.P.t = st.t;
+  var s = Math.floor(st.t);
+  if (s !== st.lastSlot){ st.lastSlot = s; slotLog(s); }
+  kpis();
+  if (st.t >= NS){ running = false; $('play').textContent = '▶ Run again'; finish(); }
+  requestAnimationFrame(tick);
+}
+// 区切りが変わったときのAI社員の言葉
+function slotLog(s){
+  var P = st.P, gA = st.mA.G[s] || 0, gB = st.mB.G[s] || 0, sol = PP.solarAt(P, s);
+  if (gA > P.limit && !st.overA){ st.overA = true; logLine('Start-all rule', 'w-rule', 'The left factory has exceeded the contracted limit (' + fmt(gA) + ' kW). Per the rule, it keeps running without stopping.'); }
+  if (gA <= P.limit) st.overA = false;
+  var starts = [];
+  P.jobs.forEach(function(J, j){ if (st.B[j] === s) starts.push(J); });
+  if (starts.length && Math.random() < .75){
+    var J = starts[Math.floor(Math.random() * starts.length)], m = P.machines[J.m];
+    var why = J.pred >= 0 ? 'To press the furnace output before it cools' : (sol > P.solar * .55 ? 'Since solar output is high now' : (PP.price(s) < 20 ? 'Since electricity is cheap now' : 'To avoid the power peak'));
+    logLine('Production AI', 'w-logi', why + ', running ' + mname(m) + ' from ' + hh(s) + ' to ' + hh(s + J.dur) + ' (' + fmt(J.kw) + ' kW).');
+  }
+  if (gB > P.limit && !st.overB){ st.overB = true; logLine('Equipment AI', 'w-maint', 'The right factory is also nearing the limit (' + fmt(gB) + ' kW). Checking the alarms in the power monitoring system.'); }
+  if (gB <= P.limit) st.overB = false;
+}
+function finish(){
+  logLine('Energy AI', 'w-boss', 'Today’s operation is finished. Electricity cost for the day: all at once ' + man(st.mA.yen) + ' / quantum method <b>' + man(st.mB.yen) + '</b>. Peak: ' + fmt(st.mA.peak) + ' kW → <b>' + fmt(st.mB.peak) + ' kW</b>.');
+  showResult(true);
+}
+
+// ---- 画面：サイバー空間の工場（three.js・このサイトの中に置いた部品だけで描く）----
+var CX = 3.7, RZ = 3.5, ROW = [3, 2, 0, 1];      // 種類→列（手前から 圧縮機・冷凍機・プレス・炉）
+var CYC = [0xff7a3a, 0xb48cff, 0x3aa0ff, 0x2fe0c0];
+var COLS = ['#ff9a5a', '#c7a8ff', '#6fb8ff', '#5ff0d0'];
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(kind){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (kind === 'smoke'){ gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.5, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function envFor(renderer){
+  var s = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), new THREE.MeshStandardMaterial({color: 0x30353d, side: THREE.BackSide}));
+  room.position.y = 5; s.add(room); s.add(new THREE.AmbientLight(0xffffff, 1));
+  var lm = new THREE.MeshBasicMaterial({color: 0xffffff}); lm.color.setScalar(9);
+  for (var i = -2; i <= 2; i++){ var l = new THREE.Mesh(new THREE.BoxGeometry(2.5, .1, 14), lm); l.position.set(i * 5.5, 10.9, 0); s.add(l); }
+  var pm = new THREE.PMREMGenerator(renderer), tx = pm.fromScene(s, 0.03).texture; pm.dispose();
+  return tx;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function mats(){
+  return {
+    body: M({color: 0xe3e7ec, metalness: .25, roughness: .32}),
+    dark: M({color: 0x3a414b, metalness: .55, roughness: .4}),
+    steel: M({color: 0xa8b0ba, metalness: .9, roughness: .28}),
+    lampG: M({color: 0x0f3a1c, emissive: 0x22ff66, emissiveIntensity: 0}),
+    lampY: M({color: 0x3a320f, emissive: 0xffc400, emissiveIntensity: 0}),
+    lampR: M({color: 0x3a0f0f, emissive: 0xff2222, emissiveIntensity: 0})
+  };
+}
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }
+var _rg = {};
+function rbox(w, h, d, m, x, y, z, par, r){
+  r = r || Math.min(.08, w / 6, h / 6); var key = [w, h, d, r].join(',');
+  if (!_rg[key]){
+    var sh = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r;
+    sh.moveTo(-a, -h / 2); sh.lineTo(a, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -b); sh.lineTo(w / 2, b); sh.quadraticCurveTo(w / 2, h / 2, a, h / 2);
+    sh.lineTo(-a, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, b); sh.lineTo(-w / 2, -b); sh.quadraticCurveTo(-w / 2, -h / 2, -a, -h / 2);
+    var gm = new THREE.ExtrudeGeometry(sh, {depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: 0, bevelSegments: 2, curveSegments: 3});
+    gm.translate(0, 0, -(d - 2 * r) / 2); gm.computeVertexNormals(); _rg[key] = gm;
+  }
+  var o = new THREE.Mesh(_rg[key], m); o.position.set(x, y, z); par.add(o); return o;
+}
+function cy(r1, r2, h, m, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 20), m); o.position.set(x, y, z); par.add(o); return o; }
+function tower(par, x, z, K, h){
+  var g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  cy(.035, .035, h, K.steel, 0, h / 2, 0, g, 8);
+  var r = cy(.085, .085, .14, K.lampR.clone(), 0, h + .07, 0, g, 12), y = cy(.085, .085, .14, K.lampY.clone(), 0, h + .22, 0, g, 12), gg = cy(.085, .085, .14, K.lampG.clone(), 0, h + .37, 0, g, 12);
+  r.userData.keep = y.userData.keep = gg.userData.keep = true;
+  return {r: r.material, y: y.material, g: gg.material, top: new THREE.Vector3(x, h + .3, z)};
+}
+// 機械（前＝+z が通路側）
+function machine(ty, K){
+  var g = new THREE.Group(), a = {g: g, ty: ty};
+  if (ty === 0){            // 炉：熱処理炉
+    rbox(2.4, 2.1, 1.9, K.body, 0, 1.05, -.05, g, .1);
+    bx(2.44, .16, 1.94, K.dark, 0, .08, -.05, g);
+    cy(.22, .26, 1.3, K.steel, .7, 2.75, -.4, g, 14); cy(.3, .3, .08, K.dark, .7, 3.42, -.4, g, 14);
+    var door = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), new THREE.MeshBasicMaterial({color: 0xff6a20})); door.position.set(-.25, 1.05, .91); door.userData.keep = true; g.add(door); a.door = door.material;
+    bx(1.5, .12, .1, K.dark, -.25, 1.66, .93, g); bx(1.5, .12, .1, K.dark, -.25, .44, .93, g);
+    a.heat = new THREE.Vector3(-.25, 1.1, 1.3); a.tw = tower(g, -1.05, -.8, K, 2.5);
+  } else if (ty === 1){     // プレス
+    bx(2.2, .55, 1.5, K.dark, 0, .28, 0, g);
+    bx(.32, 2.3, .4, K.body, -.85, 1.6, 0, g); bx(.32, 2.3, .4, K.body, .85, 1.6, 0, g);
+    rbox(2.3, .6, 1.4, K.body, 0, 2.95, 0, g, .08);
+    bx(1.2, .12, 1.0, K.steel, 0, .62, 0, g);
+    var ram = bx(1.3, .35, .9, K.steel, 0, 2.3, 0, g); a.ram = ram;
+    cy(.1, .1, .5, K.steel, 0, 2.65, 0, g, 10);
+    a.hit = new THREE.Vector3(0, .7, 0); a.tw = tower(g, 1.25, -.6, K, 2.2);
+  } else if (ty === 2){     // 圧縮機
+    bx(2.4, .18, 1.4, K.dark, 0, .09, 0, g);
+    var tank = cy(.5, .5, 1.6, K.body, -.35, .75, 0, g, 22); tank.rotation.z = Math.PI / 2;
+    rbox(.8, .9, .9, K.body, .75, .65, 0, g, .06);
+    var fan = cy(.3, .3, .06, K.steel, .75, .65, .48, g, 16); fan.rotation.x = Math.PI / 2; a.fan = fan;
+    a.body = [tank]; a.tw = tower(g, -1.1, -.55, K, 1.5);
+  } else {                  // 冷凍機
+    rbox(2.4, 1.3, 1.7, K.body, 0, .7, 0, g, .08);
+    for (var i = 0; i < 6; i++) bx(.04, 1.0, .02, K.steel, -1.0 + i * .4, .7, .86, g);
+    a.fans = [];
+    for (var f = 0; f < 2; f++){
+      cy(.42, .42, .12, K.dark, -.55 + f * 1.1, 1.42, 0, g, 18);
+      var bl = new THREE.Group(); bl.position.set(-.55 + f * 1.1, 1.5, 0); g.add(bl);
+      bx(.78, .03, .1, K.steel, 0, 0, 0, bl); bx(.1, .03, .78, K.steel, 0, 0, 0, bl); a.fans.push(bl);
+    }
+    a.mist = new THREE.Vector3(0, 1.8, 0); a.tw = tower(g, 1.3, -.7, K, 1.9);
+  }
+  return a;
+}
+function substation(K){
+  var g = new THREE.Group();
+  bx(3.2, .2, 3.0, K.dark, 0, .1, 0, g);
+  rbox(1.6, 1.5, 1.2, K.body, -.4, .95, .2, g, .08);
+  for (var i = 0; i < 7; i++) bx(.45, 1.1, .04, K.steel, -1.42, .95, -.3 + i * .1, g);
+  for (i = 0; i < 3; i++){ for (var k = 0; k < 4; k++) cy(.13, .13, .12, K.body, -.85 + i * .45, 1.85 + k * .16, .2, g, 12); }
+  bx(.14, 3.4, .14, K.steel, 1.2, 1.7, -1.0, g); bx(.14, 3.4, .14, K.steel, 1.2, 1.7, 1.0, g); bx(.14, .14, 2.2, K.steel, 1.2, 3.35, 0, g);
+  for (i = 0; i < 3; i++) cy(.08, .08, .5, K.body, 1.2, 3.1, -.6 + i * .6, g, 10);
+  return g;
+}
+function solarArray(K, nc, nr){
+  var g = new THREE.Group(), panels = [];
+  var pt = gridTex('#101010', '#ffd060', 3, 6), pm = new THREE.MeshStandardMaterial({color: 0x0a1630, emissive: 0xffc23a, emissiveMap: pt, emissiveIntensity: .2, metalness: .6, roughness: .2});
+  for (var c = 0; c < nc; c++) for (var r = 0; r < nr; r++){
+    var p = new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .95), pm); p.position.set(-((nc - 1) * 1.35) / 2 + c * 1.35, 2.2 + r * .32, -((nr - 1) * 1.0) / 2 + r * 1.0); p.rotation.x = .42; p.userData.keep = true; g.add(p); panels.push(p);
+  }
+  for (c = 0; c < 2; c++) for (r = 0; r < 2; r++) bx(.1, 2.4, .1, K.steel, (c ? 1 : -1) * (nc * .62), 1.2, (r ? 1 : -1) * (nr * .45), g);
+  return {g: g, mat: pm, panels: panels};
+}
+function sig(P){ return P.nM + '|' + P.machines.map(function(m){ return m.ty; }).join(''); }
+function mxz(P, mi){ var m = P.machines[mi]; return [m.k * CX, -ROW[m.ty] * RZ]; }
+function layout(P){
+  var nc = 0; P.machines.forEach(function(m){ nc = Math.max(nc, m.k + 1); });
+  var xR = (nc - 1) * CX, sub = [-6.6, -1.5 * RZ], sol = [xR + 5.6, -1.5 * RZ];
+  var zBack = -3 * RZ, chartZ = zBack - 3.6, cx0 = -8.6, cx1 = sol[0] + 2.6;
+  return {nc: nc, xR: xR, sub: sub, sol: sol, chartZ: chartZ, cx0: cx0, cx1: cx1, cyB: 3.4, cyH: Math.max(5.2, (cx1 - cx0) * .27), zBack: zBack};
+}
+// 機械ごとの電線の道すじ（受電設備 → 列の幹線 → 機械）
+function cablePath(Lo, P, mi){
+  var p = mxz(P, mi), zr = p[1] + 1.45;
+  return [[Lo.sub[0] + 1.6, Lo.sub[1]], [-3.0, Lo.sub[1]], [-3.0, zr], [p[0], zr], [p[0], p[1] + .9]];
+}
+function pathAt(pts, f){
+  var segs = [], tot = 0, i;
+  for (i = 1; i < pts.length; i++){ var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(d); tot += d; }
+  var want = f * tot;
+  for (i = 1; i < pts.length; i++){ if (want <= segs[i - 1] || i === pts.length - 1){ var k = Math.min(1, want / Math.max(.001, segs[i - 1])); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; } want -= segs[i - 1]; }
+  return pts[0];
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function holoize(root, hex){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .62});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+// 発光（ブルーム）を自前で：明るい所だけ取り出してぼかし、重ねる
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// 受電設備の上に浮かぶ「計算の核」：右（量子方式）は光る量子の核、左（一斉）は動かないルールの板
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 26px sans-serif'; cx.textAlign = 'center'; cx.fillText('Start-all rule', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('All start at 8:00', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+function line3(par, pts, y, w, mat){
+  for (var i = 1; i < pts.length; i++){
+    var a = pts[i - 1], b = pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < .01) continue;
+    var m = new THREE.Mesh(new THREE.BoxGeometry(len + w, .03, w), mat); m.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2); m.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); par.add(m);
+  }
+}
+
+function build3d(key){
+  var P = st.P, cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sig(P)){ old.P = P; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; cv.onclick = function(e){ popup(key, e); }; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene(), K = mats(), Lo = layout(P);
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .010);
+  scene.environment = envFor(renderer);
+  var x0 = Lo.cx0 - .5, x1 = Lo.cx1 + .5, zB = Lo.chartZ - .6, zF = 2.6;
+  // 床・奥のデータの壁・光の粒
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set((x1 - x0 + 20) / 2, (zF - zB + 20) / 2);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 20, zF - zB + 20), M({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .8, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, 0, (zB + zF) / 2); scene.add(floor);
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set((x1 - x0 + 40) / 6, 3);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 40, 20), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set((x0 + x1) / 2, 8, zB - 5); scene.add(dwall);
+  var ND = 600, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = x0 - 6 + Math.random() * (x1 - x0 + 12); dp[di * 3 + 1] = Math.random() * 11; dp[di * 3 + 2] = zB - 3 + Math.random() * (zF - zB + 5); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = {glow: spriteTex('glow'), smoke: spriteTex('smoke')};
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .06, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .45));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.3); sun.position.set(x1 + 6, 16, zF + 10); scene.add(sun);
+  var fill = new THREE.DirectionalLight(0x9fc0ff, .7); fill.position.set(x0 - 8, 8, zF + 4); scene.add(fill);
+  // 機械
+  var ms = P.machines.map(function(m, mi){
+    var a = machine(m.ty, K), p = mxz(P, mi); a.g.position.set(p[0], 0, p[1]); scene.add(a.g); a.holo = holoize(a.g, CYC[m.ty]);
+    // 機械の横の電力の柱（明るさと高さ＝いまの電力）
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(.16, 1, .16), new THREE.MeshBasicMaterial({color: new THREE.Color(CYC[m.ty]).multiplyScalar(2.2)})); bar.position.set(p[0] + 1.45, .5, p[1] + .7); bar.userData.keep = true; scene.add(bar); a.bar = bar;
+    return a;
+  });
+  // 受電設備
+  var subG = substation(K); subG.position.set(Lo.sub[0], 0, Lo.sub[1]); scene.add(subG); var subH = holoize(subG, 0x66e0ff);
+  var ring = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.25, 48), new THREE.MeshBasicMaterial({color: new THREE.Color(0xff2030).multiplyScalar(2.5), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide}));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(Lo.sub[0], .05, Lo.sub[1]); scene.add(ring);
+  // 屋上の太陽光（台の上）
+  var nr = 3, ncs = Math.max(3, Math.min(6, Math.round(Lo.nc * .8)));
+  var sa = solarArray(K, ncs, nr); sa.g.position.set(Lo.sol[0], 0, Lo.sol[1]); scene.add(sa.g); holoize(sa.g, 0xffc23a);
+  // 電線（幹線は列ごと、機械への枝は機械ごと）
+  var cab = new THREE.Group(); scene.add(cab);
+  var rowMat = [0, 1, 2, 3].map(function(){ return new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff)}); });
+  var trunk = new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff)});
+  line3(cab, [[Lo.sub[0] + 1.6, Lo.sub[1]], [-3.0, Lo.sub[1]]], .03, .14, trunk);
+  var rowsUsed = {};
+  P.machines.forEach(function(m){ rowsUsed[m.ty] = Math.max(rowsUsed[m.ty] || 0, m.k); });
+  Object.keys(rowsUsed).forEach(function(ty){ var zr = -ROW[ty] * RZ + 1.45; line3(cab, [[-3.0, Lo.sub[1]], [-3.0, zr], [rowsUsed[ty] * CX, zr]], .025, .09, rowMat[ty]); });
+  ms.forEach(function(a, mi){ var pth = cablePath(Lo, P, mi); a.path = pth; a.cmat = new THREE.MeshBasicMaterial({color: new THREE.Color(CYC[P.machines[mi].ty])}); line3(cab, pth.slice(3), .028, .07, a.cmat); });
+  var solPath = [[Lo.sol[0] - 2.2, Lo.sol[1]], [Lo.sol[0] - 2.2, Lo.zBack - 1.9], [Lo.sub[0], Lo.zBack - 1.9], [Lo.sub[0], Lo.sub[1] - 1.6]];
+  var solMat = new THREE.MeshBasicMaterial({color: new THREE.Color(0xffc23a)}); line3(cab, solPath, .03, .1, solMat);
+  // 電気の光の粒（受電設備→機械、太陽光→受電設備）
+  var NPM = 6, NPS = 14, NPT = ms.length * NPM + NPS;
+  var pg = new THREE.BufferGeometry(), ppos = new Float32Array(NPT * 3), pcol = new Float32Array(NPT * 3);
+  pg.setAttribute('position', new THREE.BufferAttribute(ppos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pcol, 3));
+  var pulses = new THREE.Points(pg, new THREE.PointsMaterial({size: .55, map: SPR.glow, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  pulses.frustumCulled = false; scene.add(pulses);
+  // 太陽と雲
+  var sunS = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: new THREE.Color(0xffd070).multiplyScalar(3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); sunS.scale.setScalar(3.2); scene.add(sunS);
+  var clouds = []; for (var ci = 0; ci < 9; ci++){ var cs = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.smoke, color: 0x9aa6b8, transparent: true, opacity: 0, depthWrite: false})); cs.scale.set(4.5, 2.2, 1); scene.add(cs); clouds.push(cs); }
+  // 1日の電力の曲線（ホログラムの棒グラフ）
+  var CW = Lo.cx1 - Lo.cx0, CH = Lo.cyH, cyB = Lo.cyB, cz = Lo.chartZ, bw = CW / NS;
+  var back = new THREE.Mesh(new THREE.PlaneGeometry(CW + 1.2, CH + 1.4), new THREE.MeshBasicMaterial({map: (function(){ var t = gridTex('#02102a', '#2a7dff', 8, 2); t.repeat.set(4, 2); return t; })(), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
+  back.position.set((Lo.cx0 + Lo.cx1) / 2, cyB + CH / 2, cz - .3); scene.add(back);
+  var frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(CW + 1.2, CH + 1.4)), new THREE.LineBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(2)})); frame.position.copy(back.position); scene.add(frame);
+  var bars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, .35), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .9}), NS);
+  bars.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bars.frustumCulled = false; scene.add(bars);
+  for (var bi = 0; bi < NS; bi++) bars.setColorAt(bi, new THREE.Color(1, 1, 1));
+  var sdots = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, .4), new THREE.MeshBasicMaterial({color: new THREE.Color(0xffc23a).multiplyScalar(2.6)}), NS);
+  sdots.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sdots.frustumCulled = false; scene.add(sdots);
+  var limM = new THREE.MeshBasicMaterial({color: new THREE.Color(0xff2a3a).multiplyScalar(3)});
+  var limLine = new THREE.Mesh(new THREE.BoxGeometry(CW + 1.0, .09, .5), limM); scene.add(limLine);
+  var danger = new THREE.Mesh(new THREE.PlaneGeometry(CW + 1.0, 1), new THREE.MeshBasicMaterial({color: 0xff2030, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false})); scene.add(danger);
+  var nowM = new THREE.Mesh(new THREE.BoxGeometry(.07, CH + .6, .5), new THREE.MeshBasicMaterial({color: new THREE.Color(0x9ff4ff).multiplyScalar(2.5)})); scene.add(nowM);
+  var base = new THREE.Mesh(new THREE.BoxGeometry(CW + 1.0, .05, .4), new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(1.6)})); base.position.set((Lo.cx0 + Lo.cx1) / 2, cyB, cz); scene.add(base);
+  // 計算の核と、核から機械への光の線
+  var core = makeCore(scene, key === 'B', Lo.sub[0], 6.2, Lo.sub[1] + .4);
+  var bp = new Float32Array(P.machines.length * 6);
+  P.machines.forEach(function(m, mi){ var p = mxz(P, mi); bp.set([core.g.position.x, core.g.position.y, core.g.position.z, p[0], 2.4, p[1]], mi * 6); });
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  // 火花・霧
+  var NP = 300, pg2 = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  pg2.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(pg2, new THREE.PointsMaterial({color: 0xffc46b, size: .08, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  var glows = []; for (var i = 0; i < 50; i++){ var gs = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: 0xff7a3a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); gs.visible = false; scene.add(gs); glows.push(gs); }
+  var smokes = []; for (i = 0; i < 50; i++){ var sm = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.smoke, color: 0x9ef0ff, transparent: true, depthWrite: false})); sm.visible = false; scene.add(sm); smokes.push(sm); }
+  var camera = new THREE.PerspectiveCamera(34, 1.2, .5, 300);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sig(P), P: P, Lo: Lo, renderer: renderer, scene: scene, camera: camera, K: K, ms: ms, subH: subH, ring: ring, sa: sa, solMat: solMat, rowMat: rowMat, trunk: trunk,
+    pulses: pulses, ppos: ppos, pcol: pcol, NPM: NPM, NPS: NPS, solPath: solPath, sunS: sunS, clouds: clouds, bars: bars, sdots: sdots, limLine: limLine, danger: danger, nowM: nowM, bw: bw,
+    sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0, glows: glows, smokes: smokes, ov: ov, cv: cv,
+    box: {x0: x0 + 1.5, x1: x1 - .5, zB: zB, zF: zF, y1: cyB + CH + .6},
+    fitPts: [new THREE.Vector3(Lo.cx0 - .6, cyB + CH + 1.2, cz), new THREE.Vector3(Lo.cx1 + .6, cyB + CH + 1.2, cz), new THREE.Vector3(-4.6, 0, 1.7), new THREE.Vector3(Lo.xR + 1.6, 0, 1.7),
+      new THREE.Vector3(Lo.sub[0] - 2.6, 0, Lo.sub[1] + 1.6), new THREE.Vector3(Lo.sub[0] - 2.4, 7.4, Lo.sub[1]), new THREE.Vector3(Lo.sol[0] + 2.8, 0, Lo.sol[1] + 1.8), new THREE.Vector3(Lo.cx0 - .6, cyB - .8, cz), new THREE.Vector3(Lo.cx1 + .6, cyB - .8, cz)], last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, dust: dust, pulseUntil: 0, nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search)};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+function emit(o, p, n, speed){
+  for (var i = 0; i < n; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = p.x; o.pos[k * 3 + 1] = p.y; o.pos[k * 3 + 2] = p.z;
+    var an = Math.random() * 6.283, up = Math.random();
+    o.vel[k * 3] = Math.cos(an) * speed * (.4 + Math.random()); o.vel[k * 3 + 1] = up * speed * 1.3; o.vel[k * 3 + 2] = Math.sin(an) * speed * (.4 + Math.random());
+    o.life[k] = .35 + Math.random() * .45;
+  }
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 40, tg = o.tg || new THREE.Vector3((B.x0 + B.x1) / 2, 2, (B.zB + B.zF) / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var FP = o.fitPts;
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < FP.length; i++){ _v.copy(FP[i]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 * .97, (e - c) / 2 * .97) / .96;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(.5) * Math.cos(.5), Math.sin(.5), Math.cos(.5) * Math.cos(.5));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 12);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function planOf(key){ return key === 'A' ? st.A : st.B; }
+function mOf(key){ return key === 'A' ? st.mA : st.mB; }
+// いま動いている機械の電力
+function powerNow(P, plan, t){
+  var pw = new Float64Array(P.nM), rush = new Uint8Array(P.nM);
+  P.jobs.forEach(function(J, j){ if (plan[j] <= t && t < plan[j] + J.dur){ pw[J.m] += J.kw; if (J.rush) rush[J.m] = 1; } });
+  return {pw: pw, rush: rush};
+}
+function render3d(o, now){
+  var P = st.P, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  fitCam(o, .2 + Math.sin(T * .12) * .05, w / h < 1.1 ? .56 : .48);
+  var t = st.t, s = Math.min(NS - 1, Math.floor(t)), plan = planOf(o.key), mt = mOf(o.key), Lo = o.Lo;
+  var pn = powerNow(P, plan, t), sol = PP.solarAt(P, s), gNow = Math.max(0, P.base + pn.pw.reduce(function(a, b){ return a + b; }, 0) - sol), over = gNow > P.limit;
+  o.gNow = gNow; o.solNow = sol; o.over = over;
+  var gi = 0, si = 0;
+  // 機械
+  P.machines.forEach(function(m, mi){
+    var a = o.ms[mi], kw = pn.pw[mi], on = kw > 0, ph = T + mi * 1.7, hd = a.holo;
+    a.tw.g.emissiveIntensity = on ? 2.2 : 0; a.tw.y.emissiveIntensity = on ? 0 : 1.2; a.tw.r.emissiveIntensity = 0;
+    hd.body.emissive.setHex(pn.rush[mi] ? 0xff3040 : hd.hex); hd.body.emissiveIntensity = on ? .3 + .08 * Math.sin(T * 5 + mi) : .06;
+    hd.edge.color.setHex(pn.rush[mi] ? 0xff5060 : hd.hex).multiplyScalar(on ? 2.8 : .8);
+    var hb = on ? .3 + kw / 90 : .04; a.bar.scale.y = hb; a.bar.position.y = hb / 2; a.bar.material.color.setHex(CYC[m.ty]).multiplyScalar(on ? 2.4 : .5);
+    a.cmat.color.setHex(CYC[m.ty]).multiplyScalar(on ? .9 + kw / 120 : .25);
+    if (a.ty === 0){
+      a.door.color.setHex(0xff6a20).multiplyScalar(on ? 2.2 + .4 * Math.sin(T * 7 + mi) : .12);
+      if (on && gi < o.glows.length){ var g = o.glows[gi++]; g.visible = true; a.g.localToWorld(_v.copy(a.heat)); g.position.copy(_v); g.material.color.set(0xff6a2a); g.scale.setScalar(1.5 + Math.sin(T * 6 + mi) * .2); }
+    } else if (a.ty === 1){
+      var y = on ? 1.55 + Math.max(-.75, Math.sin(ph * 4)) * .75 : 2.3; a.ram.position.y = y < .95 ? .95 : y;
+      if (on && Math.sin(ph * 4) < -.92){ a.g.localToWorld(_v.copy(a.hit)); emit(o, _v, 3, 1.4); }
+    } else if (a.ty === 2){
+      a.fan.rotation.y += on ? dt * 30 : 0; a.g.position.y = on ? Math.sin(T * 60 + mi) * .012 : 0;
+    } else {
+      a.fans.forEach(function(f){ f.rotation.y += on ? dt * 14 : 0; });
+      if (on){ for (var q = 0; q < 2 && si < o.smokes.length; q++){ var ph3 = ((T * .5 + q / 2 + mi * .21) % 1), s3 = o.smokes[si++]; s3.visible = true; a.g.localToWorld(_v.copy(a.mist)); s3.position.set(_v.x + Math.sin(q * 3) * .4, _v.y + ph3 * 1.4, _v.z); s3.scale.setScalar(.5 + ph3 * .9); s3.material.opacity = .32 * (1 - ph3); } }
+    }
+  });
+  for (; si < o.smokes.length; si++) o.smokes[si].visible = false;
+  // 火花の動き
+  for (var k = 0; k < o.NP; k++){
+    if (o.life[k] <= 0){ o.pos[k * 3 + 1] = -50; continue; }
+    o.life[k] -= dt; o.vel[k * 3 + 1] -= 9.8 * dt;
+    o.pos[k * 3] += o.vel[k * 3] * dt; o.pos[k * 3 + 1] += o.vel[k * 3 + 1] * dt; o.pos[k * 3 + 2] += o.vel[k * 3 + 2] * dt;
+    if (o.pos[k * 3 + 1] < .02){ o.pos[k * 3 + 1] = .02; o.vel[k * 3 + 1] *= -.3; }
+  }
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  // 電気の光の粒
+  var pp = o.ppos, pc = o.pcol, n = 0;
+  P.machines.forEach(function(m, mi){
+    var kw = pn.pw[mi], a = o.ms[mi];
+    for (var i = 0; i < o.NPM; i++, n++){
+      if (kw <= 0){ pp[n * 3 + 1] = -50; continue; }
+      var f = (T * (.12 + kw / 1400) + i / o.NPM + mi * .07) % 1, q = pathAt(a.path, f);
+      pp[n * 3] = q[0]; pp[n * 3 + 1] = .12; pp[n * 3 + 2] = q[1];
+      _c.setHex(pn.rush[mi] ? 0xff6070 : CYC[m.ty]).multiplyScalar(1.2 + kw / 110); pc[n * 3] = _c.r; pc[n * 3 + 1] = _c.g; pc[n * 3 + 2] = _c.b;
+    }
+  });
+  var sr = sol / Math.max(1, P.solar);
+  for (var i2 = 0; i2 < o.NPS; i2++, n++){
+    if (sol < 2){ pp[n * 3 + 1] = -50; continue; }
+    var q2 = pathAt(o.solPath, (T * (.06 + sr * .1) + i2 / o.NPS) % 1);
+    pp[n * 3] = q2[0]; pp[n * 3 + 1] = .14; pp[n * 3 + 2] = q2[1];
+    _c.setHex(0xffc23a).multiplyScalar(.6 + sr * 2.2); pc[n * 3] = _c.r; pc[n * 3 + 1] = _c.g; pc[n * 3 + 2] = _c.b;
+  }
+  o.pulses.geometry.attributes.position.needsUpdate = true; o.pulses.geometry.attributes.color.needsUpdate = true;
+  o.solMat.color.setHex(0xffc23a).multiplyScalar(.25 + sr * 1.6);
+  var rowPw = [0, 0, 0, 0]; P.machines.forEach(function(m, mi){ rowPw[m.ty] += pn.pw[mi]; });
+  o.rowMat.forEach(function(mm, ty){ mm.color.setHex(over ? 0xff4050 : 0x40d8ff).multiplyScalar(.35 + rowPw[ty] / 260); });
+  o.trunk.color.setHex(over ? 0xff3040 : 0x40d8ff).multiplyScalar(.5 + gNow / Math.max(300, P.limit) * 1.6);
+  // 受電設備：上限を超えると赤く点滅
+  var fl = Math.sin(T * 9) > 0;
+  if (over){ o.subH.body.emissive.setHex(0xff2030); o.subH.body.emissiveIntensity = fl ? .8 : .3; o.subH.edge.color.setHex(0xff3040).multiplyScalar(fl ? 3 : 1.2); o.ring.material.opacity = fl ? .9 : .3; o.ring.scale.setScalar(1 + ((T * 1.5) % 1) * .5); }
+  else { o.subH.body.emissive.setHex(0x66e0ff); o.subH.body.emissiveIntensity = .2 + gNow / P.limit * .2; o.subH.edge.color.setHex(0x66e0ff).multiplyScalar(1.4 + gNow / P.limit); o.ring.material.opacity = 0; }
+  if (over && gi < o.glows.length){ var gb = o.glows[gi++]; gb.visible = true; gb.position.set(Lo.sub[0], 3.9, Lo.sub[1]); gb.material.color.set(0xff2a2a); gb.scale.setScalar(fl ? 2.6 : .8); }
+  for (; gi < o.glows.length; gi++) o.glows[gi].visible = false;
+  // 太陽光パネル・太陽・雲
+  o.sa.mat.emissiveIntensity = .08 + sr * 1.5;
+  var hr = 6 + t / 2, ang = Math.max(0, Math.min(1, (hr - 6) / 12));
+  var sx = Lo.cx0 + (Lo.cx1 - Lo.cx0) * ang, sy = Lo.cyB + Lo.cyH + 1.2 + Math.sin(Math.PI * ang) * 2.2;
+  o.sunS.position.set(sx, sy, Lo.chartZ - 2); o.sunS.material.color.setHex(0xffd070).multiplyScalar(hr < 6.3 || hr > 17.8 ? .3 : .6 + sr * 2.6); o.sunS.scale.setScalar(2.4 + sr * 1.6);
+  var cl = P.cloud[s] < 1 ? 1 - P.cloud[s] : 0;
+  o.clouds.forEach(function(c, i){ var ph = (T * .03 + i / o.clouds.length) % 1; c.position.set(Lo.cx0 + (Lo.cx1 - Lo.cx0 + 6) * ph - 3, sy - .4 + Math.sin(i * 2.1) * .9, Lo.chartZ - 1.2 + (i % 3)); c.material.opacity = cl * .75; });
+  // 1日の電力の曲線
+  var G = mt.G, sc = Lo.cyH / st.chartMax, cx0 = Lo.cx0, bw = o.bw;
+  for (var b = 0; b < NS; b++){
+    var gv = Math.min(st.chartMax * 1.06, G[b]), hh2 = Math.max(.03, gv * sc), past = b < s, cur = b === s;
+    _v.set(cx0 + (b + .5) * bw, Lo.cyB + hh2 / 2, Lo.chartZ); _s.set(bw * .72, hh2, 1); _m.compose(_v, _q, _s); o.bars.setMatrixAt(b, _m);
+    var ov2 = G[b] > P.limit + .5;
+    _c.setHex(ov2 ? 0xff2a3a : (G[b] > P.limit * .9 ? 0xffb020 : 0x3ad0ff)).multiplyScalar(cur ? (fl ? 3.2 : 2.2) : (past ? 1.9 : .55));
+    o.bars.setColorAt(b, _c);
+    var sv = PP.solarAt(P, b) * sc; _v.set(cx0 + (b + .5) * bw, Lo.cyB + Math.max(.02, sv), Lo.chartZ + .1); _s.set(bw * .95, .07, 1); _m.compose(_v, _q, _s); o.sdots.setMatrixAt(b, _m);
+  }
+  _s.set(1, 1, 1);
+  o.bars.instanceMatrix.needsUpdate = true; if (o.bars.instanceColor) o.bars.instanceColor.needsUpdate = true; o.sdots.instanceMatrix.needsUpdate = true;
+  var ly = Lo.cyB + P.limit * sc; o.limLine.position.set((Lo.cx0 + Lo.cx1) / 2, ly, Lo.chartZ + .05);
+  var dh = Math.max(.05, Lo.cyB + Lo.cyH + .5 - ly); o.danger.scale.y = dh; o.danger.position.set((Lo.cx0 + Lo.cx1) / 2, ly + dh / 2, Lo.chartZ - .2); o.danger.material.opacity = over ? (fl ? .2 : .08) : .025;
+  o.nowM.position.set(cx0 + t * bw, Lo.cyB + Lo.cyH / 2 + .2, Lo.chartZ + .1);
+  cyberTick(o, T, dt);
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF !== undefined && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw2 = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw2 !== bw2 || o.bh !== bh){ o.bloom.size(bw2, bh); o.bw2 = bw2; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function cyberTick(o, T, dt){
+  var now = performance.now(), pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .1 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .05; }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 11) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var P = st.P, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), Lo = o.Lo;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px'; ov.style.width = w + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 700, fs = big ? 15 : (w < 520 ? 11 : 12);
+  function tag(x, y, text, bg, fg, sz, bd){
+    g.font = '800 ' + (sz || fs) + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = (sz || fs) + 8;
+    x = Math.max(tw / 2 + 3, Math.min(w - tw / 2 - 3, x));
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 5); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.strokeStyle = bd || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var T = performance.now() / 1000, fl = Math.sin(T * 9) > 0;
+  // 列の名前
+  [0, 1, 2, 3].forEach(function(ty){ if (!P.machines.some(function(m){ return m.ty === ty; })) return; var p = scr(o, -4.3, .2, -ROW[ty] * RZ + .2, w, h); tag(p[0], p[1], PP.TYPES[ty].n, 'rgba(8,14,26,.78)', COLS[ty], fs - 1); });
+  // 受電設備と太陽光
+  var sp = scr(o, Lo.sub[0], 4.1, Lo.sub[1], w, h);
+  tag(sp[0], sp[1], 'Grid ' + fmt(o.gNow) + ' kW', o.over ? 'rgba(200,20,40,.92)' : 'rgba(8,40,70,.88)', '#fff', fs + 1, o.over ? '#ff8090' : null);
+  var so = scr(o, Lo.sol[0], 3.9, Lo.sol[1], w, h);
+  tag(so[0], so[1], 'Solar ' + fmt(o.solNow) + ' kW' + (P.cloud[Math.min(NS - 1, Math.floor(st.t))] < 1 ? ' (cloudy)' : ''), 'rgba(70,50,0,.88)', '#ffe39a', fs, 'rgba(255,200,80,.9)');
+  // 電力の曲線のラベル
+  var sc = Lo.cyH / st.chartMax, tl = scr(o, Lo.cx0 + .1, Lo.cyB + Lo.cyH + .35, Lo.chartZ, w, h);
+  g.textAlign = 'left'; g.font = '800 ' + (fs + 1) + 'px sans-serif'; g.fillStyle = '#bfefff'; g.fillText('Daily power curve (grid)   bars = power   yellow = solar', tl[0], tl[1]); g.textAlign = 'center';
+  var lp = scr(o, Lo.cx1 - 1.0, Lo.cyB + P.limit * sc + .35, Lo.chartZ, w, h);
+  tag(lp[0], lp[1], 'Contracted limit ' + fmt(P.limit) + ' kW', 'rgba(150,20,35,.9)', '#fff', fs - 1, '#ff8090');
+  [0, 8, 16, 24, 32].forEach(function(b){ var q = scr(o, Lo.cx0 + b * o.bw, Lo.cyB - .5, Lo.chartZ, w, h); g.font = '700 ' + (fs - 1) + 'px sans-serif'; g.fillStyle = '#8fd8ff'; g.fillText((6 + b / 2) + ':00', q[0], q[1]); });
+  var pk = mOf(o.key).peak, pkS = 0; mOf(o.key).G.forEach(function(v, i){ if (v === pk) pkS = i; });
+  var pq = scr(o, Lo.cx0 + (pkS + .5) * o.bw, Lo.cyB + Math.min(st.chartMax * 1.06, pk) * sc + .5, Lo.chartZ, w, h);
+  tag(pq[0], pq[1], 'Peak ' + fmt(pk) + ' kW', pk > P.limit ? 'rgba(200,20,40,.9)' : 'rgba(10,80,60,.9)', '#fff', fs - 1, pk > P.limit ? '#ff8090' : '#7ee2a2');
+  // 動いている機械の電力
+  hits[o.key] = [];
+  var pn = powerNow(P, planOf(o.key), st.t), showKw = P.nM <= 16 && w > 420;
+  P.machines.forEach(function(m, mi){
+    var a = o.ms[mi], c = scr(o, a.g.position.x, 1.2, a.g.position.z, w, h);
+    hits[o.key].push({mi: mi, x: c[0], y: c[1], r: Math.max(16, w / 30)});
+    if (showKw && pn.pw[mi] > 0){ var tp = scr(o, a.g.position.x, m.ty === 0 ? 3.9 : (m.ty === 1 ? 3.6 : 2.4), a.g.position.z, w, h); tag(tp[0], tp[1], fmt(pn.pw[mi]) + 'kW', pn.rush[mi] ? 'rgba(180,20,40,.88)' : 'rgba(8,14,26,.7)', '#fff', fs - 2); }
+  });
+  if (o.over){
+    g.font = '900 ' + (big ? 26 : 17) + 'px sans-serif'; var msg = '⚠ Over the contracted limit', tw = g.measureText(msg).width + 30;
+    g.fillStyle = fl ? 'rgba(210,20,40,.92)' : 'rgba(120,10,20,.85)'; g.fillRect(w / 2 - tw / 2, 10, tw, big ? 40 : 28); g.fillStyle = '#fff'; g.fillText(msg, w / 2, big ? 39 : 30);
+  }
+}
+function loop3d(now){
+  if (st) ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A'); build3d('B'); }
+requestAnimationFrame(loop3d);
+
+function kpiHtml(m, o, P){
+  function c(a, b){ return a < b - .5 ? 'good' : (a > b + .5 ? 'bad' : ''); }
+  return '<div>Highest power (peak)<b class="' + c(m.peak, o.peak) + '">' + fmt(m.peak) + ' kW</b></div><div>Time over the limit<b class="' + c(m.overH, o.overH) + '">' + f1(m.overH) + ' h</b></div>' +
+    '<div>Electricity cost (day)<b class="' + c(m.yen, o.yen) + '">' + man(m.yen) + '</b></div><div>CO2 (day)<b class="' + c(m.co2, o.co2) + '">' + f1(m.co2 / 1000) + ' t</b></div>';
+}
+function kpis(force){
+  if (!st) return;
+  $('kA').innerHTML = kpiHtml(st.mA, st.mB, st.P); $('kB').innerHTML = kpiHtml(st.mB, st.mA, st.P);
+  $('clock').textContent = hhmm(st.t) + ' (day projection)';
+  var a = st.mA, b = st.mB;
+  $('diff').innerHTML = 'Day projection: peak <b>' + fmt(a.peak) + '→' + fmt(b.peak) + ' kW</b> / over the limit <b>' + f1(a.overH) + '→' + f1(b.overH) + ' h</b> / electricity cost <b>' + man(a.yen) + '→' + man(b.yen) + '</b>' + (a.yen > b.yen ? ' (quantum method projected <b>' + man(a.yen - b.yen) + '</b> cheaper per day)' : '');
+}
+
+// ---- 結果の表と評価のポイント ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, n = st.nM;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">Current practice (all at once)</div><div class="v">' + man(c.rule.yen) + '<small> /day, peak ' + fmt(c.rule.peak) + ' kW</small></div></div>' +
+    '<div class="kpi warn"><div class="k">Conventional optimization</div><div class="v">' + man(c.hc.yen) + '<small> peak ' + fmt(c.hc.peak) + ' kW</small></div></div>' +
+    '<div class="kpi good"><div class="k">Quantum method (simulated)</div><div class="v">' + man(c.qa.yen) + '<small> peak ' + fmt(c.qa.peak) + ' kW</small></div></div>' +
+    '<div class="kpi"><div class="k">Number of reschedules</div><div class="v">' + replans.length + '<small> times</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>Method</th><th class="num">Peak (kW)</th><th class="num">Over limit (h)</th><th class="num">Electricity cost (day)</th><th class="num">CO2 (t)</th><th class="num">Runs missing due time</th><th class="num">Calculation time</th></tr>' +
+    row('Current practice (all at once at start of work)', c.rule) + row('Conventional optimization (hill climbing)', c.hc) + row('Quantum method (simulated annealing)', c.qa) +
+    (final ? '<tr class="best"><td colspan="7"><b>Actual result for the day:</b> electricity cost, current practice ' + man(st.mA.yen) + ' / quantum method ' + man(st.mB.yen) + ' (result of running both factories to the end)</td></tr>' : '');
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + fmt(r.peak) + '</td><td class="num">' + f1(r.overH) + '</td><td class="num">¥' + fmt(r.yen) + '</td><td class="num">' + f1(r.co2 / 1000) + '</td><td class="num">' + r.late + '</td><td class="num">' + (r.ms < 1 ? 'under 1 ms' : (r.ms < 1000 ? fmt(r.ms) + ' ms' : f1(r.ms / 1000) + ' s')) + '</td></tr>'; }
+  var gainHc = c.rule.yen - c.hc.yen, gainQa = c.hc.c - c.qa.c, yq = c.hc.yen - c.qa.yen;
+  var v = $('verdict');
+  var real = gainQa > Math.max(2000, (c.rule.c - c.hc.c) * .05);
+  v.className = 'verdict' + (real ? '' : ' warn');
+  v.innerHTML = real
+    ? 'At this point, the quantum method is projected to do <b>even better than conventional optimization' + (yq > 0 ? ': ' + man(yq) + ' cheaper per day' : '') + (c.hc.overH > c.qa.overH ? ', ' + f1(c.hc.overH - c.qa.overH) + ' h less over the limit' : '') + (c.hc.late > c.qa.late ? ', ' + (c.hc.late - c.qa.late) + ' fewer late runs' : '') + '</b> (' + man(c.rule.yen - c.qa.yen) + ' per day cheaper than the current practice).'
+    : 'At this scale and in this situation, there is almost no difference between conventional optimization and the quantum method. <b>Conventional optimization is enough</b> (both are about ' + man(gainHc) + ' per day cheaper than the current practice). Use the “branch point” below to check whether a difference appears in factories with more machines.';
+  setEval(1, branch ? (branch.shaky ? 'First exceeds 35% at ' + branch.bp + ' machines, but it rises and falls with machine count, so there is no clear branch point = check with your own records' : branch.bp ? 'The branch point is around <b>' + branch.bp + ' machines</b>. This factory (' + n + ' machines) is ' + (n >= branch.bp ? 'beyond the branch point = a job for the quantum method' : 'before the branch point = conventional optimization is enough') : 'No branch point up to 40 machines = conventional optimization is enough') : 'Extra gain in this factory (' + n + ' machines): ' + (real ? 'yes' : 'almost none') + '. Use “Find the branch point” to judge by scale');
+  setEval(2, 'Electricity cost (day): current practice ' + man(c.rule.yen) + ' / conventional optimization ' + man(c.hc.yen) + ' / quantum method ' + man(c.qa.yen) + '. Peak ' + fmt(c.rule.peak) + '→' + fmt(c.qa.peak) + ' kW');
+  setEval(3, 'Actually calculated in this browser with the same fictional factory, the same weather and the same interruptions (' + replans.length + ' reschedules; quantum method calculation averaged ' + fmt(avg) + ' ms)');
+  costTable();
+  setEval(5, 'Build your own version with about 10 high-power machines and two weeks of records, and run a one-month trial with the line leader approving every morning (see 6 below)');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var days = +$('days').value || 20, c = lastCmp;
+  var mH = Math.max(0, c.rule.yen - c.hc.yen) * days, mQ = Math.max(0, c.rule.yen - c.qa.yen) * days;
+  var rows = [['Conventional optimization (software adoption)', 2000000, 120000, mH], ['Quantum method (quantum cloud / simulated quantum services)', 5000000, 400000, mQ]];
+  $('cost').innerHTML = '<tr><th>Method</th><th class="num">Initial cost (assumed)</th><th class="num">Monthly fee (assumed)</th><th class="num">Benefit / month</th><th class="num">Payback</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">¥' + fmt(r[1]) + '</td><td class="num">¥' + fmt(r[2]) + '</td><td class="num">¥' + fmt(r[3]) + '</td><td class="num">' + (net > 0 ? f1(r[1] / net) + ' months' : 'No payback') + '</td></tr>'; }).join('');
+  var nq = mQ - 400000, nh = mH - 120000;
+  setEval(4, 'Quantum method: benefit ¥' + fmt(mQ) + '/month → ' + (nq > 0 ? 'pays back in ' + f1(5000000 / nq) + ' months' : '<span style="color:#c62f3a">no payback at this scale</span>') + ' (conventional optimization: ' + (nh > 0 ? f1(2000000 / nh) + ' months' : 'no payback') + ')');
+}
+
+// ---- 分岐点 ----
+function branchSweep(){
+  var sizes = [[8, 1], [12, 1], [16, 2], [24, 2], [32, 2], [40, 2]], seeds = [11, 23, 37, 41], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = 'Calculating…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var n = sizes[i][0], K = sizes[i][1];
+      if (!acc) acc = {n: n, k: K, rule: 0, hc: 0, qa: 0};
+      PP.setRes(K);     // 時間の区切りを細かくする（計算の間だけ。終わったら30分刻みに戻す）
+      try {
+        var P = PP.makePlant(n, 0, n * 20, seeds[j]); P.limit = Math.round(P.limit * 0.9 / 10) * 10;
+        var rp = PP.rulePlan(P, null); P.t = 6 * K; PP.addCloud(P, 6 * K, 6 * K, 0.25); PP.addRush(P, seeds[j]);
+        var c = PP.compare(P, PP.rulePlan(P, rp), rp, 0, seeds[j]);
+      } finally { PP.setRes(1); }
+      acc.rule += c.rule.c / seeds.length; acc.hc += c.hc.c / seeds.length; acc.qa += c.qa.c / seeds.length;
+      $('branchMsg').textContent = 'Calculating… ' + n + ' machines (' + (j + 1) + '/' + seeds.length + ')';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa);
+    p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0;
+    if (bp === null && p.ratio >= 0.35) bp = p.n;
+  });
+  var shaky = bp !== null && pts.some(function(p){ return p.n > bp && p.ratio < 0.35; });
+  branch = {pts: pts, bp: bp, shaky: shaky};
+  $('branchMsg').innerHTML = !bp ? 'No branch point up to 40 machines (conventional optimization is enough).'
+    : (shaky ? 'The 35% criterion was first exceeded at ' + bp + ' machines, but some larger factories fall below 35%, so <b>this cannot be called a clear branch point</b>. The extra gain depends less on machine count than on whether there are “situations, caused by rush orders or links between processes, that shifting one machine at a time cannot escape.” You need to check with your own records.'
+             : 'At this “tightness,” the branch point is around <b>' + bp + ' machines</b>. Factories larger than this start to need the quantum method.');
+  var W = 800, H = 270, Lm = 56, R = 20, T = 20, B = 52;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R); };
+  var Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">Branch point (' + bp + ' machines)</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">Criterion 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + ' machines</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  pts.forEach(function(p){ g += '<text x="' + X(p.n) + '" y="' + (H - B + 31) + '" text-anchor="middle" font-size="10" fill="#8a93a3">' + (p.k > 1 ? '15-min slots' : '30-min slots') + '</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">Extra gain</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">Number of machines and time slot (with clouds and a rush order)</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && st.t >= NS);
+}
+
+// ---- 現実に流す（運転予定表）----
+function schedRows(){
+  var P = st.P, B = st.B;
+  return P.jobs.map(function(J, j){
+    var m = P.machines[J.m], pm = J.pred >= 0 ? mname(P.machines[P.jobs[J.pred].m]) : '';
+    return {j: j, name: mname(m), kind: PP.TYPES[m.ty].n, s: B[j], e: B[j] + J.dur, kw: J.kw, pred: pm, due: J.due, rush: J.rush, ty: m.ty, mi: J.m};
+  }).sort(function(a, b){ return a.s - b.s || a.mi - b.mi; });
+}
+function ganttSvg(){
+  var P = st.P, rows = schedRows(), nM = P.nM, rh = nM > 24 ? 9 : 14, L = 92, Rr = 12, top = 24, W = 800, chartH = 80, H = top + nM * rh + chartH + 40;
+  var X = function(s){ return L + s / NS * (W - L - Rr); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  for (var s = 0; s <= NS; s += 4){ g += '<line x1="' + X(s) + '" x2="' + X(s) + '" y1="' + (top - 6) + '" y2="' + (H - 26) + '" stroke="#e3e8f0"/><text x="' + X(s) + '" y="' + (top - 10) + '" font-size="11" text-anchor="middle" fill="#5d6573">' + (6 + s / 2) + ':00</text>'; }
+  var colr = ['#e8742c', '#8c63e6', '#2f83e6', '#16a88a'];
+  P.machines.forEach(function(m, mi){ g += '<text x="' + (L - 6) + '" y="' + (top + mi * rh + rh - 3) + '" font-size="' + (rh > 10 ? 11 : 8) + '" text-anchor="end" fill="#1d2433">' + mname(m) + '</text>'; });
+  rows.forEach(function(r){ g += '<rect x="' + X(r.s) + '" y="' + (top + r.mi * rh + 1.5) + '" width="' + (X(r.e) - X(r.s)) + '" height="' + (rh - 3) + '" rx="2" fill="' + colr[r.ty] + '"' + (r.rush ? ' stroke="#c62f3a" stroke-width="2"' : '') + '/>'; });
+  var y0 = top + nM * rh + 12 + chartH, G = st.mB.G, mx = st.chartMax, Y = function(v){ return y0 - Math.min(1.05, v / mx) * chartH; };
+  var pts = []; for (s = 0; s < NS; s++){ pts.push(X(s) + ',' + Y(G[s])); pts.push(X(s + 1) + ',' + Y(G[s])); }
+  g += '<polyline fill="rgba(47,131,230,.15)" stroke="#2f83e6" stroke-width="2" points="' + X(0) + ',' + y0 + ' ' + pts.join(' ') + ' ' + X(NS) + ',' + y0 + '"/>';
+  g += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(P.limit) + '" y2="' + Y(P.limit) + '" stroke="#c62f3a" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (W - Rr) + '" y="' + (Y(P.limit) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">Contracted limit ' + fmt(P.limit) + ' kW</text>';
+  g += '<text x="' + (L - 6) + '" y="' + (y0 - chartH / 2) + '" font-size="11" text-anchor="end" fill="#2f83e6">Grid power</text>';
+  g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="11" fill="#5d6573">Red outline = rush order. Peak ' + fmt(st.mB.peak) + ' kW, over the limit ' + f1(st.mB.overH) + ' h, electricity cost ' + man(st.mB.yen) + ' (day projection)</text>';
+  return {svg: g, H: H};
+}
+function renderPhysical(){
+  if (!st) return;
+  var gs = ganttSvg(), el = $('gantt'); el.setAttribute('viewBox', '0 0 800 ' + gs.H); el.innerHTML = gs.svg;
+  var rows = schedRows();
+  $('phyTbl').innerHTML = '<tr><th>Machine</th><th>Type</th><th>Start</th><th>Stop</th><th class="num">Power (kW)</th><th>Previous process</th><th>Due</th></tr>' +
+    rows.map(function(r){ return '<tr' + (r.rush ? ' class="rush"' : '') + '><td>' + r.name + (r.rush ? ' (rush)' : '') + '</td><td>' + r.kind + '</td><td>' + hh(r.s) + '</td><td>' + hh(r.e) + '</td><td class="num">' + fmt(r.kw) + '</td><td>' + (r.pred ? 'After ' + r.pred + ' (within 1 h)' : '') + '</td><td>By ' + hh(r.due) + '</td></tr>'; }).join('');
+}
+function save(name, text, type){
+  var b = new Blob([text], {type: type}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csvText(){
+  var rows = schedRows(), out = ['Machine,Type,Start,Stop,Power (kW),Previous process,Due,Rush order'];
+  rows.forEach(function(r){ out.push([r.name, r.kind, hh(r.s), hh(r.e), Math.round(r.kw), r.pred, hh(r.due), r.rush ? 'Yes' : ''].join(',')); });
+  return '﻿' + out.join('\r\n') + '\r\n';
+}
+$('dlCsv').onclick = function(){ save('operating_schedule_quantum_method.csv', csvText(), 'text/csv'); $('phyMsg').textContent = 'Saved (' + st.P.jobs.length + ' runs).'; };
+$('dlJson').onclick = function(){
+  var rows = schedRows(), d = {'type': 'Draft operating schedule (fictional sample factory)', 'approval': 'Pending (awaiting approval by the line leader and the energy manager)', 'contractLimitKW': st.P.limit,
+    'projection': {'peakKW': Math.round(st.mB.peak), 'hoursOverLimit': st.mB.overH, 'electricityCostJPY': Math.round(st.mB.yen)},
+    'schedule': rows.map(function(r){ return {'machine': r.name, 'start': hh(r.s), 'stop': hh(r.e), 'powerKW': Math.round(r.kw), 'previousProcess': r.pred || null}; })};
+  save('operating_schedule_for_energy_management.json', JSON.stringify(d, null, 1), 'application/json'); $('phyMsg').textContent = 'Saved. It remains a “draft” until approved.';
+};
+$('prt').onclick = function(){
+  var gs = ganttSvg(), rows = schedRows(), w = window.open('', '_blank');
+  if (!w){ $('phyMsg').textContent = 'Could not open a new window (please allow pop-ups).'; return; }
+  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Operating schedule</title><style>body{font-family:sans-serif;margin:18px;color:#1d2433}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px}td,th{border:1px solid #b8c2d0;padding:4px 6px;text-align:left}th{background:#eef2f8}.sig{display:flex;gap:16px;margin-top:14px}.sig div{border:1px solid #888;width:180px;height:64px;padding:4px;font-size:12px}</style></head><body>' +
+    '<h1>Operating schedule (draft) — fictional sample factory</h1><div style="font-size:12px">Contracted limit ' + fmt(st.P.limit) + ' kW / projection: peak ' + fmt(st.mB.peak) + ' kW, over the limit ' + f1(st.mB.overH) + ' h, electricity cost ' + man(st.mB.yen) + '. After approval, a person starts each machine in front of it. Safety devices always take priority.</div>' +
+    '<svg viewBox="0 0 800 ' + gs.H + '" style="width:100%;margin-top:8px">' + gs.svg + '</svg>' +
+    '<table><tr><th>Machine</th><th>Type</th><th>Start</th><th>Stop</th><th>Power (kW)</th><th>Previous process</th><th>Due</th><th>Check</th></tr>' +
+    rows.map(function(r){ return '<tr><td>' + r.name + (r.rush ? ' (rush)' : '') + '</td><td>' + r.kind + '</td><td>' + hh(r.s) + '</td><td>' + hh(r.e) + '</td><td>' + fmt(r.kw) + '</td><td>' + r.pred + '</td><td>' + hh(r.due) + '</td><td></td></tr>'; }).join('') +
+    '</table><div class="sig"><div>Line leader approval</div><div>Energy manager approval</div><div>Safety check (equipment)</div></div></body></html>');
+  w.document.close(); setTimeout(function(){ try { w.focus(); w.print(); } catch (e){} }, 400);
+};
+
+// ---- 操作 ----
+function doCloud(){
+  if (!st) return;
+  var s0 = Math.max(SH, Math.floor(st.t)); st.P.t = st.t;
+  PP.addCloud(st.P, s0, 6, .15); st.cloudN++;
+  refreshM();
+  logLine('Weather', 'w-sun', 'Clouds have suddenly rolled in. Solar output is expected to drop by more than 80% for about 3 hours from ' + hh(s0) + '.');
+  logLine('Start-all rule', 'w-rule', 'The left factory keeps running without changing its schedule and buys the shortfall from the power company.');
+  if (typeof focus3d === 'function' && V.B) focus3d(V.B.Lo.sol[0] - 1, 2.2, V.B.Lo.sol[1], 4800, 13);
+  replan('Sudden clouds');
+  draw(); kpis();
+}
+function doRush(){
+  if (!st) return;
+  st.P.t = st.t;
+  var ids = PP.addRush(st.P, seed + st.rushN * 7 + 1, Math.max(1, Math.round(st.nM / 10))); st.rushN++;
+  st.A = PP.rulePlan(st.P, st.A);
+  var B2 = new Int32Array(st.P.jobs.length); B2.set(st.B); for (var k = st.B.length; k < B2.length; k++) B2[k] = st.A[k]; st.B = B2;
+  refreshM();
+  var pairs = ids.length / 2;
+  logLine('Sales', 'w-sys', pairs + ' rush order(s) came in (heat in the furnace, then press; due by ' + hh(st.P.jobs[ids[1]].due) + ').');
+  logLine('Start-all rule', 'w-rule', 'The left factory starts the furnace right away.');
+  if (typeof focus3d === 'function') focus3d(0, 1.5, -3 * RZ, 4800, 12);
+  replan(pairs + ' rush order(s)');
+  draw(); kpis();
+}
+function curSize(){ return PP.SIZES[$('size').value]; }
+function resetAll(start){ own = null; var n = curSize(); build(n, 0, n * 20, start); }
+
+function popup(side, ev){
+  var cv = $('cv' + side), rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  var hit = null, bd = Infinity;
+  hits[side].forEach(function(h){ var d = Math.hypot(h.x - x, h.y - y); if (d < Math.max(18, h.r) && d < bd){ bd = d; hit = h; } });
+  var pop = $('pop' + side);
+  if (!hit){ pop.style.display = 'none'; return; }
+  var P = st.P, m = P.machines[hit.mi], plan = planOf(side);
+  var runs = P.jobs.filter(function(J){ return J.m === hit.mi; }).map(function(J){ return hh(plan[J.id]) + '–' + hh(plan[J.id] + J.dur) + (J.rush ? ' (rush)' : ''); });
+  pop.innerHTML = '<b>' + mname(m) + '</b> (' + fmt(m.kw) + ' kW)<br>' + (side === 'A' ? 'Current practice' : 'Quantum method') + ' runs:<br>' + runs.join('<br>') +
+    (m.ty === 1 ? '<br><span style="font-size:12px;color:#5d6573">Material from the furnace is pressed within 1 hour.</span>' : '');
+  pop.style.left = Math.min(rect.width - 250, Math.max(4, x - 120)) + 'px'; pop.style.top = Math.min(rect.height - 40, y + 40) + 'px';
+  pop.style.display = 'block';
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('Pause') >= 0 ? '⏸ Stop' : '▶ Run'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && st.t >= NS){ if (own) build(own[0], own[1], own[2], true); else resetAll(true); return; }
+  running = !running; $('play').textContent = running ? '⏸ Pause' : '▶ Run the factory';
+};
+$('cloud').onclick = doCloud;
+$('rush').onclick = doRush;
+$('reset').onclick = function(){ if (own) build(own[0], own[1], own[2]); else resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('days').oninput = costTable;
+$('cvA').onclick = function(e){ popup('A', e); };
+$('cvB').onclick = function(e){ popup('B', e); };
+$('own').onclick = function(){
+  var n = Math.max(4, Math.min(40, Math.round(+$('o0').value || 16)));
+  var lim = Math.max(100, Math.min(5000, Math.round(+$('o1').value || 700)));
+  var sol = Math.max(0, Math.min(3000, Math.round(+$('o2').value || 0)));
+  own = [n, lim, sol];
+  build(n, lim, sol);
+  logLine('Energy AI', 'w-boss', 'Built your factory (' + n + ' machines, limit ' + fmt(lim) + ' kW, solar ' + fmt(sol) + ' kW).');
+  $('ownMsg').textContent = 'Your factory is built. Press ▶ on the factory above.';
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// 動画用の案内（?tour=1）
+window.demoTour = [
+  {say: 'We run the factory’s power inside a PC. The left uses the current practice of starting every machine at once at 8:00; the right staggers start times with the quantum method.', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: 'The bars in the back are the day’s power curve, and the red line is the contracted limit. The left goes far over the limit and triggers alarms. The right shifts work toward midday when solar is high and flattens the peak.', hl: '', run: function(){}},
+  {say: 'It has suddenly turned cloudy. To make up for the lost solar, the right reschedules the machines that have not started yet on the spot with the quantum method.', hl: '', run: function(){ doCloud(); }},
+  {say: 'A rush order has come in. The whole plan is reworked while keeping the order of heating in the furnace and pressing before it cools, and the due time.', hl: '', run: function(){ doRush(); }},
+  {say: 'We compare the peak, time over the limit and electricity cost for the current practice, conventional optimization and the quantum method.', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: 'The finalized operating plan is output as a CSV and a printable operating schedule. After the line leader approves it, people start the machines.', hl: '#sec-physical', run: function(){ $('sec-physical').scrollIntoView({block: 'center'}); }}
+];
+
+resetAll();
+setEval(5, 'Build your own version with about 10 high-power machines and two weeks of records, and run a one-month trial with the line leader approving every morning (see 6 below)');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

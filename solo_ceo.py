@@ -13,12 +13,15 @@
   /solo-ceo/series/research   部門別編 研究開発編
   /solo-ceo/ai-secretary[/<id>]  旧URL＝部門別編の各編へ 301（2026-12-11 組み替え）
   /api/solo-inquiry       問い合わせAPI（Resend自動返信）
+  /en/...                 上の各ページの英語版（2026-12-18）。英語の文は solo_ceo_en.py、
+                          en_pages.is_en() のときだけ英語の表を渡す。日本語版の動きは変えない。
 """
 import json
 import os
 
 from flask import render_template, request, redirect
 
+import en_pages
 from inquiry_store import inquiry_key, mark_mailed, save_inquiry
 
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
@@ -812,6 +815,15 @@ def booking_summary(code, logger=None):
     return booking.open_slots(code, logger)
 
 
+def _from_en_page():
+    """申込が英語ページから来たか。/api は /en の下に無いので、送り元のページ（Referer）でも見る。"""
+    if en_pages.is_en():
+        return True
+    from urllib.parse import urlparse
+    path = urlparse(request.referrer or "").path
+    return path == "/en" or path.startswith("/en/")
+
+
 def register_solo_ceo_routes(app):
 
     @app.route("/solo-ceo")
@@ -819,11 +831,22 @@ def register_solo_ceo_routes(app):
         # コースごとの開催状況。カードとヒーローの導線をこれで出し入れする
         slots = {cid: booking_summary(c["code"], app.logger)
                  for cid, c in COURSES.items()}
+        if en_pages.is_en():
+            import solo_ceo_en as en
+            return render_template("solo_ceo.html", courses=en.COURSES, slots=en.slots_en(slots),
+                                   open_total=sum(s["件数"] for s in slots.values()),
+                                   **en.extra_context())
         return render_template("solo_ceo.html", courses=COURSES, slots=slots,
                               open_total=sum(s["件数"] for s in slots.values()))
 
     @app.route("/solo-ceo/series")
     def solo_ceo_series():
+        if en_pages.is_en():
+            import solo_ceo_en as en
+            return render_template(
+                "solo_ceo_series.html", series=en.SERIES,
+                price=SERIES_PRICE, bundle=SERIES_BUNDLE,
+                duration=en.SERIES_DURATION, fmt=en.SERIES_FORMAT, **en.extra_context())
         return render_template(
             "solo_ceo_series.html", series=SERIES,
             price=SERIES_PRICE, bundle=SERIES_BUNDLE,
@@ -839,6 +862,15 @@ def register_solo_ceo_routes(app):
 
     @app.route("/solo-ceo/series/secretary")
     def solo_ceo_secretary():
+        if en_pages.is_en():
+            import solo_ceo_en as en
+            return render_template(
+                "solo_ceo_secretary.html",
+                price=SECRETARY_PRICE, capacity=SECRETARY_CAPACITY, fmt=en.SECRETARY_FORMAT,
+                plans=en.SECRETARY_PLANS, day=en.SECRETARY_DAY, hooks=en.SECRETARY_HOOKS,
+                takeaways=en.SECRETARY_TAKEAWAYS, faq=en.SECRETARY_FAQ,
+                sequels=[s for s in en.SERIES if s["id"] != "secretary"],
+                set_price=SECRETARY_SET_PRICE, **en.extra_context())
         return render_template(
             "solo_ceo_secretary.html",
             price=SECRETARY_PRICE, capacity=SECRETARY_CAPACITY, fmt=SECRETARY_FORMAT,
@@ -850,7 +882,17 @@ def register_solo_ceo_routes(app):
     @app.route("/solo-ceo/series/<sequel_id>")
     def solo_ceo_secretary_sequel(sequel_id):
         c = SECRETARY_SEQUELS.get(sequel_id)
+        if c and en_pages.is_en():
+            import solo_ceo_en as en
+            return render_template(
+                "solo_ceo_secretary_sequel.html", c=en.SECRETARY_SEQUELS[sequel_id],
+                price=SECRETARY_PRICE, capacity=SECRETARY_CAPACITY, fmt=en.SECRETARY_FORMAT,
+                plans=en.SECRETARY_PLANS, set_price=SECRETARY_SET_PRICE,
+                others=[s for s in en.SERIES if s["id"] != sequel_id], **en.extra_context())
         if not c:
+            if en_pages.is_en():
+                import solo_ceo_en as en
+                return en.NOT_FOUND, 404
             return "講座が見つかりません", 404
         return render_template(
             "solo_ceo_secretary_sequel.html", c=c,
@@ -862,9 +904,17 @@ def register_solo_ceo_routes(app):
     def solo_ceo_course(course_id):
         course = COURSES.get(course_id)
         if not course:
+            if en_pages.is_en():
+                import solo_ceo_en as en
+                return en.NOT_FOUND, 404
             return "コースが見つかりません", 404
         # 予約できる日が0なら予約ボタンを出さない（押した先が行き止まりになる）
         slot = booking_summary(course["code"], app.logger)
+        if en_pages.is_en():
+            import solo_ceo_en as en
+            return render_template("solo_ceo_course.html", c=en.COURSES[course_id], courses=en.COURSES,
+                                   slot=en.slot_en(slot), open_days_count=slot["件数"],
+                                   **en.extra_context())
         return render_template("solo_ceo_course.html", c=course, courses=COURSES,
                                slot=slot, open_days_count=slot["件数"])
 
@@ -965,6 +1015,9 @@ def register_solo_ceo_routes(app):
             })
         except Exception:
             app.logger.exception("[solo-inquiry] 保存に失敗＝受付を成立させない")
+            if _from_en_page():
+                import solo_ceo_en as en
+                return {"error": "save_failed", "message": en.SAVE_FAILED}, 500
             return {
                 "error": "save_failed",
                 "message": "受付処理に失敗しました。お手数ですが info@jgaia.org まで直接ご連絡ください。",
@@ -994,6 +1047,11 @@ def register_solo_ceo_routes(app):
             "info@jgaia.org\n"
             "https://www.jgaia.org/\n"
         )
+        # 申込者本人への自動返信は、英語ページから来たときは英語（社内への通知は日本語のまま）
+        if _from_en_page():
+            import solo_ceo_en as en
+            reply_subject = en.REPLY_SUBJECT
+            reply_body = en.reply_body(name)
 
         # ⛔ ここからSMTPで送ろうとしないこと。Railwayは外向きSMTPを遮断しており
         #    （2026-08-06実測: さくら587/465ともTimeout）、必ず失敗するうえに

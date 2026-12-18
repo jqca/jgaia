@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block description %}Contact the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_title %}Contact | JGAIA{% endblock %}
+{% block og_description %}Contact the Japan Generative AI Association (JGAIA){% endblock %}
+{% block tw_title %}Contact | JGAIA{% endblock %}
+{% block tw_description %}Contact the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_url %}https://www.jgaia.org/en/contact{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/contact{% endblock %}
+
+{% block content %}
+{# ご用件の表示名だけ英語にする。⛔ value（送る値）は日本語のまま＝app.CONTACT_PURPOSES と照合するため #}
+{% set purpose_labels = {
+    'AI経営のご相談': 'Consultation on AI-driven management',
+    '登壇・講演のご依頼': 'Speaking and lecture requests',
+    '生成AI 導入評価サービス': 'Generative AI adoption evaluation service',
+    'Webサイト健全性診断': 'Website health check',
+    'AI社員の割り振り診断・導入': 'AI staff allocation assessment and implementation',
+    'その他のお問い合わせ': 'Other inquiries',
+} %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Contact</h1>
+        <div class="page-hero__sub">Contact Us</div>
+    </div>
+
+    <div class="page-section">
+        <div class="panel panel-rounded">
+
+            {% if sent %}
+            <div style="text-align:center;padding:3em 0;">
+                <h3 style="color:#041f4e;margin-bottom:1em;">We have received your inquiry</h3>
+                <p style="color:#333;line-height:1.8;">
+                    Thank you for contacting us.<br>
+                    Our staff will review your message and get back to you.
+                </p>
+                <a class="link-button" href="/en" style="margin-top:2em;border-color:#041f4e;color:#041f4e;">Back to the top page</a>
+            </div>
+            {% else %}
+
+            <form class="contact-form" method="POST" action="/contact">
+                <div>
+                    <label>Subject <span class="required">*Required</span></label>
+                    <select name="purpose" required>
+                        {% for p in purposes %}<option value="{{ p }}"{% if p == purpose %} selected{% endif %}>{{ purpose_labels.get(p, p) }}</option>{% endfor %}
+                    </select>
+                </div>
+                <input type="hidden" name="from" id="lead_from" value="">
+                <div>
+                    <label>Name <span class="required">*Required</span></label>
+                    <input type="text" name="name" required placeholder="Taro Yamada">
+                </div>
+                <div>
+                    <label>Email address <span class="required">*Required</span></label>
+                    <input type="email" name="email" required placeholder="example@email.com">
+                </div>
+                <div>
+                    <label>Company name</label>
+                    <input type="text" name="company" placeholder="Example Inc.">
+                </div>
+                <div>
+                    <label>Message <span class="required">*Required</span></label>
+                    <textarea name="message" required placeholder="Please enter your inquiry"></textarea>
+                </div>
+                <div style="text-align:center;">
+                    <button type="submit" class="submit-btn">Send</button>
+                </div>
+                <div class="alt-contact">
+                    Contact by email: <a href="mailto:info@jgaia.org">info@jgaia.org</a>
+                </div>
+            </form>
+
+            {% endif %}
+
+        </div>
+    </div>
+    <script>
+    // どこから来たか：リンクの印 ?from=… を送信内容に添える（画面には出さない）
+    (function(){try{var q=(new URLSearchParams(location.search).get('from')||'').trim().toLowerCase();
+      if(/^[a-z][a-z0-9_]{1,19}$/.test(q)){sessionStorage.setItem('lead_from',q);}else{q=sessionStorage.getItem('lead_from')||'';}
+      var el=document.getElementById('lead_from');if(el){el.value=q;}}catch(e){}})();
+    </script>
+</main>
+{% endblock %}

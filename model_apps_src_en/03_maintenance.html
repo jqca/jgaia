@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.3 Predictive Maintenance of Equipment | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.tbl-wrap{overflow-x:auto}
+.app-wrap>main,.app-wrap>aside{min-width:0}
+#mtable{min-width:560px}#vtable{min-width:600px}
+table.t td:first-child{white-space:nowrap}
+#mtable tbody tr{cursor:pointer}
+#mtable tbody tr:hover{background:#f3f7fe}
+#mtable tbody tr.sel{background:var(--sky);box-shadow:inset 4px 0 0 var(--blue)}
+.badge{display:inline-block;border-radius:12px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.ok{background:#e6f5ec;color:var(--green)}
+.badge.warn{background:#fdf0e3;color:var(--orange)}
+.badge.bad{background:#fbe8ea;color:var(--red)}
+.badge.gray{background:#eef0f4;color:var(--gray)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--gray);margin:4px 0}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.formula{background:#fff8e6;border:1px solid #f1d9a0;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.formula b{color:var(--navy)}
+.formula .big{font-size:20px;font-weight:800;color:var(--orange);white-space:nowrap}
+.controls input[type=number]{width:130px}
+.rv{font-weight:700;color:var(--navy)}
+.cmp td.hit{color:var(--green);font-weight:700}
+.cmp td.miss{color:var(--red);font-weight:700}
+@media (max-width:600px){
+  .app-header h1{font-size:17px}
+  .controls{gap:10px 14px}
+  .controls input[type=number]{width:120px}
+  table.t{font-size:12.5px}
+  table.t th,table.t td{padding:5px 5px}
+  .kpi .v{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model app No.3</span>
+  <h1>Predictive Maintenance of Equipment (Spot Failures Before They Happen)</h1>
+  <span class="tag">Demo running on data from a fictional sample factory</span>
+</header>
+<div class="app-sub">What this app shows: how many days in advance equipment vibration and temperature can reveal signs of a failure, and whether "loss when the line stops × hit rate" really pays off.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-machines"><h2><span class="step">1</span>Select a machine</h2>
+      <p class="note" style="margin:0 0 8px">We assume vibration and temperature sensors have been fitted to six machines in a fictional factory. Click a row to show that machine's last 90 days.</p>
+      <div class="tbl-wrap"><table class="t" id="mtable">
+        <thead><tr><th>Machine</th><th>Status (last 90 days)</th><th class="num">Warning sign detected on</th><th>Is a simple rule enough?</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="controls" style="margin-top:12px">
+        <label>Alarm threshold (deviation from normal)<input type="range" id="th" min="1.5" max="6" step="0.1" value="3"><span>Alarm at <span class="rv" id="thv">3.0</span>× the normal deviation</span></label>
+        <span class="note" style="max-width:360px">A lower threshold catches problems earlier but increases false alarms. A higher threshold reduces false alarms but increases missed failures.</span>
+      </div>
+    </section>
+
+    <section class="card" id="sec-chart"><h2><span class="step">2</span>How the warning signs look (<span id="mname">-</span>)</h2>
+      <div class="kpis">
+        <div class="kpi" id="k-alert"><div class="k">Alarm raised on</div><div class="v" id="v-alert">-</div></div>
+        <div class="kpi" id="k-fail"><div class="k">Actual failure on</div><div class="v" id="v-fail">-</div></div>
+        <div class="kpi" id="k-lead"><div class="k">Days of advance warning</div><div class="v" id="v-lead">-</div></div>
+        <div class="kpi" id="k-simple"><div class="k">With a simple rule (upper limit)</div><div class="v" id="v-simple">-</div></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#1f5fbf"></i>Vibration (mm/s)</span>
+        <span><i style="background:#0f8a7e"></i>Temperature (°C)</span>
+        <span><i style="background:#e07a1f"></i>Anomaly level (prediction model)</span>
+        <span><i style="background:#c62f3a;height:2px"></i>Actual failure</span>
+        <span><i style="background:#9aa3b2;height:2px"></i>Simple-rule upper limit</span>
+      </div>
+      <svg class="chart" id="tschart" viewBox="0 0 800 430"></svg>
+      <div class="verdict" id="verdict-chart">-</div>
+    </section>
+
+    <section class="card" id="sec-valid"><h2><span class="step">3</span>An honest look at accuracy (validated on the past 2 years of failures)</h2>
+      <div class="kpis">
+        <div class="kpi good"><div class="k">Hit rate (detection rate)</div><div class="v" id="v-rate">-</div></div>
+        <div class="kpi warn"><div class="k">False alarms</div><div class="v" id="v-fa">-</div></div>
+        <div class="kpi"><div class="k">Average days of advance warning</div><div class="v" id="v-avglead">-</div></div>
+        <div class="kpi bad"><div class="k">Missed failures</div><div class="v" id="v-miss">-</div></div>
+      </div>
+      <div class="tbl-wrap"><table class="t cmp" id="vtable">
+        <thead><tr><th>Machine</th><th class="num">Past failures</th><th class="num">Detected by prediction model</th><th class="num">False alarms/month</th><th class="num">Detected by simple rule</th><th class="num">False alarms/month</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">How we validated: we applied the same calculation to the past 2 years of data and counted a failure as "detected" if an alarm was raised 2 to 30 days before it (an alarm the day before is not counted, because there is no time to arrange the repair). Alarms not followed by a failure are "false alarms."<br>What the prediction model does: it compares recent values with the average for the same weekday 2 to 7 weeks earlier (while the machine was still healthy) and checks how many times the normal variation the deviation is. It is a simple calculation that can be explained.</p>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">4</span>Cost-effectiveness (annual, whole factory)</h2>
+      <div class="controls">
+        <label>Loss per hour of downtime (yen)<input type="number" id="c-loss" value="300000" step="10000" min="0"></label>
+        <label>Average downtime per stop (hours)<input type="number" id="c-hours" value="8" step="1" min="0"></label>
+        <label>Failures per year (whole factory)<input type="number" id="c-n" value="8" step="1" min="0"></label>
+        <label>Repair cost per sudden failure (yen)<input type="number" id="c-rep" value="600000" step="50000" min="0"></label>
+        <label>Hit rate (detection rate)<input type="range" id="c-rate" min="0" max="100" step="1" value="80"><span><span class="rv" id="c-ratev">80</span>% (validated: <span id="c-ratebase">-</span>%)</span></label>
+        <label>Inspection cost per false alarm (yen)<input type="number" id="c-fa" value="30000" step="5000" min="0"></label>
+        <label>Compare with (current method)<select id="c-base"><option value="run">Fix after breakdown</option><option value="tbm">Scheduled replacement</option></select></label>
+      </div>
+      <div class="formula">
+        <b>Core formula:</b> Loss when stopped × hit rate = <span id="f-n">-</span> per year × <span id="f-h">-</span> hours × <span id="f-l">-</span> × <span id="f-r">-</span> = <span class="big" id="f-val">-</span>
+        <div class="note">This is the upper limit of what can be saved by spotting warning signs and reducing downtime. Subtract the inspection cost of false alarms and the operating cost from this to decide.</div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#c62f3a"></i>Downtime loss</span>
+        <span><i style="background:#e07a1f"></i>Repair/replacement cost</span>
+        <span><i style="background:#8c6bc8"></i>False-alarm inspection cost</span>
+        <span><i style="background:#1f5fbf"></i>System cost (initial cost over 5 years + monthly)</span>
+      </div>
+      <svg class="chart" id="barchart" viewBox="0 0 800 230"></svg>
+      <div class="verdict" id="verdict-cost">-</div>
+      <p class="note">Assumptions (fictional): failures spotted in advance are repaired as planned during breaks, so downtime is 2 hours and the repair cost is halved. Scheduled replacement is 6 machines × twice a year × ¥200,000, and halves sudden failures.</p>
+    </section>
+
+    <section class="card" id="sec-total"><h2><span class="step">5</span>Total cost and payback</h2>
+      <div class="controls">
+        <label>Sensors (per machine, yen)<input type="number" id="i-sensor" value="150000" step="10000" min="0"></label>
+        <label>Number of machines<input type="number" id="i-units" value="6" step="1" min="1"></label>
+        <label>Data platform (initial, yen)<input type="number" id="i-platform" value="500000" step="50000" min="0"></label>
+        <label>Building the prediction model (yen)<input type="number" id="i-model" value="2000000" step="100000" min="0"></label>
+        <label>Monthly operating cost (yen)<input type="number" id="i-ops" value="80000" step="10000" min="0"></label>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Total initial cost</div><div class="v" id="v-init">-</div></div>
+        <div class="kpi"><div class="k">First-year total (initial + 12 months)</div><div class="v" id="v-y1">-</div></div>
+        <div class="kpi good" id="k-saving"><div class="k">Annual savings vs. current method</div><div class="v" id="v-saving">-</div></div>
+        <div class="kpi" id="k-payback"><div class="k">Payback period</div><div class="v" id="v-payback">-</div></div>
+      </div>
+      <div class="verdict" id="verdict-total">-</div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current methods (scheduled maintenance / fix after breakdown)</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">The adoption evaluation service checks, from a neutral standpoint, whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are from a fictional sample factory. They are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+(function(){
+'use strict';
+var PAST = 730, WIN = 90, TOTAL = PAST + WIN;
+var WIN_START = new Date(2026, 8, 1); // 表示の1日目＝2026年9月1日
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){var u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+// 架空の設備6台（fails は 0〜729 日目＝過去2年の故障、now は表示90日の中の故障日）
+var MACH = [
+ {name:'Press No.1', v:2.0, vsd:0.10, t:42, tsd:0.6, sea:3, wk:0, twk:0, deg:1.1, tdeg:3, ramp:28, fails:[170,400,610], now:78, spike:0, seed:11,
+  why:'a type whose vibration rises gradually and steadily'},
+ {name:'Injection Molder No.2', v:3.0, vsd:0.12, t:55, tsd:0.6, sea:6, wk:1, twk:4, deg:0.25, tdeg:5, ramp:30, pw:1.2, fails:[180,320,480,650], now:70, spike:0, seed:22,
+  why:'a type whose temperature swings widely with weekday output and the seasons, burying the signs of failure'},
+ {name:'Compressor', v:1.5, vsd:0.08, t:60, tsd:0.6, sea:3, wk:0, twk:0, deg:0.5, tdeg:6, ramp:35, fails:[200,520,705], now:84, spike:0, seed:33,
+  why:'a type whose temperature and vibration both rise slowly'},
+ {name:'Conveyor', v:1.0, vsd:0.06, t:35, tsd:0.5, sea:3, wk:0, twk:0, deg:0.35, tdeg:2, ramp:20, fails:[350], now:null, spike:0, seed:44,
+  why:'a machine with few failures that is almost always stable'},
+ {name:'Grinder No.3', v:2.5, vsd:0.12, t:48, tsd:0.6, sea:3, wk:0, twk:0, deg:1.4, tdeg:3, ramp:2, fails:[190,330,560], now:62, spike:0, seed:55,
+  why:'a type that breaks suddenly with almost no warning'},
+ {name:'Cooling Pump', v:1.2, vsd:0.07, t:30, tsd:0.5, sea:3, wk:0, twk:0, deg:0.5, tdeg:2, ramp:25, fails:[450], now:null, spike:0.03, seed:66,
+  why:'a type whose readings occasionally spike for a moment (foreign matter getting caught)'}
+];
+var WFAC = [0.55,1,1,1,1,1,0.8]; // 日曜〜土曜の生産量（射出成形機だけ大きく効く）
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dow(d){ var dt=new Date(WIN_START.getTime()+(d-PAST)*86400000); return dt.getDay(); }
+function dateOf(d){ var dt=new Date(WIN_START.getTime()+(d-PAST)*86400000); return MON[dt.getMonth()]+' '+dt.getDate(); }
+
+function gen(m){
+  var r = mulberry32(m.seed*7919+1), V=[], T=[], fails = m.fails.slice();
+  if(m.now!=null) fails.push(PAST+m.now);
+  for(var d=0; d<TOTAL; d++){
+    var w = m.wk ? WFAC[dow(d)] : 1;
+    var sea = m.sea*Math.cos(2*Math.PI*(d-338)/365);
+    var vv = m.v*(m.wk? (0.6+0.4*w) : 1) + m.vsd*gauss(r);
+    var tt = m.t + sea + m.twk*(w-0.85)/0.15*0.5 + m.tsd*gauss(r);
+    for(var i=0;i<fails.length;i++){ var f=fails[i]; if(d>=f-m.ramp && d<f){ var x=(d-(f-m.ramp)+1)/m.ramp; var g=Math.pow(x,m.pw||2); vv+=m.deg*g; tt+=m.tdeg*g; } }
+    if(m.spike && r()<m.spike){ vv += m.v*0.9*(0.7+0.6*r()); }
+    V.push(vv); T.push(tt);
+  }
+  return {V:V, T:T, fails:fails};
+}
+
+// 予測モデル：2〜7週間前（まだ健康だった頃）の同じ曜日の平均と比べ、ばらつきの何倍ずれたか（直近3日の平均）
+function modelScore(s){
+  var S = new Array(TOTAL).fill(null);
+  function resid(X, d){ var sum=0,n=0; for(var k=1;k<=6;k++){ var j=d-7*k-14; if(j>=0){sum+=X[j];n++;} } return X[d]-sum/n; }
+  for(var d=140; d<TOTAL; d++){
+    var zs=[];
+    [s.V, s.T].forEach(function(X){
+      var rs=[]; for(var j=d-49;j<=d-15;j++) rs.push(resid(X,j));
+      var mu=rs.reduce(function(a,b){return a+b;},0)/rs.length;
+      var sd=Math.sqrt(rs.reduce(function(a,b){return a+(b-mu)*(b-mu);},0)/rs.length)||1e-6;
+      var cur=(resid(X,d)+resid(X,d-1)+resid(X,d-2))/3;
+      zs.push((cur-mu)/sd);
+    });
+    S[d] = Math.max(0, zs[0], zs[1]);
+  }
+  return S;
+}
+// 単純な決まり：メーカーの目安のような固定の上限値（振動は平常の1.25倍、温度は平常＋8℃）
+function simpleLimits(m){ return {v:m.v*1.25, t:m.t+8}; }
+
+function alarms(flagFn, s){ // 10日の間を空けて1回と数える。故障直後3日は数えない
+  var out=[], last=-99;
+  for(var d=140; d<TOTAL; d++){
+    var justRepaired = s.fails.some(function(f){return d>=f && d<=f+3;});
+    if(justRepaired) continue;
+    if(flagFn(d) && d-last>=10){ out.push(d); last=d; }
+  }
+  return out;
+}
+function evaluate(al, fails, from, to){ // [from,to) の範囲で数える
+  var det=0, n=0, leads=[], used={};
+  fails.forEach(function(f){
+    if(f<from||f>=to) return; n++;
+    var hit = al.filter(function(a){return a>=f-30 && a<=f-2;});
+    al.forEach(function(a){ if(a>=f-30 && a<=f-1) used[a]=1; });
+    if(hit.length){ det++; leads.push(f-hit[0]); }
+  });
+  var fa = al.filter(function(a){return a>=from && a<to && !used[a];}).length;
+  return {n:n, det:det, leads:leads, fa:fa};
+}
+
+var DATA = MACH.map(function(m){ var s=gen(m); s.S=modelScore(s); s.lim=simpleLimits(m); return s; });
+window.__maintData = DATA;
+var state = {sel:0, th:3.0, rateTouched:false};
+var RES = [];
+
+function yen(x){ var a=Math.abs(x), sg=x<0?'-':''; var s; if(a>=1e6) s=sg+'¥'+(a/1e6).toFixed(2)+'M'; else if(a>=1e4) s=sg+'¥'+Math.round(a/1e3).toLocaleString('en-US')+'k'; else s=sg+'¥'+Math.round(a).toLocaleString('en-US'); return s; }
+function num(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)?v:0; }
+
+function computeAll(){
+  RES = MACH.map(function(m,i){
+    var s=DATA[i];
+    var am = alarms(function(d){return s.S[d]!=null && s.S[d]>state.th;}, s);
+    var as = alarms(function(d){return s.V[d]>s.lim.v || s.T[d]>s.lim.t;}, s);
+    return {am:am, as:as, mPast:evaluate(am, s.fails, 0, PAST), sPast:evaluate(as, s.fails, 0, PAST),
+            mNow:evaluate(am, s.fails, PAST, TOTAL), sNow:evaluate(as, s.fails, PAST, TOTAL)};
+  });
+}
+function simpleEnough(i){ var r=RES[i]; return r.sPast.det>=r.mPast.det && r.sPast.fa/24<=0.5; }
+
+function renderTable(){
+  var tb=document.querySelector('#mtable tbody'); tb.innerHTML='';
+  MACH.forEach(function(m,i){
+    var s=DATA[i], r=RES[i], st, when='—';
+    var f = m.now!=null ? PAST+m.now : null;
+    var hit = f!=null ? r.am.filter(function(a){return a>=f-30&&a<=f-2;}) : [];
+    if(f==null){ var fa=r.am.filter(function(a){return a>=PAST;}).length; st = fa? '<span class="badge warn">Stable ('+fa+' false alarm'+(fa===1?'':'s')+')</span>' : '<span class="badge ok">Stable</span>'; }
+    else if(hit.length){ st='<span class="badge bad">Failure (with warning signs)</span>'; when=dateOf(hit[0])+' ('+(f-hit[0])+' days before)'; }
+    else { st='<span class="badge bad">Failure (no warning)</span>'; when='Too late'; }
+    var se = simpleEnough(i) ? '<span class="badge ok">Enough</span>' : (r.mPast.det>r.sPast.det||r.sPast.fa>r.mPast.fa ? '<span class="badge warn">AI helps</span>' : '<span class="badge gray">Hard either way</span>');
+    if(r.mPast.det===0 && r.sPast.det===0) se='<span class="badge gray">Hard either way</span>';
+    var tr=document.createElement('tr'); if(i===state.sel) tr.className='sel';
+    tr.innerHTML='<td><b>'+m.name+'</b></td><td>'+st+'</td><td class="num">'+when+'</td><td>'+se+'</td>';
+    tr.addEventListener('click', function(){ selectMachine(i); });
+    tb.appendChild(tr);
+  });
+}
+
+function renderChart(){
+  var i=state.sel, m=MACH[i], s=DATA[i], r=RES[i], svg=document.getElementById('tschart');
+  var L=56, R=788, W=R-L, x=function(d){return L+(d-PAST)/(WIN-1)*W;};
+  var panels=[{y:8,h:110,X:s.V,c:'#1f5fbf',lab:'Vibration',lim:s.lim.v,u:'mm/s'},{y:138,h:110,X:s.T,c:'#0f8a7e',lab:'Temperature',lim:s.lim.t,u:'°C'},{y:268,h:120,X:s.S,c:'#e07a1f',lab:'Anomaly level',lim:state.th,u:'×'}];
+  var h='';
+  panels.forEach(function(p,pi){
+    var vals=[]; for(var d=PAST;d<TOTAL;d++) if(p.X[d]!=null) vals.push(p.X[d]);
+    var lo=Math.min.apply(null,vals.concat([p.lim])), hi=Math.max.apply(null,vals.concat([p.lim]));
+    if(pi===2){lo=0;} var pad=(hi-lo)*0.08||1; lo-= pi===2?0:pad; hi+=pad;
+    var y=function(v){return p.y+p.h-(v-lo)/(hi-lo)*p.h;};
+    h+='<rect x="'+L+'" y="'+p.y+'" width="'+W+'" height="'+p.h+'" fill="#fafbfd" stroke="#d9dee7"/>';
+    h+='<text x="'+(L-6)+'" y="'+(p.y+14)+'" text-anchor="end" font-size="12" fill="#5d6573">'+(pi===2?hi.toFixed(0):hi.toFixed(1))+'</text>';
+    h+='<text x="'+(L-6)+'" y="'+(p.y+p.h)+'" text-anchor="end" font-size="12" fill="#5d6573">'+(pi===2?'0':lo.toFixed(1))+'</text>';
+    h+='<text x="'+(L+8)+'" y="'+(p.y+16)+'" font-size="13" font-weight="700" fill="'+p.c+'">'+p.lab+' ('+p.u+')</text>';
+    var ly=y(p.lim);
+    h+='<line x1="'+L+'" x2="'+R+'" y1="'+ly+'" y2="'+ly+'" stroke="'+(pi===2?'#e07a1f':'#9aa3b2')+'" stroke-dasharray="6 4" stroke-width="1.5"/>';
+    h+='<text x="'+(R-4)+'" y="'+(ly-4)+'" text-anchor="end" font-size="11" fill="'+(pi===2?'#e07a1f':'#5d6573')+'">'+(pi===2?'Alarm threshold ('+state.th.toFixed(1)+'×)':'Simple-rule upper limit')+'</text>';
+    var pts=[]; for(var d=PAST;d<TOTAL;d++){ if(p.X[d]==null) continue; pts.push(x(d).toFixed(1)+','+y(p.X[d]).toFixed(1)); }
+    h+='<polyline fill="none" stroke="'+p.c+'" stroke-width="2" points="'+pts.join(' ')+'"/>';
+  });
+  // 単純な決まりの警報（灰色の三角）と予測モデルの警報（橙の丸）
+  r.as.filter(function(a){return a>=PAST;}).forEach(function(a){ var xx=x(a); h+='<path d="M'+(xx-6)+',398 L'+(xx+6)+',398 L'+xx+',388 Z" fill="#9aa3b2"/>'; });
+  var amNow=r.am.filter(function(a){return a>=PAST;});
+  // 縦軸の値に合わせた丸の位置
+  (function(){ var vals=[]; for(var d=PAST;d<TOTAL;d++) if(s.S[d]!=null) vals.push(s.S[d]); var hi=Math.max.apply(null,vals.concat([state.th])); hi+=hi*0.08||1;
+    amNow.forEach(function(a){ var yy=268+120-s.S[a]/hi*120; h+='<circle cx="'+x(a).toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="6" fill="#fff" stroke="#e07a1f" stroke-width="3"/>'; }); })();
+  if(m.now!=null){ var fx=x(PAST+m.now); h+='<line x1="'+fx+'" x2="'+fx+'" y1="8" y2="388" stroke="#c62f3a" stroke-width="2"/><text x="'+(fx-4)+'" y="'+(m.now>60?262:262)+'" text-anchor="end" font-size="12" font-weight="700" fill="#c62f3a">Failure '+dateOf(PAST+m.now)+'</text>'; }
+  // 横軸（月の区切り）
+  for(var d=PAST; d<TOTAL; d++){ var dt=new Date(WIN_START.getTime()+(d-PAST)*86400000); if(dt.getDate()===1){ h+='<line x1="'+x(d)+'" x2="'+x(d)+'" y1="388" y2="394" stroke="#5d6573"/><text x="'+(x(d)+3)+'" y="414" font-size="12" fill="#5d6573">'+MON[dt.getMonth()]+'</text>'; } }
+  h+='<text x="'+R+'" y="428" text-anchor="end" font-size="11" fill="#5d6573">▲ = simple-rule alarm   ○ = prediction-model alarm</text>';
+  svg.innerHTML=h;
+}
+
+function renderMachineKpis(){
+  var i=state.sel, m=MACH[i], r=RES[i];
+  document.getElementById('mname').textContent=m.name;
+  var f = m.now!=null? PAST+m.now : null;
+  var hitM = f!=null? r.am.filter(function(a){return a>=f-30&&a<=f-2;}) : [];
+  var hitS = f!=null? r.as.filter(function(a){return a>=f-30&&a<=f-2;}) : [];
+  var faM = r.am.filter(function(a){return a>=PAST && (f==null || a<f-30 || a>=f);}).length;
+  var faS = r.as.filter(function(a){return a>=PAST && (f==null || a<f-30 || a>=f);}).length;
+  var kl=document.getElementById('k-lead');
+  document.getElementById('v-fail').textContent = f!=null? dateOf(f) : 'No failure';
+  if(f==null){
+    document.getElementById('v-alert').innerHTML = faM? faM+' false alarm'+(faM===1?'':'s') : 'None';
+    document.getElementById('v-lead').innerHTML='—'; kl.className='kpi';
+  } else if(hitM.length){
+    document.getElementById('v-alert').textContent = dateOf(hitM[0]);
+    document.getElementById('v-lead').innerHTML = (f-hitM[0])+'<small> days before</small>'; kl.className='kpi good';
+  } else {
+    document.getElementById('v-alert').textContent='Too late';
+    document.getElementById('v-lead').innerHTML='Missed'; kl.className='kpi bad';
+  }
+  var sv = f!=null ? (hitS.length? (f-hitS[0])+'<small> days before (alarm)</small>' : '<small>Missed</small>') : '';
+  if(faS) sv += (sv?'<br>':'')+'<small>'+faS+' false alarm'+(faS===1?'':'s')+'</small>';
+  if(!sv) sv='<small>No alarm</small>';
+  document.getElementById('v-simple').innerHTML=sv;
+  var vt, cls='verdict';
+  var rp=r.mPast, sp=r.sPast;
+  if(m.ramp<=5){ vt=m.name+' is a type that breaks suddenly with almost no warning. No calculation can easily catch the signs, so other measures, such as keeping spare parts ready, are more realistic.'; cls+=' warn'; }
+  else if(simpleEnough(i)){ vt=m.name+' is '+m.why+'. Even a simple rule that only sets an upper limit caught '+sp.det+' of '+sp.n+' past failures, so there is little need for AI.'; }
+  else if(f==null){ vt=m.name+' is '+m.why+'. '+(faM||faS? 'Note that false alarms incur inspection costs.' : 'There are no major anomalies.'); }
+  else { vt=m.name+' is '+m.why+'. A simple rule caught '+sp.det+' of '+sp.n+' past failures with '+(sp.fa/24).toFixed(1)+' false alarms per month, while a prediction model that removes weekday and seasonal patterns caught '+rp.det+' with '+(rp.fa/24).toFixed(1)+' per month. This is a machine where AI helps.'; }
+  var v=document.getElementById('verdict-chart'); v.className=cls; v.textContent=vt;
+}
+
+var VAL={};
+function renderValidation(){
+  var tb=document.querySelector('#vtable tbody'); tb.innerHTML='';
+  var N=0,D=0,FA=0,LE=[],sN=0,sD=0,sFA=0, missNames=[];
+  MACH.forEach(function(m,i){
+    var a=RES[i].mPast, b=RES[i].sPast;
+    N+=a.n; D+=a.det; FA+=a.fa; LE=LE.concat(a.leads); sD+=b.det; sFA+=b.fa;
+    if(a.det<a.n) missNames.push(m.name+' ('+(a.n-a.det)+')');
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+m.name+'</td><td class="num">'+a.n+'</td><td class="num '+(a.det===a.n?'hit':'miss')+'">'+a.det+'</td><td class="num">'+(a.fa/24).toFixed(1)+'</td><td class="num '+(b.det===b.n?'hit':'miss')+'">'+b.det+'</td><td class="num">'+(b.fa/24).toFixed(1)+'</td>';
+    tb.appendChild(tr);
+  });
+  var tr=document.createElement('tr'); tr.style.fontWeight='700';
+  tr.innerHTML='<td>Total</td><td class="num">'+N+'</td><td class="num">'+D+'</td><td class="num">'+(FA/24).toFixed(1)+'</td><td class="num">'+sD+'</td><td class="num">'+(sFA/24).toFixed(1)+'</td>'; tb.appendChild(tr);
+  VAL={N:N,D:D,rate:N?D/N:0,faMonth:FA/24,avgLead:LE.length?LE.reduce(function(x,y){return x+y;},0)/LE.length:0,sD:sD,sFaMonth:sFA/24,miss:missNames};
+  document.getElementById('v-rate').innerHTML=Math.round(VAL.rate*100)+'<small>% ('+D+' of '+N+')</small>';
+  document.getElementById('v-fa').innerHTML=VAL.faMonth.toFixed(1)+'<small>/month (whole factory)</small>';
+  document.getElementById('v-avglead').innerHTML=VAL.avgLead.toFixed(0)+'<small> days before</small>';
+  document.getElementById('v-miss').innerHTML=(N-D)+'<small> failures</small>';
+  document.getElementById('c-ratebase').textContent=Math.round(VAL.rate*100);
+  if(!state.rateTouched){ document.getElementById('c-rate').value=Math.round(VAL.rate*100); }
+}
+
+var COST={};
+function renderCost(){
+  var Lh=num('c-loss'), H=num('c-hours'), N=num('c-n'), Rep=num('c-rep'), R=num('c-rate')/100, Cfa=num('c-fa');
+  document.getElementById('c-ratev').textContent=Math.round(R*100);
+  var units=num('i-units'), init=num('i-sensor')*units+num('i-platform')+num('i-model'), ops=num('i-ops');
+  var faYear=VAL.faMonth*12*(units/6);
+  var tbmParts=units*2*200000;
+  var A={name:'Fix after breakdown', loss:N*H*Lh, rep:N*Rep, fa:0, sys:0};
+  var B={name:'Scheduled replacement', loss:N*0.5*H*Lh, rep:N*0.5*Rep+tbmParts, fa:0, sys:0};
+  var C={name:'Predictive (AI)', loss:N*R*2*Lh+N*(1-R)*H*Lh, rep:N*R*Rep*0.5+N*(1-R)*Rep, fa:faYear*Cfa, sys:init/5+ops*12};
+  [A,B,C].forEach(function(o){o.total=o.loss+o.rep+o.fa+o.sys;});
+  var core=N*H*Lh*R;
+  document.getElementById('f-n').textContent=N; document.getElementById('f-h').textContent=H;
+  document.getElementById('f-l').textContent=yen(Lh); document.getElementById('f-r').textContent=Math.round(R*100)+'%';
+  document.getElementById('f-val').textContent=yen(core)+'/year';
+  // 棒グラフ（積み上げ・横向き）
+  var svg=document.getElementById('barchart'), L=150, Wd=520, max=Math.max(A.total,B.total,C.total)||1, h='';
+  var cols=[['loss','#c62f3a'],['rep','#e07a1f'],['fa','#8c6bc8'],['sys','#1f5fbf']];
+  [A,B,C].forEach(function(o,k){
+    var y=18+k*68, x=L;
+    h+='<text x="'+(L-10)+'" y="'+(y+26)+'" text-anchor="end" font-size="15" font-weight="700" fill="#041f4e">'+o.name+'</text>';
+    cols.forEach(function(c){ var w=o[c[0]]/max*Wd; if(w>0){ h+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="40" fill="'+c[1]+'"/>'; x+=w; } });
+    h+='<text x="'+(x+8).toFixed(1)+'" y="'+(y+26)+'" font-size="15" font-weight="800" fill="#041f4e">'+yen(o.total)+'</text>';
+  });
+  svg.innerHTML=h;
+  var base = document.getElementById('c-base').value==='tbm'? B : A;
+  var saving = base.total - C.total;
+  var monthlyNet = (base.total - (C.total - init/5))/12; // 初期費用を除いた月々の差
+  var payback = monthlyNet>0 ? init/monthlyNet : Infinity;
+  COST={A:A,B:B,C:C,base:base,saving:saving,payback:payback,init:init,ops:ops,core:core};
+  var vc=document.getElementById('verdict-cost');
+  if(saving>0){ vc.className='verdict'; vc.textContent='Predictive maintenance is expected to cost '+yen(saving)+' less per year than "'+base.name+'" (after deducting the system cost and false-alarm inspection costs).'; }
+  else { vc.className='verdict warn'; vc.textContent='Under these conditions, predictive maintenance costs '+yen(-saving)+' more per year than "'+base.name+'". Rather than extending it to machines with small losses, it makes sense to focus on the machines whose stoppage would hurt most.'; }
+  // ⑤ 総額
+  document.getElementById('v-init').textContent=yen(init);
+  document.getElementById('v-y1').textContent=yen(init+ops*12);
+  document.getElementById('v-saving').textContent=(saving>=0?'':'−')+yen(Math.abs(saving));
+  document.getElementById('k-saving').className='kpi '+(saving>0?'good':'bad');
+  document.getElementById('v-payback').innerHTML= isFinite(payback)? payback.toFixed(1)+'<small> months</small>' : '<small>No payback</small>';
+  document.getElementById('k-payback').className='kpi '+(isFinite(payback)&&payback<=24?'good':'warn');
+  var vt=document.getElementById('verdict-total');
+  if(isFinite(payback)){ vt.className='verdict'+(payback>24?' warn':''); vt.textContent='Against an initial cost of '+yen(init)+' and '+yen(ops)+' per month, the investment pays for itself in about '+payback.toFixed(1)+' months compared with "'+base.name+'".'+(payback>24?' This exceeds 2 years, so it is safer to narrow the scope and start small.':''); }
+  else { vt.className='verdict warn'; vt.textContent='Under these conditions the investment does not pay for itself. Narrow the target machines, or trial it only on machines with large losses.'; }
+}
+
+function trialMachine(){ var best=-1,bi=0; MACH.forEach(function(m,i){ if(simpleEnough(i)||m.ramp<=5) return; var sc=m.fails.length; if(sc>best){best=sc;bi=i;} }); return bi; }
+
+function renderEval(){
+  var i=state.sel, m=MACH[i], r=RES[i];
+  var ai=[], simple=[];
+  MACH.forEach(function(mm,k){ if(mm.ramp<=5) return; if(simpleEnough(k)) simple.push(mm.name); else if(RES[k].mPast.n>0) ai.push(mm.name); });
+  var t1 = simpleEnough(i) ? 'For '+m.name+', even a simple upper-limit rule detected '+r.sPast.det+' of '+r.sPast.n+' past failures. <b>AI is not needed</b>.'
+         : m.ramp<=5 ? m.name+' gives no warning, so even AI cannot catch the signs.'
+         : 'For '+m.name+', a simple rule detected '+r.sPast.det+' with '+(r.sPast.fa/24).toFixed(1)+' false alarms per month. A prediction model that removes recurring patterns is needed.';
+  setEval(1, t1+'<br><span style="font-weight:400;color:#1d2433">Of the 6 machines, a simple rule is enough for: '+(simple.join(', ')||'none')+' / AI helps for: '+(ai.join(', ')||'none')+'</span>');
+  var C=COST;
+  setEval(2, 'Annual total cost: fix after breakdown '+yen(C.A.total)+' / scheduled replacement '+yen(C.B.total)+' / predictive maintenance '+yen(C.C.total)+'. '+(C.saving>=0?yen(C.saving)+' per year cheaper':yen(-C.saving)+' per year more expensive')+' than "'+C.base.name+'".');
+  setEval(3, 'Validated on '+VAL.N+' failures over the past 2 years: '+VAL.D+' detected ('+Math.round(VAL.rate*100)+'%), on average '+VAL.avgLead.toFixed(0)+' days in advance. False alarms: '+VAL.faMonth.toFixed(1)+' per month. Missed: '+(VAL.miss.join(', ')||'none')+'.');
+  setEval(4, 'Initial '+yen(C.init)+' + '+yen(C.ops)+'/month (first-year total '+yen(C.init+C.ops*12)+'). '+(isFinite(C.payback)?'Expected to pay for itself in about '+C.payback.toFixed(1)+' months.':'Under these conditions it does not pay for itself.'));
+  var tm=MACH[trialMachine()], trial=num('i-sensor')+3*20000+300000;
+  setEval(5, 'Fit sensors to the one machine whose stoppage would hurt most (e.g. '+tm.name+'), collect 3 months of data and check it against past failure records. Cost: about '+yen(trial)+'. If the hit rate exceeds 70%, expand to more machines.');
+}
+
+function renderAll(){ computeAll(); renderTable(); renderChart(); renderMachineKpis(); renderValidation(); renderCost(); renderEval(); }
+function selectMachine(i){ state.sel=i; renderTable(); renderChart(); renderMachineKpis(); renderEval(); }
+window.selectMachine=selectMachine;
+
+document.getElementById('th').addEventListener('input', function(e){ state.th=parseFloat(e.target.value); document.getElementById('thv').textContent=state.th.toFixed(1); state.rateTouched=false; renderAll(); });
+document.getElementById('c-rate').addEventListener('input', function(){ state.rateTouched=true; renderCost(); renderEval(); });
+['c-loss','c-hours','c-n','c-rep','c-fa','c-base','i-sensor','i-units','i-platform','i-model','i-ops'].forEach(function(id){
+  var el=document.getElementById(id); el.addEventListener('input', function(){ renderCost(); renderEval(); }); el.addEventListener('change', function(){ renderCost(); renderEval(); });
+});
+renderAll();
+
+// 動画用の案内
+function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function setTh(v){ var el=document.getElementById('th'); el.value=v; el.dispatchEvent(new Event('input')); }
+function setVal(id,v){ var el=document.getElementById(id); el.value=v; el.dispatchEvent(new Event('input')); }
+function pressLead(){ var f=PAST+MACH[0].now; var h=RES[0].am.filter(function(a){return a>=f-30&&a<=f-2;}); return h.length? f-h[0] : 0; }
+computeAll(); renderValidation();
+var lead0 = pressLead(), V0 = VAL;
+window.demoTour = [
+  {say:'This is a demo of predictive maintenance. For six machines in a fictional factory, we check whether failures can be spotted before they happen.', hl:'#sec-machines', run:function(){ setTh(3); selectMachine(0); window.scrollTo(0,0); }},
+  {say:'On Press No. 1, vibration rose gradually, and an alarm was raised '+lead0+' days before the failure. For this type, even a simple upper-limit rule can catch it.', hl:'#sec-chart', run:function(){ selectMachine(0); }},
+  {say:'On Injection Molder No. 2, temperature swings widely with the weekday and the season. A simple rule leads to misses and false alarms, so this is where AI comes in.', hl:'#sec-chart', run:function(){ selectMachine(1); }},
+  {say:'Grinder No. 3 breaks suddenly without warning, so no calculation can catch it in time. We also show honestly what cannot be done.', hl:'#sec-chart', run:function(){ selectMachine(4); }},
+  {say:'Checking against '+V0.N+' failures over the past two years, '+V0.D+' were spotted in advance. We also show the number of false alarms.', hl:'#sec-valid', run:async function(){ selectMachine(1); await wait(200); }},
+  {say:'A stricter alarm threshold reduces false alarms but increases missed failures. This trade-off feeds directly into the cost.', hl:'#sec-machines', run:async function(){ setTh(4.5); await wait(1500); setTh(3); }},
+  {say:'What matters is the loss when the line stops, multiplied by the hit rate. We compare annual costs with the current method and calculate how many months it takes to pay off.', hl:'#sec-cost', run:function(){ setVal('c-base','tbm'); setVal('c-base','run'); }},
+  {say:'The evaluation service checks neutrally whether AI is really needed, whether the evidence is solid, the cost and time frame, and whether there is a path to a small trial.', hl:'#eval-panel', run:function(){ window.scrollTo(0,0); }}
+];
+})();
+</script>
+</body>
+</html>

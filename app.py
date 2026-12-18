@@ -58,9 +58,6 @@ register_solo_ceo_routes(app)
 register_yt_gift_routes(app)
 # 子ども向け 声で動かすロボットキットの予約受付（/kids/robot-kit）
 register_robot_kit_routes(app)
-# 英語版のページ（/en, /en/*）。テンプレートは templates/en_*.html
-from en_pages import register_en_routes  # noqa: E402
-register_en_routes(app)
 
 # 運営用：全講座について「いま予約できるか」を1枚で見る画面（/admin/booking-check）
 # ⛔ register_booking_routes より後に読むこと（url_for('book_course') を使う）
@@ -474,6 +471,10 @@ def healthz():
         "captcha": "on" if os.environ.get("HCAPTCHA_SECRET") else "off",
     })
 
+
+# 英語版（/en と /en/*）。日本語版の全ページを /en の下にも出す。必ず全ルートの登録の後で呼ぶ。
+from en_pages import register_en_routes  # noqa: E402
+register_en_routes(app)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))

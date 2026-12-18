@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Team Members{% endblock %}
+{% block description %}Meet the team of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_title %}Team Members | JGAIA{% endblock %}
+{% block og_description %}Meet the team of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block tw_title %}Team Members | JGAIA{% endblock %}
+{% block tw_description %}Meet the team of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_url %}https://www.jgaia.org/en/team-members{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/team-members{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Team Members</h1>
+        <div class="page-hero__sub">Our Team</div>
+    </div>
+
+    <div class="page-section">
+        <div class="panel panel-rounded">
+
+            <div class="member-card">
+                <img class="member-card__photo" src="{{ url_for('static', filename='img/members/takano-hidetaka.png') }}" alt="Hidetaka Takano">
+                <div class="member-card__info">
+                    <div class="member-card__role">Representative Director</div>
+                    <div class="member-card__name">Hidetaka Takano</div>
+                    <div class="member-card__message">
+                        <p>I founded this association to maximize, across Japanese society as a whole, the transformative potential that generative AI technology brings. We will deepen our collaboration with industry, academia and government, and devote ourselves fully to the appropriate use of generative AI and to developing talent. Let us set out together on a journey to design a new era with generative AI.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="member-card">
+                <img class="member-card__photo" src="{{ url_for('static', filename='img/members/suenaga-yoshi.png') }}" alt="Yoshi Suenaga">
+                <div class="member-card__info">
+                    <div class="member-card__role">Secretary General</div>
+                    <div class="member-card__name">Yoshi Suenaga</div>
+                    <div class="member-card__message">
+                        <p>As Secretary General of the Japan Generative AI Association, I am responsible for the overall operation of the association. To ensure our members gain the greatest possible value, I focus on building the foundation of our activities, including planning and running events, administering certification exams and supporting members. We will keep moving forward, step by step, toward the adoption and advancement of generative AI technology.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="member-card">
+                <img class="member-card__photo" src="{{ url_for('static', filename='img/members/terazono-ryoga.jpeg') }}" alt="Ryoga Terazono">
+                <div class="member-card__info">
+                    <div class="member-card__role">Director</div>
+                    <div class="member-card__name">Ryoga Terazono</div>
+                    <div class="member-card__message">
+                        <p>As a director, I am in charge of supporting generative AI research and promoting its industrial application. Keeping track of the latest technology trends and acting as a bridge between member companies and research institutions, I will accelerate efforts toward the practical use of generative AI. I will do everything I can so that Japan's generative AI field can lead the world.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="member-card">
+                <img class="member-card__photo" src="{{ url_for('static', filename='img/members/asa-tsuji.png') }}" alt="Asa Tsuji">
+                <div class="member-card__info">
+                    <div class="member-card__role">Public Relations</div>
+                    <div class="member-card__name">Asa Tsuji</div>
+                    <div class="member-card__message">
+                        <p>As the person in charge of public relations, I share the activities and vision of the Japan Generative AI Association widely with society. I strive to deliver the possibilities of generative AI technology and the latest information in an easy-to-understand way, so that many people become interested in this innovative field. Through social media and events, we will expand the circle of the generative AI community.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

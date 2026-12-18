@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Model App Examples (Manufacturing) | AI × Quantum Adoption Evaluation Service{% endblock %}
+{% block description %}A collection of demos showing what good AI and quantum apps look like, through seven manufacturing examples. The five points the adoption evaluation service checks are shown on screen.{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* いまのJGAIAの型（紺のヒーロー＋白い本文＋共通のヘッダー・フッター）。旧 static/model-apps/index.html の中身をこの型に入れた（12/12） */
+.sc-body{--navy:#0b1630;--blue:#1f5fbf;--green:#1e7a46;--line:#e2e8f0}
+.sc-body .btn{display:inline-block;background:#2563eb;color:#fff !important;border-radius:6px;padding:8px 16px;font-weight:700;font-size:14px}
+.sc-body .five ol li{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-weight:700;font-size:14px;color:#0f172a}
+.sc-body .five ol li span{display:block;font-weight:400;font-size:12px;color:#64748b;margin-top:4px}
+.ma-note{max-width:1200px;margin:24px auto 0;padding:0 20px;font-size:13px;color:#64748b;line-height:1.8}
+.ma-note a{color:#2563eb !important}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1200px;margin:18px auto;padding:0 20px}
+.app{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.app video{width:100%;aspect-ratio:16/9;background:#0b1630;display:block}
+.app .b{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.app h2{font-size:17px;margin:0;color:var(--navy)}
+.app .lab{font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;align-self:flex-start}
+.lab.q{background:#e8f0fc;color:var(--blue)}.lab.a{background:#e6f5ec;color:var(--green)}
+.app p{margin:0;font-size:14px;color:#333}
+.app .go{margin-top:auto;align-self:flex-start;text-decoration:none}
+.five{max-width:1200px;margin:18px auto 0;padding:0 20px}
+.five ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;list-style:none;padding:0;margin:8px 0 0}
+.five li{background:#fff;border:2px solid var(--navy);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--navy)}
+.five li span{display:block;font-weight:400;color:#333;font-size:13px;margin-top:2px}
+{% endblock %}
+
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">AI × Quantum Adoption Evaluation Service</div>
+    <h1>Seven manufacturing examples of<br><em>"good AI and quantum apps"</em></h1>
+    <p class="hero-sub">Every example runs entirely in the browser using data from a fictional sample factory.<br>The "Evaluation points" on the right side of each screen show the five points the adoption evaluation service checks.</p>
+    <div class="hero-actions"><a href="/en/ai-evaluation" class="sc-btn-primary">See the adoption evaluation service →</a><a href="/en/contact" class="sc-btn-outline">Contact us</a></div>
+</section>
+</main>
+<div class="sc-body">
+<section class="sc-section">
+<div class="sc-wrap">
+<section class="five">
+  <ol>
+    <li>① Is AI or quantum really needed?<span>Would the current method or simple rules be enough?</span></li>
+    <li>② Comparison with the current method<span>Side by side with conventional methods under the same conditions</span></li>
+    <li>③ Evidence for claims<span>How much data, and how it was verified</span></li>
+    <li>④ Total cost and timeline<span>Initial, monthly and operating costs, and time to pay back</span></li>
+    <li>⑤ A path to a small trial<span>Start with one line or one machine, over a short period</span></li>
+  </ol>
+</section>
+<div class="grid">
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/01_schedule.jpg" src="/static/model-apps/video/01_schedule.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.1 Production schedule optimization</h2><p>Solves the assignment of machines, people and deadlines with the current method, conventional optimization and a quantum approach, and lays out the results, computation time and cost side by side. You can see on the spot whether "conventional methods are enough at this scale."</p><a class="btn go" href="/en/model-apps/01_schedule">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/02_inspection.jpg" src="/static/model-apps/video/02_inspection.mp4"></video><div class="b"><span class="lab a">AI-focused (JGAIA)</span><h2>No.2 AI visual inspection</h2><p>Uses AI to judge scratches and stains on parts, and compares miss and false-detection rates with human visual inspection. It also shows how many training images are needed for practical use and how misjudgments are handled.</p><a class="btn go" href="/en/model-apps/02_inspection">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/03_maintenance.jpg" src="/static/model-apps/video/03_maintenance.mp4"></video><div class="b"><span class="lab a">AI-focused (JGAIA)</span><h2>No.3 Predictive maintenance of equipment</h2><p>Finds signs of failure from vibration and temperature. It calculates cost-effectiveness as "loss when stopped × probability of a correct prediction," and honestly shows equipment for which simple rules are enough.</p><a class="btn go" href="/en/model-apps/03_maintenance">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/04_inventory.jpg" src="/static/model-apps/video/04_inventory.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.4 Parts inventory and ordering optimization</h2><p>Compares the trade-off between stockouts and excess inventory using the current ordering rules, conventional optimization and a quantum approach, and shows how much inventory value can be reduced.</p><a class="btn go" href="/en/model-apps/04_inventory">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/05_knowhow.jpg" src="/static/model-apps/video/05_knowhow.mp4"></video><div class="b"><span class="lab a">AI-focused (JGAIA)</span><h2>No.5 AI search of expert know-how</h2><p>Answers based only on procedure manuals and trouble records, and always shows the source documents. If there is no source, it does not answer. It also shows safeguards against information leaks, such as access control.</p><a class="btn go" href="/en/model-apps/05_knowhow">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/06_quantum_crypto_readiness.jpg" src="/static/model-apps/video/06_quantum_crypto_readiness.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.6 Factory encryption "quantum-era readiness" assessment</h2><p>Shows which factory communications should be re-protected, when, and with what. Start with a migration plan to post-quantum cryptography, and consider quantum key distribution only between especially important sites.</p><a class="btn go" href="/en/model-apps/06_quantum_crypto_readiness">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/07_cyber_factory.jpg" src="/static/model-apps/video/07_cyber_factory.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.7 Cyber factory (digital twin)</h2><p>Runs two identical factories built inside a computer side by side, and shows how delivery delays change between the current method and quantum-based rescheduling when a machine breaks down or a rush order comes in. Enter the number of machines you have, and a version of your own factory is built.</p><a class="btn go" href="/en/model-apps/07_cyber_factory">Open the app</a></div></div>
+</div>
+<h2 style="margin:28px 0 6px;color:#0b2a5b">10 manufacturing cases: try it in cyberspace, decide in one go in the real (physical) world</h2>
+<p style="margin:0 0 6px">Make parts (No.10) → break them to verify (No.11) → assemble (No.9) → run the factory (No.7, No.8, No.13, No.16, No.17) → deliver and procure (No.12, No.15) → decide the layout before building the factory (No.14). In every case, the moves decided in cyberspace can be exported on the spot as "instructions to run in the real world" (route tables, 3D printer files, test plans, installation drawings, draft purchase orders and more).</p>
+<p style="margin:0 0 10px;font-size:13px;color:#555">Conventional optimization and the quantum approach are compared from the same starting point, with the same procedure and the same number of trials. Some cases show a "branch point" where the quantum approach becomes necessary, while others show that "at this scale, conventional optimization or on-site rules are enough." We present both as they are.</p>
+<div class="grid">
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/08_agv_swarm.jpg" src="/static/model-apps/video/08_agv_swarm.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.8 Transport robot fleet: plan everything together, or is traffic control enough?</h2><p>Robots trailing light run between warehouse shelves. On the left, traffic control with one-way aisles and first-come-first-served; on the right, the routes and departures of all robots are decided together. Role for the quantum approach: traffic control is enough.</p><a class="btn go" href="/en/model-apps/08_agv_swarm">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/09_robot_arm.jpg" src="/static/model-apps/video/09_robot_arm.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.9 Robot arm: decide the welding order and run it in one go</h2><p>150 welding points on a glowing car body frame. On the left, the arm goes back and forth in drawing-number order; on the right, it follows nearby points in turn and the light trail stays short. Role for the quantum approach: conventional optimization is enough.</p><a class="btn go" href="/en/model-apps/09_robot_arm">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/10_part_design.jpg" src="/static/model-apps/video/10_part_design.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.10 Part shape: decide a light, unbreakable shape in cyberspace and print it in 3D</h2><p>The stress on an arm bracket is shown in color (blue → red). On the left, a perforated plate designed by a person; on the right, the parts to keep are selected and it turns into a bone-like shape. Role for the quantum approach: the branch point is a rough guide.</p><a class="btn go" href="/en/model-apps/10_part_design">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/11_safety_design.jpg" src="/static/model-apps/video/11_safety_design.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.11 Accident-free product development: break 10,000 units in cyberspace and choose the real tests</h2><p>4,000 fictional electric screwdrivers are dropped, heated and shaken. Broken units glow red and gather in a pile of "accident seeds." On the left, the usual test plan; on the right, combinations of tests are selected. Role for the quantum approach: there is a branch point.</p><a class="btn go" href="/en/model-apps/11_safety_design">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/12_delivery_route.jpg" src="/static/model-apps/video/12_delivery_route.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.12 Shipping and delivery: rebuild every truck's route from factory to customer</h2><p>Trucks drive through a glowing city, with time-window rings around delivery points. On the left, routes by assigned area; on the right, all trucks are re-planned together. Role for the quantum approach: conventional optimization is enough.</p><a class="btn go" href="/en/model-apps/12_delivery_route">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/13_paint_sequence.jpg" src="/static/model-apps/video/13_paint_sequence.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.13 Painting order: fewer color changes, less wasted paint</h2><p>Car bodies waiting in line and a paint booth. On the left, colors are random in arrival order, with a gray cleaning mist at every change; on the right, the same colors are painted together. Role for the quantum approach: conventional optimization is enough.</p><a class="btn go" href="/en/model-apps/13_paint_sequence">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/14_factory_layout.jpg" src="/static/model-apps/video/14_factory_layout.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.14 Factory layout: decide where machines go in cyberspace before building</h2><p>Machines are connected by lines of light (thickness = number of transports, color = distance). On the right, machines jump to new positions and long red lines turn short and green. Role for the quantum approach: just short of the branch point.</p><a class="btn go" href="/en/model-apps/14_factory_layout">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/15_supply_switch.jpg" src="/static/model-apps/video/15_supply_switch.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.15 Switching suppliers: keep parts flowing even when a port stops</h2><p>Arcs of parts flows on a glowing map of Japan and Asia. When a port stops, the left side turns red and the line stops, while the right side instantly switches to an alternative orange flow. Role for the quantum approach: there is a branch point.</p><a class="btn go" href="/en/model-apps/15_supply_switch">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/16_power_peak.jpg" src="/static/model-apps/video/16_power_peak.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.16 Factory electricity: shift machine run times to cut the peak</h2><p>Power flows along glowing cables, with the day's power curve and the contract limit (red line) in the background. On the left, everything runs at once and triggers an alarm; on the right, the peak is flattened. Role for the quantum approach: the branch point is unclear.</p><a class="btn go" href="/en/model-apps/16_power_peak">Open the app</a></div></div>
+  <div class="app"><video controls preload="none" poster="/static/model-apps/video/17_maintenance_crew.jpg" src="/static/model-apps/video/17_maintenance_crew.mp4"></video><div class="b"><span class="lab q">Quantum-focused (JQCA)</span><h2>No.17 Maintenance assignment: decide who fixes what before it breaks</h2><p>The color of each machine's ring shows the likelihood of failure (green → yellow → red). Glowing figures of maintenance staff walk the aisles. On the left, assignments in order of alerts received; on the right, tasks are allocated considering skills and the end of each shift. Role for the quantum approach: conventional optimization is enough.</p><a class="btn go" href="/en/model-apps/17_maintenance_crew">Open the app</a></div></div>
+</div>
+<p class="ma-note">All figures are from a fictional sample factory. They are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a>　|　<a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></p>
+</div>
+</section>
+</div>
+{% endblock %}

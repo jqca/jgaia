@@ -1,15 +1,26 @@
-{# 英語版（/en, /en/*）のスマホのメニュー。base.html の .mobile-menu-list を英語にしたもの #}
+{# 英語版のスマホのメニュー。日本語版と同じ並び。日本語版を直したらここも直す。 #}
         <ul class="mobile-menu-list">
-            <li class="mobile-nav-item"><a href="/en">Home</a></li>
-            <li class="mobile-nav-item"><a href="/en/about">About JGAIA</a></li>
-            <li class="mobile-nav-item mobile-subitem"><a href="/en/about#team">Team</a></li>
-            <li class="mobile-nav-item"><a href="/en/certification">Certification</a></li>
-            <li class="mobile-nav-item mobile-subitem"><a href="/en/certification#courses">Generative AI courses</a></li>
-            <li class="mobile-nav-item mobile-subitem"><a href="/en/certification#solo-ceo">AI management for solo companies</a></li>
-            <li class="mobile-nav-item"><a href="/en/services">Services</a></li>
-            <li class="mobile-nav-item"><a href="/en/membership">Join Us</a></li>
-            <li class="mobile-nav-item"><a href="/en/contact">Contact</a></li>
-            <li class="mobile-nav-item"><a href="{{ ja_path|default('/') }}" lang="ja" hreflang="ja">日本語</a></li>
+            <li class="mobile-nav-item"><a href="/en">Home <span lang="ja">ホーム</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/company-info">About <span lang="ja">協会情報</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/team-members">Our Team <span lang="ja">協会メンバー紹介</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/course">Qualifications <span lang="ja">資格／試験講座</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/vibe-coding">Vibe Coding Course <span lang="ja">バイブコーディング講座</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo">AI Management for Solo Companies <span lang="ja">一人会社AI経営講座</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo/series">Department Series <span lang="ja">部門別編</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo/series/process">Series: Process Management <span lang="ja">工程管理編</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo/series/secretary">Series: Secretary <span lang="ja">秘書編</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo/series/accounting">Series: Accounting <span lang="ja">経理編</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo/series/sales">Series: Sales <span lang="ja">営業編</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/solo-ceo/series/research">Series: R&amp;D <span lang="ja">研究開発編</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/en/quantum-annealing-operations">Solo Company × Quantum Annealing <span>Quantum Ops</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/gpu-guide">GPU Guide <span lang="ja">GPU・計算環境</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/member">Association Members <span lang="ja">協会員一覧</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/join-us">Join Us <span lang="ja">協会員募集</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/ai-evaluation">Generative AI Adoption Evaluation <span lang="ja">導入評価</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/security-diagnosis">Website Health Check <span lang="ja">健全性診断</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/kids/robot-kit">Voice-Controlled Robot Kit <span lang="ja">ロボットキット</span></a></li>
+            <li class="mobile-nav-item"><a href="/en/contact">Contact <span lang="ja">お問い合わせ</span></a></li>
+            <li class="mobile-nav-item"><a href="{{ ja_path|default('/') }}" lang="ja" hreflang="ja">日本語 <span>Japanese</span></a></li>
             <li class="mobile-log-item">
                 <a class="link-button nav-register" href="https://member.jgaia.org/auth/register">Sign up</a>
                 <a class="link-button btn-white nav-login" href="https://member.jgaia.org/auth/login">Log in</a>

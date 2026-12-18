@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Association Members{% endblock %}
+{% block description %}List of members of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_title %}Association Members | JGAIA{% endblock %}
+{% block og_description %}List of members of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block tw_title %}Association Members | JGAIA{% endblock %}
+{% block tw_description %}List of members of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_url %}https://www.jgaia.org/en/member{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/member{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Association Members</h1>
+        <div class="page-hero__sub">Member List</div>
+    </div>
+
+    <div class="page-section">
+        <div class="panel panel-rounded">
+
+            <div class="org-category">Corporate Members</div>
+
+            <div class="org-card">
+                <img class="org-card__logo" src="{{ url_for('static', filename='img/members/logo-zebraquantum.png') }}" alt="ZebraQuantum Inc.">
+                <div class="org-card__name">
+                    <a href="https://www.zebraquantum.com/" target="_blank" rel="noopener">ZebraQuantum Inc.</a>
+                </div>
+            </div>
+
+            <div class="org-card">
+                <img class="org-card__logo" src="{{ url_for('static', filename='img/members/logo-aiforward.png') }}" alt="AI Forward Inc.">
+                <div class="org-card__name">
+                    <a href="https://ai-forward.jp/" target="_blank" rel="noopener">AI Forward Inc.</a>
+                </div>
+            </div>
+
+            <div class="org-category">Supporting Members</div>
+
+            <div class="org-card">
+                <img class="org-card__logo" src="{{ url_for('static', filename='img/members/logo-jqca.png') }}" alt="Japan Quantum Computing Association">
+                <div class="org-card__name">
+                    <a href="https://www.jqca.org/" target="_blank" rel="noopener">Japan Quantum Computing Association (JQCA)</a>
+                </div>
+            </div>
+
+            <div style="margin-top:3em;text-align:center;">
+                <a class="link-button" href="/en/join-us" style="border-color:#041f4e;color:#041f4e;">Become a member</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

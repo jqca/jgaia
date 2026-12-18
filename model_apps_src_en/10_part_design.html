@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.10 Part Shape | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:270px}.cf-calc{height:270px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:18px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:390px;display:block}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:390px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray);margin:6px 0}
+.legend i{display:inline-block;width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2a5cff,#22d3ff,#3dff8a,#ffd23f,#ff3030)}
+.phys{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:800px){.phys{grid-template-columns:1fr}}
+#physCv{width:100%;height:auto;aspect-ratio:2/1.15;background:#06101f;border-radius:10px;display:block}
+.ok{color:var(--green);font-weight:800}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model App No.10</span>
+  <h1>Part Shape: Choosing a Light, Unbreakable Shape with the Quantum Method and Printing It on a 3D Printer</h1>
+  <span class="tag">Demo running on fictional sample data</span>
+</header>
+<div class="app-sub">What this app shows: a bracket arm attached to a machine is treated inside the computer as a collection of small cubes (voxels) and tried thousands of times to see how light it can be made while staying unbreakable. It compares a "perforated plate" decided by a person with a bone-like shape whose "parts to keep" were chosen by the quantum method, then turns the chosen shape directly into a 3D-printer file (STL) to bring it into the real world. It also checks at what level of subdivision the quantum method becomes necessary.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>Compare the same part side by side</h2>
+      <div class="controls">
+        <label>Part resolution (size: length 80 mm, height 40 mm, thickness 10 mm)
+          <select id="size"><option value="s">Coarse (864 cubes)</option><option value="m" selected>Normal (2,048 cubes)</option><option value="l">Fine (4,000 cubes)</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ Decide the shape</button>
+        <button class="btn warn" id="load">⚠ Change the load</button>
+        <button class="btn orange" id="mat">⚙ Change the material</button>
+        <button class="btn sub" id="reset">Start over</button>
+        <button class="btn sub" id="big" type="button">⛶ Show full screen</button>
+        <span class="cf-clock" id="clock"></span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">Part Shape</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ Decide the shape</button>
+        <button class="btn warn" type="button" data-click="load">⚠ Change the load</button>
+        <button class="btn orange" type="button" data-click="mat">⚙ Change the material</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ Back to normal (Esc)</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">Current method (shape decided by a person)<small>Regularly spaced round holes in a single plate</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">Choosing what to keep with the quantum method<small>Tries thousands of keep/remove combinations</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>Calculating…</span></div>
+          <div class="cf-kpis" id="kB"></div></div>
+      </div>
+      <div class="legend">Stress level <i></i> Low → allowable limit (safety factor 2)  * Deformation is exaggerated for visibility</div>
+      <div class="cf-diff" id="diff">Press ▶: on the left, a person enlarges the holes and builds prototype after prototype; on the right, the quantum method chooses what to keep and the shape seems to melt into form.</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI staff decisions (design, analysis, manufacturing)</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">Left and right have the same size, the same bolts, the same forces and the same material. The only difference is how they decide "where to keep material." Both shapes are checked inside this browser by calculating the stress in each small cube (three load cases: the main load at the tip, a sideways load, and an object resting partway along). The quantum method is a "simulation of the quantum annealing calculation method on a PC"; no real quantum computer is used. In this demo, the AI staff's words are fixed, pre-written sentences.</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results (including conventional optimization)</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">"Conventional optimization" starts from the same point as the quantum method (a shape connecting all candidate bars), tries the same moves (add or remove one bar, swap it with a nearby bar) the same number of times, and accepts only moves that make it lighter (hill climbing). The quantum method also accepts moves that make it heavier at first, escaping dead ends, and gradually weakens the fluctuation. At the end, both check a safety factor of 2 or more with a cube-by-cube calculation and thicken the bars if it falls short. Calculation times are values actually measured in this PC's browser.</p>
+      <div class="verdict" id="verdict">Once the shape is decided, the results appear here.</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The "branch point" where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">The same part (length 80 mm) is calculated while being divided into progressively finer cubes (the finer it is, the more keep/remove combinations there are; average of two fictional conditions). The "branch point" is where the quantum method's extra gain (the additional weight saved beyond conventional optimization) exceeds <b>35%</b> of the effect of conventional optimization (the weight saved compared with the current method) (the same criterion as No.4 and No.7).</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Before the branch point: parts where conventional optimization is enough</b><br>A single part with only a few load cases and a coarse subdivision. Conventional optimization, which accepts only moves that make it lighter, delivers most of the effect.</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">Beyond the branch point: parts that need the quantum method</b><br>Large, finely divided parts, assemblies where many parts are decided at once, or cases with dozens of load cases. The combinations grow by orders of magnitude, and there are more "dead ends" that small step-by-step adjustments cannot escape.</div>
+      </div>
+      <p class="note" style="margin-top:8px">This demo goes up to 4,000 cubes. Real part design divides parts into hundreds of thousands to millions of elements.</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>Send it to the real world (physical): create a 3D-printer file</h2>
+      <div class="phys">
+        <div><canvas id="physCv" width="900" height="520"></canvas></div>
+        <div>
+          <div class="scroll"><table class="t" id="physTab"></table></div>
+          <div class="cf-bar">
+            <button class="btn orange" id="stlFull" type="button">⬇ STL (actual size)</button>
+            <button class="btn" id="stlHalf" type="button">⬇ STL (half size, for display)</button>
+          </div>
+          <p class="note" id="physMsg"></p>
+        </div>
+      </div>
+      <p class="note"><b>To connect a real 3D printer:</b> open this STL (units in mm; a solid closed with triangles on only the outer faces of the kept cubes) in the "slicer" that comes with the 3D printer (software that creates the printing steps), check the orientation and supports, and print. At events, a half-size resin model is printed on the spot so people can hold the shape. Production parts are made with a metal 3D printer or by machining, and <b>a strength test that applies force to the real part to confirm it does not break is always carried out by a person</b>. The calculation in the computer is for "reducing the number of prototypes"; it does not replace the final check.</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>Try it with your own company's part</h2>
+      <p class="note" style="margin:0 0 8px">Enter the part size, applied force and material, and your company's version of the part is built on the spot (the numbers are used only inside this PC and are not sent anywhere).</p>
+      <div class="cf-own">
+        <label>Length (mm)<input type="number" id="oL" min="40" max="240" value="120"></label>
+        <label>Height (mm)<input type="number" id="oH" min="20" max="120" value="50"></label>
+        <label>Thickness (mm)<input type="number" id="oT" min="4" max="40" value="12"></label>
+        <label>Force at the tip (N)<input type="number" id="oF" min="50" max="20000" value="1200"></label>
+        <label>Material<select id="oM"><option value="al" selected>Aluminum</option><option value="resin">Resin</option><option value="steel">Steel</option></select></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">Build your company's part</button><span class="note">Once built, it replaces the part above.</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and payback period</h2>
+      <div class="controls">
+        <label>Units made per year<input type="number" id="cQty" value="20000" step="1000" min="0"></label>
+        <label>Material and processing cost (yen/g)<input type="number" id="cYen" value="12" step="1" min="0"></label>
+        <label>Cost of one physical prototype (yen)<input type="number" id="cProto" value="300000" step="50000" min="0"></label>
+        <label>New parts designed per year (types)<input type="number" id="cKinds" value="6" step="1" min="0"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Effect per month = (weight saved × units made × yen/g + prototypes avoided × cost per prototype × types designed) ÷ 12. All initial and monthly costs are fictional assumptions (usage fees for quantum cloud and quantum-inspired (simulated quantum) services vary greatly depending on the contract).</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>A path to small-scale trials</h2>
+      <div class="trial"><ol>
+        <li>Pick one existing part and build your company's version inside the computer using the drawing dimensions, bolt positions and applied forces.</li>
+        <li>Line up the current shape and the shapes chosen by conventional optimization and the quantum method under the same forces and the same safety factor, and compare weights.</li>
+        <li>Print the best shape small on a resin 3D printer, hold it, and check assembly. Make one unit in the production material and have a person carry out a strength test.</li>
+        <li>If the part's resolution and effect go beyond the branch point, consider full-scale operation on a quantum cloud. If not, conclude that conventional optimization is sufficient.</li>
+      </ol></div>
+      <p class="note">The Adoption Evaluation Service uses the same yardstick as this demo to verify, from a neutral standpoint, the effects of proposed "automatic shape design" and optimization. You can try the flow of the whole factory in the <a href="/en/model-apps/07_cyber_factory">Cyber Factory (No.7)</a>.</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current method and conventional techniques</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for the claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until results appear</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to small-scale trials</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">The Adoption Evaluation Service verifies, from a neutral standpoint, whether a proposal satisfies these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are for a fictional sample part. They have no relation to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a>  |  <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// App body (no external libraries; calculated in the browser only)
+/*ENGINE-START*/
+var PD = (function(){
+  'use strict';
+  // Materials (fictional representative values): E = stiffness (MPa), sy = stress at which failure begins (MPa), rho = density (g/cm3)
+  var MATS = {
+    al:    {key: 'al', name: 'Aluminum', E: 70000, nu: .33, sy: 200, rho: 2.70},
+    resin: {key: 'resin', name: 'Resin', E: 8000, nu: .36, sy: 80, rho: 1.40},
+    steel: {key: 'steel', name: 'Steel', E: 205000, nu: .30, sy: 245, rho: 7.85}
+  };
+  var SF = 2.0;            // Target safety factor (use only up to half the stress at which failure begins)
+  var XMIN = 1e-3;         // Stiffness of removed cells (almost 0, for numerical stability)
+  var GAP = 3.6;           // Spacing of points connecting candidate bars (cells)
+  var CFG = {T0: 2, T1: .05, K: 20, pair: .4, abs: 1, kd: 1, unit: function(P){ return P.h * P.h * P.nz * P.h * P.mat.rho / 1000 * 4; }};
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+
+  // Stiffness of one square element (plane stress, side length 1, thickness 1, E=1)
+  function makeKE(nu){
+    var A11 = [[12,3,-6,-3],[3,12,3,0],[-6,3,12,-3],[-3,0,-3,12]];
+    var A12 = [[-6,-3,0,3],[-3,-6,-3,-6],[0,-3,-6,3],[3,-6,3,-6]];
+    var B11 = [[-4,3,-2,9],[3,-4,-9,4],[-2,-9,-4,-3],[9,4,-3,-4]];
+    var B12 = [[2,-3,4,-9],[-3,2,9,-2],[4,9,2,3],[-9,-2,3,2]];
+    var K = new Float64Array(64), f = 1 / (1 - nu * nu) / 24;
+    for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++){
+      var a, b, ii = i & 3, jj = j & 3;
+      if (i < 4 && j < 4){ a = A11[ii][jj]; b = B11[ii][jj]; }
+      else if (i < 4){ a = A12[ii][jj]; b = B12[ii][jj]; }
+      else if (j < 4){ a = A12[jj][ii]; b = B12[jj][ii]; }
+      else { a = A11[ii][jj]; b = B11[ii][jj]; }
+      K[i * 8 + j] = f * (a + nu * b);
+    }
+    return K;
+  }
+  function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+
+  // ---- Build the part (bracket arm) ----
+  // nx×ny grid (1 cell = h mm), thickness nz cells. Fixed on the left with 2 bolts; force applied at the right tip.
+  // Grid coordinates: x to the right, y from top to bottom.
+  function makePart(o){
+    var nx = o.nx, ny = o.ny, nz = o.nz || 4, h = o.h || 2.5;
+    var P = {nx: nx, ny: ny, nz: nz, h: h, F: o.F || 900, ang: o.ang || 0, mat: MATS[o.mat || 'al'], k2: .5, k3: .5};
+    var r = Math.max(1.1, ny * .09);               // Radius of the bolt seat (cells)
+    var bx = r + 1, y0 = Math.max(r + .9, ny * .16), y1 = ny - y0, lx = nx - 1.6;
+    // Candidate bar points (columns × rows). The 2 bolts, the tip force and the midway force sit on these points
+    var nC = Math.max(4, Math.round((lx - bx) / GAP) + 1), nR = 2 * Math.round((y1 - y0) / GAP / 2 + .25) + 1;
+    var nodes = [];
+    for (var i = 0; i < nC; i++) for (var j = 0; j < nR; j++) nodes.push({x: bx + (lx - bx) * i / (nC - 1), y: y0 + (y1 - y0) * j / (nR - 1), c: i, r: j});
+    P.nC = nC; P.nR = nR; P.nodes = nodes;
+    P.fixN = [0, nR - 1];                                          // Bolts (top and bottom of the left column)
+    P.loadN = (nC - 1) * nR + (nR - 1) / 2;                        // Tip force (middle of the right column)
+    P.load2N = Math.round((nC - 1) * .55) * nR;                    // Object resting on top partway along
+    P.bolts = P.fixN.map(function(k){ return [nodes[k].x, nodes[k].y]; });
+    P.boltR = r;
+    P.load = [nodes[P.loadN].x, nodes[P.loadN].y];
+    P.load2 = [nodes[P.load2N].x, nodes[P.load2N].y];
+    // Candidate bars: between nearby points (up to 2 columns / 2 rows away, excluding overlapping ones in the same direction)
+    var bars = [];
+    for (var a = 0; a < nodes.length; a++) for (var b = a + 1; b < nodes.length; b++){
+      var dc = nodes[b].c - nodes[a].c, dr = Math.abs(nodes[b].r - nodes[a].r);
+      if (Math.abs(dc) > 2 || dr > 2 || gcd(Math.abs(dc), dr) !== 1) continue;
+      if (P.fixN.indexOf(a) >= 0 && P.fixN.indexOf(b) >= 0) continue;
+      var L = Math.hypot(nodes[b].x - nodes[a].x, nodes[b].y - nodes[a].y) * h;
+      bars.push({a: a, b: b, L: L, c: (nodes[b].x - nodes[a].x) * h / L, s: -(nodes[b].y - nodes[a].y) * h / L});
+    }
+    P.bars = bars;
+    // Areas that cannot be removed (bolt seats, load-bearing seats)
+    var nd = new Uint8Array(nx * ny);
+    for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+      var cx = ex + .5, cy = ey + .5, k = ex * ny + ey;
+      P.bolts.forEach(function(q){ if (Math.hypot(cx - q[0], cy - q[1]) <= r + .7) nd[k] = 1; });
+      [P.load, P.load2].forEach(function(q){ if (Math.abs(cx - q[0]) <= 1.3 && Math.abs(cy - q[1]) <= 1.3) nd[k] = 1; });
+    }
+    P.nd = nd;
+    // Points fixed in the grid calculation (inside the bolts)
+    var fixed = new Uint8Array(2 * (nx + 1) * (ny + 1));
+    for (var ix = 0; ix <= nx; ix++) for (var iy = 0; iy <= ny; iy++){
+      P.bolts.forEach(function(q){ if (Math.hypot(ix - q[0], iy - q[1]) <= r * .7 + .3){ var n = ix * (ny + 1) + iy; fixed[2 * n] = fixed[2 * n + 1] = 1; } });
+    }
+    P.fixed = fixed;
+    P.KE = makeKE(P.mat.nu);
+    setLoad(P, P.F, P.ang);
+    return P;
+  }
+  // Three load cases: ① main tip force (F, direction ang degrees, 0 = straight down) ② sideways at the tip (half the main force) ③ object resting on top partway (half the main force, straight down)
+  function setLoad(P, F, ang){
+    P.F = F; P.ang = ang;
+    P.cases = [{at: P.load, n: P.loadN, F: F, ang: ang}, {at: P.load, n: P.loadN, F: F * P.k2, ang: ang + 90}, {at: P.load2, n: P.load2N, F: F * P.k3, ang: 0}];
+    P.cases.forEach(function(cs){ var a = cs.ang * Math.PI / 180; cs.fx = cs.F * Math.sin(a); cs.fy = -cs.F * Math.cos(a); });   // y is positive upward
+    P.fs = P.cases.map(function(cs){
+      var nx = P.nx, ny = P.ny, f = new Float64Array(2 * (nx + 1) * (ny + 1));
+      var nodes = [], lx = Math.round(cs.at[0]), ly = Math.round(cs.at[1]);
+      for (var ix = lx - 1; ix <= lx + 1; ix++) for (var iy = ly - 1; iy <= ly + 1; iy++) nodes.push(ix * (ny + 1) + iy);
+      nodes.forEach(function(n){ f[2 * n] += cs.fx / nodes.length; f[2 * n + 1] += cs.fy / nodes.length; });
+      return f;
+    });
+  }
+  function setMat(P, key){ P.mat = MATS[key]; P.KE = makeKE(P.mat.nu); }
+  function allow(P){ return P.mat.sy / SF; }
+
+  // ---- Factor and solve the banded matrix (U^T U) ----
+  function bandSolve(A, n, bw, fx, rhs){
+    var W = bw + 1, r, k, c;
+    for (r = 0; r < n; r++){
+      var rw = r * W, sum = A[rw];
+      for (k = Math.max(0, r - bw); k < r; k++){ var u = A[k * W + r - k]; sum -= u * u; }
+      if (sum <= 1e-300) return null;
+      var dg = Math.sqrt(sum); A[rw] = dg;
+      var cmax = Math.min(n - 1, r + bw);
+      for (c = r + 1; c <= cmax; c++){
+        var s2 = A[rw + c - r];
+        for (k = Math.max(0, c - bw); k < r; k++){ var kw = k * W; s2 -= A[kw + r - k] * A[kw + c - k]; }
+        A[rw + c - r] = s2 / dg;
+      }
+    }
+    return rhs.map(function(f){
+      var y = new Float64Array(n);
+      for (r = 0; r < n; r++){
+        var s3 = fx && fx[r] ? 0 : f[r];
+        for (k = Math.max(0, r - bw); k < r; k++) s3 -= A[k * W + r - k] * y[k];
+        y[r] = s3 / A[r * W];
+      }
+      for (r = n - 1; r >= 0; r--){
+        var s4 = y[r], rw2 = r * W;
+        for (c = r + 1; c <= Math.min(n - 1, r + bw); c++) s4 -= A[rw2 + c - r] * y[c];
+        y[r] = s4 / A[rw2];
+      }
+      return y;
+    });
+  }
+
+  // ---- Check on the grid (voxels): plane-stress stiffness calculation ----
+  function solveGrid(P, x){
+    var nx = P.nx, ny = P.ny, n = 2 * (nx + 1) * (ny + 1), bw = 2 * (ny + 1) + 3, W = bw + 1;
+    if (!P._A || P._A.length !== n * W) P._A = new Float64Array(n * W);
+    var A = P._A; A.fill(0);
+    var KE = P.KE, fx = P.fixed, t = P.nz * P.h, E = P.mat.E, ed = new Int32Array(8);
+    for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+      var e = ex * ny + ey, s = E * t * (XMIN + (1 - XMIN) * x[e]);
+      var n1 = (ny + 1) * ex + ey, n2 = (ny + 1) * (ex + 1) + ey;
+      ed[0] = 2 * n1 + 2; ed[1] = 2 * n1 + 3; ed[2] = 2 * n2 + 2; ed[3] = 2 * n2 + 3; ed[4] = 2 * n2; ed[5] = 2 * n2 + 1; ed[6] = 2 * n1; ed[7] = 2 * n1 + 1;
+      for (var i = 0; i < 8; i++){
+        var di = ed[i]; if (fx[di]) continue;
+        for (var j = 0; j < 8; j++){ var dj = ed[j]; if (dj < di || fx[dj]) continue; A[di * W + dj - di] += s * KE[i * 8 + j]; }
+      }
+    }
+    for (var d = 0; d < n; d++) if (fx[d]) A[d * W] = 1;
+    return bandSolve(A, n, bw, fx, P.fs);
+  }
+  // Per-element "stress level" (von Mises stress MPa, worst of the 3 cases), the most stressed point, and the safety factor
+  function analyze(P, x){
+    var nx = P.nx, ny = P.ny, ne = nx * ny, Us = solveGrid(P, x), h = P.h, E = P.mat.E, nu = P.mat.nu;
+    var vm = new Float64Array(ne), D = E / (1 - nu * nu);
+    Us.forEach(function(U){
+      for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+        var e = ex * ny + ey; if (!x[e]) continue;
+        var n1 = (ny + 1) * ex + ey, n2 = (ny + 1) * (ex + 1) + ey;
+        // Node order: bottom-left, bottom-right, top-right, top-left (displacement y is positive upward)
+        var u1 = U[2 * n1 + 2], v1 = U[2 * n1 + 3], u2 = U[2 * n2 + 2], v2 = U[2 * n2 + 3], u3 = U[2 * n2], v3 = U[2 * n2 + 1], u4 = U[2 * n1], v4 = U[2 * n1 + 1];
+        var exx = (-u1 + u2 + u3 - u4) / (2 * h), eyy = (-v1 - v2 + v3 + v4) / (2 * h), gxy = ((-u1 - u2 + u3 + u4) + (-v1 + v2 + v3 - v4)) / (2 * h);
+        var sx = D * (exx + nu * eyy), sy = D * (eyy + nu * exx), txy = D * (1 - nu) / 2 * gxy;
+        var v = Math.sqrt(Math.max(0, sx * sx + sy * sy - sx * sy + 3 * txy * txy));
+        if (v > vm[e]) vm[e] = v;
+      }
+    });
+    // Smooth slightly with the surrounding kept cells so sharp corners do not make the numbers jump
+    var smax = 0, sv = new Float64Array(ne), at = -1;
+    for (var ex = 0; ex < nx; ex++) for (var ey = 0; ey < ny; ey++){
+      var e = ex * ny + ey; if (!x[e]) continue;
+      var s = 2 * vm[e], w = 2;
+      if (ex > 0 && x[e - ny]){ s += vm[e - ny]; w++; } if (ex < nx - 1 && x[e + ny]){ s += vm[e + ny]; w++; }
+      if (ey > 0 && x[e - 1]){ s += vm[e - 1]; w++; } if (ey < ny - 1 && x[e + 1]){ s += vm[e + 1]; w++; }
+      sv[e] = s / w;
+      if (!P.nd[e] && sv[e] > smax){ smax = sv[e]; at = e; }
+    }
+    var U0 = Us[0], nn = Math.round(P.load[0]) * (ny + 1) + Math.round(P.load[1]);
+    return {U: U0, vm: sv, smax: smax, at: at, sf: P.mat.sy / Math.max(1e-9, smax), tip: Math.hypot(U0[2 * nn], U0[2 * nn + 1])};
+  }
+
+  function volOf(P, x){ var v = 0; for (var i = 0; i < x.length; i++) v += x[i]; return v; }
+  function ccOf(P, x){ return volOf(P, x) * P.nz * P.h * P.h * P.h / 1000; }                 // cm3
+  function massOf(P, x){ return ccOf(P, x) * P.mat.rho; }                                     // g
+
+  // Tidy into a printable shape: remove islands not connected to the bolts and fill places touching only diagonally
+  function tidy(P, x){
+    var nx = P.nx, ny = P.ny, ne = nx * ny, seen = new Uint8Array(ne), st = [], e, ex, ey;
+    var b0 = Math.floor(P.bolts[0][0]) * ny + Math.floor(P.bolts[0][1]), b1 = Math.floor(P.bolts[1][0]) * ny + Math.floor(P.bolts[1][1]);
+    [b0, b1].forEach(function(k){ if (x[k] && !seen[k]){ seen[k] = 1; st.push(k); } });
+    while (st.length){
+      var k = st.pop(); ex = (k / ny) | 0; ey = k % ny;
+      if (ex > 0 && x[k - ny] && !seen[k - ny]){ seen[k - ny] = 1; st.push(k - ny); }
+      if (ex < nx - 1 && x[k + ny] && !seen[k + ny]){ seen[k + ny] = 1; st.push(k + ny); }
+      if (ey > 0 && x[k - 1] && !seen[k - 1]){ seen[k - 1] = 1; st.push(k - 1); }
+      if (ey < ny - 1 && x[k + 1] && !seen[k + 1]){ seen[k + 1] = 1; st.push(k + 1); }
+    }
+    for (e = 0; e < ne; e++) if (x[e] && !seen[e] && !P.nd[e]) x[e] = 0;
+    for (var it = 0; it < 3; it++) for (ex = 0; ex < nx - 1; ex++) for (ey = 0; ey < ny - 1; ey++){
+      var a = ex * ny + ey, b = a + ny, c = a + 1, d = b + 1;
+      if (x[a] && x[d] && !x[b] && !x[c]) x[b] = 1;
+      else if (x[b] && x[c] && !x[a] && !x[d]) x[a] = 1;
+    }
+    return x;
+  }
+
+  // ---- Current method: shape decided by a person (regularly spaced round holes in a single plate) ----
+  function holeDesign(P, rad){
+    var nx = P.nx, ny = P.ny, x = new Uint8Array(nx * ny).fill(1);
+    if (rad <= 0) return x;
+    var pitch = Math.max(3, Math.round(rad * 2 + 1.6)), m = 1.0;
+    var x0 = P.bolts[0][0] + P.boltR + 1, x1 = nx - 3.2;
+    var cols = Math.max(1, Math.floor((x1 - x0) / pitch) + 1), rows = Math.max(1, Math.floor((ny - 2 * m - 2 * rad) / pitch) + 1);
+    var ox = (x0 + x1 - (cols - 1) * pitch) / 2, oy = (ny - (rows - 1) * pitch) / 2;
+    for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++){
+      var hx = ox + i * pitch, hy = oy + j * pitch;
+      for (var ex = Math.max(0, Math.floor(hx - rad - 1)); ex < Math.min(nx, hx + rad + 1); ex++) for (var ey = Math.max(0, Math.floor(hy - rad - 1)); ey < Math.min(ny, hy + rad + 1); ey++){
+        var e = ex * ny + ey;
+        if (!P.nd[e] && Math.hypot(ex + .5 - hx, ey + .5 - hy) < rad) x[e] = 0;
+      }
+    }
+    return x;
+  }
+  // The person's method: enlarge the holes little by little and check by making real parts (1 check = 1 physical prototype)
+  function humanDesign(P){
+    var tries = [], best = 0, rads = [0, .07, .1, .13, .16, .19, .22, .25];
+    for (var i = 0; i < rads.length; i++){
+      var x = holeDesign(P, rads[i] * P.ny), A = analyze(P, x);
+      tries.push({x: x, sf: A.sf, mass: massOf(P, x), A: A, rad: rads[i]});
+      if (A.sf >= SF) best = tries.length - 1; else break;
+    }
+    return {x: tries[best].x, A: tries[best].A, tries: tries, best: best, protos: tries.length, ok: tries[best].sf >= SF};
+  }
+
+  // ---- Quantum method / conventional optimization: choose the combination of which bars to keep (0 or 1) ----
+  // List all candidate bars connecting points and choose the keep/remove combination. All bars have the same thickness (ease of manufacture).
+  // Weight of one combination = (total bar length) × (thickness at which the most stressed bar stays within the allowable force). Combinations that wobble for lack of bars are invalid.
+  function trussEval(P, on){
+    var N = P.nodes.length, n = 2 * N, bw = 2 * (2 * P.nR + 2) + 1, W = bw + 1;
+    if (!P._T || P._T.length !== n * W) P._T = new Float64Array(n * W);
+    var A = P._T; A.fill(0);
+    var fx = P._tfx; if (!fx){ fx = P._tfx = new Uint8Array(n); P.fixN.forEach(function(k){ fx[2 * k] = fx[2 * k + 1] = 1; }); }
+    var bars = P.bars, Ltot = 0, deg = new Uint8Array(N), EPS = 1e-9;
+    for (var i = 0; i < bars.length; i++){
+      if (!on[i]) continue;
+      var B = bars[i], k = 1 / B.L, cc = B.c * B.c * k, ss = B.s * B.s * k, cs = B.c * B.s * k;
+      Ltot += B.L; deg[B.a]++; deg[B.b]++;
+      var da = 2 * B.a, db = 2 * B.b;
+      // Add only the upper half of [cc cs -cc -cs; cs ss -cs -ss; ...]
+      add(da, da, cc); add(da, da + 1, cs); add(da + 1, da + 1, ss);
+      add(db, db, cc); add(db, db + 1, cs); add(db + 1, db + 1, ss);
+      add(da, db, -cc); add(da, db + 1, -cs); add(da + 1, db, -cs); add(da + 1, db + 1, -ss);
+    }
+    function add(p, q, v){ if (fx[p] || fx[q]) return; if (q < p){ var t = p; p = q; q = t; } A[p * W + q - p] += v; }
+    if (!deg[P.loadN] || !deg[P.load2N]) return {bad: true, L: Ltot};
+    for (var d = 0; d < n; d++) A[d * W] += fx[d] ? 1 : EPS;      // Very weak springs to detect wobbling
+    var rhs = P.cases.map(function(cs){ var f = new Float64Array(n); f[2 * cs.n] = cs.fx; f[2 * cs.n + 1] = cs.fy; return f; });
+    var Us = bandSolve(A, n, bw, fx, rhs);
+    if (!Us) return {bad: true, L: Ltot};
+    var Nmax = 0, Nb = new Float64Array(bars.length);
+    for (var ci = 0; ci < Us.length; ci++){
+      var U = Us[ci], leak = 0;
+      for (d = 0; d < n; d++) if (!fx[d]) leak += Math.abs(U[d]) * EPS;
+      if (leak > 1e-4 * P.F) return {bad: true, L: Ltot};       // Force escaping into the "springs" rather than the bars = a wobbly shape
+      for (i = 0; i < bars.length; i++){
+        if (!on[i]) continue; B = bars[i];
+        var N2 = ((U[2 * B.b] - U[2 * B.a]) * B.c + (U[2 * B.b + 1] - U[2 * B.a + 1]) * B.s) / B.L;
+        if (Math.abs(N2) > Math.abs(Nb[i])) Nb[i] = N2;
+        if (Math.abs(N2) > Nmax) Nmax = Math.abs(N2);
+      }
+    }
+    var T = P.nz * P.h, wmin = 1.7 * P.h;                       // Minimum bar thickness (thinnest that a 3D printer or casting can make)
+    var w = Math.max(wmin, Nmax * CFG.kd / (allow(P) * T));     // Thickness (mm) at which the most stressed bar stays within the allowable force. kd = allowance for force concentrating at joints
+    return {bad: false, L: Ltot, N: Nb, Nmax: Nmax, w: w, mass: Ltot * w * T * P.mat.rho / 1000};
+  }
+  function score(r){ return r.bad ? 1e9 + r.L : r.mass; }
+
+  // Solve: anneal=true uses annealing (simulating the quantum annealing method), false uses hill climbing (only improving moves)
+  // Moves are "add or remove one bar" and "remove one bar and add a nearby one (swap)". Both methods use the same moves the same number of times.
+  function search(P, anneal, seed, budget, onFrame){
+    var r = rng(seed), nb = P.bars.length, on = new Uint8Array(nb).fill(1);
+    var cur = trussEval(P, on), cs = score(cur), best = on.slice(), bs = cs, bR = cur, frames = [], ev = 1;
+    var near = P._near;
+    if (!near){ near = P._near = P.bars.map(function(B, i){ var l = []; P.bars.forEach(function(C, j){ if (j !== i && (C.a === B.a || C.a === B.b || C.b === B.a || C.b === B.b)) l.push(j); }); return l; }); }
+    var T0 = CFG.T0, T1 = CFG.T1, every = Math.max(1, Math.floor(budget / 40));
+    frames.push({on: on.slice(), mass: cur.mass, ev: 0});
+    var bars = P.bars, deg = new Int16Array(P.nodes.length), fixN = P.fixN, spin = 0;
+    bars.forEach(function(B, k){ if (on[k]){ deg[B.a]++; deg[B.b]++; } });
+    function tg(k){ var B = bars[k], d = on[k] ? -1 : 1; on[k] ^= 1; deg[B.a] += d; deg[B.b] += d; }
+    while (ev < budget && spin < budget * 50){
+      var T = T0 * Math.pow(T1 / T0, ev / budget);
+      var i = (r() * nb) | 0, j = -1;
+      // Do not try moves that add a bar where nothing is connected
+      if (!on[i] && !deg[bars[i].a] && !deg[bars[i].b]){ spin++; continue; }
+      tg(i);
+      if (r() < CFG.pair){ var l = near[i]; j = l[(r() * l.length) | 0]; if (on[j] === on[i]) tg(j); else j = -1; }
+      var nx = trussEval(P, on), ns = score(nx); ev++;
+      var dlt = CFG.abs ? (ns - cs) / CFG.unit(P) : (ns - cs) / Math.max(1e-9, bs);
+      if (ns <= cs || (anneal && r() < Math.exp(-dlt / T))){ cur = nx; cs = ns; if (ns < bs){ bs = ns; best = on.slice(); bR = nx; } }
+      else { tg(i); if (j >= 0) tg(j); }
+      if (ev % every === 0) frames.push({on: (anneal ? on : on).slice(), mass: cur.mass, ev: ev});
+    }
+    // Finishing: remove bars that carry no force under any load (zero-force bars) (applied the same way to both methods)
+    if (!bR.bad){ var pr = best.slice(), ch = false; bars.forEach(function(B, k){ if (pr[k] && Math.abs(bR.N[k]) < 1e-6 * bR.Nmax){ pr[k] = 0; ch = true; } });
+      if (ch){ var R2 = trussEval(P, pr); if (!R2.bad && R2.mass <= bR.mass){ best = pr; bR = R2; } } }
+    frames.push({on: best.slice(), mass: bR.mass, ev: ev});
+    return {on: best, R: bR, evals: ev, frames: frames};
+  }
+
+  // Draw the bar combination onto the grid (voxels)
+  function voxelize(P, on, wv){
+    var nx = P.nx, ny = P.ny, x = new Uint8Array(nx * ny), hw = wv / 2;
+    for (var e = 0; e < x.length; e++) if (P.nd[e]) x[e] = 1;
+    P.bars.forEach(function(B, i){
+      if (!on[i]) return;
+      var A = P.nodes[B.a], C = P.nodes[B.b], dx = C.x - A.x, dy = C.y - A.y, L2 = dx * dx + dy * dy;
+      var xa = Math.max(0, Math.floor(Math.min(A.x, C.x) - hw - 1)), xb = Math.min(nx - 1, Math.ceil(Math.max(A.x, C.x) + hw + 1));
+      var ya = Math.max(0, Math.floor(Math.min(A.y, C.y) - hw - 1)), yb = Math.min(ny - 1, Math.ceil(Math.max(A.y, C.y) + hw + 1));
+      for (var ex = xa; ex <= xb; ex++) for (var ey = ya; ey <= yb; ey++){
+        var px = ex + .5, py = ey + .5, t = Math.max(0, Math.min(1, ((px - A.x) * dx + (py - A.y) * dy) / L2));
+        if (Math.hypot(px - A.x - t * dx, py - A.y - t * dy) <= hw + .05) x[ex * ny + ey] = 1;
+      }
+    });
+    return tidy(P, x);
+  }
+
+  // Check the chosen bar combination on the grid. If the safety factor falls short, thicken the bars slightly and redo (also a trial in cyberspace)
+  function finish(P, on, R){
+    var wv = R.w / P.h, x, A, tries = 0;
+    for (var k = 0; k < 6; k++){
+      x = voxelize(P, on, wv); A = analyze(P, x); tries++;
+      if (A.sf >= SF) break;
+      wv += .5;
+    }
+    return {x: x, A: A, tries: tries, wv: wv};
+  }
+
+  function budgetFor(P){ return Math.round(Math.max(800, P.bars.length * CFG.K)); }
+  function optimize(P, anneal, seed, budget){
+    var t0 = now(), s = search(P, anneal, seed, budget || budgetFor(P)), t1 = now(), f = finish(P, s.on, s.R);
+    return {x: f.x, A: f.A, on: s.on, R: s.R, evals: s.evals, fe: f.tries, frames: s.frames, wv: f.wv, ms: t1 - t0, msAll: now() - t0, mass: massOf(P, f.x), ok: f.A.sf >= SF};
+  }
+  function compare(P, seed, budget){
+    var t0 = now(), hu = humanDesign(P), t1 = now();
+    var hc = optimize(P, false, seed, budget), qa = optimize(P, true, seed, budget);
+    return {human: {x: hu.x, A: hu.A, mass: massOf(P, hu.x), protos: hu.protos, tries: hu.tries, best: hu.best, ms: t1 - t0, ok: hu.ok}, hc: hc, qa: qa, budget: budget || budgetFor(P)};
+  }
+
+  // ---- STL for 3D printers (only the outer faces of kept cells, a closed solid, units in mm) ----
+  function stl(P, x, scale){
+    scale = scale || 1;
+    var nx = P.nx, ny = P.ny, nz = P.nz, h = P.h * scale, tris = [];
+    function on(ix, iy, iz){ return ix >= 0 && iy >= 0 && iz >= 0 && ix < nx && iy < ny && iz < nz && x[ix * ny + iy] === 1; }
+    function V(ix, iy, iz){ return [ix * h, (ny - iy) * h, iz * h]; }    // X = length, Y = height (positive upward), Z = thickness
+    var faces = [
+      [-1, 0, 0, [[0,0,0],[0,0,1],[0,1,1],[0,1,0]]], [1, 0, 0, [[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],
+      [0, -1, 0, [[0,0,0],[1,0,0],[1,0,1],[0,0,1]]], [0, 1, 0, [[0,1,0],[0,1,1],[1,1,1],[1,1,0]]],
+      [0, 0, -1, [[0,0,0],[0,1,0],[1,1,0],[1,0,0]]], [0, 0, 1, [[0,0,1],[1,0,1],[1,1,1],[0,1,1]]]];
+    for (var ix = 0; ix < nx; ix++) for (var iy = 0; iy < ny; iy++) if (x[ix * ny + iy]) for (var iz = 0; iz < nz; iz++){
+      for (var f = 0; f < 6; f++){
+        var F = faces[f]; if (on(ix + F[0], iy + F[1], iz + F[2])) continue;
+        var q = F[3].map(function(c){ return V(ix + c[0], iy + c[1], iz + c[2]); });
+        var nrm = [F[0], -F[1], F[2]];                                         // Flipped vertically, so fix the normal's y and the winding direction
+        tris.push([nrm, q[0], q[2], q[1]]); tris.push([nrm, q[0], q[3], q[2]]);
+      }
+    }
+    var buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf), hd = 'model app No.10 bracket, unit mm';
+    for (var i = 0; i < 80; i++) dv.setUint8(i, i < hd.length ? hd.charCodeAt(i) : 32);
+    dv.setUint32(80, tris.length, true);
+    var o = 84;
+    tris.forEach(function(t){ for (var k = 0; k < 4; k++){ for (var c = 0; c < 3; c++){ dv.setFloat32(o, t[k][c], true); o += 4; } } dv.setUint16(o, 0, true); o += 2; });
+    return {buf: buf, tris: tris};
+  }
+  // Check whether the solid is closed: every edge is shared exactly once with a triangle of opposite orientation (0 = closed). Also returns the signed volume
+  function checkClosed(tris){
+    var m = new Map(), key = function(a){ return Math.round(a[0] * 100) + ',' + Math.round(a[1] * 100) + ',' + Math.round(a[2] * 100); }, vol = 0;
+    tris.forEach(function(t){
+      for (var i = 1; i <= 3; i++){ var k = key(t[i]) + '|' + key(t[i % 3 + 1]); m.set(k, (m.get(k) || 0) + 1); }
+      var a = t[1], b = t[2], c = t[3];
+      vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    });
+    var bad = 0; m.forEach(function(v, k){ var p = k.split('|'); if (v !== 1 || m.get(p[1] + '|' + p[0]) !== 1) bad++; });
+    return {bad: bad, vol: vol};
+  }
+  // 3D printing estimate (guideline for PLA resin, 40% infill, 0.8 mm outer wall)
+  function printEstimate(P, x, scale){
+    var vol = ccOf(P, x) * scale * scale * scale, area = 0, nx = P.nx, ny = P.ny;
+    for (var e = 0; e < x.length; e++){ if (!x[e]) continue; var ex = (e / ny) | 0, ey = e % ny;
+      if (ex === 0 || !x[e - ny]) area++; if (ex === nx - 1 || !x[e + ny]) area++; if (ey === 0 || !x[e - 1]) area++; if (ey === ny - 1 || !x[e + 1]) area++; }
+    area = (area * P.h * P.nz * P.h + 2 * volOf(P, x) * P.h * P.h) * scale * scale / 100;   // cm2
+    var shell = Math.min(vol, area * .08), g = (shell + (vol - shell) * .4) * 1.24;
+    return {g: g, min: 6 + g / 14 * 60, cm3: vol};                                        // Guideline of 14 g per hour + 6 minutes of preparation
+  }
+
+  var SIZES = {s: [24, 12], m: [32, 16], l: [40, 20]};
+  return {CFG: CFG, MATS: MATS, SF: SF, rng: rng, now: now, makePart: makePart, setLoad: setLoad, setMat: setMat, allow: allow, analyze: analyze,
+          volOf: volOf, ccOf: ccOf, massOf: massOf, tidy: tidy, holeDesign: holeDesign, humanDesign: humanDesign, trussEval: trussEval,
+          search: search, voxelize: voxelize, finish: finish, budgetFor: budgetFor, optimize: optimize, compare: compare,
+          stl: stl, checkClosed: checkClosed, printEstimate: printEstimate, SIZES: SIZES};
+})();
+if (typeof module !== 'undefined') module.exports = PD;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP', {minimumFractionDigits: 1, maximumFractionDigits: 1}); };
+var f2 = function(x){ return (Math.round(x * 100) / 100).toFixed(2); };
+
+var LOADS = [{F: 900, ang: 0, name: '900 N straight down'}, {F: 1350, ang: 35, name: '1,350 N at 35°'}];
+var st = null, seed = 3, branch = null, busyCalc = false;
+var anim = null;   // {t0, dur} animation of the shape changing
+
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  var tm = new Date(), hh = tm.getHours() + ':' + String(tm.getMinutes()).padStart(2, '0') + ':' + String(tm.getSeconds()).padStart(2, '0');
+  d.innerHTML = '<span class="t">' + hh + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function partOpts(){
+  if (st && st.own) return st.own;
+  var s = PD.SIZES[$('size').value], h = 80 / s[0];
+  return {nx: s[0], ny: s[1], nz: Math.max(2, Math.round(10 / h)), h: h};
+}
+
+// ---- Calculation (after showing "Calculating" on the right) ----
+function compute(why, after){
+  busyCalc = true;
+  ['load', 'mat', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = 'Using the quantum method to choose which of the ' + st.P.bars.length + ' candidate bars to keep…';
+  setTimeout(function(){
+    var P = st.P, prevA = st.dA, c = PD.compare(P, seed + st.runs);
+    st.runs++; st.cmp = c;
+    // Current method: if the current shape still holds, do not redesign. If not, retry the hole size (more prototypes)
+    var keepA = prevA && PD.analyze(P, prevA).sf >= PD.SF && why !== '最初の設計';
+    if (keepA){ st.dA = prevA; st.triesA = [{x: prevA, A: PD.analyze(P, prevA), keep: true}]; }
+    else { st.dA = c.human.x; st.triesA = c.human.tries; st.protosA += c.human.protos; }
+    st.AA = PD.analyze(P, st.dA);
+    st.cyber += c.qa.evals + c.qa.fe; st.realB += 1;
+    st.dB = c.qa.x; st.AB = c.qa.A;
+    // Intermediate shapes for the animation (combinations the quantum method tried)
+    st.framesB = c.qa.frames.map(function(fr){ return {x: PD.voxelize(P, fr.on, c.qa.wv), ev: fr.ev}; });
+    st.framesB.push({x: c.qa.x, ev: c.qa.evals, fin: true});
+    st.why = why;
+    ['A', 'B'].forEach(function(k){ if (V[k] && V[k].sig === sig(P)){ V[k].P = P; placeArrows(V[k]); } });
+    $('calcB').style.display = 'none';
+    ['load', 'mat', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false;
+    logs(why, keepA);
+    showResult(); physical();
+    if (typeof pulse3d === 'function') pulse3d();
+    if (after) after();
+  }, 60);
+}
+function logs(why, keepA){
+  var c = st.cmp, P = st.P;
+  if (why === '最初の設計'){
+    logLine('Design AI', 'w-boss', 'Divided the bracket arm (' + fmt(P.nx * P.h) + '×' + fmt(P.ny * P.h) + '×' + fmt(P.nz * P.h) + ' mm, ' + P.mat.name + ') into ' + fmt(P.nx * P.ny * P.nz) + ' cubes. There are ' + P.bars.length + ' candidate bars.');
+    logLine('Current method', 'w-rule', 'Drill round holes in a single plate and build prototypes while enlarging the holes (' + c.human.protos + ' times).');
+  } else {
+    logLine('Analysis AI', 'w-maint', '"' + why + '": recalculating the most stressed point of the current shape.');
+    logLine('Current method', 'w-rule', keepA ? 'The current perforated plate holds as is (safety factor ' + f1(st.AA.sf) + ').' : 'The current plate does not hold. Redetermining the hole size and redoing the prototypes (' + c.human.protos + ' times).');
+  }
+  logLine('Design AI', 'w-boss', 'Tried ' + fmt(c.qa.evals) + ' combinations of bars to keep with the quantum method (' + f1(c.qa.ms / 1000) + ' s). Weight ' + f1(c.qa.mass) + ' g, safety factor ' + f1(c.qa.A.sf) + '. The shape is <b>' + f1(st.cmp.human.mass - c.qa.mass) + ' g</b> lighter than the current method.');
+  logLine('Manufacturing AI', 'w-logi', 'Regenerated the 3D-printer file (STL). The display model can be printed in about ' + fmt(PD.printEstimate(P, c.qa.x, .5).min) + ' minutes.');
+}
+
+function build(start){
+  var o = partOpts();
+  var P = PD.makePart({nx: o.nx, ny: o.ny, nz: o.nz, h: o.h, F: o.F || LOADS[0].F, ang: 0, mat: o.mat || 'al'});
+  st = {P: P, loadI: 0, runs: 0, protosA: 0, cyber: 0, realB: 0, dA: null, dB: null, own: st && st.own ? st.own : null};
+  var full = new Uint8Array(P.nx * P.ny).fill(1), A0 = PD.analyze(P, full);
+  st.full = full; st.A0 = A0;
+  $('log').innerHTML = '';
+  anim = null;
+  setView('A', full, A0, true); setView('B', full, A0, true);
+  compute('最初の設計', function(){
+    setView('A', full, A0); setView('B', full, A0);
+    kpis(true);
+    $('diff').innerHTML = 'Press ▶: on the left, a person enlarges the holes and builds prototype after prototype; on the right, the quantum method chooses what to keep and the shape seems to melt into form.';
+    if (start) play();
+  });
+}
+
+// ---- Animation: the left shows one prototype at a time; the right shows the combinations tried by the quantum method in order ----
+function play(dur){
+  if (!st) return;
+  if (busyCalc || !st.cmp){ setTimeout(function(){ play(dur); }, 200); return; }
+  anim = {t0: performance.now(), dur: (dur || 11) * 1000, iA: -1, iB: -1};
+  $('play').textContent = '▶ Watch again';
+}
+function animTick(){
+  if (!anim || !st) return;
+  var k = Math.min(1, (performance.now() - anim.t0) / anim.dur), tries = st.triesA;
+  var iA = Math.min(tries.length, Math.floor(k * (tries.length + 1)));
+  if (iA !== anim.iA){
+    anim.iA = iA;
+    if (iA < tries.length){ var tr = tries[iA]; setView('A', tr.x, tr.A); V.A && (V.A.tag = tr.keep ? 'Current shape kept' : ('Prototype #' + (iA + 1) + (tr.sf < PD.SF ? ': cracked (safety factor ' + f1(tr.sf) + ')' : ': safety factor ' + f1(tr.sf)))); V.A && (V.A.flash = tr.sf < PD.SF ? 1 : 0); }
+    else { setView('A', st.dA, st.AA); if (V.A){ V.A.tag = 'Final shape (' + st.protosA + ' prototypes)'; V.A.flash = 0; } }
+  }
+  var fr = st.framesB, iB = Math.min(fr.length - 1, Math.floor(Math.pow(k, .8) * fr.length));
+  if (iB !== anim.iB){
+    anim.iB = iB;
+    var F = fr[iB];
+    if (!F.A) F.A = F.fin ? st.AB : PD.analyze(st.P, F.x);
+    setView('B', F.x, F.A);
+    if (V.B) V.B.tag = F.fin ? 'Final shape (' + fmt(st.cmp.qa.evals) + ' tries in cyberspace)' : 'Shape tried in cyberspace #' + fmt(F.ev);
+    if (typeof pulse3d === 'function' && !F.fin) pulse3d(500);
+  }
+  kpis(false, k);
+  if (k >= 1){ anim = null; kpis(true); $('diff').innerHTML = diffText(); }
+}
+function diffText(){
+  var a = st.AA, b = st.AB, ma = PD.massOf(st.P, st.dA), mb = PD.massOf(st.P, st.dB);
+  return 'Weight: current method <b>' + f1(ma) + ' g</b> / quantum method <b>' + f1(mb) + ' g</b>  → ' + (ma > mb ? 'a shape <b>' + Math.round(100 * (ma - mb) / ma) + '%</b> lighter, ' : '') + 'with a safety factor of 2 or more for both (' + f1(a.sf) + ' / ' + f1(b.sf) + '). Physical prototypes: ' + st.protosA + ' → 1';
+}
+
+// ---- Display: a holographic part floating in cyberspace (three.js; drawn only with files hosted on this site) ----
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// Face of one cube: dark inside, glowing edges (holographic cube)
+function voxTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  g.fillStyle = '#16233a'; g.fillRect(0, 0, 64, 64);
+  var gr = g.createRadialGradient(32, 32, 4, 32, 32, 44); gr.addColorStop(0, 'rgba(70,110,160,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.strokeRect(2.5, 2.5, 59, 59);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.strokeRect(9, 9, 46, 46);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.1}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// "Calculation core" floating above the part: right (quantum method) is a glowing quantum core, left (current method) is a static rule plate
+function makeCore(scene, isQ, x, y, z, s){
+  var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('Human-designed', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('Round holes in a plate', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+// Force arrow (glowing)
+function arrow(col, len){
+  var g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color: new THREE.Color(col).multiplyScalar(2.6), transparent: true});
+  var sh = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, len * .72, 12), m); sh.position.y = len * .64; g.add(sh);
+  var hd = new THREE.Mesh(new THREE.ConeGeometry(.22, len * .28, 16), m); hd.position.y = len * .14; hd.rotation.x = Math.PI; g.add(hd);
+  g.userData.m = m; return g;   // Tip at the origin, extending in the +y direction (= force in the -y direction)
+}
+function sig(P){ return P.nx + 'x' + P.ny + 'x' + P.nz; }
+function wx(P, U, ex){ return (ex + .5 - P.nx / 2) * U; }
+function wy(P, U, ey){ return 1.3 + (P.ny - ey - .5) * U; }
+
+function build3d(key){
+  var P = st.P, cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sig(P)){ old.P = P; placeArrows(old); return old; }
+  var keep = old ? {x: old.x, A: old.A} : null;
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene(); scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .02);
+  var U = 12 / P.nx, L = P.nx * U, Hh = P.ny * U, D = P.nz * U, ne = P.nx * P.ny, nv = ne * P.nz;
+  var x0 = -L / 2 - .6, yTop = 1.3 + Hh;
+  // Floor, data wall at the back, drifting particles of light
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set(30, 20);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({map: ft, color: new THREE.Color(1, 1, 1).multiplyScalar(.9)}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -4); scene.add(floor);
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set(10, 3);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(60, 16), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set(0, 7, -12); scene.add(dwall);
+  if (!SPR) SPR = {glow: spriteTex(), vox: voxTex()};
+  var ND = 500, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = -14 + Math.random() * 28; dp[di * 3 + 1] = Math.random() * 10; dp[di * 3 + 2] = -11 + Math.random() * 16; }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .06, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  // Mounting wall (hologram) and bolts
+  var wallT = gridTex('#03142a', '#3ad0ff', 4, 4); wallT.repeat.set(2, 3);
+  var wall = new THREE.Mesh(new THREE.BoxGeometry(.35, Hh + 2.2, D + 2.4), new THREE.MeshBasicMaterial({map: wallT, color: new THREE.Color(1, 1, 1).multiplyScalar(1.2), transparent: true, opacity: .55, depthWrite: false}));
+  wall.position.set(x0 - .2, 1.3 + Hh / 2, 0); scene.add(wall);
+  wall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wall.geometry), new THREE.LineBasicMaterial({color: new THREE.Color(0x3ad0ff).multiplyScalar(2.2)})));
+  var boltM = new THREE.MeshBasicMaterial({color: new THREE.Color(0xffd23f).multiplyScalar(2.2)});
+  var bolts = P.bolts.map(function(b){
+    var g = new THREE.Group(), X = (b[0] - P.nx / 2) * U, Y = 1.3 + (P.ny - b[1]) * U, r = P.boltR * .5 * U;
+    var sh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, D + .8, 16), boltM); sh.rotation.x = Math.PI / 2; g.add(sh);
+    var hd = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.8, r * 1.8, .22, 6), boltM); hd.rotation.x = Math.PI / 2; hd.position.z = D / 2 + .3; g.add(hd);
+    g.position.set(X, Y, 0); scene.add(g); return g;
+  });
+  // Part: a collection of cubes (each one's size, color and position animated)
+  var geo = new THREE.BoxGeometry(U * .93, U * .93, U * .93);
+  var mat = new THREE.MeshBasicMaterial({map: SPR.vox, transparent: true, opacity: .93});
+  var vox = new THREE.InstancedMesh(geo, mat, nv); vox.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  vox.setColorAt(0, new THREE.Color(1, 1, 1)); vox.instanceColor.setUsage(THREE.DynamicDrawUsage); vox.frustumCulled = false; scene.add(vox);
+  // Particles of light (fly off when cubes disappear or appear)
+  var NP = 900, pg = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  for (var i = 0; i < NP; i++) pos[i * 3 + 1] = -50;
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(pg, new THREE.PointsMaterial({color: new THREE.Color(0x8fe8ff).multiplyScalar(2), size: U * .55, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  // Force arrows (main force, sideways force, object resting partway)
+  var arr = [arrow(0xff8a2a, 2.6), arrow(0xff8a2a, 1.6), arrow(0xffb15c, 1.6)];
+  arr.forEach(function(a){ scene.add(a); });
+  // Calculation core and light lines
+  var core = makeCore(scene, key === 'B', L / 2 - 1.4, yTop + 1.9, -1.2, .62);
+  var bgm = new THREE.BufferGeometry(), bp = new Float32Array(40 * 6); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  var camera = new THREE.PerspectiveCamera(32, 1.6, .3, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sig(P), P: P, U: U, renderer: renderer, scene: scene, camera: camera, vox: vox, ne: ne, nv: nv, sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0,
+    arr: arr, bolts: bolts, core: core, beams: beams, dust: dust, ov: ov, cv: cv, bloom: makeBloom(renderer), last: performance.now(), visible: true, pulseUntil: 0,
+    box: {x: [x0 - .5, L / 2 + .3], y: [.2, yTop + 2.6], z: [-D / 2 - .4, D / 2 + .6]},
+    s: new Float32Array(ne), t: new Uint8Array(ne), rate: new Float32Array(ne), col: new Float32Array(ne * 3), dx: new Float32Array(ne), dy: new Float32Array(ne),
+    nF: 0, sumDt: 0, lowQ: /[?&]lite=1/.test(location.search)};
+  for (i = 0; i < ne; i++) o.rate[i] = 1.6 + Math.random() * 2.6;
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o;
+  placeArrows(o);
+  if (keep && keep.x && keep.x.length === ne) setView(key, keep.x, keep.A, true);
+  return o;
+}
+function placeArrows(o){
+  var P = o.P, U = o.U;
+  P.cases.forEach(function(cs, i){
+    var a = o.arr[i], X = (cs.at[0] - P.nx / 2) * U, Y = 1.3 + (P.ny - cs.at[1]) * U, ang = Math.atan2(cs.fx, -cs.fy);
+    // The arrow extends in +y, so point it opposite to the force direction (fx, fy)
+    a.position.set(X, Y, P.nz * U / 2 + .15); a.rotation.set(0, 0, Math.atan2(cs.fx, -cs.fy));
+    a.userData.lab = cs; a.userData.ang = ang;
+  });
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A'); build3d('B'); }
+
+// Change the displayed shape (cubes melt away or appear). Color by stress level and include the magnitude of deformation
+function stressCol(r, out, k){
+  var stops = [[0, .16, .36, 1], [.3, .13, .83, 1], [.55, .24, 1, .54], [.8, 1, .82, .25], [1, 1, .19, .19]];
+  r = Math.max(0, Math.min(1.15, r));
+  for (var i = 1; i < stops.length; i++) if (r <= stops[i][0] || i === stops.length - 1){
+    var a = stops[i - 1], b = stops[i], f = Math.max(0, Math.min(1, (r - a[0]) / (b[0] - a[0])));
+    var gl = 1.25 + r * 1.3;
+    out[k] = (a[1] + (b[1] - a[1]) * f) * gl; out[k + 1] = (a[2] + (b[2] - a[2]) * f) * gl; out[k + 2] = (a[3] + (b[3] - a[3]) * f) * gl; return;
+  }
+}
+function setView(key, x, A, instant){
+  var o = V[key] || (st && st.P && typeof THREE !== 'undefined' ? build3d(key) : null);
+  if (!o) return;
+  var P = st.P, ne = o.ne, allow = P.mat.sy / PD.SF, U = A.U, mx = 0;
+  o.x = x; o.A = A;
+  for (var e = 0; e < ne; e++){
+    o.t[e] = x[e]; if (instant) o.s[e] = x[e];
+    stressCol(x[e] ? A.vm[e] / allow : 0, o.col, e * 3);
+    var ex = (e / P.ny) | 0, ey = e % P.ny, n1 = (P.ny + 1) * ex + ey, n2 = n1 + P.ny + 1;
+    o.dx[e] = (U[2 * n1] + U[2 * n1 + 2] + U[2 * n2] + U[2 * n2 + 2]) / 4; o.dy[e] = (U[2 * n1 + 1] + U[2 * n1 + 3] + U[2 * n2 + 1] + U[2 * n2 + 3]) / 4;
+    if (x[e]) mx = Math.max(mx, Math.hypot(o.dx[e], o.dy[e]));
+  }
+  o.dk = mx > 0 ? .55 / mx : 0;          // Exaggerate so the point that moves most moves by 0.55 cells
+  // Light lines: from the core to various places among the kept cells
+  var bp = o.beams.geometry.attributes.position.array, cp = o.core.g.position, kept = [];
+  for (e = 0; e < ne; e++) if (x[e]) kept.push(e);
+  for (var i = 0; i < 40; i++){
+    var k = kept[(i * 9973) % Math.max(1, kept.length)] || 0, kx = (k / P.ny) | 0, ky = k % P.ny;
+    bp.set([cp.x, cp.y, cp.z, wx(P, o.U, kx), wy(P, o.U, ky), P.nz * o.U / 2], i * 6);
+  }
+  o.beams.geometry.attributes.position.needsUpdate = true;
+}
+function emit(o, x, y, z, n, col){
+  for (var i = 0; i < n; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = x + (Math.random() - .5) * o.U; o.pos[k * 3 + 1] = y; o.pos[k * 3 + 2] = z + (Math.random() - .5) * o.U;
+    o.vel[k * 3] = (Math.random() - .5) * .8; o.vel[k * 3 + 1] = .6 + Math.random() * 1.6; o.vel[k * 3 + 2] = (Math.random() - .5) * .8;
+    o.life[k] = .6 + Math.random() * .7;
+  }
+}
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _c = new THREE.Color();
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 30, tg = o.tg || new THREE.Vector3((B.x[0] + B.x[1]) / 2, (B.y[0] + B.y[1]) / 2, 0);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(B.x[i & 1], B.y[(i >> 1) & 1], B.z[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 / .94, (e - c) / 2 / .9);
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone(), f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){ var fp = new THREE.Vector3(o.box.x[1] - 2.2, 1.3 + o.P.ny * o.U / 2, 0), cp = fp.clone().addScaledVector(dir, d * f.z); pos.lerp(cp, k); look.lerp(fp, k); }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(z, ms){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {z: .88, start: performance.now(), until: performance.now() + (ms || 4000)}; }); }
+function pulse3d(ms){ var o = V.B; if (o) o.pulseUntil = Math.max(o.pulseUntil, performance.now() + (ms || 2200)); }
+
+function render3d(o, now){
+  var P = o.P, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h || !o.x) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  fitCam(o, .52 + Math.sin(T * .13) * .1, .26);
+  // Cubes: disappearing ones shrink, float up and become particles of light; appearing ones grow while glowing
+  var ne = o.ne, U = o.U, nz = P.nz, flex = o.dk * (.65 + .35 * Math.sin(T * 2.2)), n = 0, flash = o.flash ? (Math.sin(T * 12) > 0 ? 1 : .3) : 0;
+  for (var e = 0; e < ne; e++){
+    var s0 = o.s[e], tg = o.t[e];
+    if (s0 !== tg){
+      var s1 = tg ? Math.min(1, s0 + dt * o.rate[e] * .9) : Math.max(0, s0 - dt * o.rate[e] * .9);
+      if ((s0 >= .5) !== (s1 >= .5) && Math.random() < .5){ var ex0 = (e / P.ny) | 0, ey0 = e % P.ny; emit(o, wx(P, U, ex0), wy(P, U, ey0), (Math.random() - .5) * nz * U, 2); }
+      o.s[e] = s1;
+    }
+    var s = o.s[e]; if (s <= .01) continue;
+    var ex = (e / P.ny) | 0, ey = e % P.ny, rise = (1 - s) * (tg ? -.6 : 1.4) * U;
+    var X = wx(P, U, ex) + o.dx[e] * flex * U, Y = wy(P, U, ey) + o.dy[e] * flex * U + rise, k = e * 3, wh = 1 - s;
+    var cr = o.col[k] * s + 2.2 * wh * .4, cg = o.col[k + 1] * s + 2.6 * wh, cb = o.col[k + 2] * s + 3 * wh;
+    if (flash && tg){ cr = cr * .5 + 2.6 * flash; cg *= .4; cb *= .4; }
+    for (var iz = 0; iz < nz; iz++){
+      _v.set(X, Y, (iz + .5 - nz / 2) * U); _s.setScalar(s); _m.compose(_v, _q, _s);
+      o.vox.setMatrixAt(n, _m); o.vox.setColorAt(n, _c.setRGB(cr, cg, cb)); n++;
+    }
+  }
+  o.vox.count = n; o.vox.instanceMatrix.needsUpdate = true; o.vox.instanceColor.needsUpdate = true;
+  for (var i = 0; i < o.NP; i++){
+    if (o.life[i] <= 0){ o.pos[i * 3 + 1] = -50; continue; }
+    o.life[i] -= dt; o.pos[i * 3] += o.vel[i * 3] * dt; o.pos[i * 3 + 1] += o.vel[i * 3 + 1] * dt; o.pos[i * 3 + 2] += o.vel[i * 3 + 2] * dt;
+  }
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  // Force arrows pulse
+  o.arr.forEach(function(a, i){ var p = .85 + .15 * Math.sin(T * 4 - i); a.scale.setScalar(p); a.userData.m.opacity = i === 1 ? .75 : 1; });
+  // Calculation core
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .08 + pu * .8 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .05; }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 10) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+  // On slow PCs, drop the glow post-processing and draw lightly (when the average over 90 frames after motion starts drops below 20 frames per second)
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var P = o.P, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), U = o.U;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 760, sz = big ? 16 : (w < 520 ? 11 : 13);
+  function tag(x, y, text, bg, fg, s){
+    s = s || sz; g.font = '800 ' + s + 'px sans-serif'; var tw = g.measureText(text).width + 14, th = s + 9;
+    x = Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, x)); y = Math.max(th + 2, Math.min(h - 6, y));
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 5, tw, th, 6); else g.rect(x - tw / 2, y - th + 5, tw, th); g.fill();
+    g.strokeStyle = 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var D = P.nz * U / 2;
+  // Bolts
+  var b0 = scr(o, o.box.x[0] + .4, 1.3 + P.ny * U + 1.1, 0, w, h);
+  tag(b0[0] + 20, b0[1], 'Fixed with 2 bolts', 'rgba(60,45,0,.85)', '#ffd23f');
+  // Force
+  var cs = P.cases[0], la = o.arr[0], tail = new THREE.Vector3(0, 2.7, 0).applyMatrix4(la.matrixWorld), tp = scr(o, tail.x, tail.y, tail.z, w, h);
+  tag(tp[0], tp[1] - 8, 'Force ' + fmt(cs.F) + ' N', 'rgba(90,40,0,.88)', '#ffcf9a');
+  var c3 = P.cases[2], t3 = new THREE.Vector3(0, 1.7, 0).applyMatrix4(o.arr[2].matrixWorld), p3 = scr(o, t3.x, t3.y, t3.z, w, h);
+  tag(p3[0], p3[1] - 8, 'Resting load ' + fmt(c3.F) + ' N', 'rgba(90,40,0,.75)', '#ffcf9a', sz - 2);
+  // Most stressed point
+  if (o.A && o.A.at >= 0){
+    var e = o.A.at, ex = (e / P.ny) | 0, ey = e % P.ny, p = scr(o, wx(P, U, ex), wy(P, U, ey), D, w, h), sf = o.A.sf;
+    g.strokeStyle = sf < PD.SF ? '#ff4050' : '#ffe08a'; g.lineWidth = 2; g.beginPath(); g.arc(p[0], p[1], big ? 14 : 10, 0, 7); g.stroke();
+    tag(p[0], p[1] + (ey > P.ny / 2 ? 38 : -18), 'Most stressed point, SF ' + f2(sf), sf < PD.SF ? 'rgba(170,20,35,.92)' : 'rgba(8,14,26,.85)', '#fff');
+  }
+  // Status (top band)
+  var m = PD.massOf(P, o.x);
+  tag(w / 2, big ? 30 : 24, (o.tag || (o.key === 'A' ? 'Single plate (no holes)' : 'Single plate (carve from here)')) + '  Weight ' + f1(m) + ' g', o.key === 'B' ? 'rgba(122,61,6,.9)' : 'rgba(19,37,74,.9)', '#fff', sz + 1);
+}
+function loop3d(now){
+  animTick();
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible) render3d(o, now); });
+  if (anim) kpis();
+  requestAnimationFrame(loop3d);
+}
+requestAnimationFrame(loop3d);
+
+// ---- KPI ----
+function kpiHtml(side, k){
+  var P = st.P, v = V[side], x = v ? v.x : st.full, A = v ? v.A : st.A0;
+  var m = PD.massOf(P, x), cc = PD.ccOf(P, x), sf = A.sf, other = V[side === 'A' ? 'B' : 'A'];
+  var mo = other ? PD.massOf(P, other.x) : m;
+  var cls = m < mo - .05 ? 'good' : (m > mo + .05 ? 'bad' : '');
+  var trial = side === 'A' ? st.protosA + '' : fmt(anim ? curEv() : st.cyber) + '';
+  return '<div>Weight<b class="' + cls + '">' + f1(m) + 'g</b></div><div>Most stressed point (safety factor)<b class="' + (sf < PD.SF ? 'bad' : '') + '">' + f2(sf) + '</b></div><div>Material volume<b>' + f1(cc) + 'cm³</b></div><div>' + (side === 'A' ? 'Physical prototypes' : 'Tries in cyberspace') + '<b>' + trial + '</b></div>';
+}
+function curEv(){ var fr = st.framesB, i = anim ? Math.max(0, anim.iB) : fr.length - 1; return st.cyber - st.cmp.qa.evals - st.cmp.qa.fe + (fr[i] ? fr[i].ev : 0); }
+function kpis(){
+  if (!st) return;
+  $('kA').innerHTML = kpiHtml('A'); $('kB').innerHTML = kpiHtml('B');
+  var L = LOADS[st.loadI], txt = (st.P.own ? '' : '') + 'Load: ' + (st.P.F === L.F ? L.name : fmt(st.P.F) + ' N') + ' · Material: ' + st.P.mat.name;
+  $('clock').textContent = txt;
+}
+
+// ---- Results table and evaluation points ----
+function showResult(){
+  var c = st.cmp, P = st.P;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">Current method (perforated plate)</div><div class="v">' + f1(c.human.mass) + '<small>g</small></div></div>' +
+    '<div class="kpi warn"><div class="k">Conventional optimization</div><div class="v">' + f1(c.hc.mass) + '<small>g</small></div></div>' +
+    '<div class="kpi good"><div class="k">Quantum method (simulated)</div><div class="v">' + f1(c.qa.mass) + '<small>g</small></div></div>' +
+    '<div class="kpi"><div class="k">Physical prototypes</div><div class="v">' + c.human.protos + '→1<small></small></div></div>';
+  function row(name, m, sf, cc, tries, ms){ return '<tr><td>' + name + '</td><td class="num">' + f1(m) + 'g</td><td class="num">' + f2(sf) + '</td><td class="num">' + f1(cc) + 'cm³</td><td class="num">' + tries + '</td><td class="num">' + (ms < 1 ? 'under 1 ms' : ms < 1000 ? fmt(ms) + ' ms' : f1(ms / 1000) + ' s') + '</td></tr>'; }
+  $('cmp').innerHTML = '<tr><th>Method</th><th class="num">Weight</th><th class="num">Safety factor</th><th class="num">Material volume</th><th class="num">Shapes tried</th><th class="num">Calculation time</th></tr>' +
+    row('Current method (round holes in a single plate)', c.human.mass, c.human.A.sf, PD.ccOf(P, c.human.x), 'Physical: ' + c.human.protos, c.human.ms) +
+    row('Conventional optimization (hill climbing)', c.hc.mass, c.hc.A.sf, PD.ccOf(P, c.hc.x), 'Cyber: ' + fmt(c.hc.evals + c.hc.fe), c.hc.msAll) +
+    row('Quantum method (simulated annealing)', c.qa.mass, c.qa.A.sf, PD.ccOf(P, c.qa.x), 'Cyber: ' + fmt(c.qa.evals + c.qa.fe), c.qa.msAll);
+  var gH = c.human.mass - c.hc.mass, gQ = c.hc.mass - c.qa.mass, v = $('verdict');
+  v.className = 'verdict' + (gQ <= .05 ? ' warn' : '');
+  v.innerHTML = gQ > .05
+    ? 'For this part under these conditions, the quantum method found a shape <b>a further ' + f1(gQ) + ' g</b> lighter than conventional optimization (' + f1(c.human.mass - c.qa.mass) + ' g less than the current method). However, the extra gain is ' + Math.round(100 * gQ / Math.max(.01, gH)) + '% of the effect of conventional optimization (' + f1(gH) + ' g).'
+    : 'For this part under these conditions, there is no difference between conventional optimization and the quantum method. <b>Conventional optimization is sufficient</b>. Use the "branch point" below to check whether a difference appears for large, finely divided parts.';
+  var nv = P.nx * P.ny * P.nz;
+  setEval(1, branch ? (branch.bp ? 'The branch point is around ' + fmt(branch.bp) + ' cubes. This part (' + fmt(nv) + ' cubes) is ' + (nv >= branch.bp ? 'beyond the branch point = a case for the quantum method' : 'before the branch point = conventional optimization is enough') : 'No branch point at this demo\'s scale (up to 4,000 cubes) = conventional optimization is enough') : 'Extra gain for this part (' + fmt(nv) + ' cubes): ' + (gQ > .05 ? f1(gQ) + ' g' : 'none') + '. Use "Find the branch point" to judge by resolution');
+  setEval(2, 'Weight: current method ' + f1(c.human.mass) + ' g / conventional optimization ' + f1(c.hc.mass) + ' g / quantum method ' + f1(c.qa.mass) + ' g (safety factor 2 or more for all)');
+  setEval(3, 'For the same part, force and material, the stress in each cube is actually calculated in this browser (quantum method: ' + fmt(c.qa.evals) + ' combinations, ' + f1(c.qa.ms / 1000) + ' s)');
+  costTable();
+  setEval(5, 'Build your company\'s version from one existing part, print a resin model to check assembly, and run a strength test on one unit in the production material (step 6 below)');
+}
+function costTable(){
+  if (!st || !st.cmp) return;
+  var c = st.cmp, qty = +$('cQty').value || 0, yen = +$('cYen').value || 0, pr = +$('cProto').value || 0, kinds = +$('cKinds').value || 0;
+  var saveProto = Math.max(0, c.human.protos - 1) * pr * kinds / 12;
+  var mH = Math.max(0, c.human.mass - c.hc.mass) * qty * yen / 12 + saveProto, mQ = Math.max(0, c.human.mass - c.qa.mass) * qty * yen / 12 + saveProto;
+  var rows = [['Conventional optimization (introducing design software)', 3000000, 150000, mH], ['Quantum method (using quantum cloud / simulated quantum)', 5000000, 400000, mQ]];
+  $('cost').innerHTML = '<tr><th>Method</th><th class="num">Initial cost (assumed)</th><th class="num">Monthly fee (assumed)</th><th class="num">Effect / month</th><th class="num">Payback period</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">¥' + fmt(r[1]) + '</td><td class="num">¥' + fmt(r[2]) + '</td><td class="num">¥' + fmt(r[3]) + '</td><td class="num">' + (net > 0 ? f1(r[1] / net) + ' months' : 'Never pays back') + '</td></tr>'; }).join('');
+  var nq = mQ - 400000, nh = mH - 150000;
+  setEval(4, 'Quantum method: effect ¥' + fmt(mQ) + ' per month → ' + (nq > 0 ? 'pays back in ' + f1(5000000 / nq) + ' months' : '<span style="color:#c62f3a">does not pay back at this scale</span>') + ' (conventional optimization: ' + (nh > 0 ? f1(3000000 / nh) + ' months' : 'never pays back') + ')');
+}
+
+// ---- Send to the real world: STL and printing estimate ----
+function physical(){
+  var P = st.P, x = st.cmp.qa.x, cv = $('physCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.fillStyle = '#06101f'; g.fillRect(0, 0, W, H);
+  var pad = 60, sc = Math.min((W - 2 * pad) / P.nx, (H - 2 * pad - 30) / P.ny), ox = (W - P.nx * sc) / 2, oy = 40 + (H - 70 - P.ny * sc) / 2;
+  g.strokeStyle = 'rgba(30,168,255,.18)'; g.lineWidth = 1;
+  for (var i = 0; i <= P.nx; i++){ g.beginPath(); g.moveTo(ox + i * sc, oy); g.lineTo(ox + i * sc, oy + P.ny * sc); g.stroke(); }
+  for (i = 0; i <= P.ny; i++){ g.beginPath(); g.moveTo(ox, oy + i * sc); g.lineTo(ox + P.nx * sc, oy + i * sc); g.stroke(); }
+  for (var ex = 0; ex < P.nx; ex++) for (var ey = 0; ey < P.ny; ey++){
+    if (!x[ex * P.ny + ey]) continue;
+    g.fillStyle = P.nd[ex * P.ny + ey] ? '#ffb15c' : '#3fc8ff'; g.fillRect(ox + ex * sc + .5, oy + ey * sc + .5, sc - 1, sc - 1);
+  }
+  g.fillStyle = '#06101f'; P.bolts.forEach(function(b){ g.beginPath(); g.arc(ox + b[0] * sc, oy + b[1] * sc, P.boltR * .55 * sc, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.stroke(); });
+  g.fillStyle = '#cfe0ff'; g.font = '700 22px sans-serif'; g.textAlign = 'center';
+  g.fillText('Length ' + fmt(P.nx * P.h) + ' mm', W / 2, oy + P.ny * sc + 34);
+  g.save(); g.translate(ox - 22, oy + P.ny * sc / 2); g.rotate(-Math.PI / 2); g.fillText('Height ' + fmt(P.ny * P.h) + ' mm', 0, 0); g.restore();
+  g.textAlign = 'left'; g.fillText('Shape decided by the quantum method (front view, thickness ' + f1(P.nz * P.h) + ' mm)', 16, 28);
+  var full = PD.stl(P, x, 1), chk = PD.checkClosed(full.tris), e1 = PD.printEstimate(P, x, 1), e2 = PD.printEstimate(P, x, .5), mm = function(m){ return Math.floor(m / 60) + 'h ' + String(Math.round(m % 60)).padStart(2, '0') + 'min'; };
+  st.stl = {full: full, chk: chk};
+  $('physTab').innerHTML = '<tr><th>Item</th><th class="num">Actual size</th><th class="num">Half size (display)</th></tr>' +
+    '<tr><td>Size (mm)</td><td class="num">' + fmt(P.nx * P.h) + '×' + fmt(P.ny * P.h) + '×' + f1(P.nz * P.h) + '</td><td class="num">' + f1(P.nx * P.h / 2) + '×' + f1(P.ny * P.h / 2) + '×' + f1(P.nz * P.h / 2) + '</td></tr>' +
+    '<tr><td>Printing time (estimate)</td><td class="num">' + mm(e1.min) + '</td><td class="num">' + mm(e2.min) + '</td></tr>' +
+    '<tr><td>Resin used (estimate)</td><td class="num">' + f1(e1.g) + 'g</td><td class="num">' + f1(e2.g) + 'g</td></tr>' +
+    '<tr><td>Weight of the production part (' + P.mat.name + ')</td><td class="num">' + f1(st.cmp.qa.mass) + 'g</td><td class="num">―</td></tr>' +
+    '<tr><td>Number of triangles</td><td class="num" colspan="2">' + fmt(full.tris.length) + '</td></tr>';
+  $('physMsg').innerHTML = (chk.bad === 0 ? '<span class="ok">✔ Confirmed as a closed solid (no gaps or flipped faces)</span>' : '<span style="color:#c62f3a">There are ' + chk.bad + ' open edges</span>') + '  Volume ' + f1(chk.vol / 1000) + ' cm³ (matches the ' + f1(PD.ccOf(P, x)) + ' cm³ calculated from the number of cubes). The printing estimate assumes resin (PLA), 40% infill, a 0.8 mm outer wall and about 14 g per hour.';
+}
+function download(scale){
+  var P = st.P, s = scale === 1 ? st.stl.full : PD.stl(P, st.cmp.qa.x, scale);
+  var url = URL.createObjectURL(new Blob([s.buf], {type: 'model/stl'})), a = document.createElement('a');
+  a.href = url; a.download = 'bracket_no10_' + (scale === 1 ? 'full' : 'half') + '.stl'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  logLine('Manufacturing AI', 'w-logi', 'Exported the 3D-printer file (' + (scale === 1 ? 'actual size' : 'half size') + ', ' + fmt(s.tris.length) + ' triangles).');
+}
+
+// ---- Branch point ----
+function branchSweep(){
+  var sizes = [[16, 8], [20, 10], [24, 12], [28, 14], [32, 16], [40, 20]], seeds = [11, 23], conds = [{F: 900, ang: 0}, {F: 1350, ang: 35}];
+  var pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = 'Calculating…'; $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var s = sizes[i], h = 80 / s[0], nz = Math.max(2, Math.round(10 / h));
+      if (!acc) acc = {n: s[0] * s[1] * nz, h: 0, hc: 0, qa: 0};
+      var P = PD.makePart({nx: s[0], ny: s[1], nz: nz, h: h, F: conds[j].F, ang: conds[j].ang, mat: 'al'});
+      var c = PD.compare(P, seeds[j]);
+      acc.h += c.human.mass / seeds.length; acc.hc += c.hc.mass / seeds.length; acc.qa += c.qa.mass / seeds.length;
+      $('branchMsg').textContent = 'Calculating… ' + fmt(acc.n) + ' cubes';
+      j++; if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){ p.gH = Math.max(0, p.h - p.hc); p.gQ = Math.max(0, p.hc - p.qa); p.ratio = p.gH > 0 ? p.gQ / p.gH : 0; if (bp === null && p.ratio >= .35) bp = p.n; });
+  branch = {pts: pts, bp: bp};
+  var mx = Math.max.apply(null, pts.map(function(p){ return p.ratio; }));
+  $('branchMsg').innerHTML = bp ? 'The branch point is around <b>' + fmt(bp) + ' cubes</b>. Parts divided more finely than this begin to need the quantum method (average of two cases, with variation from point to point; the branch point is a guideline).'
+    : 'At this demo\'s scale (up to 4,000 cubes), <b>there is no branch point</b>. The quantum method\'s extra gain is at most ' + Math.round(mx * 100) + '% of the effect of conventional optimization, so <b>conventional optimization is enough</b>.';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, B = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max(.5, mx) * 1.15;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R - 30); }, Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp) g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">Branch point (' + fmt(bp) + ' cubes)</text>';
+  else g += '<text x="' + (W - R) + '" y="' + (T + 14) + '" text-anchor="end" font-size="13" font-weight="700" fill="#1f5fbf">This whole range is on the "conventional is enough" side</text>';
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(.35) + '" y2="' + Y(.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (Lm + 4) + '" y="' + (Y(.35) - 4) + '" font-size="11" fill="#c62f3a">Threshold 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + fmt(p.n) + '</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">Extra gain</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">Number of cubes the part is divided into (same 80 mm part, average of 2 load conditions)</text>';
+  $('branchChart').innerHTML = g;
+  if (st && st.cmp) showResult();
+}
+
+// ---- Events ----
+function doLoad(){
+  if (!st || busyCalc) return;
+  st.loadI = 1 - st.loadI; var L = LOADS[st.loadI];
+  PD.setLoad(st.P, st.P.own ? st.P.F0 * L.F / 900 : L.F, L.ang);
+  logLine('Sales', 'w-sys', 'Usage has changed; the force at the tip is now "' + L.name + '".');
+  if (typeof focus3d === 'function') focus3d(.9, 4500);
+  compute('Load change (' + L.name + ')', function(){ play(7); });
+}
+function doMat(){
+  if (!st || busyCalc) return;
+  var to = st.P.mat.key === 'al' ? 'resin' : 'al';
+  PD.setMat(st.P, to);
+  logLine('Design AI', 'w-boss', 'Changing the material ' + (to === 'resin' ? 'from aluminum to resin (lighter but weaker)' : 'from resin to aluminum') + '. Failure begins at ' + PD.MATS[to].sy + ' MPa.');
+  compute('Material change (' + PD.MATS[to].name + ')', function(){ play(7); });
+}
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ $('clock2').textContent = $('clock').textContent; $('bPlay').textContent = $('play').textContent; $('bPlay').disabled = $('play').disabled; }, 250);
+$('play').onclick = function(){ play(); };
+$('load').onclick = doLoad;
+$('mat').onclick = doMat;
+$('reset').onclick = function(){ st && (st.own = null); build(); };
+$('size').onchange = function(){ st && (st.own = null); build(); };
+$('branchBtn').onclick = branchSweep;
+['cQty', 'cYen', 'cProto', 'cKinds'].forEach(function(id){ $(id).oninput = costTable; });
+$('stlFull').onclick = function(){ download(1); };
+$('stlHalf').onclick = function(){ download(.5); };
+$('own').onclick = function(){
+  var L = Math.max(40, Math.min(240, +$('oL').value || 120)), Hh = Math.max(20, Math.min(120, +$('oH').value || 50)), T = Math.max(4, Math.min(40, +$('oT').value || 12));
+  var F = Math.max(50, Math.min(20000, +$('oF').value || 1200)), m = $('oM').value;
+  var h = Math.max(L / 40, Hh / 20, 1);           // Divide so that the longer side fits within 40 cells
+  var nx = Math.max(16, Math.round(L / h)), ny = Math.max(8, Math.round(Hh / h)); h = L / nx;
+  st = st || {}; st.own = {nx: nx, ny: ny, nz: Math.max(2, Math.round(T / h)), h: h, F: F, mat: m};
+  build();
+  st.P.own = true; st.P.F0 = F;
+  logLine('Design AI', 'w-boss', 'Built your company\'s part (' + fmt(L) + '×' + fmt(Hh) + '×' + fmt(T) + ' mm, force ' + fmt(F) + ' N, ' + PD.MATS[m].name + ').');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// Guided tour for video (?tour=1)
+window.demoTour = [
+  {say: 'This is a bracket arm attached to a machine. On the left is a perforated plate designed by a person; on the right, the quantum method chooses what to keep and turns it into a bone-like shape.', hl: '', run: function(){ setBig(true); play(); }},
+  {say: 'The direction and size of the force have changed. The left checks whether the current plate holds; the right tries thousands of options inside the computer and reshapes the part.', hl: '', run: function(){ doLoad(); }},
+  {say: 'Now the material changes from aluminum to resin. Because it is a weaker material, the right side thickens the bars to keep a safety factor of 2.', hl: '', run: function(){ doMat(); }},
+  {say: 'The current method, conventional optimization and the quantum method are lined up by weight, safety factor and number of prototypes.', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: 'The chosen shape becomes a 3D-printer file as is. A display model can be printed on the spot.', hl: '#sec-physical', run: function(){}},
+  {say: 'Where does the quantum method become necessary? We calculate while dividing the part ever more finely and check the range where conventional methods are enough.', hl: '#sec-branch', run: function(){ $('sec-branch').scrollIntoView({block: 'center'}); return branchSweep(); }}
+];
+
+build();
+setEval(5, 'Build your company\'s version from one existing part, print a resin model to check assembly, and run a strength test on one unit in the production material (step 6 below)');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}AI Management Course for One-Person Companies: Department Series{% endblock %}
+{% block description %}The Department Series of the AI Management Course for One-Person Companies. In the Process Management, Secretary, Accounting, Sales and R&D parts, we cover each department in detail and help you place one AI employee at a time in your company. Applications open. JGAIA certified.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="AI Management Course for One-Person Companies: Department Series | JGAIA Japan Generative AI Association">
+<meta property="og:description" content="From the Process Management part, the foundation of all work, to the Secretary, Accounting, Sales and R&D parts. ¥79,800 per part, held on the date you choose.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jgaia.org/en/solo-ceo/series">
+<link rel="canonical" href="https://www.jgaia.org/en/solo-ceo/series">
+{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* ── 部門別編 ── */
+.sr-flow {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+    max-width: 980px; margin: 0 auto;
+}
+.sr-flow .step {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 16px 12px; text-align: center; font-size: 14px; line-height: 1.6; color: #334155;
+}
+.sr-flow .step b { display: block; font-size: 15px; color: #0f172a; margin-bottom: 4px; }
+.sr-flow .step.base { background: #eff6ff; border-color: #bfdbfe; }
+.sr-list { display: grid; gap: 28px; max-width: 980px; margin: 0 auto; }
+.sr-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;
+}
+.sr-card .sr-head { padding: 22px 26px; color: #fff; }
+.sr-card .sr-head .sr-no { font-size: 12px; letter-spacing: .16em; opacity: .8; }
+.sr-card .sr-head h3 { font-size: 22px; margin: 4px 0 6px; color: #fff; }
+.sr-card .sr-head .sr-lead { font-size: 15px; opacity: .92; }
+.sr-card .sr-status {
+    display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,.18);
+}
+.sr-card .sr-body { padding: 22px 26px 26px; color: #334155; }
+.sr-card .sr-body > p { line-height: 1.85; margin: 0 0 16px; }
+.sr-points { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.sr-points li { border-left: 3px solid #cbd5e1; padding: 2px 0 2px 14px; line-height: 1.7; font-size: 15px; }
+.sr-points li b { color: #0f172a; margin-right: 6px; }
+.sr-take {
+    background: #f8fafc; border-radius: 10px; padding: 12px 16px; font-size: 14px; line-height: 1.75;
+}
+.sr-take b { color: #0f172a; }
+.sr-card .sr-apply {
+    display: inline-block; margin-top: 16px; font-weight: 600; font-size: 14px;
+    color: #2563eb !important; text-decoration: none;
+}
+.sr-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 6px 0 14px; }
+.sr-checks label {
+    display: flex !important; align-items: center; gap: 8px; margin: 0 !important;
+    font-weight: 500; cursor: pointer;
+}
+.sc-form-wrap .sr-checks input { width: auto !important; margin: 0 !important; }
+.sr-radio { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 6px 0 14px; }
+.sr-radio label { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 500; cursor: pointer; }
+.sc-form-wrap .sr-radio input { width: auto !important; margin: 0 !important; }
+.sr-price { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 980px; margin: 0 auto 32px; }
+.sr-price-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; text-align: center; color: #334155; }
+.sr-price-item.best { border-color: #93c5fd; background: #eff6ff; }
+.sr-price-item span { display: block; font-size: 14px; font-weight: 600; }
+.sr-price-item b { display: block; font-size: 28px; color: #0f172a; margin: 4px 0; }
+.sr-price-item small { font-size: 12px; }
+.sr-dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc-form-wrap .sr-dates input { margin-bottom: 6px !important; color-scheme: dark; }
+.sr-hint { font-size: 12px; opacity: .75; margin: 0 0 14px; line-height: 1.6; }
+.sr-total { background: rgba(255,255,255,.08); border-radius: 10px; padding: 12px 14px; margin: 4px 0 16px; font-size: 14px; line-height: 1.7; display: none; }
+.sr-total b { font-size: 18px; }
+.sr-err { color: #fca5a5; font-size: 13px; margin: -6px 0 12px; display: none; }
+@media (max-width: 768px) {
+    .sr-flow { grid-template-columns: 1fr; }
+    .sr-checks { grid-template-columns: 1fr; }
+    .sr-price, .sr-dates { grid-template-columns: 1fr; }
+    .sr-flow { grid-template-columns: 1fr 1fr; }
+    .sr-card .sr-head, .sr-card .sr-body { padding-left: 18px; padding-right: 18px; }
+}
+{% endblock %}
+
+
+
+{% block content %}
+{% set colors = {
+    'process':    'linear-gradient(135deg, #1e3a5f, #2563eb)',
+    'secretary':  'linear-gradient(135deg, #78350f, #d97706)',
+    'accounting': 'linear-gradient(135deg, #312e81, #4f46e5)',
+    'sales':      'linear-gradient(135deg, #0f766e, #0d9488)',
+    'research':   'linear-gradient(135deg, #581c87, #9333ea)',
+} %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">AI Management Course for One-Person Companies: Department Series</div>
+    <h1>One <em>AI employee</em><br>for each department.</h1>
+    <p class="hero-sub">
+        Once you have the full picture from the overview, the next step is implementation, department by department.<br>
+        A course series in which, with each part you take, one AI employee starts working in your company.
+    </p>
+    <p class="hero-sub" style="font-size:14px;opacity:.85;">Courses and exams are conducted in Japanese.</p>
+    <div class="hero-actions">
+        <a href="#inquiry" class="sc-btn-primary">Apply with your preferred dates →</a>
+        <a href="#series" class="sc-btn-outline">See the five parts</a>
+    </div>
+</section>
+</main>
+
+<div class="sc-body">
+
+<section class="sc-section" id="concept">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CONCEPT</div>
+            <h2>From the Overview to Department-Level Implementation</h2>
+            <p>The overview covers the whole picture; the Department Series covers each department in detail. The foundation is the Process Management part. You can start with any part.</p>
+        </div>
+        <div class="sr-flow">
+            <div class="step base"><b>Overview</b>The full picture of AI management for a one-person company (Introduction, Practical, Evening)</div>
+            <div class="step base"><b>Process Management</b>The foundation of all work</div>
+            <div class="step"><b>Secretary</b>Protects the CEO's time</div>
+            <div class="step"><b>Accounting</b>Takes over money arrangements</div>
+            <div class="step"><b>Sales</b>Always has the next move ready</div>
+            <div class="step"><b>R&amp;D</b>Tests things and keeps what works</div>
+        </div>
+        <div class="sc-pain-grid" style="margin-top:36px;">
+            <div class="sc-pain-card">
+                <h3>Take home a working system, not just knowledge</h3>
+                <p>At the end of each part, we aim to get that department's AI employee to actually complete one task in the participant's company.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>Built on the assumption of failure</h3>
+                <p>AI makes mistakes. That's why we build in a checkpoint from the start: check before anything goes out. A way of building that lets you delegate without accidents is the core of this series.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>A business actually run this way is the teaching material</h3>
+                <p>The course content is based on real examples from a business run day to day with AI employees. It is not abstract theory.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="series">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">SERIES</div>
+            <h2>The Five Parts</h2>
+            <p>Every part is {{ duration }}, {{ fmt }}. Dates are arranged based on the preferred dates you give when applying.</p>
+        </div>
+        <div class="sr-price">
+            <div class="sr-price-item"><span>1 part</span><b>¥{{ '{:,}'.format(price) }}</b><small>{{ price_unit }}{{ price_suffix }}</small></div>
+            <div class="sr-price-item best"><span>3 parts together</span><b>¥{{ '{:,}'.format(bundle[3]) }}</b><small>{{ price_unit }}{{ price_suffix }} · approx. ¥{{ '{:,}'.format(((bundle[3] / 3 / 100) | round | int) * 100) }} per part</small></div>
+            <div class="sr-price-item best"><span>4 parts together</span><b>¥{{ '{:,}'.format(bundle[4]) }}</b><small>{{ price_unit }}{{ price_suffix }} · ¥{{ '{:,}'.format(bundle[4] // 4) }} per part</small></div>
+            <div class="sr-price-item best"><span>All 5 parts</span><b>¥{{ '{:,}'.format(bundle[5]) }}</b><small>{{ price_unit }}{{ price_suffix }} · ¥{{ '{:,}'.format(bundle[5] // 5) }} per part</small></div>
+        </div>
+        <div class="sr-list">
+            {% for s in series %}
+            <article class="sr-card" id="sr-{{ s.id }}">
+                <div class="sr-head" style="background:{{ colors[s.id] }}">
+                    <div class="sr-no">PART {{ loop.index }}</div>
+                    <h3>{{ s.label }}</h3>
+                    <div class="sr-lead">{{ s.lead }}</div>
+                    <div class="sr-status">{{ s.status }}</div>
+                </div>
+                <div class="sr-body">
+                    <p>{{ s.summary }}</p>
+                    <ul class="sr-points">
+                        {% for t, d in s.points %}
+                        <li><b>{{ t }}</b>{{ d }}</li>
+                        {% endfor %}
+                    </ul>
+                    <div class="sr-take"><b>What you take home: </b>{{ s.takeaway }}</div>
+                    <a href="/en{{ s.url }}" class="sr-apply">See full details of {{ s.label }} →</a><br>
+                    <a href="#inquiry" class="sr-apply" data-pick="{{ s.label }}">Apply for {{ s.label }} (¥{{ '{:,}'.format(price) }}) →</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+            <a href="/en/solo-ceo" class="sc-btn-primary" style="background:#2563eb;color:#fff;">View the overview (Introduction, Practical, Evening) →</a>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section" id="faq">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">FAQ</div>
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="sc-faq-list">
+            <details class="sc-faq-item">
+                <summary>Can I take a part without having taken the overview?</summary>
+                <div class="faq-answer">Yes, you can start with any part. If you'd like the full picture first, we recommend the overview (1-day introduction); within the Department Series, we recommend taking the Process Management part, which is the foundation, first.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>How are the dates decided?</summary>
+                <div class="faq-answer">When you apply, we ask for your first to third preferred dates and notify you of the date within 2 business days. We send the invoice once the schedule is confirmed. If none of your preferred dates work, we will suggest nearby alternatives.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Is it cheaper to apply for several parts together?</summary>
+                <div class="faq-answer">Yes. 3 parts together are ¥{{ '{:,}'.format(bundle[3]) }}, 4 parts together are ¥{{ '{:,}'.format(bundle[4]) }}, and all 5 parts are ¥{{ '{:,}'.format(bundle[5]) }} (all prices per person, tax incl.). You can take each part on a different day.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Do I need programming experience?</summary>
+                <div class="faq-answer">No. In every part, all instructions to AI are written in Japanese.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Can the course be held as corporate training?</summary>
+                <div class="faq-answer">Yes, each part can also be held as corporate training. On the application form, select "As corporate training" and enter the number of participants. Payment is by invoice (bank transfer).</div>
+            </details>
+        </div>
+    </div>
+</section>
+
+</div><!-- /.sc-body -->
+
+<section class="sc-cta-section" id="inquiry">
+    <h2>Apply</h2>
+    <p>Tell us which parts you'd like to take and your preferred dates.<br>We will notify you of the date within 2 business days. We never make sales calls.</p>
+
+    <div class="sc-form-wrap" id="inquiryForm">
+        <form id="soloInquiryForm" onsubmit="return submitSeriesInquiry(event)">
+            <label for="fi-name">Name <span style="color:#f87171;">*</span></label>
+            <input type="text" id="fi-name" name="name" placeholder="Taro Yamada" required>
+
+            <label for="fi-email">Email address <span style="color:#f87171;">*</span></label>
+            <input type="email" id="fi-email" name="email" placeholder="taro@example.com" required>
+
+            <label>Parts you'd like to take <span style="color:#f87171;">*</span> (you can choose more than one)</label>
+            <div class="sr-checks" id="fi-parts">
+                {% for s in series %}
+                <label><input type="checkbox" name="part" value="{{ s.label }}"> {{ s.label }}</label>
+                {% endfor %}
+            </div>
+            <div class="sr-err" id="partsErr">Please choose at least one part.</div>
+
+            <label>Type of enrollment</label>
+            <div class="sr-radio">
+                <label><input type="radio" name="style" value="個人で受講" checked> As an individual</label>
+                <label><input type="radio" name="style" value="法人研修として"> As corporate training</label>
+            </div>
+
+            <label for="fi-people">Number of participants</label>
+            <input type="number" id="fi-people" name="people" min="1" max="100" value="1">
+
+            <label>Preferred dates <span style="color:#f87171;">*</span> (1st choice required; 2nd/3rd optional)</label>
+            <div class="sr-dates">
+                <input type="date" id="fi-d1" aria-label="1st preferred date" required>
+                <input type="date" id="fi-d2" aria-label="2nd preferred date">
+                <input type="date" id="fi-d3" aria-label="3rd preferred date">
+            </div>
+            <div class="sr-hint">Please choose dates at least two weeks ahead. Multiple parts can be on the same day or on different days (we will allocate the schedule and propose it to you).</div>
+
+            <label for="fi-attend">Attendance</label>
+            <select id="fi-attend">
+                <option value="どちらでもよい">Either is fine</option>
+                <option value="会場">In person at the venue</option>
+                <option value="オンライン">Online</option>
+            </select>
+
+            <div class="sr-total" id="srTotal" aria-live="polite"></div>
+
+            <label for="fi-company">Company or trade name (optional)</label>
+            <input type="text" id="fi-company" name="company" placeholder="Example Inc. / Sole proprietor">
+
+            <label for="fi-message">Questions or requests (optional)</label>
+            <textarea id="fi-message" name="message" rows="4"
+                      placeholder="Tell us what you especially want to learn, and which days or times suit you"></textarea>
+
+            <button type="submit" class="sc-submit" id="submitBtn">Apply with these details</button>
+            <div class="form-note">We will send an invoice (bank transfer) once the date is set.</div>
+        </form>
+    </div>
+
+    <div class="sc-form-success" id="inquirySuccess" style="display:none;">
+        <div class="check-icon">{{ icon('circle-check', 48, stroke=1.5) }}</div>
+        <h3>We have received your application</h3>
+        <p>We will arrange the schedule based on your preferred dates and notify you of the date within 2 business days.</p>
+        <p style="margin-top:18px;">
+            <a href="#inquiry" id="askAgain"
+               style="color:#93c5fd;text-decoration:underline;cursor:pointer;">
+               Apply again (fill in the form again)</a>
+        </p>
+    </div>
+</section>
+
+<div class="sc-sticky-cta">
+    <a href="#inquiry">Apply with your preferred dates →</a>
+</div>
+{% include "_cancel_note.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 受講料はサーバーの SERIES_PRICE / SERIES_BUNDLE から受け取る（ここに手打ちしない）
+var SR_PRICE = {{ price }};
+var SR_BUNDLE = {{ bundle | tojson }};
+
+function seriesPicked() {
+    return Array.prototype.slice.call(
+        document.querySelectorAll('#fi-parts input[name="part"]:checked'))
+        .map(function (el) { return el.value; });
+}
+
+// 1名あたりの金額：3編・4編はまとめ価格、それ以外は1編×数
+function seriesPerPerson(n) {
+    if (SR_BUNDLE[String(n)]) { return SR_BUNDLE[String(n)]; }
+    return SR_PRICE * n;
+}
+
+function seriesPeople() {
+    var v = parseInt(document.getElementById('fi-people').value, 10);
+    return (isNaN(v) || v < 1) ? 1 : v;
+}
+
+function yen(n) { return '¥' + n.toLocaleString('ja-JP'); }
+
+// 社内に届く本文用（日本語のまま）
+function seriesTotalText() {
+    var n = seriesPicked().length;
+    if (!n) { return ''; }
+    var per = seriesPerPerson(n), ppl = seriesPeople();
+    return n + '編 × ' + ppl + '名 = ' + yen(per * ppl) + '（税込）'
+        + (SR_BUNDLE[String(n)] ? '　※まとめ価格（1名 ' + yen(per) + '）' : '');
+}
+
+// 画面に出す英語の目安
+function seriesTotalTextEn() {
+    var n = seriesPicked().length;
+    if (!n) { return ''; }
+    var per = seriesPerPerson(n), ppl = seriesPeople();
+    return n + (n === 1 ? ' part' : ' parts') + ' × ' + ppl + (ppl === 1 ? ' person' : ' people')
+        + ' = ' + yen(per * ppl) + ' (tax incl.)'
+        + (SR_BUNDLE[String(n)] ? '  * Bundle price (' + yen(per) + ' per person)' : '');
+}
+
+function renderTotal() {
+    var box = document.getElementById('srTotal');
+    var t = seriesTotalTextEn();
+    if (!t) { box.style.display = 'none'; box.textContent = ''; return; }
+    box.style.display = 'block';
+    box.innerHTML = '';
+    var a = document.createElement('div'); a.textContent = 'Estimated total';
+    var b = document.createElement('b'); b.textContent = t;
+    box.appendChild(a); box.appendChild(b);
+}
+
+// 希望日は2週間以上先から（講師と会場の手配に要る日数）
+(function () {
+    var d = new Date(); d.setDate(d.getDate() + 14);
+    var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+        + '-' + String(d.getDate()).padStart(2, '0');
+    ['fi-d1', 'fi-d2', 'fi-d3'].forEach(function (id) {
+        document.getElementById(id).min = iso;
+    });
+    document.addEventListener('change', function (e) {
+        if (e.target.closest && (e.target.closest('#fi-parts') || e.target.id === 'fi-people')) { renderTotal(); }
+    });
+    document.getElementById('fi-people').addEventListener('input', renderTotal);
+})();
+
+function submitSeriesInquiry(e) {
+    e.preventDefault();
+    var parts = seriesPicked();
+    var err = document.getElementById('partsErr');
+    if (!parts.length) { err.style.display = 'block'; return false; }
+    err.style.display = 'none';
+    var styleEl = document.querySelector('input[name="style"]:checked');
+    var dates = ['fi-d1', 'fi-d2', 'fi-d3'].map(function (id) {
+        return document.getElementById(id).value;
+    }).filter(function (v) { return v; });
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    // 希望日・人数・受講方法・目安の金額は本文の先頭にまとめる。
+    // 受け取り側（保存・通知・SoloOSの見張り）は総論と同じ口で、項目を増やさずに読める。
+    // ⛔ 社内に届く本文なので日本語のまま（送る値は日本語版と同じ）
+    var head = [
+        '【希望日】' + dates.map(function (v, i) { return '第' + (i + 1) + ' ' + v; }).join(' ／ '),
+        '【人数】' + seriesPeople() + '名',
+        '【受講方法】' + document.getElementById('fi-attend').value,
+        '【お見積りの目安】' + seriesTotalText(),
+    ].join('\n');
+    var memo = (document.getElementById('fi-message').value || '').trim();
+    var data = {
+        name: document.getElementById('fi-name').value.trim(),
+        email: document.getElementById('fi-email').value.trim(),
+        course: '部門別編 申込: ' + parts.join('・') + '（' + (styleEl ? styleEl.value : '個人で受講') + '）',
+        company: document.getElementById('fi-company').value || '',
+        message: head + (memo ? '\n\n' + memo : ''),
+    };
+    data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;
+    fetch('/api/solo-inquiry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    // 受付できたときだけ成功を出す（サーバーのエラーを成功に見せない）
+    .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok || j.ok !== true) { throw new Error(j.message || 'failed'); }
+            return j;
+        });
+    })
+    .then(function (j) {
+        document.getElementById('inquiryForm').style.display = 'none';
+        var box = document.getElementById('inquirySuccess');
+        box.style.display = 'block';
+        var noteText = null;
+        if (j.mail_sent === false) {
+            noteText = '\u203bWe have not sent an automatic confirmation email. If your matter is urgent, please contact info@jgaia.org.';
+        } else if (j.mail_sent === 'deferred') {
+            noteText = '\u203bA confirmation email will be sent within a few minutes. If it does not arrive, please contact info@jgaia.org.';
+        }
+        if (noteText) {
+            var note = document.createElement('p');
+            note.style.cssText = 'margin-top:12px;font-size:14px;line-height:1.7;opacity:.85;';
+            note.textContent = noteText;
+            box.appendChild(note);
+        }
+    })
+    .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Apply with these details';
+        alert('Sending failed.\nWe apologize for the inconvenience. Please contact us directly at info@jgaia.org.');
+    });
+    return false;
+}
+
+// 各編の「申し込む」を押したら、その編にチェックを入れてフォームへ。
+// 送信後に押した場合は入力欄を出し直す（二度目の申込をできるようにする）。
+(function () {
+    function resetForm() {
+        var form = document.getElementById('inquiryForm');
+        var box = document.getElementById('inquirySuccess');
+        if (!box || box.style.display === 'none' || box.style.display === '') { return; }
+        box.style.display = 'none';
+        Array.prototype.slice.call(box.querySelectorAll('p')).forEach(function (p) {
+            if (p.textContent.indexOf('\u203b') === 0) { p.remove(); }
+        });
+        form.style.display = '';
+        document.getElementById('soloInquiryForm').reset();
+        renderTotal();
+        var btn = document.getElementById('submitBtn');
+        btn.disabled = false; btn.textContent = 'Apply with these details';
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[href="#inquiry"], #askAgain') : null;
+        if (!a) { return; }
+        resetForm();
+        var pick = a.getAttribute('data-pick');
+        if (pick) {
+            Array.prototype.slice.call(document.querySelectorAll('#fi-parts input')).forEach(function (el) {
+                if (el.value === pick) { el.checked = true; }
+            });
+            renderTotal();
+        }
+    });
+})();
+</script>
+{% endblock %}

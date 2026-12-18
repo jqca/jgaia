@@ -907,9 +907,9 @@
     <div class="pc-menu" id="pcMenu">
         <nav>
             <div class="nav-logo">
-                <a href="/">
+                <a href="{{ '/en' if page_lang == 'en' else '/' }}">
                     <div class="logo-text">JGAIA</div>
-                    <div class="logo-sub">一般社団法人日本生成AI協会</div>
+                    <div class="logo-sub">{{ 'Japan Generative AI Association' if page_lang == 'en' else '一般社団法人日本生成AI協会' }}</div>
                 </a>
             </div>
 {% if page_lang == 'en' %}
@@ -988,7 +988,7 @@
             <li class="mobile-nav-item"><a href="/security-diagnosis">Webサイト健全性診断 <span>Diagnosis</span></a></li>
             <li class="mobile-nav-item"><a href="/kids/robot-kit">声で動かすロボットキット <span>Robot Kit</span></a></li>
             <li class="mobile-nav-item"><a href="/contact">お問い合わせ <span>Contact</span></a></li>
-            <li class="mobile-nav-item"><a href="/en" lang="en" hreflang="en">English <span>英語版</span></a></li>
+            <li class="mobile-nav-item"><a href="{{ en_path|default('/en') }}" lang="en" hreflang="en">English <span>英語版</span></a></li>
             <li class="mobile-log-item">
                 <a class="link-button nav-register" href="https://member.jgaia.org/auth/register">登録</a>
                 <a class="link-button btn-white nav-login" href="https://member.jgaia.org/auth/login">ログイン</a>
@@ -1012,19 +1012,19 @@
         <div class="footer-links">
             {% if page_lang == 'en' %}
             <a class="link-button btn-rounded btn-white" href="/en/contact">Contact</a>
-            <a class="link-button btn-rounded btn-white" href="/en/about">About</a>
-            <a class="link-button btn-rounded btn-white" href="/" lang="ja" hreflang="ja">日本語</a>
+            <a class="link-button btn-rounded btn-white" href="/en/company-info">About</a>
+            <a class="link-button btn-rounded btn-white" href="{{ ja_path|default('/') }}" lang="ja" hreflang="ja">日本語</a>
             {% else %}
             <a class="link-button btn-rounded btn-white" href="/contact">お問い合わせ</a>
             <a class="link-button btn-rounded btn-white" href="/company-info">協会情報</a>
-            <a class="link-button btn-rounded btn-white" href="/en" lang="en" hreflang="en">English</a>
+            <a class="link-button btn-rounded btn-white" href="{{ en_path|default('/en') }}" lang="en" hreflang="en">English</a>
             {% endif %}
         </div>
     </div>
     <div class="footer__copyright">
         {% if page_lang == 'en' %}
         <p>&copy; 2024. Japan Generative AI Association. All rights reserved.</p>
-        <a href="/tokutei" class="legal-link" lang="ja">Legal Notice (Japanese)</a>
+        <a href="/en/tokutei" class="legal-link">Legal Notice (Specified Commercial Transactions Act)</a>
         {% else %}
         <p>&copy; 2024. 一般社団法人日本生成AI協会. All rights reserved.</p>
         <a href="/tokutei" class="legal-link">特定商取引法に基づく表記</a>

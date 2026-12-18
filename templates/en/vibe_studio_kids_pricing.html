@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Pricing | Vibe Studio Kids{% endblock %}
+{% block description %}Vibe Studio Kids pricing. From ¥70,000 (excl. tax) per lesson (one class, up to 40 seats). Second and further classes on the same day, the annual plan, payment methods and cancellations.{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* Vibe Studio Kids（いまのJGAIAの型＝一人会社AI経営講座と同じ：紺の背景のヒーロー＋白い本文＋共通のヘッダー・フッター） */
+.vsk-shot{border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.14);width:100%;height:auto;margin:8px 0 10px}
+.vsk-cap{font-size:13px;color:#64748b;text-align:center}
+.vsk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.vsk-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px}
+.vsk-card h3{font-size:17px;font-weight:700;color:#0f172a;margin:0 0 8px}
+.vsk-card p{font-size:14px;color:#475569;line-height:1.85;margin:0}
+.vsk-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.vsk-num{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px;text-align:center}
+.vsk-num b{display:block;font-size:34px;color:#2563eb;font-weight:900}
+.vsk-num span{font-size:13px;color:#475569}
+.vsk-note{font-size:13px;color:#64748b;line-height:1.8;margin-top:14px}
+ol.vsk-flow{counter-reset:f;list-style:none;padding:0;max-width:820px;margin:0 auto}
+ol.vsk-flow li{counter-increment:f;position:relative;padding:14px 0 14px 56px;border-bottom:1px dashed #e2e8f0;line-height:1.8;color:#334155}
+ol.vsk-flow li::before{content:counter(f);position:absolute;left:0;top:12px;width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+table.vsk-t{width:100%;max-width:900px;margin:0 auto;border-collapse:collapse;background:#fff}
+table.vsk-t th,table.vsk-t td{border:1px solid #e2e8f0;padding:14px;text-align:left;vertical-align:top;line-height:1.75;font-size:15px;color:#334155}
+table.vsk-t th{background:#f8fafc;width:30%;color:#0f172a}
+.vsk-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.vsk-plan{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:26px}
+.vsk-plan.main{border:2px solid #2563eb}
+.vsk-plan h3{margin:0 0 6px;font-size:18px;color:#0f172a}
+.vsk-plan .who{font-size:13px;color:#64748b;margin:0 0 14px}
+.vsk-plan .yen{font-size:32px;font-weight:900;color:#2563eb;white-space:nowrap}
+.vsk-plan .yen small{font-size:14px;color:#475569;font-weight:600}
+.vsk-plan ul{padding-left:1.2em;line-height:1.9;color:#475569;font-size:14px;margin:14px 0 0}
+.vsk-ex{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px;line-height:1.9;color:#334155;max-width:900px;margin:0 auto}
+.vsk-center{text-align:center;margin-top:28px}
+{% endblock %}
+
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">VIBE STUDIO KIDS ｜ PRICING</div>
+    <h1>Pricing</h1>
+    <p class="hero-sub">All prices exclude tax. AI usage fees and server costs are included,<br>and there are no additional charges after the lesson.</p>
+    <div class="hero-actions"><a href="/en/contact" class="sc-btn-primary">Request a quote / Contact us →</a><a href="/en/vibe-studio-kids" class="sc-btn-outline">About Vibe Studio Kids</a></div>
+</section>
+</main>
+
+<div class="sc-body">
+<section class="sc-section">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">PLANS</div>
+<h2>Plans</h2>
+</div>
+<div class="vsk-plans"><div class="vsk-plan main"><h3>Single Lesson Plan</h3><p class="who">For visiting lessons, one-off lessons and events</p><div class="yen">¥70,000<small> / lesson</small></div><ul><li>Up to 40 seats per class</li><li>Available from 8 a.m. to 8 p.m. on the day of the lesson</li><li>A passphrase issued for the day</li><li>Teacher’s screen (a record of each seat’s requests)</li><li>Connection check by the day before (30 minutes online)</li></ul></div><div class="vsk-plan"><h3>Second class and beyond on the same day</h3><p class="who">For lessons across a whole grade</p><div class="yen">¥35,000<small> / additional class</small></div><ul><li>When used on the same day at the same school as a Single Lesson Plan</li><li>Up to 40 seats per class</li><li>A separate passphrase issued for each class</li></ul></div><div class="vsk-plan"><h3>Annual Plan</h3><p class="who">For ongoing use at a school or classroom</p><div class="yen">¥600,000<small> / year</small></div><ul><li>Up to 12 lessons per year (one class per lesson)</li><li>¥50,000 per lesson</li><li>Please let us know lesson dates in advance</li><li>From the 13th lesson, ¥50,000 per lesson</li></ul></div></div>
+</div>
+</section>
+<section class="sc-section sc-alt">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">EXAMPLES</div>
+<h2>Pricing examples</h2>
+</div>
+<div class="vsk-ex">• One visiting lesson for one elementary school class = <b>¥70,000</b><br>• Lessons for three sixth-grade classes on the same day = ¥70,000 + ¥35,000 × 2 = <b>¥140,000</b><br>• A monthly lesson at a programming class = Annual Plan <b>¥600,000</b></div>
+</div>
+</section>
+<section class="sc-section">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">INCLUDED</div>
+<h2>What is and is not included</h2>
+</div>
+<table class="vsk-t"><tr><th>Included</th><td>AI usage fees, server costs, passphrase issuance, the teacher’s screen, a connection check by the day before, and support for any problems on the day</td></tr><tr><th>Not included</th><td>Dispatching an instructor, creating teaching materials (such as blueprint sheets), providing devices and internet connections, and travel expenses<br>* Instructor dispatch and teaching materials are quoted separately.</td></tr></table>
+</div>
+</section>
+<section class="sc-section sc-alt">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">PAYMENT</div>
+<h2>Ordering and payment</h2>
+</div>
+<table class="vsk-t"><tr><th>Ordering</th><td>Please contact us through the inquiry form at least 14 days before the lesson date.</td></tr><tr><th>Payment</th><td>We will send an invoice after the lesson. Invoices close at month-end; please pay by bank transfer by the end of the following month. We can also issue quotes and invoices in your school’s or local government’s own format.</td></tr><tr><th>Rescheduling and cancellation</th><td>You may reschedule or cancel free of charge up to 7 days before the lesson. Cancellations from 6 days before are charged at 50% of the fee.</td></tr></table><p class="vsk-note" style="max-width:900px;margin:14px auto 0">There is a limit on requests per seat per hour (to prevent overuse). The limit can be adjusted to suit the lesson by arrangement.</p><div class="vsk-center"><a href="/en/contact" class="sc-btn-primary">Request a quote / Contact us →</a></div>
+</div>
+</section>
+
+</div>
+{% endblock %}

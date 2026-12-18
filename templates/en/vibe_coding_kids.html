@@ -1,0 +1,603 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Kids Vibe Coding | JGAIA Generative AI Courses for Children{% endblock %}
+{% block description %}Build apps just by talking to AI. Hands-on vibe coding courses for elementary and junior high school students. JGAIA-certified certificate of completion. No programming experience needed.{% endblock %}
+
+{% block extra_head %}
+{# ⛔ Syne / DM Sans を読み込まないこと（社長ご指摘 2026-08-17・2度目）。理由は
+   下の --font-site のコメント参照。和文フォントは base.html が読み込む。 #}
+{% endblock %}
+
+{% block extra_css %}
+  /* ⛔ ヘッダー・フッター・背景を上書きしないこと（2026-08-16 社長ご指摘）。
+     ここには 2026-08-16 まで次の4行があり、このページだけが協会サイトと違う顔に
+     なっていた＝(1) :root ごと白テーマに塗り替え (2) body を白で !important
+     (3) 協会サイトの背景（.particles-background の紺／.polygon-background）を
+     display:none で全消し (4) 透明だったヘッダーを #09090b の黒い帯に置き換え。
+     しかもヒーローは元から濃紺の上に置く前提（h1 が color:#fff）だったため、
+     白地に白文字で h1・リード文・「無料相談はこちら」が本番で見えなくなっていた。
+     ヘッダー・フッター・背景は base.html のまま使い、白くするのは本文だけ
+     （.kids-body）にする。これは /vibe-coding（.lp-body）・講座詳細
+     （.course-body）と同じ作り。 */
+
+  /* ── 本文だけを白地にする（ヘッダー・ヒーロー・フッターは協会サイトの紺） ── */
+  .kids-body, .hero {
+    --ink:      #ffffff;
+    --ink-s:    #f8fafc;
+    --ink-m:    #f0f4f8;
+    --text:     #1a1a2e;
+    --text-s:   #4a5568;
+    --text-m:   #64748b;
+    --accent:   #3b82f6;
+    --accent-l: #1d4ed8;
+    --border:   #e2e8f0;
+    --border-l: #d1d9e6;
+    /* 協会サイト（base.html）と同じ書体。
+       ⛔ ここに 'Syne' / 'DM Sans' を戻さないこと（社長ご指摘 2026-08-17・2度目）。
+       どちらも欧文専用で和文の字形を持たないため、数字や英字が日本語に混ざると
+       その文字だけ別書体で描かれる。実測した割れ方：
+         「小3〜」＝小:Noto / 3:Syne / 〜:Noto
+         「0行」  ＝0:Syne / 行:Noto
+         「3つのコース」「（1日）」「10:00〜13:00」も同じ
+       1か所ずつ直しても新しい文言を足すたびに再発するので、変数の側で断つ。
+       ⛔ --font-d / --font は既存の指定が多数あるため名前は残す（値だけ揃える）。 */
+    --font-site: 'Noto Sans','Noto Sans JP',sans-serif;
+    --font-d:   var(--font-site);
+    --font:     var(--font-site);
+    --r:        4px;
+    --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .kids-body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HERO ──
+     協会サイトの紺（base.html の .particles-background）の上に、キッズ色の
+     グロウを薄く重ねる。⛔ ここに背景色を敷かないこと＝ヘッダー（透明）との間に
+     横一本の継ぎ目が出て、ヘッダーだけ別ページのように見える。
+     ⛔ 文字色は白系のまま（h1 は #fff）。下地が白だった頃は h1・リード文・
+     「無料相談はこちら」が白地に白文字で本番から消えていた。
+     高さは 100vh ではなく「画面 − ヘッダー」＝ヘッダーは position:relative で
+     場所を取るので、100vh にすると1画面目がヘッダーのぶんだけはみ出す。 */
+  .hero{
+    position:relative;min-height:calc(100vh - 8em);
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;overflow:hidden;
+    padding:80px 24px 100px;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 30% 20%, rgba(99,102,241,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 70% 80%, rgba(236,72,153,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(34,211,238,0.06) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-inner{position:relative;z-index:1;max-width:800px;margin:0 auto}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:11px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:#818cf8;
+    margin-bottom:28px;
+  }
+  .hero-eyebrow::before{content:'';width:24px;height:1px;background:#818cf8}
+  .hero h1{
+    font-family:var(--font-d);
+    font-size:clamp(2.2rem,5.5vw,3.6rem);
+    font-weight:800;line-height:1.15;
+    color:#fff;letter-spacing:-.02em;
+    margin-bottom:24px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(135deg,#818cf8,#22d3ee,#ec4899);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero-lead{
+    font-size:16px;font-weight:300;
+    color:rgba(255,255,255,0.65);
+    line-height:1.85;max-width:560px;
+    margin:0 auto 40px;
+  }
+  .hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+  .btn-hero-primary{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:14px;font-weight:600;color:#fff;
+    background:var(--accent);
+    padding:14px 30px;border-radius:var(--r);
+    transition:all .2s var(--ease);letter-spacing:.01em;
+  }
+  .btn-hero-primary:hover{background:#4f46e5;transform:translateY(-1px)}
+  .btn-hero-ghost{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:14px;font-weight:400;
+    color:rgba(255,255,255,0.7);
+    padding:14px 20px;border-radius:var(--r);
+    border:1px solid rgba(255,255,255,0.15);transition:all .2s;
+  }
+  .btn-hero-ghost:hover{color:#fff;border-color:rgba(255,255,255,0.35)}
+  .hero-stats{
+    display:flex;gap:40px;justify-content:center;flex-wrap:wrap;
+    padding-top:40px;border-top:1px solid rgba(255,255,255,0.15);
+  }
+  /* ⛔ ヒーローの数字・ラベルに本文用の色（--accent-l #1d4ed8 / --text-s #4a5568）を
+     使わないこと＝下地が濃紺なので、どちらも読めない濃さになる。 */
+  /* ⛔ ここを var(--font-d)（Syne）に戻さないこと＝「小3〜」「0行」「¥9,800〜」の
+     ように和欧が混ざるので、数字だけ別書体になって不揃いに見える（社長ご指摘 2026-08-17）。 */
+  .hero-stat .num{
+    font-family:var(--font-site);font-size:1.6rem;font-weight:800;
+    color:#22d3ee;line-height:1;
+  }
+  .hero-stat .label{font-size:11px;color:rgba(255,255,255,0.55);margin-top:6px;letter-spacing:.04em}
+
+  /* ── SECTION BASE ── */
+  .kids-section{padding:100px 24px}
+  .sec-inner{max-width:1100px;margin:0 auto}
+  .sec-label{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:10.5px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--accent-l);
+    margin-bottom:20px;
+  }
+  .sec-label::before{content:'';width:16px;height:1px;background:var(--accent-l)}
+  .sec-title{
+    font-family:var(--font-d);
+    font-size:clamp(1.6rem,3.5vw,2.4rem);
+    font-weight:800;color:var(--text);line-height:1.15;
+    letter-spacing:-.02em;margin-bottom:16px;
+  }
+  .sec-desc{
+    font-size:15px;font-weight:300;color:var(--text-s);
+    line-height:1.85;max-width:560px;
+  }
+  .text-center{text-align:center}
+  .text-center .sec-desc{margin:0 auto}
+
+  /* ── WHAT KIDS CAN MAKE ── */
+  .make{background:var(--ink)}
+  .make-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:20px;margin-top:56px;
+  }
+  .make-card{
+    background:var(--ink-s);
+    border:1px solid var(--border-l);
+    border-radius:16px;padding:36px 28px;
+    text-align:center;
+    transition:border-color .3s,transform .3s var(--ease);
+  }
+  .make-card:hover{border-color:rgba(99,102,241,0.35);transform:translateY(-4px)}
+  /* アイコンは Lucide（icons.py）。色は currentColor を継ぐのでここで決める */
+  .make-icon{color:#6366f1;line-height:0;margin-bottom:20px}
+  .make-card h3{
+    font-family:var(--font-d);font-size:1.05rem;font-weight:700;
+    color:var(--text);margin-bottom:10px;
+  }
+  .make-card p{font-size:0.88rem;color:var(--text-s);line-height:1.8}
+
+  /* ── COURSE CARDS ── */
+  .courses{background:var(--ink-s)}
+  .course-cards{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:24px;margin-top:56px;
+  }
+  .course-card{
+    background:var(--ink);
+    border:1px solid var(--border-l);
+    border-radius:16px;overflow:hidden;
+    transition:transform .3s var(--ease),box-shadow .3s;
+  }
+  .course-card:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(0,0,0,0.08)}
+  .course-header{padding:28px 24px 24px;position:relative}
+  .course-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .cc-gk1 .course-header::before{background:linear-gradient(90deg,#f97316,#fb923c)}
+  .cc-gk2 .course-header::before{background:linear-gradient(90deg,#06b6d4,#22d3ee)}
+  .cc-gk3 .course-header::before{background:linear-gradient(90deg,#ec4899,#f472b6)}
+  .course-code{font-family:var(--font-d);font-size:11px;font-weight:700;letter-spacing:.15em;margin-bottom:10px}
+  /* ⛔ 文字色に明るい方の色（#fb923c／#22d3ee／#f472b6）を使わないこと＝
+     カードが白地なので受講料が読めない（実測 コントラスト比 1.81〜2.26。
+     4.5 が目安）。帯・ボタン・箇条書きの点は面で塗るので明るい色のまま、
+     文字だけ濃い方を使う。色の系統（橙／水／桃）は変えていない。 */
+  .cc-gk1 .course-code{color:#c2410c}
+  .cc-gk2 .course-code{color:#0e7490}
+  .cc-gk3 .course-code{color:#be185d}
+  .course-card h3{font-family:var(--font-d);font-size:1.2rem;font-weight:800;color:var(--text);line-height:1.3;margin-bottom:8px}
+  .course-concept{font-size:0.82rem;color:var(--text-m);line-height:1.65}
+  .course-body{padding:0 24px 28px}
+  .course-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+  .meta-item{background:rgba(0,0,0,0.02);border-radius:8px;padding:10px 12px}
+  .meta-label{font-size:10px;color:var(--text-m);margin-bottom:2px;letter-spacing:.04em}
+  .meta-value{font-size:0.88rem;font-weight:600;color:var(--text)}
+  /* ⛔ 受講料も Syne に戻さないこと（「¥9,800 （税込・1組）」で数字と和文が割れる）。 */
+  .course-price{font-family:var(--font-site);font-size:1.6rem;font-weight:800;margin:18px 0 16px}
+  .course-price span{font-size:0.78rem;font-weight:400;color:var(--text-m)}
+  .cc-gk1 .course-price{color:#c2410c}
+  .cc-gk2 .course-price{color:#0e7490}
+  .cc-gk3 .course-price{color:#be185d}
+  .course-features{list-style:none;margin-bottom:24px}
+  .course-features li{font-size:0.88rem;color:var(--text-s);padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+  .course-features li::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .cc-gk1 .course-features li::before{background:#fb923c}
+  .cc-gk2 .course-features li::before{background:#22d3ee}
+  .cc-gk3 .course-features li::before{background:#f472b6}
+  .btn-course{display:block;text-align:center;padding:13px;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;transition:opacity .15s}
+  .btn-course:hover{opacity:.85}
+  .cc-gk1 .btn-course{background:linear-gradient(135deg,#f97316,#fb923c)}
+  .cc-gk2 .btn-course{background:linear-gradient(135deg,#06b6d4,#22d3ee)}
+  .cc-gk3 .btn-course{background:linear-gradient(135deg,#ec4899,#f472b6)}
+
+  /* ── SAFETY ── */
+  .safety{background:var(--ink)}
+  .safety-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:56px}
+  .safety-card{display:flex;gap:18px;align-items:flex-start;background:var(--ink-s);border:1px solid var(--border-l);border-radius:16px;padding:28px 24px}
+  .safety-icon{flex-shrink:0;width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6366f1;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.15)}
+  .safety-card h4{font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:6px}
+  .safety-card p{font-size:0.84rem;color:var(--text-s);line-height:1.8}
+
+  /* ── VOICES ── */
+  .voices{background:var(--ink-s)}
+  .voice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+  .voice-card{background:var(--ink);border:1px solid var(--border-l);border-radius:16px;padding:32px 24px;position:relative}
+  .voice-card::before{content:'\201C';position:absolute;top:16px;left:20px;font-family:var(--font-d);font-size:3rem;line-height:1;color:rgba(99,102,241,0.2)}
+  .voice-quote{font-size:0.92rem;color:var(--text-s);line-height:1.85;margin-bottom:20px;padding-top:16px}
+  .voice-author{font-size:0.8rem;font-weight:600;color:var(--accent-l)}
+  .voice-role{font-size:0.75rem;color:var(--text-m);margin-top:2px}
+
+  /* ── FAQ ── */
+  .faq{background:var(--ink)}
+  .faq-list{max-width:720px;margin:48px auto 0}
+  .faq-item{border-bottom:1px solid var(--border)}
+  .faq-q{width:100%;background:none;border:none;color:var(--text);text-align:left;padding:22px 0;font-size:0.95rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:var(--font);cursor:pointer}
+  .faq-q::after{content:'+';font-family:var(--font-d);font-size:1.3rem;color:var(--accent-l);flex-shrink:0;transition:transform .3s var(--ease)}
+  .faq-item.open .faq-q::after{transform:rotate(45deg)}
+  .faq-a{display:none;padding:0 0 22px;font-size:0.88rem;color:var(--text-s);line-height:1.85}
+  .faq-item.open .faq-a{display:block}
+
+  /* ── INQUIRY ── */
+  .inquiry{background:var(--ink-s)}
+  .form-wrap{max-width:600px;margin:48px auto 0;background:var(--ink);border:1px solid var(--border-l);border-radius:16px;padding:40px}
+  .form-group{margin-bottom:20px}
+  .form-group label{display:block;font-size:0.84rem;font-weight:600;color:var(--text);margin-bottom:8px}
+  .form-group label .req{color:#f472b6;margin-left:4px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;background:#ffffff;border:1px solid var(--border-l);border-radius:var(--r);padding:12px 16px;color:var(--text);font-size:0.92rem;font-family:var(--font);outline:none;transition:border-color .2s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(99,102,241,0.5)}
+  .form-group textarea{height:100px;resize:vertical}
+  .form-group select option{background:#fff}
+  .form-submit{width:100%;background:var(--accent);color:#fff;border:none;padding:14px;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s;margin-top:8px}
+  .form-submit:hover{opacity:.85}
+  .form-submit:disabled{opacity:0.4;cursor:not-allowed}
+  #form-msg{text-align:center;margin-top:16px;font-size:0.88rem;min-height:20px}
+
+  /* KIDS FOOTER の CSS はフッターごと削除（協会サイトのフッターを使う） */
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:900px){
+    .make-grid,.course-cards,.voice-grid{grid-template-columns:1fr}
+    .safety-grid{grid-template-columns:1fr}
+    .kids-section{padding:72px 20px}
+    .hero{padding:100px 20px 64px}
+  }
+  @media(max-width:560px){
+    .course-meta{grid-template-columns:1fr}
+    .hero-stats{gap:24px}
+  }
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">JGAIA Kids Vibe Coding</div>
+    <h1>Bringing children<br>the <span class="grad">joy of creating</span> with AI</h1>
+    <p class="hero-lead">Open to children from the third grade of elementary school. No programming experience needed.<br>An experience of building their very own app just by talking to AI in Japanese. Courses are conducted in Japanese.</p>
+    <div class="hero-actions">
+      <a href="#courses" class="btn-hero-primary">View courses</a>
+      <a href="#inquiry" class="btn-hero-ghost">Free consultation</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">Grade 3+</div><div class="label">Eligible grades</div></div>
+      <div class="hero-stat"><div class="num">From &yen;{{ '{:,}'.format(kids['GK1']) }}</div><div class="label">Course fee (tax incl.)</div></div>
+      <div class="hero-stat"><div class="num">JGAIA</div><div class="label">Certified certificate of completion</div></div>
+      <div class="hero-stat"><div class="num">0 lines</div><div class="label">No code to write</div></div>
+    </div>
+  </div>
+</section>
+
+{# 白地にするのはここから下だけ。ヒーローとヘッダーは協会サイトの紺のまま。 #}
+<div class="kids-body">
+
+<!-- WHAT KIDS CAN MAKE -->
+<section class="kids-section make">
+  <div class="sec-inner">
+    <div class="text-center">
+      <div class="sec-label">What Kids Can Make</div>
+      <h2 class="sec-title">What children can make with AI</h2>
+      <p class="sec-desc">Just tell the AI, “Make something like this.” Even without programming knowledge, the app is finished the same day.</p>
+    </div>
+    <div class="make-grid">
+      <div class="make-card">
+        <div class="make-icon">{{ icon('gamepad-2', 44, stroke=1.5) }}</div>
+        <h3>Original games</h3>
+        <p>The AI turns a game with rules the child invented into code: a real browser game to share and play with friends.</p>
+      </div>
+      <div class="make-card">
+        <div class="make-icon">{{ icon('palette', 44, stroke=1.5) }}</div>
+        <h3>Manga with AI images</h3>
+        <p>Create characters and scenes with AI image generation, add dialogue, and complete an original digital manga.</p>
+      </div>
+      <div class="make-card">
+        <div class="make-icon">{{ icon('bot', 44, stroke=1.5) }}</div>
+        <h3>Their own chatbot</h3>
+        <p>Give the AI the personality of a favorite character and create an AI assistant all their own.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="kids-section courses" id="courses">
+  <div class="sec-inner">
+    <div class="text-center">
+      <div class="sec-label">Course Lineup</div>
+      <h2 class="sec-title">Three courses</h2>
+      <p class="sec-desc">Choose to suit your child’s age and goals.</p>
+    </div>
+    <div class="course-cards">
+      <!-- GK1 -->
+      <div class="course-card cc-gk1">
+        <div class="course-header">
+          <div class="course-code">COURSE GK1</div>
+          <h3>Kids Trial Course<br>(Half Day)</h3>
+          <p class="course-concept">A first AI app. Parent and child share the excitement together</p>
+        </div>
+        <div class="course-body">
+          <div class="course-meta">
+            <div class="meta-item"><div class="meta-label">For</div><div class="meta-value">Elementary grades 3–6</div></div>
+            <div class="meta-item"><div class="meta-label">Time</div><div class="meta-value">3 hours<br>10:00–13:00</div></div>
+            <div class="meta-item"><div class="meta-label">Format</div><div class="meta-value">Online, parent and child together (on-site also available; expenses extra)</div></div>
+            <div class="meta-item"><div class="meta-label">Requirement</div><div class="meta-value">A parent or guardian must attend</div></div>
+          </div>
+          <div class="course-price">&yen;{{ '{:,}'.format(kids['GK1']) }} <span>(tax incl., per pair)</span></div>
+          <ul class="course-features">
+            <li>What is AI? (interactive talk, 15 min)</li>
+            <li>Let’s have AI draw a picture (image generation, 30 min)</li>
+            <li>Let’s chat with AI (chat AI, 30 min)</li>
+            <li>Let’s make a mini-game with AI (vibe coding, 60 min)</li>
+            <li>Show-and-tell time (15 min)</li>
+            <li>Review + JGAIA-certified certificate of completion</li>
+          </ul>
+          {# ⛔ 開催日があるときにフォームへ送らないこと。あちらはメールを送るだけで予約台帳に入らない #}
+          {% if slots['GK1']['件数'] %}
+          <a href="/book/GK1" class="btn-course">See dates and apply →</a>
+          <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-m)">Next session: {{ slots['GK1']['表示'] }} / <a href="#inquiry" style="text-decoration:underline">Ask us first</a></div>
+          {% else %}
+          <a href="#inquiry" class="btn-course">Details and applications</a>
+          {% endif %}
+        </div>
+      </div>
+      <!-- GK2 -->
+      <div class="course-card cc-gk2">
+        <div class="course-header">
+          <div class="course-code">COURSE GK2</div>
+          <h3>Junior Introductory Course<br>(1 Day)</h3>
+          <p class="course-concept">Take on real app development with real AI tools</p>
+        </div>
+        <div class="course-body">
+          <div class="course-meta">
+            <div class="meta-item"><div class="meta-label">For</div><div class="meta-value">Junior high school students</div></div>
+            <div class="meta-item"><div class="meta-label">Time</div><div class="meta-value">6 hours<br>10:00–17:00</div></div>
+            <div class="meta-item"><div class="meta-label">Format</div><div class="meta-value">Online (on-site also available; expenses extra)</div></div>
+            <div class="meta-item"><div class="meta-label">Attendance</div><div class="meta-value">Can attend alone</div></div>
+          </div>
+          <div class="course-price">&yen;{{ '{:,}'.format(kids['GK2']) }} <span>(tax incl., per person)</span></div>
+          <ul class="course-features">
+            <li>How generative AI works (neural network basics)</li>
+            <li>Writing prompts (how to give effective instructions)</li>
+            <li>Building a web app with vibe coding</li>
+            <li>Creating an original character with AI image generation</li>
+            <li>Making their own AI app (plan → build → test)</li>
+            <li>Project presentation + JGAIA-certified certificate of completion</li>
+          </ul>
+          {# ⛔ 開催日があるときにフォームへ送らないこと。あちらはメールを送るだけで予約台帳に入らない #}
+          {% if slots['GK2']['件数'] %}
+          <a href="/book/GK2" class="btn-course">See dates and apply →</a>
+          <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-m)">Next session: {{ slots['GK2']['表示'] }} / <a href="#inquiry" style="text-decoration:underline">Ask us first</a></div>
+          {% else %}
+          <a href="#inquiry" class="btn-course">Details and applications</a>
+          {% endif %}
+        </div>
+      </div>
+      <!-- GK3 -->
+      <div class="course-card cc-gk3">
+        <div class="course-header">
+          <div class="course-code">COURSE GK3</div>
+          <h3>Parent-Child Pair Course<br>(1 Day)</h3>
+          <p class="course-concept">Parent and child learn side by side. A special day of building something together</p>
+        </div>
+        <div class="course-body">
+          <div class="course-meta">
+            <div class="meta-item"><div class="meta-label">For</div><div class="meta-value">Grades 3–9 + a parent or guardian</div></div>
+            <div class="meta-item"><div class="meta-label">Time</div><div class="meta-value">6 hours<br>10:00–17:00</div></div>
+            <div class="meta-item"><div class="meta-label">Format</div><div class="meta-value">Online, attended as a pair (on-site also available; expenses extra)</div></div>
+            <div class="meta-item"><div class="meta-label">Bonus</div><div class="meta-value">Two certificates issued</div></div>
+          </div>
+          <div class="course-price">&yen;{{ '{:,}'.format(kids['GK3']) }} <span>(tax incl., per pair)</span></div>
+          <ul class="course-features">
+            <li>Parent and child learn AI basics together (closing the generation gap)</li>
+            <li>Plan an app together, dividing the roles</li>
+            <li>The parent writes the prompts and the child handles the design (or vice versa)</li>
+            <li>Parent and child finish one app together</li>
+            <li>Workshop on making family rules for using AI at home</li>
+            <li>Presentation + parent-child photo + JGAIA-certified certificates of completion (two)</li>
+          </ul>
+          {# ⛔ 開催日があるときにフォームへ送らないこと。あちらはメールを送るだけで予約台帳に入らない #}
+          {% if slots['GK3']['件数'] %}
+          <a href="/book/GK3" class="btn-course">See dates and apply →</a>
+          <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-m)">Next session: {{ slots['GK3']['表示'] }} / <a href="#inquiry" style="text-decoration:underline">Ask us first</a></div>
+          {% else %}
+          <a href="#inquiry" class="btn-course">Details and applications</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section class="kids-section safety" id="safety">
+  <div class="sec-inner">
+    <div class="text-center">
+      <div class="sec-label">Safety &amp; Trust</div>
+      <h2 class="sec-title">Our commitment to safety</h2>
+      <p class="sec-desc">We provide an environment where children can learn with peace of mind.</p>
+    </div>
+    <div class="safety-grid">
+      <div class="safety-card">
+        <div class="safety-icon">{{ icon('users-round', 22) }}</div>
+        <div><h4>Parent or guardian attendance (GK1/GK3)</h4><p>A parent or guardian must attend the GK1 and GK3 courses, so they can watch their child’s learning up close and take part together. GK2 is for junior high school students, who may attend alone.</p></div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">{{ icon('shield-check', 22) }}</div>
+        <div><h4>A filtered AI environment</h4><p>We use a safe AI environment configured for children, with filtering and restrictions so that harmful content cannot be generated or accessed.</p></div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">{{ icon('lock', 22) }}</div>
+        <div><h4>Guidance on personal information</h4><p>The course teaches the rule of never entering personal information into AI, so children learn the basics of digital literacy in practice.</p></div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">{{ icon('graduation-cap', 22) }}</div>
+        <div><h4>Taught by JGAIA-certified instructors</h4><p>Instructors certified by the Japan Generative AI Association teach the courses. Staff with expertise in generative AI education support each child at their own pace.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VOICES -->
+<section class="kids-section voices" id="voices">
+  <div class="sec-inner">
+    <div class="text-center">
+      <div class="sec-label">Voices</div>
+      <h2 class="sec-title">What participants say</h2>
+    </div>
+    <div class="voice-grid">
+      <div class="voice-card">
+        <p class="voice-quote">When I told the AI, “Make a shooting game,” it really made a game that worked. Amazing! I thought programming was hard, but with AI my ideas take shape right away.</p>
+        <div class="voice-author">Boy, elementary grade 5</div>
+        <div class="voice-role">Took GK1 Kids Trial Course</div>
+      </div>
+      <div class="voice-card">
+        <p class="voice-quote">I thought programming was hard, but I could make a web app just by asking the AI in Japanese. When I showed my friends the app I made, they said, “Wow!” and I was really happy.</p>
+        <div class="voice-author">Girl, junior high grade 2</div>
+        <div class="voice-role">Took GK2 Junior Introductory Course</div>
+      </div>
+      <div class="voice-card">
+        <p class="voice-quote">I was surprised at how much faster my child picked up how to use AI. After the course, we started making apps together at home, and it has opened up a new way for us to communicate.</p>
+        <div class="voice-author">Parent</div>
+        <div class="voice-role">Took GK3 Parent-Child Pair Course</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="kids-section faq" id="faq">
+  <div class="sec-inner">
+    <div class="text-center">
+      <div class="sec-label">FAQ</div>
+      <h2 class="sec-title">Frequently asked questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-q">Is it okay if my child has no programming experience?</button><div class="faq-a">Yes. The courses are for complete beginners. Vibe coding is a technique for building apps just by talking to AI in Japanese. There is no need to write any code. Children can join from the third grade of elementary school.</div></div>
+      <div class="faq-item"><button class="faq-q">Is a PC needed?</button><div class="faq-a">For online sessions (the default), please join from a PC at home (Windows or Mac). If you would like an on-site session, please ask us about borrowing PCs (equipment and other expenses are not included in the fee and are quoted separately).</div></div>
+      <div class="faq-item"><button class="faq-q">Can siblings join?</button><div class="faq-a">For the GK1 and GK3 courses, siblings can join for an additional ¥5,000 per pair. Please let us know in the message field when you apply.</div></div>
+      <div class="faq-item"><button class="faq-q">Can subsidies be used?</button><div class="faq-a">The children’s courses are not eligible for Tokyo Shigoto Foundation subsidies (such as the DX Reskilling Subsidy). Those programs are for company employees, so children (who are not employees) are not covered.</div></div>
+      <div class="faq-item"><button class="faq-q">Can my child keep making apps after the course?</button><div class="faq-a">Yes. The AI tools used in the course can still be used on their free plans. After the course, JGAIA’s online community is also available for questions and exchanges.</div></div>
+      <div class="faq-item"><button class="faq-q">When is the next session?</button><div class="faq-a">Session dates are updated as they are set. If you register through the inquiry form, we will send you the latest schedule as soon as it is available. Please feel free to contact us.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- INQUIRY -->
+<section class="kids-section inquiry" id="inquiry">
+  <div class="sec-inner">
+    {# ⛔ 開催日があるときに、このフォームが「お申し込み」を名乗らないこと
+       （2026-08-17 社長ご指摘：「無料相談はこちら」を押すと申込もこちらから、
+       という誘導になっている）。ここはメールを送るだけで**予約台帳には入らない**
+       ＝席も押さえられず、講師も割り当たらず、請求書も受講証明書も出ない。
+       申し込んだつもりの方をこのフォームで受けてしまうのがいちばん重い事故。
+       ⛔ 開催日が無いときに予約画面へ送らないこと（行き止まりになる）。
+       判断は booking.open_slots() の1か所（各コースのボタンと同じ材料）。 #}
+    {% set has_days = slots['GK1']['件数'] or slots['GK2']['件数'] or slots['GK3']['件数'] %}
+    <div class="text-center">
+      <div class="sec-label">Contact</div>
+      {% if has_days %}
+      <h2 class="sec-title">Inquiries and consultation</h2>
+      <p class="sec-desc">
+        To apply, please use <a href="#courses" style="color:var(--accent-l);text-decoration:underline;font-weight:700">“See dates and apply”</a> for each course (this form does not reserve a seat).<br>
+        For help choosing a course or a date, please feel free to contact us here. Our staff will be happy to guide you.
+      </p>
+      {% else %}
+      <h2 class="sec-title">Free consultation and applications</h2>
+      <p class="sec-desc">If you have any questions, please feel free to ask. Our staff will be happy to guide you.</p>
+      {% endif %}
+    </div>
+    <div class="form-wrap">
+      <div class="form-group"><label>Parent or guardian name<span class="req">*</span></label><input type="text" id="parent-name" placeholder="e.g. Hidetaka Takano"></div>
+      <div class="form-group"><label>Child’s age<span class="req">*</span></label><select id="child-age"><option value="">Please select</option><option value="8歳（小学3年生）">8 (elementary grade 3)</option><option value="9歳（小学4年生）">9 (elementary grade 4)</option><option value="10歳（小学5年生）">10 (elementary grade 5)</option><option value="11歳（小学6年生）">11 (elementary grade 6)</option><option value="12歳（中学1年生）">12 (junior high grade 1)</option><option value="13歳（中学2年生）">13 (junior high grade 2)</option><option value="14歳（中学3年生）">14 (junior high grade 3)</option></select></div>
+      <div class="form-group"><label>Email address<span class="req">*</span></label><input type="email" id="email" placeholder="e.g. example@email.com"></div>
+      <div class="form-group"><label>Phone number</label><input type="tel" id="phone" placeholder="e.g. 090-1234-5678"></div>
+      {# ⛔ 「希望コース」と書かないこと＝申込票に見える。ここは相談の入口 #}
+      <div class="form-group"><label>Course you would like to discuss<span class="req">*</span></label><select id="course"><option value="">Please select</option><option value="GK1：キッズ体験（半日・3時間）¥{{ '{:,}'.format(kids['GK1']) }}/組">GK1: Kids Trial (half day, 3 hours) ¥{{ '{:,}'.format(kids['GK1']) }} per pair</option><option value="GK2：ジュニア入門（1日・6時間）¥{{ '{:,}'.format(kids['GK2']) }}">GK2: Junior Introductory (1 day, 6 hours) ¥{{ '{:,}'.format(kids['GK2']) }}</option><option value="GK3：親子ペアコース（1日・6時間）¥{{ '{:,}'.format(kids['GK3']) }}/組">GK3: Parent-Child Pair Course (1 day, 6 hours) ¥{{ '{:,}'.format(kids['GK3']) }} per pair</option><option value="まだ決めていない・相談したい">Not decided yet / would like advice</option></select></div>
+      <div class="form-group"><label>Message</label><textarea id="message" placeholder="Feel free to share any questions or requests (siblings joining, preferred dates, etc.)"></textarea></div>
+      <button class="form-submit" id="submit-btn" onclick="submitKidsInquiry()">Send</button>
+      <div id="form-msg"></div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /.kids-body -->
+{% include "_cancel_note.html" %}
+{% endblock %}
+
+{# ⛔ {% block footer %} を上書きしないこと（2026-08-16 社長ご指摘）。
+   ここには協会サイトとは別の白いフッター（.kids-footer）が置かれており、
+   このページだけ住所・リンク・著作権表示の並びが他のページと違っていた。
+   base.html のフッターをそのまま使う。 #}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.faq-q').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var item=btn.parentElement;
+    var isOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(function(i){i.classList.remove('open')});
+    if(!isOpen) item.classList.add('open');
+  });
+});
+
+async function submitKidsInquiry(){
+  var btn=document.getElementById('submit-btn');
+  var msg=document.getElementById('form-msg');
+  var parentName=document.getElementById('parent-name').value.trim();
+  var childAge=document.getElementById('child-age').value;
+  var email=document.getElementById('email').value.trim();
+  var phone=document.getElementById('phone').value.trim();
+  var course=document.getElementById('course').value;
+  var message=document.getElementById('message').value.trim();
+  if(!parentName||!childAge||!email||!course){
+    msg.style.color='#dc2626';msg.textContent='Please fill in all required fields.';return;
+  }
+  btn.disabled=true;btn.textContent='Sending...';msg.textContent='';
+  try{
+    var res=await fetch('/api/kids-inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(window.jgaiaAntispam?window.jgaiaAntispam({parent_name:parentName,child_age:childAge,email:email,phone:phone,course:course,message:message,page_lang:'en'}):{parent_name:parentName,child_age:childAge,email:email,phone:phone,course:course,message:message,page_lang:'en'})});
+    var data=await res.json();
+    if(data.success){msg.style.color='#16a34a';msg.textContent='Your inquiry has been received. We have emailed you a confirmation; please check your inbox.';document.getElementById('parent-name').value='';document.getElementById('child-age').selectedIndex=0;document.getElementById('email').value='';document.getElementById('phone').value='';document.getElementById('course').selectedIndex=0;document.getElementById('message').value='';}
+    else{msg.style.color='#dc2626';msg.textContent='Sending failed. Please contact info@jgaia.org.';}
+  }catch(e){msg.style.color='#dc2626';msg.textContent='A network error occurred. Please try again later.';}
+  btn.disabled=false;btn.textContent='Send';
+}
+</script>
+{% endblock %}

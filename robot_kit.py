@@ -34,7 +34,9 @@ PLANS = {
 def register_robot_kit_routes(app):
     @app.route('/kids/robot-kit')
     def robot_kit():
-        return render_template('robot_kit.html', plans=PLANS)
+        import en_pages
+        import robot_kit_en
+        return render_template('robot_kit.html', plans=en_pages.pick(PLANS, robot_kit_en.PLANS))
 
     @app.route('/api/robot-kit-reserve', methods=['POST'])
     def robot_kit_reserve():
@@ -70,6 +72,12 @@ def register_robot_kit_routes(app):
         if not RESEND_API_KEY:
             return jsonify({'success': True, 'mailed': False})
 
+        # 英語ページ（/en/kids/robot-kit）から来た申込者には英語で自動返信する（社内通知は日本語のまま）。
+        # /api は /en の下に無いので、英語ページが送る lang='en' と参照元で見分ける。
+        import en_pages
+        from_en = (en_pages.is_en() or data.get('lang') == 'en'
+                   or '/en/' in (request.referrer or ''))
+
         summary = f"""お名前: {name}
 学校・団体名: {org or 'なし'}
 メール: {email}
@@ -85,6 +93,17 @@ def register_robot_kit_routes(app):
             resend.Emails.send(notify_payload(
                 f"【ロボットキット】ご予約: {name}様（{p['name']}・{qty}）",
                 reply_to=email, text="【JGAIA ロボットキット ご予約】\n\n" + summary))
+            if from_en:
+                import robot_kit_en
+                en_subject, en_text = robot_kit_en.customer_mail(
+                    name, org, email, phone, plan, qty, child_age, message)
+                resend.Emails.send({
+                    'from': 'JGAIA Robot Kit <info@jgaia.org>',
+                    'to': [email],
+                    'subject': en_subject,
+                    'text': en_text,
+                })
+                return jsonify({'success': True, 'mailed': True})
             resend.Emails.send({
                 'from': 'JGAIA ロボットキット <info@jgaia.org>',
                 'to': [email],

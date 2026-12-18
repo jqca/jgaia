@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Legal Notice under the Specified Commercial Transactions Act{% endblock %}
+{% block description %}Legal notice of the Japan Generative AI Association (JGAIA) under the Specified Commercial Transactions Act{% endblock %}
+{% block og_title %}Legal Notice | JGAIA{% endblock %}
+{% block og_description %}Legal notice of the Japan Generative AI Association (JGAIA) under the Specified Commercial Transactions Act{% endblock %}
+{% block tw_title %}Legal Notice | JGAIA{% endblock %}
+{% block tw_description %}Legal notice of the Japan Generative AI Association (JGAIA) under the Specified Commercial Transactions Act{% endblock %}
+{% block og_url %}https://www.jgaia.org/en/tokutei{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/tokutei{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Legal Notice</h1>
+        <div class="page-hero__sub">Notice under the Specified Commercial Transactions Act (<span lang="ja">特定商取引法に基づく表記</span>)</div>
+    </div>
+
+    <div class="page-section">
+        <p style="font-size:.95rem;color:#5b6472;margin:0 0 1.5em;">This English version is provided for reference; the Japanese version prevails.</p>
+        {# ⛔ 講座と協会員年会費を1つの表に混ぜないこと。売主が別の法人なので、
+           混ぜると「どちらが誰との契約か」が読めない #}
+        <div class="panel panel-rounded">
+            <h2 style="font-size:1.25rem;color:#041f4e;margin:0 0 1em;">
+                Certified Courses (Vibe Coding Certified Course and AI Management for Solo Companies Course)</h2>
+            <table class="info-table">
+                <tr>
+                    <th>Seller</th>
+                    <td>{{ seller['name'] }}<br>
+                        <span style="font-size:.9em;color:#5b6472;">
+                        These courses are certified courses of {{ seller['brand'] }}.
+                        The course materials and learning system are developed and provided by {{ seller['name'] }},
+                        which also sells the courses.</span></td>
+                </tr>
+                <tr>
+                    <th>Person in charge of operations</th>
+                    <td>{{ seller['officer'] }}</td>
+                </tr>
+                <tr>
+                    <th>Address</th>
+                    <td>{{ seller['address'] }}</td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td><a href="mailto:{{ seller['email'] }}" style="color:#041f4e;font-weight:600;">{{ seller['email'] }}</a></td>
+                </tr>
+                <tr>
+                    <th>Telephone</th>
+                    <td>Please contact us by email.</td>
+                </tr>
+                <tr>
+                    <th>Course fees</th>
+                    {# ⛔ 金額を直書きしないこと。booking の実価格から出す。 #}
+                    <td>The tax-inclusive price is shown on each course page ({{ price_range }}).</td>
+                </tr>
+                <tr>
+                    {# ⛔ 「なし」に戻さないこと。会場開催では諸経費を別途請求する #}
+                    <th>Additional fees</th>
+                    <td><strong>Online sessions: none</strong> (course fee only)<br>
+                        <strong>On-site sessions and combined on-site + online sessions</strong>: {{ extra_cost_note }}
+                        The amount is confirmed only after we present a quotation before you apply and you agree to it.<br>
+                        Participants' own travel and accommodation costs are borne by the customer.</td>
+                </tr>
+                <tr>
+                    <th>Place of service</th>
+                    <td>{{ delivery_note }}</td>
+                </tr>
+                <tr>
+                {# ⛔ 決済手段をここに直書きしないこと。出どころは payments.enabled() #}
+                <tr>
+                    <th>Accepted payment methods</th>
+                    <td>{% if card_enabled %}Credit card (VISA, MasterCard, JCB, American Express, Diners Club)<br>
+                        Corporate customers may also pay by invoice and bank transfer.{% else %}Invoice and bank transfer only (for both corporate and individual customers)<br>
+                        We will send you an invoice after you apply.{% endif %}</td>
+                </tr>
+                <tr>
+                    <th>Payment period</th>
+                    <td>{% if card_enabled %}Credit card: payment is made at the time of application.<br>
+                        {% endif %}Invoice and bank transfer: please transfer the payment within 30 days of the invoice date.</td>
+                </tr>
+                <tr>
+                    <th>Time of service</th>
+                    <td>The service is provided on the session date you choose when applying.
+                        <strong>Sessions are held even if there is only one participant</strong> (there is no minimum number of participants).</td>
+                </tr>
+                <tr>
+                    {# ⛔ 「デジタルコンテンツのため返金不可」を使わないこと #}
+                    <th>Cancellation and refunds</th>
+                    <td>{{ cancel_policy }}<br>
+                        <span style="font-size:.9em;color:#5b6472;">
+                        If a course cannot be held for reasons on our side, we will refund the full amount.</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.25rem;color:#041f4e;margin:0 0 1em;">
+                Association Membership (Annual Fees)</h2>
+            <table class="info-table">
+                <tr>
+                    <th>Seller</th>
+                    <td>Japan Generative AI Association (general incorporated association)</td>
+                </tr>
+                <tr>
+                    <th>Address</th>
+                    <td>Ginza Otake Bizidence 2F, 1-22-11 Ginza, Chuo-ku, Tokyo 104-0061, Japan</td>
+                </tr>
+                <tr>
+                    <th>Telephone</th>
+                    <td>Please contact us by email.</td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td><a href="mailto:info@jgaia.org" style="color:#041f4e;font-weight:600;">info@jgaia.org</a></td>
+                </tr>
+                <tr>
+                    <th>Person in charge of operations</th>
+                    <td>Representative Director Hidetaka Takano</td>
+                </tr>
+                <tr>
+                    <th>Annual fee</th>
+                    <td>From ¥12,000 to ¥1,000,000 per year (tax incl.), depending on membership type.
+                        For details, please see the <a href="/en/join-us" style="color:#041f4e;font-weight:600;">Join Us</a> page.</td>
+                </tr>
+                <tr>
+                    <th>Additional fees</th>
+                    <td>None (bank transfer fees are borne by the customer).</td>
+                </tr>
+                <tr>
+                    <th>Exchanges and returns (refund policy)</th>
+                    <td>Annual fees are not refunded even if you withdraw partway through the membership period. However, if we are unable to provide the service for reasons attributable to the association, we will issue a refund.</td>
+                </tr>
+                <tr>
+                    <th>Time of service</th>
+                    <td>Available throughout the membership period once the membership procedure is complete.</td>
+                </tr>
+                <tr>
+                    {# ⛔ 「クレジットカード」と書かないこと（2026-08-14 修正）。 #}
+                    <th>Accepted payment methods</th>
+                    <td>Invoice and bank transfer</td>
+                </tr>
+                <tr>
+                    <th>Payment period</th>
+                    <td>Please transfer the payment within 30 days of the invoice date.</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.25rem;color:#041f4e;margin:0 0 1em;">
+                Assessment, Implementation and Operation/Maintenance (AI Staff Allocation Optimization / Website Health Check)</h2>
+            <table class="info-table">
+                {# 2026-12-09 社長決定：診断・導入・運用保守とロボットキットの売り手は ZebraQuantum。出どころは booking.SELLER #}
+                <tr><th>Seller</th><td>{{ seller['name'] }}<br>
+                    <span style="font-size:.9em;color:#5b6472;">Provided and sold by {{ seller['name'] }} under the {{ seller['brand'] }} brand.</span></td></tr>
+                <tr><th>Person in charge of operations</th><td>{{ seller['officer'] }}</td></tr>
+                <tr><th>Address</th><td>{{ seller['address'] }}</td></tr>
+                <tr><th>Email</th><td><a href="mailto:{{ seller['email'] }}" style="color:#041f4e;font-weight:600;">{{ seller['email'] }}</a></td></tr>
+                <tr><th>Telephone</th><td>Please contact us by email.</td></tr>
+                <tr><th>Fees</th><td>AI staff allocation assessment ¥50,000 (excl. tax, fixed) / Implementation support from ¥300,000 (excl. tax, confirmed after quotation) / Operation and maintenance from ¥50,000 per month (excl. tax)<br>
+                    Website health check: Light ¥50,000, Standard ¥150,000 (excl. tax, fixed)</td></tr>
+                <tr><th>Additional fees</th><td>None (bank transfer fees are borne by the customer). Usage fees for generative AI services under the customer's own contracts are charged separately.</td></tr>
+                <tr><th>Accepted payment methods</th><td>Invoice and bank transfer</td></tr>
+                <tr><th>Payment period</th><td>Please transfer the payment within 30 days of the invoice date.</td></tr>
+                <tr><th>Time of service</th><td>Provided after you apply, once the scope and schedule have been agreed.</td></tr>
+                <tr><th>Cancellation and refunds</th><td>Assessment: free before work begins; the full fee is charged once work has begun.<br>
+                    Implementation support: free before work begins; once work has begun, we charge for the work completed up to that point.<br>
+                    Operation and maintenance (monthly): you can cancel at any time. If you notify us by the last day of the previous month, the service stops from the following month.<br>
+                    If we become unable to provide the service for reasons on our side, we will refund in full the fees for any portion not yet provided.</td></tr>
+            </table>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.25rem;color:#041f4e;margin:0 0 1em;">
+                Voice-Controlled Robot Kit (Reservations)</h2>
+            <table class="info-table">
+                {# 2026-12-09 社長決定：診断・導入・運用保守とロボットキットの売り手は ZebraQuantum。出どころは booking.SELLER #}
+                <tr><th>Seller</th><td>{{ seller['name'] }}<br>
+                    <span style="font-size:.9em;color:#5b6472;">Provided and sold by {{ seller['name'] }} under the {{ seller['brand'] }} brand.</span></td></tr>
+                <tr><th>Person in charge of operations</th><td>{{ seller['officer'] }}</td></tr>
+                <tr><th>Address</th><td>{{ seller['address'] }}</td></tr>
+                <tr><th>Email</th><td><a href="mailto:{{ seller['email'] }}" style="color:#041f4e;font-weight:600;">{{ seller['email'] }}</a></td></tr>
+                <tr><th>Telephone</th><td>Please contact us by email.</td></tr>
+                <tr><th>Price</th><td>We are currently accepting reservations only. The official price will be set at launch, and those who have reserved will be notified before purchase.</td></tr>
+                <tr><th>Time of payment</th><td>No payment is required at the time of reservation.</td></tr>
+                <tr><th>Cancellation and returns</th><td>Reservations: can be cancelled at any time (free of charge).<br>
+                    After purchase: returns are accepted for unused items only if you contact us within 8 days of delivery (return shipping is borne by the customer).<br>
+                    Initial defects: if you contact us within 8 days of delivery, we will exchange or refund the item (shipping is borne by us).</td></tr>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

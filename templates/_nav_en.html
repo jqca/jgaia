@@ -1,29 +1,43 @@
-{# 英語版（/en, /en/*）の PC メニュー。base.html の .nav-item の中身を英語にしたもの。クラス名は日本語版と同じ #}
+{# 英語版のPCメニュー。日本語版（base.html の page_lang != 'en' の側）と同じ並び・同じ組み方。日本語版を直したらここも直す。 #}
             <div class="nav-item">
                 <ul class="nav-menu-list">
-                    <li class="nav-menu-list__item"><a href="/en"><strong>Home</strong><span>JGAIA</span></a></li>
+                    <li class="nav-menu-list__item"><a href="/en"><strong>Home</strong><span>Top page</span></a></li>
                     <li class="nav-menu-list__item dropdown">
-                        <a href="/en/about"><strong>About</strong><span>Association</span></a>
+                        <a href="/en/company-info"><strong>About</strong><span>Association</span></a>
                         <ul class="dropdown-menu">
-                            <li><a href="/en/about">About JGAIA</a></li>
-                            <li><a href="/en/about#team">Team</a></li>
-                            <li><a href="/en/about#members">Member organizations</a></li>
+                            <li><a href="/en/company-info">About JGAIA</a></li>
+                            <li><a href="/en/team-members">Our Team</a></li>
                         </ul>
                     </li>
                     <li class="nav-menu-list__item dropdown">
-                        <a href="/en/certification"><strong>Certification</strong><span>Exams &amp; courses</span></a>
+                        <a href="/en/course"><strong>Qualifications</strong><span>Exams &amp; courses</span></a>
                         <ul class="dropdown-menu">
-                            <li><a href="/en/certification">Certification exams</a></li>
-                            <li><a href="/en/certification#courses">Generative AI courses</a></li>
-                            <li><a href="/en/certification#solo-ceo">AI management for solo companies</a></li>
+                            <li><a href="/en/course">Certification &amp; Courses</a></li>
+                            <li><a href="/en/vibe-coding">Vibe Coding Course</a></li>
+                            <li><a href="/en/solo-ceo">AI Management for Solo Companies</a></li>
+                            <li><a href="/en/solo-ceo/series">Solo Company AI Management: Department Series</a></li>
+                            <li><a href="/en/solo-ceo/series/process">Series: Process Management</a></li>
+                            <li><a href="/en/solo-ceo/series/secretary">Series: Secretary</a></li>
+                            <li><a href="/en/solo-ceo/series/accounting">Series: Accounting</a></li>
+                            <li><a href="/en/solo-ceo/series/sales">Series: Sales</a></li>
+                            <li><a href="/en/solo-ceo/series/research">Series: R&amp;D</a></li>
+                            <li><a href="/en/quantum-annealing-operations">Solo Company × Quantum Annealing</a></li>
                         </ul>
                     </li>
-                    <li class="nav-menu-list__item"><a href="/en/services"><strong>Services</strong><span>Evaluation</span></a></li>
-                    <li class="nav-menu-list__item"><a href="/en/membership"><strong>Join Us</strong><span>Membership</span></a></li>
+                    <li class="nav-menu-list__item"><a href="/en/gpu-guide"><strong>GPU Guide</strong><span>Computing</span></a></li>
+                    <li class="nav-menu-list__item"><a href="/en/member"><strong>Association Members</strong><span>Member list</span></a></li>
+                    <li class="nav-menu-list__item"><a href="/en/join-us"><strong>JoinUs</strong><span>Membership</span></a></li>
+                    <li class="nav-menu-list__item dropdown">
+                        <a href="/en/ai-evaluation"><strong>Services</strong><span>Evaluation</span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/en/ai-evaluation">Generative AI Adoption Evaluation</a></li>
+                            <li><a href="/en/security-diagnosis">Website Health Check</a></li>
+                            <li><a href="/en/kids/robot-kit">Voice-Controlled Robot Kit (for kids)</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-menu-list__item"><a href="/en/contact"><strong>Contact</strong><span>Inquiries</span></a></li>
                 </ul>
                 <div class="nav-profile">
-                    <a class="link-button btn-white nav-lang" href="{{ ja_path|default('/') }}" lang="ja" hreflang="ja">日本語</a>
                     <a class="link-button nav-register" href="https://member.jgaia.org/auth/register">Sign up</a>
                     <a class="link-button btn-white nav-login" href="https://member.jgaia.org/auth/login">Log in</a>
                 </div>

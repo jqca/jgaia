@@ -351,10 +351,25 @@ def register_vibe_coding_course_routes(app):
                     f"担当者より2営業日以内にご連絡いたします。\n\n"
                     f"一般社団法人日本生成AI協会（JGAIA）"
                 )
+                auto_subject = "【JGAIA】お問い合わせありがとうございます"
+                # 英語ページ（/en/vibe-coding/course-*）から来た申込者本人への自動返信だけ英語に。
+                # 送り先 /api/course-inquiry は /en の下に無いので、フォームの page_lang で見分ける。
+                # 社内への通知（上）は日本語のまま。
+                if data.get("page_lang") == "en":
+                    auto_body = (
+                        f"Dear {name},\n\n"
+                        f"Thank you for your inquiry.\n"
+                        f"We have received it with the following details.\n\n"
+                        f"Course: {course}\n\n"
+                        f"A member of our staff will contact you within two business days.\n"
+                        f"Please note that our courses and exams are conducted in Japanese.\n\n"
+                        f"Japan Generative AI Association (JGAIA)"
+                    )
+                    auto_subject = "[JGAIA] Thank you for your inquiry"
                 resend.Emails.send({
                     "from": SENDER_EMAIL,
                     "to": [email],
-                    "subject": "【JGAIA】お問い合わせありがとうございます",
+                    "subject": auto_subject,
                     "text": auto_body,
                 })
             except Exception as e:
@@ -371,6 +386,12 @@ def register_vibe_coding_course_routes(app):
 def _render_course_page(course_id):
     """コース詳細ページ — base.html を継承するJinjaテンプレートで描画"""
     c = COURSES[course_id]
+    # 英語ページ（/en/vibe-coding/course-*）では英語の表を使う。日本語ページでは何も変わらない。
+    # ⛔ vibe_coding_courses_en はここで import する（あちらが本モジュールを import するため）。
+    import en_pages
+    if en_pages.is_en():
+        import vibe_coding_courses_en
+        c = en_pages.pick(c, vibe_coding_courses_en.COURSES[course_id])
     # ⛔ 開催日があるのに「お問い合わせ」しか出さないこと（2026-08-17 社長ご質問で
     #    発覚）。日程が公開されていれば予約へ送り、フォームは相談用に降ろす。
     #    出どころは booking.open_slots() の1か所（一人会社の講座と同じ判断）。

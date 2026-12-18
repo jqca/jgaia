@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block title %}AI Management Course for One-Person Companies{% endblock %}
+{% block description %}Learn how to run a one-person company with an AI team. A hands-on course in building your secretary, accounting, sales and development functions with AI and turning management into a system. JGAIA certified.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="AI Management Course for One-Person Companies | JGAIA Japan Generative AI Association">
+<meta property="og:description" content="Run your company with AI alone. A hands-on course in building your secretary, accounting, sales and development functions with AI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jgaia.org/en/solo-ceo">
+<link rel="canonical" href="https://www.jgaia.org/en/solo-ceo">
+<script type="application/ld+json">
+[
+  {"@context":"https://schema.org","@type":"Course","name":"SP-A: AI Management Introduction (1 Day)","description":"An introductory course that gives you the full picture of AI management for a one-person company in one day.","inLanguage":"ja","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"49800","priceCurrency":"JPY"}},
+  {"@context":"https://schema.org","@type":"Course","name":"SP-B: AI Management Practical 3-Day Master","description":"An intensive course in which you implement an AI-run management system in your own company over three days.","inLanguage":"ja","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"128000","priceCurrency":"JPY"}},
+  {"@context":"https://schema.org","@type":"Course","name":"SP-C: AI Management Evening Master (5 Sessions)","description":"An evening course for working people to systematically acquire AI management skills over five weeks.","inLanguage":"ja","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"68000","priceCurrency":"JPY"}}
+]
+</script>
+{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+{% endblock %}
+
+{% block content %}
+<main>
+
+<!-- ━━ 1. Hero ━━ -->
+<section class="sc-hero">
+    <div class="hero-eyebrow">JGAIA Certified Course</div>
+    <h1>How to Run a One-Person Company<br>with an <em>AI Team</em></h1>
+    <p class="hero-sub">
+        Secretary, accounting, sales, development ── build them all with AI,<br>
+        and learn how to create a management system you can run on your own.
+    </p>
+    <p class="hero-sub" style="font-size:14px;opacity:.85;">Courses and exams are conducted in Japanese.</p>
+    <div class="hero-actions">
+        {# 予約できる日が全コース合計で1日でもあるときは、申込を先頭に出す。
+           ⛔ 日程が無いときに予約へ誘導しないこと（行き止まりになる） #}
+        {% if open_total %}
+        <a href="#courses" class="sc-btn-primary">See dates and apply →</a>
+        <a href="#inquiry" class="sc-btn-outline">Start with a free consultation</a>
+        {% else %}
+        <a href="#inquiry" class="sc-btn-primary">Get a free consultation →</a>
+        <a href="#courses" class="sc-btn-outline">View all courses</a>
+        {% endif %}
+    </div>
+</section>
+
+</main>
+
+<!-- ━━ White body ━━ -->
+<div class="sc-body">
+
+<!-- ━━ 3. Pain points ━━ -->
+<section class="sc-section" id="pain">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CHALLENGES</div>
+            <h2>Three Walls Facing One-Person Company Owners</h2>
+            <p>You can't afford to hire, but there isn't enough time to do it all alone. These are the challenges such owners share.</p>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('clock', 30, stroke=1.6) }}</div>
+                <h3>Not enough time</h3>
+                <p>You handle accounting, sales and admin all by yourself and can't focus on your core business. Before you know it, you're working 12 hours a day.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('banknote', 30, stroke=1.6) }}</div>
+                <h3>No room to hire</h3>
+                <p>One full-time employee costs ¥4 million a year. Outsource, and quality control eats up your time.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('trending-up', 30, stroke=1.6) }}</div>
+                <h3>Sales hit a ceiling</h3>
+                <p>Your own working hours cap your revenue. Without a system, sales stop whenever you take a break.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ━━ 4. Before/After ━━ -->
+<section class="sc-section sc-alt" id="solution">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">SOLUTION</div>
+            <h2>What Changes with AI Management</h2>
+        </div>
+        <div class="sc-ba-grid">
+            <div class="sc-ba-col before">
+                <h3>BEFORE — Without AI</h3>
+                <ul>
+                    <li>5 hours a month on expense processing</li>
+                    <li>A full day to write one proposal</li>
+                    <li>Mornings disappear into email replies</li>
+                    <li>Social media posting never lasts</li>
+                    <li>Monthly revenue cap = your own working hours</li>
+                </ul>
+            </div>
+            <div class="sc-ba-arrow">→</div>
+            <div class="sc-ba-col after">
+                <h3>AFTER — With AI Management</h3>
+                <ul>
+                    <li>AI journals expenses automatically</li>
+                    <li>AI drafts proposals, finished in 30 minutes</li>
+                    <li>AI sets priorities and drafts replies</li>
+                    <li>AI posts to social media daily and analyzes results</li>
+                    <li>AI works 24 hours a day, and the revenue ceiling disappears</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ━━ 5. Courses (bento grid) ━━ -->
+<section class="sc-section" id="courses">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">COURSES</div>
+            <h2>Choose from Three Courses</h2>
+            <p>Three ways to learn, matched to your pace and goals.</p>
+        </div>
+        <div class="sc-course-grid">
+            {% for key, c in courses.items() %}
+            <div class="sc-course-card">
+                <div class="card-header" style="background:{{ c.gradient }}">
+                    <div class="card-code">{{ c.code }}</div>
+                    <h3>{{ c.title }}</h3>
+                </div>
+                <div class="card-body">
+                    <p>{{ c.subtitle }}</p>
+                    <div class="sc-course-meta">
+                        <span class="meta-tag">{{ c.duration }}</span>
+                        <span class="meta-tag">{{ c.format }}</span>
+                        <span class="meta-tag">Capacity: {{ c.capacity }}</span>
+                        {# 開催日はカレンダー（講師の登録）が唯一の出どころ。
+                           ⛔ 手打ちの日付を混ぜないこと（講師が変えても古い日付が残る） #}
+                        <span class="meta-tag">Dates: {{ slots[c.id]['表示'] }}</span>
+                    </div>
+                    <div class="card-price">¥{{ c.price }}<small>{{ c.price_unit }}{{ c.price_suffix }}</small></div>
+                </div>
+                {% if slots[c.id]['件数'] %}
+                <a href="{{ url_for('book_course', code=c.code) }}" class="card-link"
+                   style="background:#10b981;color:#fff;">See dates and apply →</a>
+                <a href="/en/solo-ceo/course-{{ c.id }}" class="card-link">View details →</a>
+                {% else %}
+                <a href="/en/solo-ceo/course-{{ c.id }}" class="card-link">View details →</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+            <a href="#inquiry" class="sc-btn-primary" style="background:#2563eb;color:#fff;">Get a free consultation →</a>
+        </div>
+        {# 部門別編（各論）への入口。総論のあとの深掘り（2026-11-24 追加） #}
+        <div style="max-width:880px;margin:40px auto 0;padding:24px 26px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:14px;text-align:center;">
+            <div style="font-size:12px;letter-spacing:.16em;color:#2563eb;font-weight:600;">NEW ─ DEPARTMENT SERIES</div>
+            <h3 style="font-size:20px;margin:6px 0 8px;color:#0f172a;">Process Management, Secretary, Accounting, Sales, and R&amp;D</h3>
+            <p style="margin:0 0 14px;color:#334155;line-height:1.8;">After the overview, move on to courses where you place one AI employee in your company for each department. ¥79,800 per part, held on the date you choose.</p>
+            <a href="/en/solo-ceo/series" class="sc-btn-primary" style="background:#2563eb;color:#fff;">View the Department Series →</a>
+        </div>
+    </div>
+</section>
+
+<!-- ━━ 8. Curriculum overview ━━ -->
+<section class="sc-section sc-alt" id="curriculum">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CURRICULUM</div>
+            <h2>What You Will Learn</h2>
+            <p>Six AI management skills you gain in every course.</p>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <h3>AI organization design</h3>
+                <p>Learn a methodology for designing an organization that builds four departments—secretary, accounting, sales and development—with AI.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>Vibe coding</h3>
+                <p>Gain the skill to develop business apps just by giving instructions to AI, without writing code.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>Building an AI secretary and accounting</h3>
+                <p>Put into practice ways to automate scheduling, expense processing and invoicing with AI.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>Sales and marketing automation</h3>
+                <p>Build systems that use AI to streamline automatic proposal generation, social media management and email newsletters.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>Management dashboard</h3>
+                <p>Learn how to design and operate a cockpit that manages the KPIs of every department in one place.</p>
+            </div>
+            <div class="sc-pain-card">
+                <h3>Security and legal</h3>
+                <p>Learn hands-on risk management, protection of confidential information and copyright measures that come with using AI.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ━━ 10. FAQ ━━ -->
+<section class="sc-section sc-alt" id="faq">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">FAQ</div>
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="sc-faq-list">
+            <details class="sc-faq-item">
+                <summary>What is a one-person company? Is it different from freelancing?</summary>
+                <div class="faq-answer">
+                    A one-person company is a corporation (kabushiki kaisha, godo kaisha, etc.) or sole proprietorship run by the owner alone, without employees.
+                    It is a broad concept that includes freelancers, and this course is intended for corporations, sole proprietors and people running a business on the side alike.
+                </div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Can I take the course without programming experience?</summary>
+                <div class="faq-answer">
+                    Yes, no programming experience is required at all. This course builds your ability to write instructions (prompts) for AI.
+                    If you can handle basic computer operations (typing text in a browser), you will be fine.
+                </div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>How much do the AI tools cost per month?</summary>
+                <div class="faq-answer">
+                    You can start with the AI tools used in the course for around ¥2,000–5,000 a month.
+                    Compared with the cost of hiring one person (¥4 million or more a year), you can start at an overwhelmingly lower cost.
+                </div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Which course should I choose?</summary>
+                <div class="faq-answer">
+                    We recommend starting with SP-A (1-day introduction) to get the full picture.
+                    If you want to build a full-scale system, SP-B (3-day practical) is best;
+                    if you want to learn while working, SP-C (5 evening sessions) is best.
+                    If you are unsure, we will advise you in a free consultation.
+                </div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Is there support after the course?</summary>
+                <div class="faq-answer">
+                    Every course includes 30 days of email support after the course and an invitation to a community for graduates only.
+                    SP-C comes with 3 months of support.
+                </div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Can the course be held as corporate training?</summary>
+                <div class="faq-answer">
+                    Yes, we also offer customized training for companies.
+                    We can design a curriculum tailored to your business. Please contact us through the inquiry form.
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
+
+</div><!-- /.sc-body -->
+
+<!-- ━━ 11. CTA + Form ━━ -->
+<section class="sc-cta-section" id="inquiry">
+    <h2>Start with a Free Consultation</h2>
+    <p>If you can't decide on a course, feel free to ask us.<br>We never make sales calls.</p>
+
+    <div class="sc-form-wrap" id="inquiryForm">
+        <form id="soloInquiryForm" onsubmit="return submitSoloInquiry(event)">
+            <label for="fi-name">Name <span style="color:#f87171;">*</span></label>
+            <input type="text" id="fi-name" name="name" placeholder="Taro Yamada" required>
+
+            <label for="fi-email">Email address <span style="color:#f87171;">*</span></label>
+            <input type="email" id="fi-email" name="email" placeholder="taro@example.com" required>
+
+            <label for="fi-course">Course of interest</label>
+            <select id="fi-course" name="course">
+                <option value="">Please select (optional)</option>
+                <option value="SP-A: AI経営 入門1日">SP-A: AI Management Introduction, 1 Day ({{ '{:,}'.format(prices['SP-A']) }})</option>
+                <option value="SP-B: AI経営 実践3日間">SP-B: AI Management Practical 3-Day Master ({{ '{:,}'.format(prices['SP-B']) }})</option>
+                <option value="SP-C: AI経営 夜間5回">SP-C: AI Management Evening Master, 5 Sessions ({{ '{:,}'.format(prices['SP-C']) }})</option>
+                <option value="法人研修">Customized corporate training</option>
+                <option value="まだ決めていない">Not decided yet</option>
+            </select>
+
+            <label for="fi-company">Company or trade name (optional)</label>
+            <input type="text" id="fi-company" name="company" placeholder="Example Inc. / Sole proprietor">
+
+            <label for="fi-message">Questions or requests (optional)</label>
+            <textarea id="fi-message" name="message" rows="4"
+                      placeholder="Tell us what you'd like to ask, any current challenges, or your preferred dates"></textarea>
+
+            <button type="submit" class="sc-submit" id="submitBtn">Get a free consultation</button>
+            <div class="form-note">We will contact you within 2 business days. We never make sales calls.</div>
+        </form>
+    </div>
+
+    <div class="sc-form-success" id="inquirySuccess" style="display:none;">
+        <div class="check-icon">{{ icon('circle-check', 48, stroke=1.5) }}</div>
+        <h3>We have received your inquiry</h3>
+        <p>A member of our staff will contact you within 2 business days.</p>
+        {# ⛔ ここを消さないこと。これが無いと、一度送った人は
+           ページを再読み込みするまで二度目を送れない
+           （2026-08-06 社長ご指摘）。書き間違いの送り直しができなくなる。 #}
+        <p style="margin-top:18px;">
+            <a href="#inquiry" id="askAgain"
+               style="color:#93c5fd;text-decoration:underline;cursor:pointer;">
+               Send another inquiry (fill in the form again)</a>
+        </p>
+    </div>
+</section>
+
+<!-- ━━ Sticky mobile CTA ━━ -->
+<div class="sc-sticky-cta">
+    <a href="#inquiry">Get a free consultation →</a>
+</div>
+
+{% include "_cancel_note.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function submitSoloInquiry(e) {
+    e.preventDefault();
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    var data = {
+        name: document.getElementById('fi-name').value.trim(),
+        email: document.getElementById('fi-email').value.trim(),
+        course: document.getElementById('fi-course').value,
+        company: (document.getElementById('fi-company') || {}).value || '',
+        message: (document.getElementById('fi-message') || {}).value || '',
+    };
+    // 蜜壺と発行時刻を載せる。これが無いとサーバー側で弾かれる。
+    data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;
+    fetch('/api/solo-inquiry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    // 受付できたときだけ「受け付けました」を出す。
+    // 以前は r.ok を見ずにJSONが返れば成功表示していたため、
+    // サーバーがエラーを返しても利用者には成功に見えていた。
+    .then(function(r) {
+        return r.json().catch(function() { return {}; }).then(function(j) {
+            if (!r.ok || j.ok !== true) { throw new Error(j.message || 'failed'); }
+            return j;
+        });
+    })
+    .then(function(j) {
+        document.getElementById('inquiryForm').style.display = 'none';
+        var box = document.getElementById('inquirySuccess');
+        box.style.display = 'block';
+        // 確認メールの状況に応じた一文。
+        // ⛔ 作った要素は必ず appendChild すること。⛔ 分岐で作っていない変数を
+        //    appendChild しないこと（undefined を渡すと例外になり、成功したのに
+        //    「送信に失敗しました」の警告が出る）。2026-08-06 に実際に壊していた。
+        var noteText = null;
+        if (j.mail_sent === false) {
+            noteText = '※We have not sent an automatic confirmation email. '
+                + 'If your matter is urgent, please contact info@jgaia.org.';
+        } else if (j.mail_sent === 'deferred') {
+            noteText = '※A confirmation email will be sent within a few minutes. '
+                + 'If it does not arrive, please contact info@jgaia.org.';
+        }
+        if (noteText) {
+            var note = document.createElement('p');
+            note.style.cssText = 'margin-top:12px;font-size:14px;line-height:1.7;opacity:.85;';
+            note.textContent = noteText;
+            box.appendChild(note);
+        }
+    })
+    .catch(function(e) {
+        btn.disabled = false;
+        btn.textContent = 'Get a free consultation';
+        alert('Sending failed.'
+            + '\nWe apologize for the inconvenience. Please contact us directly at info@jgaia.org.');
+    });
+    return false;
+}
+
+// ── 二度目の問い合わせをできるようにする ────────────────────
+// 送信すると入力欄を隠して「受け付けました」に差し替えるため、そのままでは
+// ページを再読み込みしないと2件目が送れない。「無料で相談する」は全部この節への
+// リンクなので、押したときに入力欄を出し直す（2026-08-06 社長ご指摘）。
+// ⛔ この処理を消さないこと。書き間違いの送り直しができなくなる。
+(function () {
+    function resetInquiryForm() {
+        var form = document.getElementById('inquiryForm');
+        var box = document.getElementById('inquirySuccess');
+        if (!form || !box) { return; }
+        if (box.style.display === 'none' || box.style.display === '') { return; }
+        box.style.display = 'none';
+        // 前回の「確認メール」の一文を残さない（次の送信の状況とは無関係）
+        Array.prototype.slice.call(box.querySelectorAll('p'))
+            .forEach(function (p) {
+                if (p.textContent.indexOf('※') === 0) { p.remove(); }
+            });
+        form.style.display = '';
+        var el = document.getElementById('soloInquiryForm');
+        if (el && el.reset) { el.reset(); }
+        var btn = document.getElementById('submitBtn');
+        if (btn) { btn.disabled = false; btn.textContent = 'Get a free consultation'; }
+        var name = document.getElementById('fi-name');
+        if (name) { setTimeout(function () { name.focus(); }, 300); }
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[href="#inquiry"], #askAgain') : null;
+        if (a) { resetInquiryForm(); }
+    });
+})();
+</script>
+{% endblock %}

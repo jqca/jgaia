@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Vibe Studio Kids | An AI Coding Environment for Children in Schools and Classrooms{% endblock %}
+{% block description %}A classroom system where children simply ask an AI by voice or text and get a working app on the spot. It runs on a class passphrase and seat number alone, with no personal information from children. For schools, local governments and programming classes.{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* Vibe Studio Kids（いまのJGAIAの型＝一人会社AI経営講座と同じ：紺の背景のヒーロー＋白い本文＋共通のヘッダー・フッター） */
+.vsk-shot{border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.14);width:100%;height:auto;margin:8px 0 10px}
+.vsk-cap{font-size:13px;color:#64748b;text-align:center}
+.vsk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.vsk-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px}
+.vsk-card h3{font-size:17px;font-weight:700;color:#0f172a;margin:0 0 8px}
+.vsk-card p{font-size:14px;color:#475569;line-height:1.85;margin:0}
+.vsk-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.vsk-num{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px;text-align:center}
+.vsk-num b{display:block;font-size:34px;color:#2563eb;font-weight:900}
+.vsk-num span{font-size:13px;color:#475569}
+.vsk-note{font-size:13px;color:#64748b;line-height:1.8;margin-top:14px}
+ol.vsk-flow{counter-reset:f;list-style:none;padding:0;max-width:820px;margin:0 auto}
+ol.vsk-flow li{counter-increment:f;position:relative;padding:14px 0 14px 56px;border-bottom:1px dashed #e2e8f0;line-height:1.8;color:#334155}
+ol.vsk-flow li::before{content:counter(f);position:absolute;left:0;top:12px;width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+table.vsk-t{width:100%;max-width:900px;margin:0 auto;border-collapse:collapse;background:#fff}
+table.vsk-t th,table.vsk-t td{border:1px solid #e2e8f0;padding:14px;text-align:left;vertical-align:top;line-height:1.75;font-size:15px;color:#334155}
+table.vsk-t th{background:#f8fafc;width:30%;color:#0f172a}
+.vsk-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.vsk-plan{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:26px}
+.vsk-plan.main{border:2px solid #2563eb}
+.vsk-plan h3{margin:0 0 6px;font-size:18px;color:#0f172a}
+.vsk-plan .who{font-size:13px;color:#64748b;margin:0 0 14px}
+.vsk-plan .yen{font-size:32px;font-weight:900;color:#2563eb;white-space:nowrap}
+.vsk-plan .yen small{font-size:14px;color:#475569;font-weight:600}
+.vsk-plan ul{padding-left:1.2em;line-height:1.9;color:#475569;font-size:14px;margin:14px 0 0}
+.vsk-ex{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:22px;line-height:1.9;color:#334155;max-width:900px;margin:0 auto}
+.vsk-center{text-align:center;margin-top:28px}
+{% endblock %}
+
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">VIBE STUDIO KIDS</div>
+    <h1>Just say <em>“Make an app like this”</em><br>and a working app appears on the spot</h1>
+    <p class="hero-sub">Children simply ask the AI in writing or by voice. The app they get runs right away,<br>and they can keep growing it by saying things like “Change the color” or “Add an eraser.” A classroom AI environment for schools, local governments and programming classes.</p>
+    <div class="hero-actions"><a href="/en/contact" class="sc-btn-primary">Demo &amp; inquiries →</a><a href="/en/vibe-studio-kids/pricing" class="sc-btn-outline">See pricing</a></div>
+</section>
+</main>
+
+<div class="sc-body">
+<section class="sc-section">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">SCREEN</div>
+<h2>The actual screen</h2>
+<p>Ask on the left, “Make an app where I can draw a heart in pixel art,” and the app appears on the right, ready to play with.</p>
+</div>
+<img class="vsk-shot" src="{{ url_for('static', filename='vsk/studio.png') }}" alt="The actual Vibe Studio Kids screen. The child asks the AI on the left, and the pixel-art app they made runs on the right" width="1366" height="820">
+</div>
+</section>
+<section class="sc-section sc-alt">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">FEATURES</div>
+<h2>Why it works well in schools</h2>
+</div>
+<div class="vsk-grid"><div class="vsk-card"><h3>No personal information from children</h3><p>All they need to sign in is the class passphrase and their seat number. No names, no email addresses, and no accounts for children.</p></div><div class="vsk-card"><h3>Runs in the browser</h3><p>On school devices such as Chromebooks, just open the URL or scan the QR code. Nothing to install.</p></div><div class="vsk-card"><h3>Children can ask by voice</h3><p>With the 🎤 button, even children who are not yet comfortable typing can use it. The AI replies in short sentences written mostly in simple hiragana, and can read them aloud.</p></div><div class="vsk-card"><h3>Automatic limits on overuse</h3><p>Each seat has a cap on requests per hour, and when it is reached the system suggests, “Let’s take a short break.” AI usage costs never run unchecked.</p></div><div class="vsk-card"><h3>A teacher’s screen shows what is happening</h3><p>The teacher’s screen lists what each seat asked for. Use it to review the lesson or prepare the next one.</p></div><div class="vsk-card"><h3>The whole class can use it at once</h3><p>Up to 40 seats. It is built so that nobody has to wait in line even if everyone presses “Send” at the same time.</p></div></div>
+</div>
+</section>
+<section class="sc-section">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">RESULTS</div>
+<h2>Results in class</h2>
+<p>In December 2026, it was used in a sixth-grade class (two periods) at a public elementary school in Saitama Prefecture. These figures are from one device per group.</p>
+</div>
+<div class="vsk-nums"><div class="vsk-num"><b>7</b><span>Groups (devices) using it</span></div><div class="vsk-num"><b>168</b><span>Requests children made to the AI</span></div><div class="vsk-num"><b>99%</b><span>Requests answered correctly (168/169)</span></div><div class="vsk-num"><b>About 22 sec</b><span>From request to finished app (median)</span></div></div><p class="vsk-note">Examples of what the children asked: “Make a quiz app,” “Color the button I press,” “Make an app that colors in squares on a grid,” “Add an eraser feature.”</p>
+</div>
+</section>
+<section class="sc-section sc-alt">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">FLOW</div>
+<h2>Lesson flow (example: two periods)</h2>
+</div>
+<ol class="vsk-flow"><li>The instructor shows on a big screen how asking the AI produces an app.</li><li>Children write the app they want to make and their request to the AI on a “blueprint sheet.”</li><li>They open the app from the QR code and enter the passphrase and their seat number.</li><li>They send their request, try the app, and keep refining it by saying “Change this.”</li><li>Each group presents the app they made.</li></ol>
+</div>
+</section>
+<section class="sc-section">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">LOGIN</div>
+<h2>Sign in with just a passphrase and seat number</h2>
+<p>The teacher shares the day’s passphrase, and the lesson can start right away.</p>
+</div>
+<img class="vsk-shot" src="{{ url_for('static', filename='vsk/login.png') }}" alt="The Vibe Studio Kids sign-in screen, where children enter the passphrase and their seat number" width="1366" height="820">
+</div>
+</section>
+<section class="sc-section sc-alt">
+<div class="sc-wrap">
+<div class="sc-section-head">
+<div class="sec-eyebrow">PRICE</div>
+<h2>Pricing</h2>
+<p>From ¥70,000 (excl. tax) per lesson (one class, up to 40 seats). Includes AI usage fees, server costs and the teacher’s screen.</p>
+</div>
+<div class="vsk-center"><a href="/en/vibe-studio-kids/pricing" class="sc-btn-primary">View pricing details →</a> <a href="/en/contact" class="sc-btn-outline" style="color:#2563eb;border-color:#2563eb">Contact us</a></div>
+</div>
+</section>
+
+</div>
+{% endblock %}

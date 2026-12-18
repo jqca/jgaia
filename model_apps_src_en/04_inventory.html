@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model app example (manufacturing floor) No.4 Optimizing parts inventory and ordering | Adoption evaluation service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap table.t{min-width:600px}
+.eval li .live strong{color:var(--navy)}
+.cons{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:10px;color:var(--navy)}
+.cons span{background:#f0f3f8;border-radius:6px;padding:3px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--gray);margin:6px 0 2px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.mA{color:#7d8696}.mB{color:var(--blue)}.mC{color:var(--orange)}
+tr.rowC td{background:#fff8ef}
+.val{font-weight:700;color:var(--navy)}
+.sub-h{font-size:14px;font-weight:700;color:var(--navy);margin:16px 0 4px}
+ol.trial{margin:6px 0 0;padding-left:20px;font-size:14px}
+ol.trial li{margin:3px 0}
+details summary{cursor:pointer;color:var(--blue);font-size:13px;margin-top:8px}
+@media (max-width:600px){.controls input[type=range]{width:100%}.controls label{width:100%}.kpi .v{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model app No.4</span>
+  <h1>Optimizing parts inventory and ordering (AI x quantum)</h1>
+  <span class="tag">Demo running on data from a fictional sample factory</span>
+</header>
+<div class="app-sub">What this app shows: it simulates six months of parts ordering under the "current rule", "conventional optimization" and the "quantum approach", and checks the conditions under which the quantum approach is really needed.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-input"><h2><span class="step">1</span>Set the conditions</h2>
+      <div class="controls">
+        <label><span>Number of parts: <span class="val" id="nPartsV">24</span></span><input type="range" id="nParts" min="10" max="40" step="2" value="24"></label>
+        <label><span>Tightness of shelf, budget and shipping: <span class="val" id="tightV">moderate</span></span><input type="range" id="tight" min="0" max="100" step="5" value="50"></label>
+        <label><span>Stockouts allowed: <span class="val" id="slV">up to 5%</span></span><input type="range" id="sl" min="0" max="4" step="1" value="1"></label>
+      </div>
+      <div class="cons" id="cons"></div>
+      <p class="note">Orders placed with the same supplier on the same day pay shipping only once (combined ordering). The calculation assumes shelf space is also needed for stock that is on order.</p>
+      <details><summary>Show the parts list (fictional)</summary><div class="tbl-wrap"><table class="t" id="partsTbl"></table></div></details>
+    </section>
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare six months of results</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="tbl-wrap"><table class="t" id="resTbl"></table></div>
+      <div class="verdict" id="verdict">Calculating...</div>
+    </section>
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The "branch point" where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">Keeping the current "tightness", the number of parts is increased from 10 to 40 and the extra gain of the quantum approach (per year, best settings compared) is calculated (average of three fictional factories). The "branch point" is where the extra gain exceeds <b>¥1M per year</b> or <b>35%</b> of the benefit of conventional optimization (the same criteria this app uses for its verdict).</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <svg class="chart" id="branchChart" viewBox="0 0 800 280"></svg>
+      <div id="branchCases" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Before the branch point: sites where conventional optimization is enough</b><br>Factories with a few dozen parts and loose shelf, budget and shipping constraints (single-product assembly lines, maintenance-parts inventories, etc.). Conventional optimization that revises reorder points and order quantities delivers most of the benefit.</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">Beyond the branch point: sites where the quantum approach becomes necessary</b><br>Sites with many parts where shelf, budget, combined ordering and multiple suppliers interact at the same time (parts makers handling many kinds of parts, procurement and logistics across multiple sites, etc.). Deciding part by part falls short, and the extra gain of the quantum approach, which decides all parts at once, grows large.</div>
+      </div>
+      <p class="note" style="margin-top:8px">This demo handles up to 40 parts. Real factories handle hundreds to thousands of parts, and the number of combinations grows by orders of magnitude. The secretariat of the Japan Quantum Computing Association has solved <b>10,000</b> problems of the same form (combinatorial optimization) by simulating the quantum annealing computation on a PC, in <b>about 138 seconds with a 0.29% gap from the exact solution</b> (measured December 8, 2026). The further a site is beyond the branch point, the wider the role for quantum technology.</p>
+    </section>
+    <section class="card" id="sec-chart"><h2><span class="step">3</span>Inventory over time for each part</h2>
+      <div class="controls"><label>Choose a part<select id="partSel"></select></label></div>
+      <div class="legend"><span><i style="background:#9aa2b1"></i>Current ordering rule</span><span><i style="background:#1f5fbf"></i>Conventional optimization</span><span><i style="background:#e07a1f"></i>Quantum approach</span><span><b style="color:#c62f3a">▼</b> Stockout day</span></div>
+      <svg class="chart" id="invChart" viewBox="0 0 800 280"></svg>
+    </section>
+    <section class="card" id="sec-trade"><h2><span class="step">4</span>Trade-off between inventory value and stockouts</h2>
+      <p class="note">Results recalculated for five levels of allowed stockouts. Lower left is better (less inventory and fewer stockouts). The bold circle is the current setting.</p>
+      <svg class="chart" id="tradeChart" viewBox="0 0 800 300"></svg>
+    </section>
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and time to pay back</h2>
+      <div class="controls">
+        <label>Inventory carrying cost (per year, % of inventory value)<input type="number" id="rate" value="20" min="1" max="60" step="1"></label>
+        <label>Loss per stockout (yen)<input type="number" id="loss" value="20000" min="0" step="1000"></label>
+        <label>Quantum approach initial cost (in ¥10,000)<input type="number" id="initC" value="300" min="0" step="10"></label>
+        <label>Quantum approach monthly fee + operation (in ¥10,000)<input type="number" id="monC" value="10" min="0" step="1"></label>
+        <label>Conventional optimization initial cost (in ¥10,000)<input type="number" id="initB" value="50" min="0" step="10"></label>
+        <label>Conventional optimization monthly fee + operation (in ¥10,000)<input type="number" id="monB" value="1" min="0" step="1"></label>
+      </div>
+      <div class="tbl-wrap"><table class="t" id="costTbl"></table></div>
+      <p class="note">Benefit = reduction in inventory value x carrying cost rate + reduction in stockouts x loss per stockout + reduction in shipping (difference from the current rule, annualized).</p>
+      <div class="sub-h">For a small trial</div>
+      <ol class="trial">
+        <li>Pick just 20 parts that run out of stock often</li>
+        <li>Collect the past six months of issue data (daily quantities issued), plus lead times, unit prices and suppliers</li>
+        <li>Compare the current rule with conventional optimization and the quantum approach on paper (no system implementation needed)</li>
+        <li>If the extra gain is small, start with conventional optimization only. If it is large, run a trial of the quantum approach</li>
+      </ol>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is quantum (AI) really needed?</b><span class="live">...</span></li>
+        <li data-eval="2"><b>② Comparison with the current method (current ordering rule)</b><span class="live">...</span></li>
+        <li data-eval="3"><b>③ Evidence for claims</b><span class="live">...</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">...</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">...</span></li>
+      </ol>
+      <div class="foot">The adoption evaluation service checks, from a neutral standpoint, whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are from a fictional sample factory. They are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a>　|　<a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+// 量子方式＝その日の「どの部品を・どれだけ発注するか」を0か1かの組み合わせ問題（QUBO）にして、
+// 焼きなまし法で解く。量子アニーリングの計算方式をパソコン上で模擬したもので、量子の実機は使っていない。
+// ===== 計算エンジン =====
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const DAYS=180, PLAN_RATE=0.20; let FEE=4000;
+const SUPPLIERS=['Supplier A','Supplier B','Supplier C','Supplier D','Supplier E'];
+const PART_BASE=[
+ ['Hex bolt M8',12,400,0.3,4,0.02],['Nut M8',6,420,0.3,4,0.01],['Flat washer',3,500,0.35,4,0.005],
+ ['Deep-groove bearing',380,60,0.4,7,0.15],['Oil seal',150,80,0.45,6,0.05],['O-ring',40,150,0.4,5,0.01],
+ ['Resin pellets (bag)',4800,6,0.5,10,6],['Copper wire (coil)',9000,3,0.5,12,5],['Control board',12000,8,0.6,14,1.2],
+ ['Small motor',6500,10,0.5,12,1.5],['Relay',900,30,0.5,9,0.1],['Connector',120,200,0.4,8,0.02],
+ ['Rubber foot',30,120,0.4,5,0.02],['Stainless sheet',3500,12,0.5,10,4],['Aluminum extrusion',2800,15,0.45,9,3],
+ ['Cable ties (bag)',250,40,0.6,3,0.1],['Lubricating grease (can)',1800,4,0.7,6,0.8],['Cardboard box',90,180,0.35,3,0.6],
+ ['Labels (roll)',600,20,0.5,4,0.2],['Sensor',4200,12,0.6,13,0.3],['Fuse',60,90,0.5,6,0.01],
+ ['Spring',35,250,0.4,7,0.01],['Gear',700,40,0.45,10,0.12],['Pulley',1100,25,0.45,10,0.3],
+ ['Belt',1500,18,0.5,8,0.25],['Heat sink',800,30,0.5,11,0.2],['Power supply unit',7800,7,0.6,14,1.4],
+ ['Fan',1300,22,0.5,9,0.35],['Cable',450,60,0.4,6,0.08],['Gasket',70,160,0.4,5,0.01],
+ ['Threaded fitting',520,45,0.45,8,0.06],['Hose (m)',300,70,0.5,6,0.15],['Paint (can)',3200,5,0.7,7,2],
+ ['Adhesive',1400,10,0.6,5,0.3],['Filter',2100,9,0.55,8,0.9],['Bushing',180,90,0.4,7,0.03],
+ ['Caster',650,30,0.5,9,0.4],['Handle',900,14,0.5,9,0.5],['Display panel',9800,6,0.6,14,0.9],['Switch',350,50,0.45,8,0.03]];
+function makeWorld(nParts, tight, seed){
+  const r=rng(seed); const fee=Math.round((200+5800*Math.pow(tight,1.4))/100)*100; FEE=fee;
+  const parts=PART_BASE.slice(0,nParts).map((b,i)=>{
+    const mu=b[2]*(0.8+0.4*r()), cv=b[3];
+    return {id:i,name:b[0],cost:b[1],mu,sd:mu*cv,lt:b[4],vol:b[5],sup:(i*3+Math.floor(r()*2))%SUPPLIERS.length,
+      h:b[1]*PLAN_RATE/365};
+  });
+  // 需要（全方式で同じもの）
+  const dem=parts.map(p=>{const a=[];for(let d=0;d<DAYS+30;d++){let x=p.mu+p.sd*gauss(r);if(r()<0.03)x+=p.mu*2*r();a.push(Math.max(0,Math.round(x)));}return a;});
+  parts.forEach(p=>{p.Q=Math.max(1,Math.round(Math.sqrt(2*p.mu*365*FEE/(p.h*365))));p.Q=Math.min(p.Q,Math.round(p.mu*45));p.Q=Math.max(p.Q,Math.round(p.mu*3));});
+  // 自然な棚使用量（従来の最適化・95%で制約なし）を目安に容量を決める
+  const nat=parts.reduce((s,p)=>s+p.vol*p.mu*(p.lt+40),0);
+  const f=1.1-0.6*tight;        // tight 0→1.6倍（ゆるい）, 1→0.65倍（きつい）
+  const shelf=nat*f;
+  const spend=parts.reduce((s,p)=>s+p.mu*30*p.cost,0);
+  const budget=spend*(1.7-0.62*tight);
+  return {parts,dem,shelf,budget,nat,fee};
+}
+function normLoss(z){const pdf=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);const cdf=0.5*(1+erf(z/Math.SQRT2));return pdf-z*(1-cdf);}
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function zOf(sl){// 逆正規（近似）
+  const p=sl;const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],dd=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  const q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((dd[0]*q+dd[1])*q+dd[2])*q+dd[3])*q+1);}
+// method: 'a' 今のルール, 'b' 従来の最適化, 'c' 量子方式
+function simulate(W, method, sl, seed, keepTrace){
+  FEE=W.fee;
+  const P=W.parts, n=P.length;
+  const on=P.map(p=>Math.round(p.mu*(p.lt+5)));
+  const pipe=P.map(()=>[]); // {day,q}
+  let shelfUsed=0; P.forEach((p,i)=>shelfUsed+=p.vol*on[i]);
+  let invVal=0, so=0, orders=0, fees=0, spentM=0, purchase=0;
+  const trace=keepTrace?P.map(()=>({inv:[],so:[]})):null;
+  const z=zOf(sl);
+  const r=rng(seed*7+3);
+  for(let d=0;d<DAYS;d++){
+    if(d%30===0) spentM=0;
+    // 入荷
+    for(let i=0;i<n;i++){const pl=pipe[i];while(pl.length&&pl[0].day<=d){on[i]+=pl[0].q;pl.shift();}}
+    // 出庫
+    for(let i=0;i<n;i++){const x=W.dem[i][d];if(on[i]>=x){on[i]-=x;}else{on[i]=0;so++;if(trace)trace[i].so.push(d);}}
+    shelfUsed=0;let v=0;
+    for(let i=0;i<n;i++){const pp=pipe[i].reduce((s,o)=>s+o.q,0);shelfUsed+=P[i].vol*(on[i]+pp);v+=on[i]*P[i].cost;if(trace)trace[i].inv.push(on[i]);}
+    invVal+=v;
+    // 発注を決める
+    const ip=P.map((p,i)=>on[i]+pipe[i].reduce((s,o)=>s+o.q,0));
+    let want=[];
+    if(method==='a'){
+      for(let i=0;i<n;i++){const p=P[i];if(ip[i]<p.mu*(p.lt+10))want.push({i,q:Math.round(p.mu*30),pri:i});}
+    }else if(method==='b'){
+      for(let i=0;i<n;i++){const p=P[i];const rop=p.mu*p.lt+z*p.sd*Math.sqrt(p.lt);if(ip[i]<rop)want.push({i,q:Math.max(p.Q,Math.round(rop-ip[i]+p.mu)),pri:ip[i]/p.mu-p.lt});}
+      want.sort((x,y)=>x.pri-y.pri);
+    }else{
+      want=annealDay(W,ip,shelfUsed,W.budget-spentM,sl,r,d%30);
+    }
+    const supDay={};
+    for(const w of want){
+      const p=P[w.i];let q=w.q;
+      const roomS=(W.shelf-shelfUsed)/p.vol, roomB=(W.budget-spentM)/p.cost;
+      q=Math.floor(Math.min(q,roomS,roomB));
+      if(q<Math.max(1,p.mu*1))continue; // 入らない＝見送り
+      pipe[w.i].push({day:d+p.lt,q});shelfUsed+=p.vol*q;spentM+=p.cost*q;purchase+=p.cost*q;orders++;
+      if(!supDay[p.sup]){supDay[p.sup]=1;fees+=FEE;}
+    }
+  }
+  return {avgInv:invVal/DAYS,so,orders,fees,trace};
+}
+// 量子方式：その日の「どの部品を・どれだけ」を0/1の組み合わせ（QUBO）にして、焼きなまし法で解く
+function annealDay(W,ip,shelfUsed,budgetLeft,sl,r,dom){
+  const P=W.parts,n=P.length;
+  const opts=[0,0.25,0.5,0.75,1,1.5];
+  const z=zOf(sl), K=FEE*(1+sl/(1-sl))/2;
+  const cost=[],qty=[];
+  for(let i=0;i<n;i++){const p=P[i];const rop=p.mu*p.lt+z*p.sd*Math.sqrt(p.lt);
+    const H=p.lt+1,m=p.mu*H,s=p.sd*Math.sqrt(H);
+    const need=ip[i]<rop, near=ip[i]<rop+p.mu*Math.min(6,FEE/1000);
+    cost.push([]);qty.push([]);
+    for(const o of opts){
+      const q=Math.round(o*p.Q);let c;
+      if(o===0){c=need?K*(1-0.5*(1+erf((ip[i]-m)/s/Math.SQRT2)))+K*0.3:0;}
+      else if(!near){c=1e12;}
+      else{const lot=(p.h*q/2+FEE*p.mu/q)*p.Q/p.mu; const early=need?0:p.h*q*(ip[i]-rop)/p.mu-FEE*0.3; c=lot+early-(p.h*p.Q/2+FEE*p.mu/p.Q)*p.Q/p.mu;}
+      cost[i].push(c);qty[i].push(q);}
+  }
+  const shelfRoom=W.shelf-shelfUsed, bud=budgetLeft;
+  const lamS=K/Math.max(1,W.shelf*0.01)**2, lamB=K/Math.max(1,W.budget*0.01)**2;
+  const x=new Array(n).fill(0);
+  for(let i=0;i<n;i++){let best=0;for(let k=1;k<opts.length;k++)if(cost[i][k]<cost[i][best])best=k;x[i]=best;}
+  const supCnt=new Array(SUPPLIERS.length).fill(0);
+  let vs=0,vb=0;for(let i=0;i<n;i++){if(x[i]){supCnt[P[i].sup]++;vs+=P[i].vol*qty[i][x[i]];vb+=P[i].cost*qty[i][x[i]];}}
+  const pen=(v,room,lam)=>{const e=v-room;return e>0?lam*e*e:0;};
+  const pace=Math.max(0,budgetLeft-W.budget*0.7*(29-dom)/30), lamP=K/Math.max(1,W.budget*0.05)**2;
+  const penB=(v)=>pen(v,bud,lamB)+pen(v,pace,lamP);
+  const iters=n*80;const T0=K;
+  for(let t=0;t<iters;t++){
+    const T=T0*Math.pow(0.0005,t/iters);
+    const i=Math.floor(r()*n), k=Math.floor(r()*opts.length);if(k===x[i])continue;
+    const p=P[i],old=x[i];
+    let dE=cost[i][k]-cost[i][old];if(!isFinite(dE)||dE>1e11)continue;
+    const dv=p.vol*(qty[i][k]-qty[i][old]), db=p.cost*(qty[i][k]-qty[i][old]);
+    if(old===0&&k>0&&supCnt[p.sup]===0)dE+=FEE;
+    if(old>0&&k===0&&supCnt[p.sup]===1)dE-=FEE;
+    dE+=pen(vs+dv,shelfRoom,lamS)-pen(vs,shelfRoom,lamS)+penB(vb+db)-penB(vb);
+    if(dE<=0||r()<Math.exp(-dE/T)){
+      if(old===0&&k>0)supCnt[p.sup]++;if(old>0&&k===0)supCnt[p.sup]--;
+      x[i]=k;vs+=dv;vb+=db;
+    }
+  }
+  const out=[];for(let i=0;i<n;i++)if(x[i])out.push({i,q:qty[i][x[i]],pri:-cost[i][0]});
+  out.sort((a,b)=>a.pri-b.pri);
+  return out;
+}
+// ===== 画面 =====
+const SEED=7, SLS=[0.90,0.95,0.98,0.99,0.995];
+const $=id=>document.getElementById(id);
+// 表示：元は「X万円」（0.1万円単位）。英語版は同じ丸め方で円の全桁表示
+const man=x=>{const v=x/1e4;if(Math.abs(v)<0.05)return '¥0';const y=Math.abs(v)>=100?Math.round(v)*1e4:Math.round(v*10)*1e3;return (y<0?'-¥':'¥')+Math.abs(y).toLocaleString();};
+const yen=x=>'¥'+Math.round(x).toLocaleString();
+let S={};
+function tightLabel(t){return t<0.3?'loose':t<0.65?'moderate':'tight';}
+function costOf(r,rate,loss){return r.avgInv*rate*DAYS/365+r.fees+r.so*loss;}
+function compute(){
+  const n=+$('nParts').value, t=+$('tight').value/100, sl=SLS[+$('sl').value];
+  $('nPartsV').textContent=n; $('tightV').textContent=tightLabel(t)+' ('+Math.round(t*100)+')';
+  $('slV').textContent='up to '+((1-sl)*100).toFixed(1).replace('.0','')+'% (target fill rate '+(sl*100).toFixed(1).replace('.0','')+'%)';
+  const W=makeWorld(n,t,SEED);
+  const res={a:simulate(W,'a',sl,SEED,true),b:simulate(W,'b',sl,SEED,true),c:simulate(W,'c',sl,SEED,true)};
+  const curve={b:[],c:[]};
+  SLS.forEach(s=>{curve.b.push(s===sl?res.b:simulate(W,'b',s,SEED));curve.c.push(s===sl?res.c:simulate(W,'c',s,SEED));});
+  S={W,res,curve,n,t,sl};
+  $('cons').innerHTML=`<span>Shelf capacity: ${Math.round(W.shelf).toLocaleString()} slots</span><span>Monthly ordering budget: ${man(W.budget)}</span><span>Shipping per order: ${yen(W.fee)}</span><span>Suppliers: 5</span>`;
+  $('partsTbl').innerHTML='<tr><th>Part</th><th class="num">Unit price</th><th class="num">Daily issues (avg.)</th><th class="num">Lead time</th><th>Supplier</th></tr>'+
+    W.parts.map(p=>`<tr><td>${p.name}</td><td class="num">${yen(p.cost)}</td><td class="num">${p.mu.toFixed(1)}</td><td class="num">${p.lt} days</td><td>${SUPPLIERS[p.sup]}</td></tr>`).join('');
+  const sel=$('partSel'), prev=sel.value;
+  sel.innerHTML=W.parts.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  if(prev!==''&&+prev<n) sel.value=prev; else sel.value=String(pickPart());
+  render();
+}
+function pickPart(){const r=S.res;let best=0,bv=-1;r.a.trace.forEach((tr,i)=>{const v=tr.so.length+r.b.trace[i].so.length;if(v>bv){bv=v;best=i;}});return best;}
+function render(){
+  const {res}=S, rate=(+$('rate').value||0)/100, loss=+$('loss').value||0;
+  const ann=365/DAYS;
+  const C={a:costOf(res.a,rate,loss),b:costOf(res.b,rate,loss),c:costOf(res.c,rate,loss)};
+  const gainB=(C.a-C.b)*ann, gainC=(C.a-C.c)*ann;
+  // 判定は「それぞれ一番良い欠品の許し方」どうしで比べる（設定の当たり外れで有利不利を作らない）
+  const bestB=Math.min(...S.curve.b.map(r=>costOf(r,rate,loss))), bestC=Math.min(...S.curve.c.map(r=>costOf(r,rate,loss)));
+  const extra=(bestB-bestC)*ann, gainBest=(C.a-bestB)*ann;
+  const names={a:'Current ordering rule',b:'Conventional optimization',c:'Quantum approach (simulated)'}, cls={a:'mA',b:'mB',c:'mC'};
+  $('resTbl').innerHTML='<tr><th>Method</th><th class="num">Avg. inventory value</th><th class="num">Stockouts (part x day)</th><th class="num">Orders placed</th><th class="num">Shipping</th><th class="num">Savings vs. current rule (per year)</th></tr>'+
+    ['a','b','c'].map(m=>`<tr class="${m==='c'?'rowC':''}"><td class="${cls[m]}"><b>${names[m]}</b></td><td class="num">${man(res[m].avgInv)}</td><td class="num">${res[m].so}</td><td class="num">${res[m].orders}</td><td class="num">${man(res[m].fees)}</td><td class="num">${m==='a'?'―':man((C.a-C[m])*ann)}</td></tr>`).join('');
+  const ratio=gainBest>0?extra/gainBest:(extra>0?1:0);
+  const kind=(ratio>=0.35||extra>=1e6)?'c':(ratio<0.15&&extra<8e5)?'b':'mid';
+  $('kpis').innerHTML=
+   `<div class="kpi"><div class="k">Inventory value reduction (conventional optimization)</div><div class="v">${man(res.a.avgInv-res.b.avgInv)}</div></div>`+
+   `<div class="kpi good"><div class="k">Annual savings from conventional optimization</div><div class="v">${man(gainB)}</div></div>`+
+   `<div class="kpi ${kind==='c'?'good':'warn'}"><div class="k">Extra gain of the quantum approach (per year, best settings compared)</div><div class="v">${man(extra)} <small>(${Math.round(ratio*100)}%)</small></div></div>`+
+   `<div class="kpi"><div class="k">Stockouts (current → conventional → quantum)</div><div class="v">${res.a.so}→${res.b.so}→${res.c.so}<small></small></div></div>`;
+  const v=$('verdict');
+  if(kind==='b'){v.className='verdict';v.innerHTML=`Verdict: under these conditions, <b>conventional optimization is enough</b>. The extra gain of the quantum approach is ${man(Math.max(0,extra))} per year, only ${Math.round(Math.max(0,ratio)*100)}% of the benefit of conventional optimization. Start by revising reorder points and order quantities.`;}
+  else if(kind==='mid'){v.className='verdict warn';v.innerHTML=`Verdict: it is worth doing <b>conventional optimization first, then considering the quantum approach</b>. The extra gain is ${man(extra)} per year (${Math.round(ratio*100)}% of the conventional benefit). Shelf, budget and combined-ordering constraints are starting to matter.`;}
+  else {v.className='verdict';v.innerHTML=`Verdict: <b>a small trial of the quantum approach is worthwhile</b>. Because the number of parts and the shelf, budget and combined-ordering constraints interact, a method that decides all parts at once gives an extra gain of ${man(extra)} per year (${Math.round(ratio*100)}% of the conventional benefit).`;}
+  v.innerHTML+='<div class="note" style="font-weight:400;margin-top:4px">* The extra gain compares each of the three methods at its own best level of allowed stockouts.</div>';
+  drawInv(); drawTrade(rate,loss);
+  // 費用と回収
+  const mo=k=>{const r=res[k];return ((res.a.avgInv-r.avgInv)*rate*DAYS/365+(res.a.so-r.so)*loss+(res.a.fees-r.fees))*ann/12;};
+  const iB=(+$('initB').value||0)*1e4, mB=(+$('monB').value||0)*1e4, iC=(+$('initC').value||0)*1e4, mC=(+$('monC').value||0)*1e4;
+  const pay=(init,mon,ben)=>ben-mon<=0?null:init/(ben-mon);
+  const pB=pay(iB,mB,mo('b')), pC=pay(iC,mC,mo('c'));
+  const ptxt=p=>(p===null||p>120)?'Does not pay back (over 10 years)':'About '+(p<1?'1 month':Math.ceil(p)+' months');
+  $('costTbl').innerHTML='<tr><th>Method</th><th class="num">Benefit (per month)</th><th class="num">Initial cost</th><th class="num">Monthly fee + operation</th><th class="num">First-year total</th><th class="num">Time to pay back</th></tr>'+
+    `<tr><td class="mB"><b>Conventional optimization</b></td><td class="num">${man(mo('b'))}</td><td class="num">${man(iB)}</td><td class="num">${man(mB)}</td><td class="num">${man(iB+mB*12)}</td><td class="num">${ptxt(pB)}</td></tr>`+
+    `<tr class="rowC"><td class="mC"><b>Quantum approach</b></td><td class="num">${man(mo('c'))}</td><td class="num">${man(iC)}</td><td class="num">${man(mC)}</td><td class="num">${man(iC+mC*12)}</td><td class="num">${ptxt(pC)}</td></tr>`;
+  // 評価のポイント
+  const tl=tightLabel(S.t);
+  setEval(1, kind==='b'?`${S.n} parts, constraints "${tl}": the extra gain is only ${man(Math.max(0,extra))} per year.<br>→ Quantum is not needed. Conventional optimization is enough`
+    : kind==='mid'?`${S.n} parts, constraints "${tl}": extra gain ${man(extra)} per year (${Math.round(ratio*100)}% of conventional).<br>→ Conventional optimization first. Quantum is the next candidate`
+    : `${S.n} parts, constraints "${tl}": extra gain ${man(extra)} per year (${Math.round(ratio*100)}% of conventional).<br>→ The quantum approach pays off where constraints interact`);
+  setEval(2, `Calculated savings vs. the current ordering rule: <strong>${man(gainB)}</strong> per year (conventional optimization) and <strong>${man(gainC)}</strong> per year (quantum approach). Stockouts: ${res.a.so} → ${res.b.so} → ${res.c.so}`);
+  setEval(3, `The three methods are simulated under the same conditions on the same six months of issue data (fictional, random seed ${SEED}). The quantum approach simulates the quantum annealing computation on a PC; these are not results from real quantum hardware`);
+  setEval(4, `Quantum approach: ${man(iC)} initial + ${man(mC)} per month. Payback: <strong>${ptxt(pC)}</strong> (conventional optimization: ${ptxt(pB)})`);
+  setEval(5, `Compare 20 parts with frequent stockouts against the current rule on paper, using the past six months of issue data (no system implementation, a few weeks)`);
+}
+function drawInv(){
+  const i=+$('partSel').value, R=S.res, p=S.W.parts[i];
+  const W=800,H=280,L=60,Rr=16,T=14,B=36;
+  const series=['a','b','c'].map(m=>R[m].trace[i]);
+  const maxY=Math.max(1,...series.flatMap(s=>s.inv))*1.08;
+  const X=d=>L+(W-L-Rr)*d/(DAYS-1), Y=v=>T+(H-T-B)*(1-v/maxY);
+  let g='';
+  for(let k=0;k<=4;k++){const v=maxY*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6eaf1"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5d6573">${Math.round(v).toLocaleString()}</text>`;}
+  for(let d=0;d<=180;d+=30){g+=`<text x="${X(Math.min(d,DAYS-1))}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#5d6573">Day ${d}</text>`;}
+  g+=`<text x="${L}" y="${H-4}" font-size="11" fill="#5d6573">Units in stock (${p.name}, lead time ${p.lt} days, unit price ${yen(p.cost)})</text>`;
+  const col={a:'#9aa2b1',b:'#1f5fbf',c:'#e07a1f'};
+  ['a','b','c'].forEach((m,j)=>{const s=R[m].trace[i];g+=`<polyline fill="none" stroke="${col[m]}" stroke-width="${m==='a'?1.6:2}" points="${s.inv.map((v,d)=>X(d).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+    s.so.forEach(d=>{const x=X(d),y=H-B-4-j*9;g+=`<path d="M${x-4},${y-7} L${x+4},${y-7} L${x},${y}Z" fill="#c62f3a" stroke="${col[m]}" stroke-width="1.2"/>`;});});
+  $('invChart').innerHTML=g;
+}
+function drawTrade(rate,loss){
+  const W=800,H=300,L=74,Rr=20,T=30,B=42, cv=S.curve, a=S.res.a;
+  const pts=[...cv.b,...cv.c,a];
+  const maxX=Math.max(5,...pts.map(r=>r.so))*1.1, maxY=Math.max(...pts.map(r=>r.avgInv))*1.1;
+  const X=v=>L+(W-L-Rr)*v/maxX, Y=v=>T+(H-T-B)*(1-v/maxY);
+  let g='';
+  for(let k=0;k<=4;k++){const v=maxY*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6eaf1"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5d6573">${man(v)}</text>`;}
+  for(let k=0;k<=4;k++){const v=maxX*k/4;g+=`<text x="${X(v)}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#5d6573">${Math.round(v)}</text>`;}
+  g+=`<text x="${(L+W)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#5d6573">Stockouts (part x day, six months)</text><text x="${L}" y="14" font-size="12" fill="#5d6573">↑ Avg. inventory value</text>`;
+  const cur=+$('sl').value, col={b:'#1f5fbf',c:'#e07a1f'};
+  ['b','c'].forEach(m=>{g+=`<polyline fill="none" stroke="${col[m]}" stroke-width="2.2" points="${cv[m].map(r=>X(r.so).toFixed(1)+','+Y(r.avgInv).toFixed(1)).join(' ')}"/>`;
+    cv[m].forEach((r,k)=>{g+=`<circle cx="${X(r.so)}" cy="${Y(r.avgInv)}" r="${k===cur?8:4}" fill="${k===cur?col[m]:'#fff'}" stroke="${col[m]}" stroke-width="2"/>`;});});
+  g+=`<rect x="${X(a.so)-6}" y="${Y(a.avgInv)-6}" width="12" height="12" fill="#9aa2b1"/><text x="${Math.min(X(a.so)+10,W-150)}" y="${Y(a.avgInv)+16}" font-size="12" fill="#5d6573">Current ordering rule</text>`;
+  const lb=cv.b[0], lc=cv.c[0];
+  g+=`<text x="${Math.min(X(lb.so)+8,W-160)}" y="${Y(lb.avgInv)-10}" font-size="12" fill="#1f5fbf" font-weight="700">Conventional optimization</text>`;
+  g+=`<text x="${Math.min(X(lc.so)+8,W-120)}" y="${Y(lc.avgInv)+20}" font-size="12" fill="#e07a1f" font-weight="700">Quantum approach</text>`;
+  $('tradeChart').innerHTML=g;
+}
+let tm=null;
+function later(){clearTimeout(tm);tm=setTimeout(compute,120);}
+['nParts','tight','sl'].forEach(id=>$(id).addEventListener('input',later));
+['rate','loss','initC','monC','initB','monB'].forEach(id=>$(id).addEventListener('input',render));
+$('partSel').addEventListener('change',drawInv);
+
+// ── 分岐点（2026-12-12 社長「量子が必要になる分岐点を示し、この分岐点以上になったら量子が必要になるという言い方」）
+const BR_SEEDS=[7,11,23];
+async function branchSweep(){
+  const btn=$('branchBtn'), msg=$('branchMsg'); btn.disabled=true;
+  const t=+$('tight').value/100, rate=(+$('rate').value||0)/100, loss=+$('loss').value||0, ann=365/DAYS;
+  const pts=[];
+  for(let n=10;n<=40;n+=2){
+    msg.textContent=`Calculating... ${n} parts`; await new Promise(r=>setTimeout(r,0));
+    let extra=0,gain=0;
+    for(const sd of BR_SEEDS){            // 架空の工場を3通り作って平均（1つの乱数の当たり外れで分岐点が動かないように）
+      const W=makeWorld(n,t,sd);
+      const a=costOf(simulate(W,'a',SLS[1],sd),rate,loss);
+      let bB=Infinity,bC=Infinity; SLS.forEach(s=>{bB=Math.min(bB,costOf(simulate(W,'b',s,sd),rate,loss));bC=Math.min(bC,costOf(simulate(W,'c',s,sd),rate,loss));});
+      extra+=(bB-bC)*ann/BR_SEEDS.length; gain+=(a-bB)*ann/BR_SEEDS.length;
+    }
+    const ratio=gain>0?extra/gain:0;
+    pts.push({n,extra,ratio,over:(ratio>=0.35||extra>=1e6)});
+  }
+  let bp=null; for(let i=0;i<pts.length;i++){ if(pts.slice(i).every(p=>p.over)){bp=pts[i].n;break;} }
+  drawBranch(pts,bp,t);
+  msg.innerHTML = bp ? `With "${tightLabel(t)}" constraints, the branch point is around <b>${bp} parts</b>. Sites with more parts than this start to need the quantum approach.`
+                     : `With "${tightLabel(t)}" constraints, there is no branch point up to 40 parts (conventional optimization is enough). Increasing the tightness makes a branch point appear.`;
+  btn.disabled=false;
+}
+function drawBranch(pts,bp,t){
+  const W=800,H=280,L=74,Rr=20,T=26,B=40;
+  const maxY=Math.max(1.2e6,...pts.map(p=>p.extra))*1.15, minY=Math.min(0,...pts.map(p=>p.extra));
+  const X=n=>L+(W-L-Rr)*(n-10)/30, Y=v=>T+(H-T-B)*(1-(v-minY)/(maxY-minY));
+  let g='';
+  for(let k=0;k<=4;k++){const v=minY+(maxY-minY)*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6eaf1"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#5d6573">${man(v)}</text>`;}
+  if(bp){g+=`<rect x="${X(bp)}" y="${T}" width="${W-Rr-X(bp)}" height="${H-T-B}" fill="#fff3e6"/><line x1="${X(bp)}" x2="${X(bp)}" y1="${T}" y2="${H-B}" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(bp)+6}" y="${T+16}" font-size="13" font-weight="700" fill="#e07a1f">Branch point (${bp} parts)</text>`;}
+  g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(1e6)}" y2="${Y(1e6)}" stroke="#e07a1f" stroke-width="1" stroke-dasharray="3 3"/><text x="${W-Rr}" y="${Y(1e6)-4}" font-size="11" text-anchor="end" fill="#e07a1f">¥1M per year</text>`;
+  const bw=(W-L-Rr)/pts.length*0.6;
+  pts.forEach(p=>{const y0=Y(0),y1=Y(p.extra);g+=`<rect x="${X(p.n)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" fill="${(bp&&p.n>=bp)?'#e07a1f':'#1f5fbf'}" opacity="0.85"/>`;
+    g+=`<text x="${X(p.n)}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#5d6573">${p.n}</text>`;});
+  g+=`<text x="${(L+W)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#5d6573">Number of parts　Constraints: ${tightLabel(t)}</text><text x="${L}" y="14" font-size="12" fill="#5d6573">↑ Extra gain of the quantum approach (per year)</text>`;
+  $('branchChart').innerHTML=g;
+}
+$('branchBtn').addEventListener('click',branchSweep);
+compute();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function setv(id,v){$(id).value=v;compute();}
+window.demoTour=[
+ {say:'This demo reviews parts inventory and ordering. Using parts from a fictional factory, it compares six months of ordering under three methods.',hl:'.app-sub',run:()=>{$('nParts').value=24;$('tight').value=50;$('sl').value=1;compute();scrollTo(0,0);}},
+ {say:'There are three conditions to set: the number of parts, how tight the shelf, budget and shipping are, and how many stockouts to allow.',hl:'#sec-input'},
+ {say:'With few parts and loose constraints, conventional optimization alone delivers most of the benefit. The extra gain of the quantum approach is small.',hl:'#sec-result',run:async()=>{setv('nParts',12);await wait(300);setv('tight',15);}},
+ {say:'As parts increase and shelf, budget and combined-ordering constraints tighten, the extra gain of the quantum approach, which decides all parts at once, grows large.',hl:'#sec-result',run:async()=>{setv('nParts',40);await wait(300);setv('tight',100);}},
+ {say:'So where does the quantum approach become necessary? Calculating while increasing the number of parts reveals a branch point where the extra gain jumps. The further a site is beyond this branch point, the bigger the role for quantum technology.',hl:'#sec-branch',run:async()=>{$('sec-branch').scrollIntoView({block:'center'});await branchSweep();}},
+ {say:'This shows inventory over time for each part. The red marks are stockout days, so you can see how stockouts were kept down while inventory was reduced.',hl:'#sec-chart'},
+ {say:'Changing how many stockouts are allowed draws the relationship between inventory value and stockouts as a line. Where to strike the balance is the factory\'s decision.',hl:'#sec-trade',run:async()=>{setv('sl',3);}},
+ {say:'Cost is viewed as the total of initial, monthly and operating costs, and the app calculates how many months it takes to pay back from reduced inventory and stockouts.',hl:'#sec-cost'},
+ {say:'The evaluation service checks five points: whether quantum is really needed, the difference from the current method, the evidence, cost and time, and a path to a small trial.',hl:'#eval-panel'}
+];
+</script>
+</body>
+</html>

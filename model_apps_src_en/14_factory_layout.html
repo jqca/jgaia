@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.14 Factory Layout | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:270px}.cf-calc{height:270px}.pl-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:22px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px;white-space:nowrap;margin-left:8px}
+.cf-side canvas{width:100%;height:390px;display:block}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none}
+.cf-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#22345a}
+.cf-big .cf-kpis{grid-template-columns:repeat(4,1fr)}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:390px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.45);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px;pointer-events:none}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.pl-wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:10px}
+.pl-svg{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:auto;max-height:460px}
+.pl-svg svg{width:100%;height:auto;display:block}
+.pl-tbl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pl-tbl table{font-size:12px}
+.pl-real{background:#f5f8fc;border:1px solid #cfd8e6;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model App No.14</span>
+  <h1>Factory layout: decide where machines go in cyberspace before you build</h1>
+  <span class="tag">Demo running on fictional sample data</span>
+</header>
+<div class="app-sub">What this app shows: we build the floor of a factory that is about to be constructed inside a PC (cyberspace), and compare the current way of placing machines, "grouped by type", with a quantum-method layout that "shortens the total transport distance". Constraints are also respected: heavy machines on reinforced floor, noisy machines away from inspection, welding and painting kept apart, and nothing placed where columns stand. The chosen layout can be exported as an installation drawing and a machine list.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>Place machines two ways in the same building and compare</h2>
+      <div class="controls">
+        <label>Factory size
+          <select id="size"><option value="s">Small factory (8 machines, 4 products)</option><option value="m" selected>Medium factory (16 machines, 6 products)</option><option value="l">Large factory (28 machines, 9 products)</option></select></label>
+        <label>Speed
+          <select id="speed"><option value="12">Slow</option><option value="30" selected>Normal</option><option value="70">Fast</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ Arrange with the quantum method and run</button>
+        <button class="btn orange" id="prod">📦 Add a new product</button>
+        <button class="btn warn" id="addm">＋ Add one machine</button>
+        <button class="btn sub" id="reset">Start over</button>
+        <button class="btn sub" id="big" type="button">⛶ Full-screen view</button>
+        <span class="cf-clock" id="clock">8:00</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">Factory Layout</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ Run</button>
+        <button class="btn orange" type="button" data-click="prod">📦 Add a new product</button>
+        <button class="btn warn" type="button" data-click="addm">＋ Add one machine</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ Exit (Esc)</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">Current method (grouped by type)<small>Same type in the same zone</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">Quantum method decides the positions<small>Shorter total transport distance</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>Calculating…</span></div>
+          <div class="cf-kpis" id="kB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff"></div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI staff decisions (Plant Manager, Facilities, Logistics)</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">Both sides have the same building, the same machines and the same product flows. The only difference is which machine goes where. The light lines are the flows of material carried between machines: the thicker the line, the more trips per day; the redder, the farther it is carried. Transport distance is measured along the aisles (sum of the lengthwise and crosswise distances). The quantum method simulates the quantum annealing calculation on a PC; no real quantum computer is used. In this demo, the AI staff messages are fixed sentences.</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results (with conventional optimization alongside)</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">"Conventional optimization" tries "swapping with a neighboring position" the same number of times as the quantum method, keeps only swaps that improve things, and restarts from a different starting point when it gets stuck (hill climbing). It follows the same idea as long-established layout improvement methods. The quantum method uses the same swaps, but at first it also accepts swaps that make things worse, so it can get past "dead ends". All three are calculated with the same building and the same flows, and calculation times are actually measured in this PC’s browser.</p>
+      <div class="verdict" id="verdict">Press "▶ Arrange with the quantum method and run" and the results appear here.</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The "branch point" where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">We calculate with the same rules (reinforced floor, noise, fire hazards, columns) while increasing the number of machines from 6 to 40 (average of four fictional factories). The "branch point" is where the quantum method’s extra gain (the further reduction beyond conventional optimization) exceeds <b>35%</b> of the effect of conventional optimization (the same criterion as No.4).</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Before the branch point: factories where conventional optimization is enough</b><br>Factories with up to a dozen or so machines and few constraints. Conventional optimization, which swaps neighbors one by one, delivers almost all of the effect on its own.</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">Beyond the branch point: factories that need the quantum method</b><br>Factories with many machines where reinforced-floor, noise and fire-hazard constraints are intertwined. Moving machines one at a time runs into more "dead ends" where constraints block every move, so the extra gain of the quantum method, which rearranges everything at once, grows larger.</div>
+      </div>
+      <p class="note" style="margin-top:8px">This demo goes up to 40 machines. A real factory deals with hundreds of pieces of equipment plus constraints such as piping, wiring and the movement of people, so the combinations grow by orders of magnitude.</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>Run it in the real world (physical): export the installation drawing and machine list</h2>
+      <p class="note" style="margin:0 0 8px">The layout decided in cyberspace is exported in a form that can be used as is in on-site installation meetings. The installation drawing shows machine outlines, names, center coordinates (mm), dimension lines for the building and positions, columns and reinforced floor. The machine list can be opened in spreadsheet software.</p>
+      <div class="cf-bar"><button class="btn" id="dlSvg" type="button">📐 Download installation drawing (SVG)</button><button class="btn" id="dlCsv" type="button">📄 Download machine list (CSV)</button><span class="note" id="plMsg"></span></div>
+      <div class="pl-wrap">
+        <div class="pl-svg" id="plSvg"></div>
+        <div><div class="pl-tbl"><table class="t" id="plTbl"></table></div>
+          <div class="pl-real"><b>Connecting to a real installation:</b> The installation drawing is drawn at 1 unit = 1 mm and can be imported into design drafting software (CAD). Together with the facilities staff and the building designer, check ① the strength of the floor and foundations under heavy machines, ② the locations of the outlets for electricity, compressed air, exhaust and drainage, ③ aisle widths and evacuation routes (building and fire codes), and ④ machine door swing and maintenance clearance, before moving on to "layout marking", where positions are marked on the floor. The drawing is a "draft". The final check and decision are always made by people.</div></div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>Try it with your own company</h2>
+      <p class="note" style="margin:0 0 8px">Enter the number of machines, the size of the building and the number of products, and your own factory floor is built on the spot (the numbers are used only on this PC and are not sent anywhere). The product flows are generated fictitiously.</p>
+      <div class="cf-own">
+        <label>Number of machines<input type="number" id="o0" min="6" max="40" value="20"></label>
+        <label>Building width (m)<input type="number" id="o1" min="20" max="120" value="50"></label>
+        <label>Building depth (m)<input type="number" id="o2" min="16" max="80" value="34"></label>
+        <label>Number of products<input type="number" id="o3" min="2" max="14" value="7"></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">Build my own factory</button><span class="note" id="ownMsg">Once built, it replaces the factory above.</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and payback period</h2>
+      <div class="controls">
+        <label>Hourly cost of transport workers (yen)<input type="number" id="pen" value="3500" step="500" min="0"></label>
+        <label>Operating days per month<input type="number" id="days" value="20" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Benefit = (transport worker hours with the current method − transport worker hours with the new layout) × hourly cost × operating days. Transport workers are assumed to push carts at 3 km per hour; loading and unloading time is not included because it does not change with the layout. All initial and monthly costs are fictional assumptions (the cost of a one-time study done before construction; fees for cloud quantum annealing and quantum-inspired (simulated quantum) services vary widely depending on the type of contract).</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>A path to a small trial</h2>
+      <div class="trial"><ol>
+        <li>In one existing building, collect one month of transport records for the main products (from where to where, how many times) and create your own cyber factory.</li>
+        <li>Compare the current layout, the conventional optimization layout and the quantum-method layout side by side with the same yardstick (transport distance, constraint violations).</li>
+        <li>Check any layout draft that shows a difference against the installation drawing with the facilities staff and the building designer (floor strength, electricity and exhaust, aisle widths). Use it to plan new buildings or major relocations.</li>
+        <li>If the number of machines and constraints are beyond the branch point, consider a full study on a quantum cloud. If not, conclude that conventional optimization is enough.</li>
+      </ol></div>
+      <p class="note">Our Adoption Evaluation Service uses the same yardstick as this demo to verify, from a neutral standpoint, the effect of proposed "cyber factories (digital twins)" and layout optimization. Related: <a href="/en/model-apps/07_cyber_factory">Cyber Factory (No.7)</a> / <a href="/en/model-apps/01_schedule">Production Schedule (No.1)</a>.</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current method and conventional techniques</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for the claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">Our Adoption Evaluation Service checks from a neutral standpoint whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are for a fictional sample factory. They have no connection with any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// App core (no external libraries; calculated in the browser only)
+/*ENGINE-START*/
+var FL = (function(){
+  'use strict';
+  // Machine types (width and depth in meters)
+  var TYPES = [
+    {k: 'Cut', name: 'Laser cutter', w: 3.4, d: 2.2, h: 1.4, noisy: true},
+    {k: 'Press', name: 'Press', w: 2.6, d: 2.4, h: 3.6, heavy: true, noisy: true},
+    {k: 'Bend', name: 'Bending machine', w: 3.4, d: 1.6, h: 2.2},
+    {k: 'Weld', name: 'Welding robot', w: 2.8, d: 2.6, h: 2.0},
+    {k: 'Mach', name: 'Machining center', w: 2.6, d: 2.4, h: 2.4, heavy: true},
+    {k: 'Paint', name: 'Paint booth', w: 3.4, d: 2.8, h: 2.6},
+    {k: 'Assy', name: 'Assembly bench', w: 3.2, d: 2.0, h: 1.6},
+    {k: 'Insp', name: 'Inspection unit', w: 2.6, d: 2.0, h: 2.2, quiet: true}
+  ];
+  var SP = 6, MARG = 4;          // Spacing between positions (m), margin from walls (m)
+  var NOISE_D = 12.5;            // Distance to keep between noisy machines (cutting, press) and inspection (m)
+  var FIRE_D = 9;                // Distance to keep between welding and painting (m; sparks and paint)
+  var SPEED = 3000;              // Speed of transport workers (m/h; walking while pushing a cart)
+  var NB = 1;                    // Rearrangement only with "neighboring positions" (same idea as conventional layout improvement)
+  var STALL = 40;                // Conventional optimization: if no improvement for (machines × this number) tries, restart from a different starting point
+  var TA = 1, TB = .005;         // Quantum method (simulated): fluctuation strength at start and end
+  var FIRST = [0, 7, 3, 4, 1, 6, 2, 5];
+  var WT = [2, 1.4, 1.5, 3, 2.6, 1, 2, 1.3];
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  // Sequence of machine types for n machines (adding commonly used types, starting from small factories)
+  function typeMix(n){
+    var cnt = [0, 0, 0, 0, 0, 0, 0, 0], out = [];
+    for (var i = 0; i < n; i++){
+      var t;
+      if (i < 8) t = FIRST[i];
+      else { var best = -1e9; for (var k = 0; k < 8; k++){ var v = WT[k] * (i + 1) / 17 - cnt[k]; if (v > best){ best = v; t = k; } } }
+      cnt[t]++; out.push(t);
+    }
+    return out;
+  }
+  function nextType(F){
+    var cnt = [0, 0, 0, 0, 0, 0, 0, 0]; F.mach.forEach(function(m){ cnt[m.t]++; });
+    var best = -1e9, t = 3, n = F.mach.length;
+    for (var k = 0; k < 8; k++){ var v = WT[k] * (n + 1) / 17 - cnt[k] + (k === 3 || k === 4 ? .3 : 0); if (v > best){ best = v; t = k; } }
+    return t;
+  }
+
+  // ---- Fictional building ----
+  function makeBuilding(n, cols, rows){
+    var heavyN = 0; typeMix(n).forEach(function(t){ if (TYPES[t].heavy) heavyN++; });
+    if (!cols){ var need = Math.ceil(n * 1.3) + 3; rows = Math.max(2, Math.round(Math.sqrt(need / 1.6))); cols = Math.max(3, Math.ceil(need / rows)); }
+    for (var g = 0; g < 30; g++){
+      var B = gridOf(cols, rows, heavyN + 2);
+      if (B.slots.length >= n + 3) return B;
+      if (cols <= rows * 1.6) cols++; else rows++;
+    }
+    return B;
+  }
+  function gridOf(cols, rows, strongN){
+    var slots = [], pillars = [], c, r;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++){
+      var x = MARG + c * SP + SP / 2, z = MARG + r * SP + SP / 2;
+      if (cols >= 5 && rows >= 3 && c % 3 === 2 && r % 2 === 1 && c < cols - 1){ pillars.push({x: x, z: z, c: c, r: r}); continue; }
+      slots.push({x: x, z: z, c: c, r: r, strong: false});
+    }
+    // Reinforced floor: from the middle of the back row outward
+    var back = slots.filter(function(s){ return s.r === 0; }).sort(function(a, b){ return Math.abs(a.c - (cols - 1) / 2) - Math.abs(b.c - (cols - 1) / 2) || a.c - b.c; });
+    var row1 = slots.filter(function(s){ return s.r === 1; }).sort(function(a, b){ return Math.abs(a.c - (cols - 1) / 2) - Math.abs(b.c - (cols - 1) / 2) || a.c - b.c; });
+    back.concat(row1).slice(0, strongN).forEach(function(s){ s.strong = true; });
+    var W = MARG * 2 + cols * SP, D = MARG * 2 + rows * SP;
+    return {cols: cols, rows: rows, W: W, D: D, slots: slots, pillars: pillars, inP: {x: 0, z: MARG + SP / 2}, outP: {x: W, z: D - MARG - SP / 2}};
+  }
+
+  function makeFactory(n, nProd, seed, B){
+    var r = rng(seed * 7919 + n * 31 + nProd);
+    B = B || makeBuilding(n);
+    var F = {B: B, mach: [], prods: [], seed: seed, r: r, pos: null};
+    var cnt = [0, 0, 0, 0, 0, 0, 0, 0];
+    typeMix(n).forEach(function(t){ cnt[t]++; F.mach.push({t: t, no: cnt[t]}); });
+    for (var p = 0; p < nProd; p++) addProduct(F, r);
+    prep(F);
+    return F;
+  }
+  var PNAME = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function addProduct(F, r){
+    r = r || F.r;
+    var route = [r() < .6 ? 0 : 1], mids = [2, 3, 4];
+    for (var i = 2; i > 0; i--){ var j = Math.floor(r() * (i + 1)), t = mids[i]; mids[i] = mids[j]; mids[j] = t; }
+    var k = 1 + Math.floor(r() * 3); for (i = 0; i < k; i++) route.push(mids[i]);
+    if (r() < .35) route.push(4);
+    if (r() < .5) route.push(5);
+    if (r() < .6) route.push(6);
+    route.push(7);
+    var vol = 10 + Math.round(r() * 30);
+    F.prods.push({name: 'Product ' + PNAME[F.prods.length % PNAME.length], types: route, vol: vol, seed: Math.floor(r() * 1000)});
+  }
+  // Product flows -> daily number of trips between machines
+  function prep(F){
+    var n = F.mach.length, B = F.B, S = B.slots.length;
+    var byT = [[], [], [], [], [], [], [], []];
+    F.mach.forEach(function(m, i){ byT[m.t].push(i); });
+    var w = new Float64Array(n * n), fin = new Float64Array(n), fout = new Float64Array(n), flows = [];
+    F.prods.forEach(function(P){
+      var path = [];
+      P.types.forEach(function(t, si){ var L = byT[t]; if (!L.length) return; var mi = L[(P.seed + si * 3) % L.length]; if (path[path.length - 1] !== mi) path.push(mi); });
+      P.path = path;
+      if (!path.length) return;
+      fin[path[0]] += P.vol; fout[path[path.length - 1]] += P.vol;
+      for (var i = 1; i < path.length; i++){ w[path[i - 1] * n + path[i]] += P.vol; w[path[i] * n + path[i - 1]] += P.vol; }
+    });
+    var tot = 0;
+    for (var i = 0; i < n; i++){ tot += fin[i] + fout[i]; for (var j = i + 1; j < n; j++){ if (w[i * n + j] > 0){ flows.push({a: i, b: j, v: w[i * n + j]}); tot += w[i * n + j]; } } }
+    for (i = 0; i < n; i++){ if (fin[i]) flows.push({a: -1, b: i, v: fin[i]}); if (fout[i]) flows.push({a: i, b: -2, v: fout[i]}); }
+    // Distance between positions (measured along aisles = sum of lengthwise and crosswise)
+    var Dm = new Float64Array(S * S), dIn = new Float64Array(S), dOut = new Float64Array(S);
+    for (var a = 0; a < S; a++){
+      var sa = B.slots[a];
+      dIn[a] = Math.abs(sa.x - B.inP.x) + Math.abs(sa.z - B.inP.z); dOut[a] = Math.abs(sa.x - B.outP.x) + Math.abs(sa.z - B.outP.z);
+      for (var b = 0; b < S; b++){ var sb = B.slots[b]; Dm[a * S + b] = Math.abs(sa.x - sb.x) + Math.abs(sa.z - sb.z); }
+    }
+    var E = new Uint8Array(S * S);   // Position pairs that are too close: 1 = closer than the noise distance, 2 = closer than the fire distance (3 if both)
+    for (a = 0; a < S; a++) for (b = 0; b < S; b++){ var A = B.slots[a], C = B.slots[b], h = Math.hypot(A.x - C.x, A.z - C.z); E[a * S + b] = (h < NOISE_D ? 1 : 0) | (h < FIRE_D ? 2 : 0); }
+    // Pairs to separate: noisy machine × inspection (noise), welding × painting (sparks and paint = fire hazard)
+    var sep = new Uint8Array(n * n);
+    for (a = 0; a < n; a++) for (b = 0; b < n; b++){ if (a === b) continue; var ta = TYPES[F.mach[a].t], tb = TYPES[F.mach[b].t];
+      if ((ta.noisy && tb.quiet) || (ta.quiet && tb.noisy)) sep[a * n + b] = 1;
+      else if ((F.mach[a].t === 3 && F.mach[b].t === 5) || (F.mach[a].t === 5 && F.mach[b].t === 3)) sep[a * n + b] = 2; }
+    F.sep = sep;
+    var nb = [];   // Rearrangement only with "nearby positions" (same idea as conventional layout improvement)
+    for (a = 0; a < S; a++){ var L = []; for (b = 0; b < S; b++) if (b !== a && Dm[a * S + b] <= NB * SP + .1) L.push(b); nb.push(L); }
+    F.nb = nb;
+    F.n = n; F.S = S; F.w = w; F.fin = fin; F.fout = fout; F.flows = flows; F.Dm = Dm; F.dIn = dIn; F.dOut = dOut; F.E = E; F.tot = tot;
+    F.heavy = F.mach.map(function(m){ return TYPES[m.t].heavy ? 1 : 0; });
+    F.noisy = F.mach.map(function(m){ return TYPES[m.t].noisy ? 1 : 0; });
+    F.quiet = F.mach.map(function(m){ return TYPES[m.t].quiet ? 1 : 0; });
+    F.strong = B.slots.map(function(s){ return s.strong ? 1 : 0; });
+    F.PEN = tot * SP * 1.2;
+    return F;
+  }
+
+  // ---- Yardstick ----
+  function mc(F, pos, i, si){   // The part involving i when machine i is placed at position si
+    var n = F.n, S = F.S, c = F.fin[i] * F.dIn[si] + F.fout[i] * F.dOut[si], w = F.w, Dm = F.Dm, row = i * n, drow = si * S;
+    for (var k = 0; k < n; k++){ if (k === i) continue; var v = w[row + k]; if (v) c += v * Dm[drow + pos[k]]; }
+    if (F.heavy[i] && !F.strong[si]) c += F.PEN;
+    var sp = F.sep;
+    for (k = 0; k < n; k++){ var q = sp[row + k]; if (q && (F.E[drow + pos[k]] & q)) c += F.PEN; }
+    return c;
+  }
+  function measure(F, pos){
+    var n = F.n, S = F.S, dist = 0, longest = 0, lf = null, heavyV = 0, noiseV = 0, fireV = 0;
+    F.flows.forEach(function(f){
+      var d = f.a === -1 ? F.dIn[pos[f.b]] : (f.b === -2 ? F.dOut[pos[f.a]] : F.Dm[pos[f.a] * S + pos[f.b]]);
+      f.d = d; dist += f.v * d; if (d > longest){ longest = d; lf = f; }
+    });
+    for (var i = 0; i < n; i++){
+      if (F.heavy[i] && !F.strong[pos[i]]) heavyV++;
+      for (var k = i + 1; k < n; k++){ var q = F.sep[i * n + k]; if (q && (F.E[pos[i] * S + pos[k]] & q)){ if (q === 1) noiseV++; else fireV++; } }
+    }
+    return {dist: dist, km: dist / 1000, hours: dist / SPEED, longest: longest, lf: lf, heavyV: heavyV, noiseV: noiseV, fireV: fireV, viol: heavyV + noiseV + fireV,
+            c: dist + (heavyV + noiseV + fireV) * F.PEN};
+  }
+  function cost(F, pos){ return measure(F, pos).c; }
+
+  // ---- Current method: group the same types, heavy machines on reinforced floor ----
+  function ruleLayout(F){
+    var B = F.B, S = F.S, pos = new Array(F.n).fill(-1), used = new Uint8Array(S);
+    var order = F.mach.map(function(m, i){ return i; }).sort(function(a, b){ return F.mach[a].t - F.mach[b].t || a - b; });
+    var strong = B.slots.map(function(s, i){ return i; }).filter(function(i){ return B.slots[i].strong; }).sort(function(a, b){ return B.slots[a].c - B.slots[b].c || B.slots[a].r - B.slots[b].r; });
+    order.forEach(function(i){ if (F.heavy[i]){ var s = strong.shift(); if (s !== undefined){ pos[i] = s; used[s] = 1; } } });
+    var rest = B.slots.map(function(s, i){ return i; }).filter(function(i){ return !used[i]; }).sort(function(a, b){
+      var A = B.slots[a], C = B.slots[b]; return A.c - C.c || (A.c % 2 ? C.r - A.r : A.r - C.r); });
+    order.forEach(function(i){ if (pos[i] < 0){ var s = rest.shift(); pos[i] = s; used[s] = 1; } });
+    repair(F, pos);
+    return pos;
+  }
+  // After placement, a person shifts machines that violate constraints to a nearby empty position
+  function violOf(F, pos, i){
+    var n = F.n, S = F.S, v = 0;
+    if (F.heavy[i] && !F.strong[pos[i]]) v++;
+    for (var k = 0; k < n; k++){ var q = F.sep[i * n + k]; if (k !== i && q && (F.E[pos[i] * S + pos[k]] & q)) v++; }
+    return v;
+  }
+  function repair(F, pos){
+    var S = F.S, B = F.B;
+    for (var round = 0; round < 3; round++){
+      var any = false;
+      for (var i = 0; i < F.n; i++){
+        if (!violOf(F, pos, i) || F.heavy[i]) continue;
+        var used = new Uint8Array(S); pos.forEach(function(s){ used[s] = 1; });
+        var me = B.slots[pos[i]], best = -1, bd = Infinity, old = pos[i];
+        for (var s = 0; s < S; s++){
+          if (used[s]) continue; pos[i] = s;
+          if (!violOf(F, pos, i)){ var d = Math.hypot(B.slots[s].x - me.x, B.slots[s].z - me.z); if (d < bd){ bd = d; best = s; } }
+        }
+        pos[i] = best >= 0 ? best : old; any = true;
+      }
+      if (!any) break;
+    }
+    return pos;
+  }
+  // Add one machine with the current method: to an empty position near the same type (heavy machines go to empty reinforced floor first)
+  function rulePlaceNew(F, pos, i){
+    var B = F.B, S = F.S, used = new Uint8Array(S), sx = 0, sz = 0, nn = 0;
+    pos.forEach(function(s, k){ if (k !== i && s >= 0){ used[s] = 1; if (F.mach[k].t === F.mach[i].t){ sx += B.slots[s].x; sz += B.slots[s].z; nn++; } } });
+    var cx = nn ? sx / nn : B.W / 2, cz = nn ? sz / nn : B.D / 2, best = -1, bd = Infinity;
+    for (var pass = 0; pass < 2 && best < 0; pass++){
+      for (var s = 0; s < S; s++){
+        if (used[s]) continue;
+        if (pass === 0 && F.heavy[i] && !B.slots[s].strong) continue;
+        var d = Math.hypot(B.slots[s].x - cx, B.slots[s].z - cz); if (d < bd){ bd = d; best = s; }
+      }
+    }
+    pos[i] = best; return pos;
+  }
+  function addMachine(F, t){
+    var cnt = 0; F.mach.forEach(function(m){ if (m.t === t) cnt++; });
+    F.mach.push({t: t, no: cnt + 1});
+    // Route part of the products to the new machine too (sharing work of the same type)
+    prep(F);
+    return F.mach.length - 1;
+  }
+
+  // ---- Rearrangement: move a machine to another position (move if empty, swap if occupied) ----
+  function occOf(F, pos){ var o = new Int32Array(F.S).fill(-1); for (var i = 0; i < pos.length; i++) o[pos[i]] = i; return o; }
+  function tryMove(F, pos, occ, r){
+    var i = Math.floor(r() * F.n), si = pos[i], nb = F.nb[si], s = nb[Math.floor(r() * nb.length)], j = occ[s];
+    if (s === si) return null;
+    var before = mc(F, pos, i, si) + (j >= 0 ? mc(F, pos, j, s) : 0);
+    pos[i] = s; if (j >= 0) pos[j] = si;
+    var after = mc(F, pos, i, s) + (j >= 0 ? mc(F, pos, j, si) : 0);
+    occ[s] = i; occ[si] = j;
+    return {i: i, j: j, si: si, s: s, d: after - before};
+  }
+  function undoMove(pos, occ, m){ pos[m.i] = m.si; if (m.j >= 0) pos[m.j] = m.s; occ[m.si] = m.i; occ[m.s] = m.j; }
+
+  function budgetFor(F){ return Math.max(3000, Math.round(F.n * F.n * 60)); }
+  // Conventional optimization (hill climbing): keep only improving rearrangements. When stuck, restart from a different starting point (multi-start)
+  function randomStart(F, r){
+    var S = F.S, pos = new Array(F.n).fill(-1), used = new Uint8Array(S), i, s;
+    var strong = [], other = []; for (s = 0; s < S; s++) (F.strong[s] ? strong : other).push(s);
+    function pick(L){ while (L.length){ var k = Math.floor(r() * L.length), v = L[k]; L[k] = L[L.length - 1]; L.pop(); if (!used[v]) return v; } return -1; }
+    for (i = 0; i < F.n; i++) if (F.heavy[i]){ s = pick(strong); if (s < 0) s = pick(other); pos[i] = s; used[s] = 1; }
+    var all = []; for (s = 0; s < S; s++) if (!used[s]) all.push(s);
+    for (i = 0; i < F.n; i++) if (pos[i] < 0){ s = pick(all); pos[i] = s; used[s] = 1; }
+    return pos;
+  }
+  function hillClimb(F, start, budget, seed){
+    var r = rng(seed + 17), pos = start.slice(), occ = occOf(F, pos), cur = cost(F, pos), best = cur, bp = pos.slice(), stall = 0, lim = STALL * F.n + 200;
+    for (var e = 0; e < budget; e++){
+      var m = tryMove(F, pos, occ, r); if (!m) continue;
+      if (m.d < -1e-9){ cur += m.d; stall = 0; } else if (m.d <= 0) { cur += m.d; stall++; } else { undoMove(pos, occ, m); stall++; }
+      if (cur < best - 1e-9){ best = cur; bp = pos.slice(); }
+      if (stall > lim && budget - e > lim){ pos = randomStart(F, r); occ = occOf(F, pos); cur = cost(F, pos); stall = 0; }
+    }
+    return {pos: bp};
+  }
+  // Quantum method (simulated): at first also accept worsening rearrangements to get past "dead ends", then weaken the fluctuation to settle
+  function anneal(F, start, budget, seed, snaps){
+    var r = rng(seed + 29), pos = start.slice(), occ = occOf(F, pos), cur = cost(F, pos), best = cur, bp = pos.slice();
+    // Initial fluctuation size: set from the median change in "transport distance" per rearrangement
+    var ds = [], P0 = F.PEN; F.PEN = 0;
+    for (var e = 0; e < 300; e++){ var m = tryMove(F, pos, occ, r); if (!m) continue; if (Math.abs(m.d) > 1e-9) ds.push(Math.abs(m.d)); undoMove(pos, occ, m); }
+    F.PEN = P0;
+    ds.sort(function(a, b){ return a - b; });
+    var T0 = (ds.length ? ds[ds.length >> 1] : 1) * TA, T1 = T0 * TB, shots = [], nextShot = 0;
+    for (e = 0; e < budget; e++){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var mv = tryMove(F, pos, occ, r); if (!mv) continue;
+      if (mv.d <= 0 || r() < Math.exp(-mv.d / T)){ cur += mv.d; if (cur < best - 1e-9){ best = cur; bp = pos.slice(); } }
+      else undoMove(pos, occ, mv);
+      if (snaps && e >= nextShot){ shots.push(pos.slice()); nextShot += budget / snaps; }
+    }
+    return {pos: bp, shots: shots};
+  }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  function compare(F, start, seed, snaps){
+    var budget = budgetFor(F), t0 = now(), rule = measure(F, start), t1 = now();
+    var hc = hillClimb(F, start, budget, seed), t2 = now();
+    var qa = anneal(F, start, budget, seed, snaps), t3 = now();
+    var hcM = measure(F, hc.pos), qaM = measure(F, qa.pos);
+    rule.ms = t1 - t0; hcM.ms = t2 - t1; qaM.ms = t3 - t2;
+    return {budget: budget, rule: rule, hc: Object.assign(hcM, {pos: hc.pos}), qa: Object.assign(qaM, {pos: qa.pos, shots: qa.shots})};
+  }
+  var SIZES = {s: [8, 4], m: [16, 6], l: [28, 9]};
+  return {TYPES: TYPES, SP: SP, MARG: MARG, NOISE_D: NOISE_D, SPEED: SPEED, rng: rng, typeMix: typeMix, nextType: nextType, makeBuilding: makeBuilding, gridOf: gridOf,
+          makeFactory: makeFactory, addProduct: addProduct, prep: prep, measure: measure, cost: cost, ruleLayout: ruleLayout, rulePlaceNew: rulePlaceNew,
+          addMachine: addMachine, hillClimb: hillClimb, anneal: anneal, compare: compare, budgetFor: budgetFor, SIZES: SIZES};
+})();
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+var TY = FL.TYPES;
+
+var st = null;   // {F: building, machines, flows (shared by both sides), posA: current method, posB: quantum method, clock, day}
+var running = false, lastTs = 0, simSpeed = 30, seed = 5;
+var replans = [], lastCmp = null, branch = null, busyCalc = false, optimized = false;
+
+function hhmm(t){ var m = 480 + Math.floor(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + (st ? hhmm(st.clock) : '8:00') + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function mname(i){ var m = st.F.mach[i]; return TY[m.t].k + m.no; }
+function routeText(P){ return P.types.map(function(t){ return TY[t].k; }).join('→'); }
+
+function build(F, start){
+  st = {F: F, posA: FL.ruleLayout(F), posB: null, clock: 0, day: 1};
+  st.posB = st.posA.slice();
+  replans = []; lastCmp = null; optimized = false;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ Arrange with the quantum method and run';
+  var B = F.B;
+  logLine('Plant Manager AI', 'w-boss', 'Placing ' + F.mach.length + ' machines in the factory to be built (width ' + B.W + ' m, depth ' + B.D + ' m, ' + B.slots.length + ' positions, ' + B.pillars.length + ' columns). There are ' + F.prods.length + ' products.');
+  var mA = FL.measure(F, st.posA);
+  logLine('Current method', 'w-rule', 'Arranged machines in zones by type and put heavy machines on reinforced floor. Transport distance: ' + f1(mA.km) + ' km per day' + (mA.viol ? '. There are ' + mA.viol + ' constraint violations that a person must fix later' : '') + '.');
+  ['A', 'B'].forEach(function(k){ if (V[k]) V[k].dead = true; });
+  draw(); kpis();
+  $('diff').innerHTML = 'Both sides still have the same "grouped by type" layout. Press ▶ and the quantum method rearranges the positions in the right-hand factory, moving machines to new places.';
+  showResult(); physical();
+  if (start) setTimeout(function(){ $('play').click(); }, 900);
+}
+
+var BTNS = ['play', 'prod', 'addm', 'own', 'reset'];
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  BTNS.forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = 'Rearranging the positions of ' + st.F.mach.length + ' machines with the quantum method…';
+  pulse3d();
+  setTimeout(function(){
+    var F = st.F, before = FL.measure(F, st.posB);
+    var c = FL.compare(F, st.posA, seed + replans.length * 7, 7);
+    lastCmp = c; replans.push({why: why, c: c});
+    st.posB = c.qa.pos.slice(); optimized = true;
+    $('calcB').style.display = 'none';
+    flyTo(c.qa.shots, st.posB);
+    var lf = c.qa.lf;
+    logLine('Facilities AI', 'w-maint', '"' + why + '": the quantum method tried about ' + fmt(c.budget) + ' layouts (' + msTxt(c.qa.ms) + '). Transport distance per day ' + f1(before.km) + ' km → <b>' + f1(c.qa.km) + ' km</b>; constraint violations ' + before.viol + ' → <b>' + c.qa.viol + '</b>.');
+    if (lf) logLine('Logistics AI', 'w-logi', 'Longest flow: ' + fmt(c.rule.longest) + ' m → ' + fmt(c.qa.longest) + ' m (' + flowName(lf) + '). Pairs with frequent transport were moved next to each other.');
+    setTimeout(function(){
+      BTNS.forEach(function(id){ $(id).disabled = false; });
+      busyCalc = false; running = wasRunning;
+      kpis(true); showResult(); physical();
+      if (after) after();
+    }, 1700);
+  }, 80);
+}
+function msTxt(ms){ return ms < 1000 ? Math.max(1, Math.round(ms)) + ' ms' : f1(ms / 1000) + ' s'; }
+function flowName(f){ return (f.a === -1 ? 'Receiving dock' : mname(f.a)) + '→' + (f.b === -2 ? 'Shipping dock' : mname(f.b)) + ', ' + f.v + ' trips/day'; }
+
+function tick(ts){
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  if (running && st){
+    st.clock += dt * simSpeed;
+    if (st.clock >= 540){ st.clock -= 540; st.day++; logLine('Logistics AI', 'w-logi', 'Day ' + (st.day - 1) + ' transport is finished. With the quantum-method layout, transport workers walked ' + f1(FL.measure(st.F, st.posA).km - FL.measure(st.F, st.posB).km) + ' km less per day.'); }
+    var c = hhmm(st.clock) + ' (Day ' + st.day + ')'; if ($('clock').textContent !== c) $('clock').textContent = c;
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---- Screen: factory floor in cyberspace (three.js; drawn only with components hosted on this site) ----
+var CYC = [0x3aa0ff, 0xff5a7a, 0x9b7bff, 0xff9a3c, 0x46d8ff, 0x2fe0c0, 0xa8ff60, 0xffd23f];
+var COLS = ['#5aa0ff', '#ff7b94', '#b48cff', '#ff9a3c', '#6fe0ff', '#2fe0c0', '#b8ff6a', '#ffd23f'];
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function hatchTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,140,40,.16)'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(255,170,60,.85)'; g.lineWidth = 5;
+  for (var x = -128; x < 256; x += 24){ g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 128, 0); g.stroke(); }
+  g.lineWidth = 8; g.strokeRect(0, 0, 128, 128);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function holoize(root, hex){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .62});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+// Our own glow (bloom): extract only bright areas, blur and overlay
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// "Calculation core" floating above the building: right (quantum method) is a glowing quantum core, left (current method) is a static rule board
+function makeCore(scene, isQ, x, y, z, sc){
+  var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(sc); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 25px sans-serif'; cx.textAlign = 'center'; cx.fillText('Group by type', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('Same machines, same zone', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+var PH = new THREE.MeshStandardMaterial();
+function bx(w, h, d, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), PH); o.position.set(x, y, z); par.add(o); return o; }
+function cy(r1, r2, h, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 16), PH); o.position.set(x, y, z); par.add(o); return o; }
+function glowM(hex, k, op){ return new THREE.MeshBasicMaterial({color: new THREE.Color(hex).multiplyScalar(k), transparent: op < 1, opacity: op, blending: op < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: op >= 1, side: THREE.DoubleSide}); }
+// Shape for each machine type (front = +z is the aisle side)
+function machine(t){
+  var g = new THREE.Group(), body = new THREE.Group(), a = {g: g, body: body, t: t}; g.add(body);
+  var q;
+  if (t === 0){            // Cutting: laser cutter
+    bx(3.2, .6, 2.0, 0, .3, 0, body); bx(3.0, .06, 1.8, 0, .66, 0, body);
+    var gan = new THREE.Group(); body.add(gan);
+    bx(.22, .55, .22, 0, .95, -1.0, gan); bx(.22, .55, .22, 0, .95, 1.0, gan); bx(.3, .22, 2.3, 0, 1.3, 0, gan);
+    var head = bx(.28, .4, .28, 0, 1.05, 0, gan);
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .3, 6), glowM(0xff4040, 3, 1)); beam.position.set(0, .72, 0); gan.add(beam);
+    bx(.6, 1.2, .6, 1.3, .6, -.95, body); a.gan = gan; a.head = head;
+  } else if (t === 1){     // Press (heavy, noisy)
+    bx(2.4, .5, 2.2, 0, .25, 0, body); bx(.5, 2.8, .7, -.95, 1.9, 0, body); bx(.5, 2.8, .7, .95, 1.9, 0, body);
+    bx(2.6, .8, 2.3, 0, 3.4, 0, body); a.ram = bx(1.3, .45, 1.4, 0, 2.4, 0, body); bx(1.6, .2, 1.6, 0, .6, 0, body);
+    q = cy(.55, .55, .25, -1.35, 3.4, 0, body, 20); q.rotation.z = Math.PI / 2; a.fly = q;
+  } else if (t === 2){     // Bending machine
+    bx(3.3, .9, .7, 0, .45, 0, body); bx(.35, 2.4, 1.3, -1.5, 1.2, -.2, body); bx(.35, 2.4, 1.3, 1.5, 1.2, -.2, body);
+    a.ram = bx(2.6, .6, .35, 0, 1.6, 0, body); bx(3.3, .3, .7, 0, 2.45, -.2, body);
+  } else if (t === 3){     // Welding robot
+    bx(2.6, .05, 2.4, 0, .03, 0, body); bx(1.2, .7, .9, .55, .35, .3, body);
+    var tu = new THREE.Group(); tu.position.set(-.6, 0, -.3); body.add(tu); cy(.3, .36, .4, 0, .2, 0, tu, 18);
+    var sh = new THREE.Group(); sh.position.set(0, .42, 0); tu.add(sh); bx(.22, 1.1, .22, 0, .55, 0, sh);
+    var el = new THREE.Group(); el.position.set(0, 1.1, 0); sh.add(el); bx(1.0, .18, .18, .5, 0, 0, el); cy(.05, .03, .3, 1.0, -.15, 0, el, 8);
+    var tip = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), glowM(0xbfe2ff, 4, 1)); tip.position.set(1.0, -.32, 0); el.add(tip);
+    for (var f = 0; f < 4; f++) bx(.06, 1.3, .06, (f & 1 ? 1.25 : -1.25), .65, (f & 2 ? 1.15 : -1.15), body);
+    bx(2.56, .05, .05, 0, 1.3, -1.15, body); bx(.05, .05, 2.3, -1.25, 1.3, 0, body); bx(.05, .05, 2.3, 1.25, 1.3, 0, body);
+    a.tu = tu; a.sh = sh; a.el = el; a.tip = tip;
+  } else if (t === 4){     // Machining center (heavy)
+    bx(2.4, 2.1, 2.1, 0, 1.05, 0, body); bx(1.0, .3, .8, .2, 2.25, -.4, body); bx(.5, 1.3, .12, .85, 1.2, 1.1, body);
+    var win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .95), glowM(0x46d8ff, 1.2, .55)); win.position.set(-.3, 1.15, 1.06); body.add(win); a.win = win;
+  } else if (t === 5){     // Paint booth
+    bx(3.2, 2.4, 2.6, 0, 1.2, 0, body); cy(.32, .32, 1.3, .9, 3.0, -.6, body); cy(.38, .38, .12, .9, 3.7, -.6, body);
+    var op = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.8), glowM(0x2fe0c0, 1.3, .5)); op.position.set(0, 1.1, 1.31); body.add(op); a.win = op;
+  } else if (t === 6){     // Assembly bench
+    bx(3.0, .08, 1.6, 0, .9, 0, body);
+    for (var l = 0; l < 4; l++) bx(.08, .9, .08, (l & 1 ? 1.4 : -1.4), .45, (l & 2 ? .7 : -.7), body);
+    bx(.08, 1.3, .08, -1.4, 1.55, -.7, body); bx(.08, 1.3, .08, 1.4, 1.55, -.7, body); bx(3.0, .08, .45, 0, 2.2, -.7, body);
+    for (l = 0; l < 3; l++) bx(.5, .32, .38, -1 + l * 1.0, 1.1, .2, body);
+  } else {                 // Inspection unit (needs a quiet place)
+    bx(2.6, .5, .8, 0, .25, 0, body);
+    bx(.14, 1.7, .14, -.6, 1.35, -.45, body); bx(.14, 1.7, .14, .6, 1.35, -.45, body); bx(.14, 1.7, .14, -.6, 1.35, .45, body); bx(.14, 1.7, .14, .6, 1.35, .45, body);
+    bx(1.5, .3, 1.2, 0, 2.3, 0, body);
+    var scan = new THREE.Mesh(new THREE.BoxGeometry(1.1, .02, .8), glowM(0x46ff9a, 2.2, .8)); scan.position.set(0, .9, 0); body.add(scan); a.scan = scan;
+  }
+  a.holo = holoize(body, CYC[t]);
+  return a;
+}
+
+function build3d(key){
+  var F = st.F, B = F.B, cv = $('cv' + key), old = V[key];
+  if (old && !old.dead && old.B === B){ sync(old); return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  var lowQ = /[?&]lite=1/.test(location.search);
+  renderer.setPixelRatio(lowQ ? 1 : Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = lowQ ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+  var scene = new THREE.Scene(), W = B.W, D = B.D, SP = FL.SP;
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .0055);
+  // Floor (glowing grid)
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set((W + 40) / SP, (D + 40) / SP); ft.offset.set(((FL.MARG - 20) / SP) % 1, 0);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(W + 40, D + 40), new THREE.MeshStandardMaterial({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .55, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, D / 2); scene.add(floor);
+  // Building outer walls (glowing outline) and the data wall at the back
+  var shellG = new THREE.EdgesGeometry(new THREE.BoxGeometry(W, 7, D));
+  var shell = new THREE.LineSegments(shellG, new THREE.LineBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(1.6), transparent: true, opacity: .8})); shell.position.set(W / 2, 3.5, D / 2); scene.add(shell);
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set(W / 6, 1.2);
+  var bw = new THREE.Mesh(new THREE.PlaneGeometry(W, 7), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false})); bw.position.set(W / 2, 3.5, 0); scene.add(bw);
+  var wt2 = wt.clone(); wt2.repeat.set(D / 6, 1.2); wt2.needsUpdate = true;
+  var lw = new THREE.Mesh(new THREE.PlaneGeometry(D, 7), new THREE.MeshBasicMaterial({map: wt2, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false})); lw.rotation.y = Math.PI / 2; lw.position.set(0, 3.5, D / 2); scene.add(lw);
+  var rw = lw.clone(); rw.position.x = W; scene.add(rw);
+  // Position frames and reinforced floor
+  var sp = [], h = SP / 2 - .35;
+  B.slots.forEach(function(s){ var x0 = s.x - h, x1 = s.x + h, z0 = s.z - h, z1 = s.z + h; sp.push(x0, .02, z0, x1, .02, z0, x1, .02, z0, x1, .02, z1, x1, .02, z1, x0, .02, z1, x0, .02, z1, x0, .02, z0); });
+  var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.LineSegments(sg, new THREE.LineBasicMaterial({color: new THREE.Color(0x5fd8ff).multiplyScalar(1.3), transparent: true, opacity: .7})));
+  var ht = hatchTex(), strongM = new THREE.MeshBasicMaterial({map: ht, color: new THREE.Color(1, 1, 1).multiplyScalar(1.4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+  B.slots.forEach(function(s){ if (!s.strong) return; var p = new THREE.Mesh(new THREE.PlaneGeometry(SP - .7, SP - .7), strongM); p.rotation.x = -Math.PI / 2; p.position.set(s.x, .025, s.z); scene.add(p); });
+  // Columns
+  var pil = new THREE.Group(); scene.add(pil);
+  B.pillars.forEach(function(p){ bx(.8, 7, .8, p.x, 3.5, p.z, pil); var mk = new THREE.Mesh(new THREE.PlaneGeometry(SP - .7, SP - .7), new THREE.MeshBasicMaterial({color: 0x10203a, transparent: true, opacity: .8})); mk.rotation.x = -Math.PI / 2; mk.position.set(p.x, .022, p.z); scene.add(mk); });
+  holoize(pil, 0xcfe6ff);
+  // Receiving and shipping docks
+  function dock(p, hex, side){
+    var g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g);
+    var fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.4, 4.2, 4.4)), new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.6)})); fr.position.y = 2.1; g.add(fr);
+    var pl = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.2), glowM(hex, 1.2, .35)); pl.rotation.y = Math.PI / 2; pl.position.y = 2.1; g.add(pl);
+    var mat = new THREE.Mesh(new THREE.PlaneGeometry(3, 4.4), glowM(hex, 1.1, .5)); mat.rotation.x = -Math.PI / 2; mat.position.set(side * 1.6, .03, 0); g.add(mat);
+    return g;
+  }
+  dock(B.inP, 0x2fe08a, 1); dock(B.outP, 0xff9a3c, -1);
+  // Drifting light particles
+  var ND = 600, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = -6 + Math.random() * (W + 12); dp[di * 3 + 1] = Math.random() * 10; dp[di * 3 + 2] = -6 + Math.random() * (D + 12); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = spriteTex();
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .12, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  // Lights
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .45));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.2); sun.position.set(W + 10, 30, D + 20); scene.add(sun);
+  // Calculation core and light beams from the core to machines
+  var core = makeCore(scene, key === 'B', W / 2, 11, -2, key === 'B' ? 2.2 : 4);
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(new Float32Array(80 * 6), 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  // Light particles for transported goods
+  var NPt = 1400, pg = new THREE.BufferGeometry(), ppos = new Float32Array(NPt * 3), pcol = new Float32Array(NPt * 3);
+  pg.setAttribute('position', new THREE.BufferAttribute(ppos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pcol, 3));
+  var parts = new THREE.Points(pg, new THREE.PointsMaterial({size: .9, map: SPR, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  parts.frustumCulled = false; scene.add(parts);
+  var camera = new THREE.PerspectiveCamera(34, 1.6, .5, 400);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, B: B, renderer: renderer, scene: scene, camera: camera, ms: [], rings: [], fl: [], flows: null, parts: parts, ppos: ppos, pcol: pcol, NPt: NPt,
+           ov: ov, cv: cv, last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, dust: dust, pulseUntil: 0,
+           nF: 0, sumDt: 0, lowQ: lowQ, seq: [], seg: null, showPos: null, tp: 0};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; sync(o);
+  return o;
+}
+function posOf(key){ return key === 'A' ? st.posA : st.posB; }
+function slotRot(s){ return s.r % 2 === 0 ? 0 : Math.PI; }
+// When machines are added, add them in 3D too; when flows change, rebuild the light lines
+function sync(o){
+  var F = st.F, B = F.B, pos = o.showPos || posOf(o.key);
+  while (o.ms.length < F.mach.length){
+    var i = o.ms.length, a = machine(F.mach[i].t), s = B.slots[pos[i]];
+    a.x = s.x; a.z = s.z; a.y = 0; a.rot = slotRot(s); a.fx = a.x; a.fz = a.z; a.frot = a.rot; a.tx = a.x; a.tz = a.z; a.trot = a.rot; a.drop = o.ms.length >= o.n0 ? performance.now() : 0;
+    a.g.position.set(a.x, 0, a.z); o.scene.add(a.g); o.ms.push(a);
+    if (F.mach[i].t === 7){ var rg = new THREE.Mesh(new THREE.RingGeometry(FL.NOISE_D - .25, FL.NOISE_D, 72), glowM(0x46ff9a, 1.0, .35)); rg.rotation.x = -Math.PI / 2; rg.position.y = .04; o.scene.add(rg); o.rings.push({mi: i, m: rg}); }
+  }
+  if (o.n0 === undefined) o.n0 = o.ms.length;
+  if (o.flows !== F.flows){
+    o.fl.forEach(function(e){ o.scene.remove(e.mesh); e.mat.dispose(); });
+    var geo = o.cylG || (o.cylG = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true));
+    var vmax = 1; F.flows.forEach(function(f){ vmax = Math.max(vmax, f.v); });
+    o.fl = F.flows.map(function(f, k){
+      var mat = new THREE.MeshBasicMaterial({color: 0x30ff8a, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false});
+      var mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; o.scene.add(mesh);
+      return {f: f, mesh: mesh, mat: mat, r: .07 + .3 * Math.sqrt(f.v / vmax), ph: k * .618};
+    });
+    o.flows = F.flows;
+  }
+}
+// Fly machines to new positions (intermediate trials = small hops, final = land with a large arc)
+function flyTo(shots, final){
+  var o = V.B; if (!o) return;
+  o.seq = [];
+  (shots || []).slice(1).forEach(function(p){ o.seq.push({pos: p, dur: 300, hop: 1.2, stag: 0}); });
+  o.seq.push({pos: final, dur: 1500, hop: 5, stag: .4});
+  o.seg = null;
+}
+function startSeg(o, sg, now){
+  var B = st.F.B;
+  o.ms.forEach(function(a, i){ var s = B.slots[sg.pos[i]]; a.fx = a.x; a.fz = a.z; a.frot = a.rot; a.tx = s.x; a.tz = s.z; a.trot = slotRot(s); });
+  sg.t0 = now; o.seg = sg; o.showPos = sg.pos; kpis();
+}
+function animMachines(o, now){
+  if (!o.seg && o.seq.length) startSeg(o, o.seq.shift(), now);
+  var sg = o.seg, n = o.ms.length;
+  o.ms.forEach(function(a, i){
+    if (sg){
+      var dl = sg.stag * sg.dur * (i / Math.max(1, n)), k = Math.max(0, Math.min(1, (now - sg.t0 - dl) / (sg.dur * (1 - sg.stag))));
+      var e = k * k * (3 - 2 * k), dd = Math.hypot(a.tx - a.fx, a.tz - a.fz);
+      a.x = a.fx + (a.tx - a.fx) * e; a.z = a.fz + (a.tz - a.fz) * e; a.rot = a.frot + (a.trot - a.frot) * e;
+      a.y = dd > .1 ? Math.sin(Math.PI * k) * Math.min(sg.hop, .6 + dd * .18) : 0;
+    }
+    var dy = 0;
+    if (a.drop){ var kd = Math.min(1, (now - a.drop) / 1300); dy = (1 - kd * kd) * 16; if (kd >= 1) a.drop = 0; }
+    a.g.position.set(a.x, a.y + dy, a.z); a.g.rotation.y = a.rot;
+  });
+  if (sg && now - sg.t0 > sg.dur + 30){
+    o.seg = null;
+    if (!o.seq.length){ o.showPos = null; kpis(); }
+  }
+}
+
+var _v = new THREE.Vector3(), _c = new THREE.Color(), _up = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+function fpt(o, idx, out){
+  var B = st.F.B;
+  if (idx === -1) return out.set(B.inP.x + .3, 1.2, B.inP.z);
+  if (idx === -2) return out.set(B.outP.x - .3, 1.2, B.outP.z);
+  var a = o.ms[idx]; return out.set(a.x, 1.2 + a.g.position.y, a.z);
+}
+function heat(d, B, out){
+  var u = Math.max(0, Math.min(1, (d - 2 * FL.SP) / ((B.W + B.D) * .4 - 2 * FL.SP)));
+  if (u < .5) out.setRGB(.19 + u * 1.62, 1, .54 - u * .9); else out.setRGB(1, 1 - (u - .5) * 1.6, .09 + (u - .5) * .3);
+  return out;
+}
+function fitCam(o, ang, el){
+  var B = o.B, cam = o.camera, d = o.d || 80, tg = o.tg || new THREE.Vector3(B.W / 2, 1, B.D / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [-1, B.W + 1], ys = [0, 5], zs = [-.5, B.D + 1];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 * .97, (e - c) / 2 * 1.02) / .97;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(.5) * Math.cos(.62), Math.sin(.62), Math.cos(.5) * Math.cos(.62));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 24);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function render3d(o, now){
+  var F = st.F, B = F.B, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.25; fitCam(o, (por ? .28 : .24) + Math.sin(T * .1) * .07, por ? 1.18 : 1.08);
+  animMachines(o, now);
+  var sp = running ? 2.4 : 1, pos = o.showPos || posOf(o.key);
+  // Machine movement
+  o.ms.forEach(function(a, i){
+    var ph = T * sp + i * 1.7;
+    if (a.t === 0){ a.gan.position.x = Math.sin(ph * .8) * 1.1; a.head.position.z = Math.sin(ph * 1.9) * .8; }
+    else if (a.t === 1){ a.ram.position.y = 2.2 + Math.abs(Math.sin(ph * 1.6)) * .5; a.fly.rotation.x += dt * 4 * sp; }
+    else if (a.t === 2){ a.ram.position.y = 1.45 + Math.abs(Math.sin(ph * 1.2)) * .35; }
+    else if (a.t === 3){ a.tu.rotation.y = -.4 + Math.sin(ph * .7) * .6; a.el.rotation.z = -.3 + Math.sin(ph * 1.3) * .25; a.tip.visible = Math.sin(ph * 9) > -.3; }
+    else if (a.t === 7){ a.scan.position.y = .75 + (Math.sin(ph * 2.2) * .5 + .5) * 1.1; }
+    else if (a.win){ a.win.material.opacity = .4 + .2 * Math.sin(ph * 2); }
+    // Constraint violations: heavy machine on weak floor, noise, fire hazard
+    var bad = violOne(F, pos, i);
+    a.bad = bad;
+    var hh = a.holo;
+    if (bad){ var fl = Math.sin(T * 8) > 0; hh.body.emissive.setHex(0xff2030); hh.body.emissiveIntensity = fl ? .7 : .25; hh.edge.color.setHex(0xff3040).multiplyScalar(fl ? 3 : 1.2); }
+    else { hh.body.emissive.setHex(hh.hex); hh.body.emissiveIntensity = .2 + .06 * Math.sin(T * 3 + i); hh.edge.color.setHex(hh.hex).multiplyScalar(2.4); }
+  });
+  o.rings.forEach(function(r){ var a = o.ms[r.mi]; r.m.position.x = a.x; r.m.position.z = a.z; var bad = a.bad; r.m.material.color.setHex(bad ? 0xff3040 : 0x46ff9a).multiplyScalar(bad ? 1.6 + Math.sin(T * 8) : .32); });
+  // Flow light lines (thickness = number of trips, color = distance: short green -> long red)
+  var pi = 0, A = new THREE.Vector3(), Bv = new THREE.Vector3();
+  o.fl.forEach(function(e){
+    fpt(o, e.f.a, A); fpt(o, e.f.b, Bv);
+    _d.subVectors(Bv, A); var len = _d.length(); if (len < .01) len = .01;
+    var md = Math.abs(Bv.x - A.x) + Math.abs(Bv.z - A.z);
+    e.mesh.position.addVectors(A, Bv).multiplyScalar(.5);
+    e.mesh.quaternion.setFromUnitVectors(_up, _d.multiplyScalar(1 / len));
+    e.mesh.scale.set(e.r, len, e.r);
+    heat(md, B, e.mat.color); e.mat.color.multiplyScalar(1.6);
+    var np = Math.max(1, Math.min(6, Math.round(e.f.v / 7)));
+    for (var q = 0; q < np && pi < o.NPt; q++){
+      var u = ((T * sp * 4 + e.ph * len) / len + q / np) % 1;
+      o.ppos[pi * 3] = A.x + (Bv.x - A.x) * u; o.ppos[pi * 3 + 1] = A.y + (Bv.y - A.y) * u + .05; o.ppos[pi * 3 + 2] = A.z + (Bv.z - A.z) * u;
+      heat(md, B, _c); o.pcol[pi * 3] = .6 + _c.r * 2; o.pcol[pi * 3 + 1] = .6 + _c.g * 2; o.pcol[pi * 3 + 2] = .6 + _c.b * 2; pi++;
+    }
+  });
+  for (var k = pi; k < o.NPt; k++) o.ppos[k * 3 + 1] = -50;
+  o.parts.geometry.attributes.position.needsUpdate = true; o.parts.geometry.attributes.color.needsUpdate = true;
+  cyberTick(o, T, dt, now);
+  // On slow PCs, drop the glow post-processing and draw lightly (if the average over 90 frames after starting falls below 20 frames per second)
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h, pos);
+}
+function violOne(F, pos, i){
+  var n = F.n, S = F.S, v = 0;
+  if (F.heavy[i] && !F.strong[pos[i]]) v |= 1;
+  for (var k = 0; k < n; k++){ var q = F.sep[i * n + k]; if (k !== i && q && (F.E[pos[i] * S + pos[k]] & q)) v |= (q === 1 ? 2 : 4); }
+  return v;
+}
+function cyberTick(o, T, dt, now){
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .1 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .06; }
+  var bp = o.beams.geometry.attributes.position.array, cp = c.g.position, n = Math.min(80, o.ms.length);
+  for (var i = 0; i < 80; i++){
+    if (i < n){ var a = o.ms[i]; bp.set([cp.x, cp.y, cp.z, a.x, 2.5 + a.g.position.y, a.z], i * 6); } else bp.fill(0, i * 6, i * 6 + 6);
+  }
+  o.beams.geometry.attributes.position.needsUpdate = true;
+  var dp = o.dust.geometry.attributes.position.array;
+  for (i = 1; i < dp.length; i += 3){ dp[i] += dt * .3; if (dp[i] > 10) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h, _v.z]; }
+function overlay(o, w, h, pos){
+  var F = st.F, B = F.B, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1);
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px'; ov.style.width = w + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  function tag(x, y, text, bg, fg, sz, bc){
+    g.font = '800 ' + sz + 'px sans-serif'; var tw = g.measureText(text).width + 10, th = sz + 7;
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 4); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.strokeStyle = bc || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var n = o.ms.length, sz = Math.max(9, Math.min(13, Math.round(w / Math.max(40, n * 3.2))));
+  var p = scr(o, B.inP.x, 4.8, B.inP.z, w, h); tag(p[0], p[1], 'Receiving', 'rgba(10,60,35,.9)', '#9fffc8', sz + 1, '#2fe08a');
+  p = scr(o, B.outP.x, 4.8, B.outP.z, w, h); tag(p[0], p[1], 'Shipping', 'rgba(80,40,5,.9)', '#ffd2a0', sz + 1, '#ff9a3c');
+  var ss = B.slots.filter(function(s){ return s.strong; });
+  if (ss.length){ var mx = 0; ss.forEach(function(s){ mx += s.x; }); p = scr(o, mx / ss.length, 5.2, 0, w, h); tag(p[0], p[1], 'Reinforced floor (for heavy machines)', 'rgba(80,40,5,.85)', '#ffc27a', sz, '#ff9a3c'); }
+  o.ms.forEach(function(a, i){
+    var m = F.mach[i], q = scr(o, a.x, TY[m.t].h + 1.0 + a.g.position.y, a.z, w, h);
+    tag(q[0], q[1], TY[m.t].k + m.no, 'rgba(6,14,28,.78)', COLS[m.t], sz, 'rgba(90,210,255,.5)');
+    if (a.bad && !o.seg){ var why = a.bad & 1 ? 'Floor too weak' : (a.bad & 4 ? 'Fire hazard nearby' : 'Noise nearby'); tag(q[0], q[1] - sz - 8, '⚠ ' + why, 'rgba(200,20,40,.92)', '#fff', sz, '#ff8090'); }
+  });
+  // Longest flow
+  if (!o.seg){
+    var best = null, bd = -1;
+    o.fl.forEach(function(e){ var A = fpt(o, e.f.a, new THREE.Vector3()), C = fpt(o, e.f.b, new THREE.Vector3()), d = Math.abs(A.x - C.x) + Math.abs(A.z - C.z); if (d > bd){ bd = d; best = [A, C]; } });
+    if (best){ var mp = scr(o, (best[0].x + best[1].x) / 2, 2.2, (best[0].z + best[1].z) / 2, w, h); _c.setRGB(0, 0, 0); heat(bd, B, _c); tag(mp[0], mp[1], 'Longest flow ' + Math.round(bd) + ' m', 'rgba(' + Math.round(_c.r * 160) + ',' + Math.round(_c.g * 110) + ',' + Math.round(_c.b * 60 + 20) + ',.9)', '#fff', sz + 1, '#fff'); }
+  }
+}
+function loop3d(now){
+  if (st) ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible && !o.dead) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A'); build3d('B'); }
+requestAnimationFrame(loop3d);
+
+function kpiHtml(key){
+  var F = st.F, o = V[key], pos = (o && o.showPos) || posOf(key), m = FL.measure(F, pos), other = FL.measure(F, key === 'A' ? ((V.B && V.B.showPos) || st.posB) : st.posA);
+  function cl(a, b){ return a < b - .01 ? 'good' : (a > b + .01 ? 'bad' : ''); }
+  return '<div>Total transport distance (per day)<b class="' + cl(m.km, other.km) + '">' + f1(m.km) + ' km</b></div><div>Transport worker time<b class="' + cl(m.hours, other.hours) + '">' + f1(m.hours) + ' h/day</b></div>' +
+    '<div>Longest flow<b class="' + cl(m.longest, other.longest) + '">' + fmt(m.longest) + ' m</b></div><div>Constraints met?<b class="' + (m.viol ? 'bad' : 'good') + '">' + (m.viol ? m.viol + ' violations' : 'All met') + '</b></div>';
+}
+function kpis(){
+  if (!st) return;
+  $('kA').innerHTML = kpiHtml('A'); $('kB').innerHTML = kpiHtml('B');
+  if (!running) $('clock').textContent = hhmm(st.clock) + ' (Day ' + st.day + ')';
+  if (optimized){
+    var a = FL.measure(st.F, st.posA), b = FL.measure(st.F, st.posB);
+    $('diff').innerHTML = 'Transport distance per day: current method <b>' + f1(a.km) + ' km</b> / quantum method <b>' + f1(b.km) + ' km</b>' + (a.km > b.km ? ' → <b>' + Math.round(100 * (1 - b.km / a.km)) + '%</b> shorter, saving <b>' + f1(a.hours - b.hours) + ' hours</b> of transport worker time per day' : '') + (b.viol < a.viol ? '. Constraint violations also ' + a.viol + ' → ' + b.viol : '');
+  }
+}
+
+// ---- Results table and evaluation points ----
+function showResult(){
+  if (!lastCmp){
+    setEval(1, 'The extra gain for this factory (' + st.F.mach.length + ' machines) appears when you press ▶. Use "Find the branch point" to judge by scale');
+    setEval(2, 'Compares the current method (grouped by type), conventional optimization and the quantum method in the same building');
+    return;
+  }
+  var c = lastCmp, n = st.F.mach.length;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">Current method (by type)</div><div class="v">' + f1(c.rule.km) + '<small> km/day</small></div></div>' +
+    '<div class="kpi warn"><div class="k">Conventional optimization</div><div class="v">' + f1(c.hc.km) + '<small> km/day</small></div></div>' +
+    '<div class="kpi good"><div class="k">Quantum method (simulated)</div><div class="v">' + f1(c.qa.km) + '<small> km/day</small></div></div>' +
+    '<div class="kpi"><div class="k">Rearrangements</div><div class="v">' + replans.length + '<small> times</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  $('cmp').innerHTML = '<tr><th>Method</th><th class="num">Transport distance (km/day)</th><th class="num">Transport worker time (h/day)</th><th class="num">Longest flow (m)</th><th class="num">Constraint violations</th><th class="num">Calc. time</th></tr>' +
+    row('Current method (grouped by type)', c.rule) + row('Conventional optimization (hill climbing)', c.hc) + row('Quantum method (simulated annealing)', c.qa);
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + f1(r.km) + '</td><td class="num">' + f1(r.hours) + '</td><td class="num">' + fmt(r.longest) + '</td><td class="num">' + (r.viol ? r.viol + '' : 'None') + '</td><td class="num">' + (r.ms < 1 ? '< 1 ms' : (r.ms < 1000 ? fmt(r.ms) + ' ms' : f1(r.ms / 1000) + ' s')) + '</td></tr>'; }
+  var gainQa = c.hc.c - c.qa.c, dk = c.hc.km - c.qa.km;
+  var v = $('verdict');
+  v.className = 'verdict' + (gainQa <= 0 ? ' warn' : '');
+  v.innerHTML = gainQa > 0
+    ? 'In this factory, the quantum method is expected to ' + (dk > .05 ? '<b>cut transport distance by a further ' + f1(dk) + ' km per day</b>' : '') + (c.hc.viol > c.qa.viol ? (dk > .05 ? ' and ' : '') + '<b>resolve ' + (c.hc.viol - c.qa.viol) + ' more constraint violations</b>' : '') + ' compared with conventional optimization (' + Math.round(100 * (1 - c.qa.km / c.rule.km)) + '% shorter than the current method).'
+    : 'At this scale and under these conditions, there is no difference between conventional optimization and the quantum method. <b>Conventional optimization is enough</b>. Use the "branch point" section below to check whether a difference appears in factories with many machines and intertwined constraints.';
+  setEval(1, branch ? (branch.bp ? 'The branch point is around <b>' + branch.bp + ' machines</b>. This factory (' + n + ' machines) is ' + (n >= branch.bp ? 'beyond the branch point = a case for the quantum method' : 'before the branch point = conventional optimization is enough') : 'No branch point up to 40 machines = conventional optimization is enough') : 'Extra gain for this factory (' + n + ' machines): ' + (gainQa > 0 ? f1(dk) + ' km per day' : 'none') + '. Use "Find the branch point" to judge by scale');
+  setEval(2, 'Transport distance: current method ' + f1(c.rule.km) + ' km / conventional optimization ' + f1(c.hc.km) + ' km / quantum method ' + f1(c.qa.km) + ' km (per day). Constraint violations ' + c.rule.viol + ' / ' + c.hc.viol + ' / ' + c.qa.viol);
+  setEval(3, 'Actually calculated in this browser with the same fictional building and the same product flows (' + replans.length + ' rearrangements, quantum method calculation averaging ' + msTxt(avg) + ', about ' + fmt(c.budget) + ' layouts tried)');
+  costTable();
+}
+function costTable(){
+  if (!lastCmp) return;
+  var wage = +$('pen').value || 0, days = +$('days').value || 20, c = lastCmp;
+  var mQ = Math.max(0, c.rule.hours - c.qa.hours) * wage * days, mH = Math.max(0, c.rule.hours - c.hc.hours) * wage * days;
+  var rows = [['Conventional optimization (layout planning software)', 1200000, 20000, mH], ['Quantum method (layout study on quantum cloud / simulated quantum)', 2500000, 60000, mQ]];
+  $('cost').innerHTML = '<tr><th>Method</th><th class="num">Initial cost (assumed)</th><th class="num">Monthly fee (assumed)</th><th class="num">Benefit / month</th><th class="num">Payback period</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">¥' + fmt(r[1]) + '</td><td class="num">¥' + fmt(r[2]) + '</td><td class="num">¥' + fmt(r[3]) + '</td><td class="num">' + (net > 0 ? f1(r[1] / net) + ' months' : 'Never pays back') + '</td></tr>'; }).join('');
+  var nq = mQ - 60000;
+  setEval(4, 'Quantum method: benefit ¥' + fmt(mQ) + ' per month (assuming ¥' + fmt(wage) + ' per transport worker hour) → ' + (nq > 0 ? 'pays back in ' + f1(2500000 / nq) + ' months' : '<span style="color:#c62f3a">does not pay back at this scale</span>'));
+}
+
+// ---- Branch point ----
+var BR_SIZES = [6, 10, 16, 24, 32, 40], BR_SEEDS = [11, 23, 37, 41];
+function branchSweep(){
+  var pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = 'Calculating…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= BR_SIZES.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var n = BR_SIZES[i];
+      if (!acc) acc = {n: n, rule: 0, hc: 0, qa: 0};
+      var F = FL.makeFactory(n, Math.max(3, Math.round(n / 2.5)), BR_SEEDS[j]);
+      var c = FL.compare(F, FL.ruleLayout(F), BR_SEEDS[j]);
+      acc.rule += c.rule.c / BR_SEEDS.length; acc.hc += c.hc.c / BR_SEEDS.length; acc.qa += c.qa.c / BR_SEEDS.length;
+      $('branchMsg').textContent = 'Calculating… ' + n + ' machines';
+      j++;
+      if (j >= BR_SEEDS.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa);
+    p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0;
+    if (bp === null && p.ratio >= 0.35) bp = p.n;
+  });
+  branch = {pts: pts, bp: bp};
+  $('branchMsg').innerHTML = bp ? 'Under these conditions, the branch point is around <b>' + bp + ' machines</b>. Factories larger than this start to need the quantum method.'
+                                : 'There is no branch point up to 40 machines. The extra gain peaks at ' + Math.round(100 * Math.max.apply(null, pts.map(function(p){ return p.ratio; }))) + '%, below the 35% threshold. At this scale, <b>conventional optimization is enough</b>. The extra gain tends to grow as the number of machines increases.';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, Bm = 40;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R); };
+  var Y = function(v){ return H - Bm - v / maxY * (H - T - Bm); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - Bm) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - Bm) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">Branch point (' + bp + ' machines)</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (Lm + 4) + '" y="' + (Y(0.35) - 4) + '" font-size="11" fill="#c62f3a">Threshold 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - Bm + 18) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + '</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">Extra gain</text><text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#5d6573">Number of machines in the factory (products ≈ 0.4 × machines; constraints: reinforced floor, noise, fire hazard, columns)</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult();
+}
+
+// ---- Run it for real: installation drawing (SVG) and machine list (CSV) ----
+function dirName(s){ return s.r % 2 === 0 ? 'Facing south (front aisle), 0°' : 'Facing north (back aisle), 180°'; }
+function floorCond(F, i, pos){ var T = TY[F.mach[i].t]; return T.heavy ? (F.B.slots[pos[i]].strong ? 'Needs reinforced floor (heavy machine) -> on reinforced floor' : 'Needs reinforced floor (heavy machine) -> not met') : 'Standard floor OK'; }
+function sepCond(i){ var T = TY[st.F.mach[i].t]; return T.noisy ? 'At least ' + FL.NOISE_D + ' m from inspection (noisy)' : (T.quiet ? 'Quiet location (at least ' + FL.NOISE_D + ' m from noisy machines)' : (st.F.mach[i].t === 3 ? 'Keep away from painting (fire hazard)' : (st.F.mach[i].t === 5 ? 'Keep away from welding (fire hazard)' : '-'))); }
+function layoutRows(){
+  var F = st.F, pos = optimized ? st.posB : st.posA;
+  return F.mach.map(function(m, i){ var s = F.B.slots[pos[i]], T = TY[m.t];
+    return {name: T.k + m.no, kind: T.name, x: Math.round(s.x * 1000), y: Math.round(s.z * 1000), dir: dirName(s), floor: floorCond(F, i, pos), sep: sepCond(i), w: Math.round(T.w * 1000), d: Math.round(T.d * 1000), slot: 'Col ' + (s.c + 1) + ' / Row ' + (s.r + 1), t: m.t, s: s}; });
+}
+function makeSvg(){
+  var F = st.F, B = F.B, mm = 1000, Wm = B.W * mm, Dm = B.D * mm, pad = 7000, rows = layoutRows();
+  var o = [], fs = 700;
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-pad) + ' ' + (-pad) + ' ' + (Wm + pad * 2) + ' ' + (Dm + pad * 2 + 3000) + '" font-family="sans-serif">');
+  o.push('<defs><pattern id="h" width="600" height="600" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="600" stroke="#e8a35a" stroke-width="120"/></pattern>' +
+    '<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>');
+  o.push('<rect x="' + (-pad) + '" y="' + (-pad) + '" width="' + (Wm + pad * 2) + '" height="' + (Dm + pad * 2 + 3000) + '" fill="#fff"/>');
+  // Positions, reinforced floor, columns
+  var h = (FL.SP / 2 - .3) * mm;
+  B.slots.forEach(function(s){ o.push('<rect x="' + (s.x * mm - h) + '" y="' + (s.z * mm - h) + '" width="' + h * 2 + '" height="' + h * 2 + '" fill="' + (s.strong ? 'url(#h)' : 'none') + '" fill-opacity=".45" stroke="#9fb4d0" stroke-width="40" stroke-dasharray="300 200"/>'); });
+  B.pillars.forEach(function(p){ o.push('<rect x="' + (p.x * mm - 400) + '" y="' + (p.z * mm - 400) + '" width="800" height="800" fill="#333"/><text x="' + p.x * mm + '" y="' + (p.z * mm + 1300) + '" font-size="' + fs * .8 + '" text-anchor="middle" fill="#333">Column</text>'); });
+  // Building outline
+  o.push('<rect x="0" y="0" width="' + Wm + '" height="' + Dm + '" fill="none" stroke="#111" stroke-width="160"/>');
+  // Receiving and shipping docks
+  o.push('<rect x="-250" y="' + (B.inP.z * mm - 2200) + '" width="500" height="4400" fill="#2fa86a"/><text x="' + 600 + '" y="' + (B.inP.z * mm - 2600) + '" font-size="' + fs + '" fill="#1d7a4a">Receiving dock</text>');
+  o.push('<rect x="' + (Wm - 250) + '" y="' + (B.outP.z * mm - 2200) + '" width="500" height="4400" fill="#e07a1f"/><text x="' + (Wm - 600) + '" y="' + (B.outP.z * mm + 3200) + '" font-size="' + fs + '" text-anchor="end" fill="#b55f10">Shipping dock</text>');
+  // Machines
+  rows.forEach(function(r){
+    var x0 = r.x - r.w / 2, y0 = r.y - r.d / 2, front = r.s.r % 2 === 0 ? y0 + r.d : y0;
+    o.push('<rect x="' + x0 + '" y="' + y0 + '" width="' + r.w + '" height="' + r.d + '" fill="' + COLS[r.t] + '" fill-opacity=".25" stroke="#1d2433" stroke-width="60"/>');
+    o.push('<path d="M' + (r.x - 400) + ' ' + front + 'L' + (r.x + 400) + ' ' + front + 'L' + r.x + ' ' + (front + (r.s.r % 2 === 0 ? 500 : -500)) + 'z" fill="#1d2433"/>');
+    o.push('<line x1="' + (r.x - 250) + '" y1="' + r.y + '" x2="' + (r.x + 250) + '" y2="' + r.y + '" stroke="#c62f3a" stroke-width="40"/><line x1="' + r.x + '" y1="' + (r.y - 250) + '" x2="' + r.x + '" y2="' + (r.y + 250) + '" stroke="#c62f3a" stroke-width="40"/>');
+    o.push('<text x="' + r.x + '" y="' + (y0 - 250) + '" font-size="' + fs + '" font-weight="700" text-anchor="middle" fill="#111">' + r.name + '</text>');
+    o.push('<text x="' + r.x + '" y="' + (r.y - 350) + '" font-size="' + fs * .55 + '" text-anchor="middle" fill="#333">' + r.kind + ' ' + fmt(r.w) + '×' + fmt(r.d) + '</text>');
+    o.push('<text x="' + r.x + '" y="' + (r.y + 750) + '" font-size="' + fs * .6 + '" text-anchor="middle" fill="#333">(' + r.x + ', ' + r.y + ')</text>');
+  });
+  // Dimension lines: building width and depth, spacing between positions
+  function dim(x1, y1, x2, y2, txt, off, vert){
+    var a = vert ? [x1 + off, y1, x2 + off, y2] : [x1, y1 + off, x2, y2 + off];
+    o.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + a[0] + '" y2="' + a[1] + '" stroke="#555" stroke-width="30"/><line x1="' + x2 + '" y1="' + y2 + '" x2="' + a[2] + '" y2="' + a[3] + '" stroke="#555" stroke-width="30"/>');
+    o.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + a[2] + '" y2="' + a[3] + '" stroke="#333" stroke-width="40" marker-start="url(#ar)" marker-end="url(#ar)"/>');
+    var tx = (a[0] + a[2]) / 2, ty = (a[1] + a[3]) / 2;
+    o.push(vert ? '<text x="' + (tx - 300) + '" y="' + ty + '" font-size="' + fs * .85 + '" text-anchor="middle" transform="rotate(-90 ' + (tx - 300) + ' ' + ty + ')" fill="#333">' + txt + '</text>'
+                : '<text x="' + tx + '" y="' + (ty - 250) + '" font-size="' + fs * .85 + '" text-anchor="middle" fill="#333">' + txt + '</text>');
+  }
+  dim(0, 0, Wm, 0, fmt(Wm) + ' (building width)', -5200, false);
+  dim(0, 0, 0, Dm, fmt(Dm) + ' (depth)', -5200, true);
+  var xs = [0, FL.MARG * mm]; for (var c = 1; c <= B.cols; c++) xs.push((FL.MARG + c * FL.SP) * mm); xs.push(Wm);
+  for (c = 0; c < xs.length - 1; c++) dim(xs[c], 0, xs[c + 1], 0, fmt(xs[c + 1] - xs[c]), -2600, false);
+  var zs = [0, FL.MARG * mm]; for (c = 1; c <= B.rows; c++) zs.push((FL.MARG + c * FL.SP) * mm); zs.push(Dm);
+  for (c = 0; c < zs.length - 1; c++) dim(0, zs[c], 0, zs[c + 1], fmt(zs[c + 1] - zs[c]), -2600, true);
+  // Orientation and title
+  o.push('<g transform="translate(' + (Wm + 3500) + ',' + (-4500) + ')"><path d="M0 -1400L700 800L0 300L-700 800z" fill="#111"/><text y="-1700" font-size="' + fs + '" text-anchor="middle">N</text></g>');
+  o.push('<text x="0" y="' + (Dm + 2600) + '" font-size="' + fs * 1.1 + '" font-weight="700" fill="#111">Installation drawing (draft): ' + (optimized ? 'layout decided by the quantum method' : 'current-method layout') + ', ' + rows.length + ' machines, fictional sample</text>');
+  o.push('<text x="0" y="' + (Dm + 3700) + '" font-size="' + fs * .8 + '" fill="#555">1 unit = 1 mm. Coordinates are machine centers with the origin at the back-left corner of the building (x = width direction, y = depth direction). ▲ marks the machine front (operator side). Hatching = reinforced floor. Final checks and decisions are made by people.</text>');
+  o.push('</svg>');
+  return o.join('');
+}
+function makeCsv(){
+  var lines = [['Machine', 'x(mm)', 'y(mm)', 'Orientation', 'Floor requirement', 'Type', 'Width(mm)', 'Depth(mm)', 'Separation requirement', 'Position'].join(',')];
+  layoutRows().forEach(function(r){ lines.push([r.name, r.x, r.y, r.dir, r.floor, r.kind, r.w, r.d, r.sep, r.slot].map(function(v){ v = String(v); return /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')); });
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+function physical(){
+  if (!st) return;
+  $('plSvg').innerHTML = makeSvg();
+  var rows = layoutRows();
+  $('plTbl').innerHTML = '<tr><th>Machine</th><th class="num">x(mm)</th><th class="num">y(mm)</th><th>Orientation</th><th>Floor requirement</th></tr>' +
+    rows.map(function(r){ return '<tr><td>' + r.name + '</td><td class="num">' + fmt(r.x) + '</td><td class="num">' + fmt(r.y) + '</td><td>' + (r.s.r % 2 === 0 ? 'Facing south' : 'Facing north') + '</td><td>' + (TY[r.t].heavy ? (r.s.strong ? 'Reinforced ✓' : 'Reinforced ✕') : 'Standard') + '</td></tr>'; }).join('');
+  $('plMsg').textContent = optimized ? 'Exports the layout decided by the quantum method.' : '(Not yet arranged with the quantum method, so the current-method layout will be exported)';
+}
+function download(name, text, type){
+  var b = new Blob([text], {type: type}), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('dlSvg').onclick = function(){ download('factory_layout_No14.svg', makeSvg(), 'image/svg+xml'); };
+$('dlCsv').onclick = function(){ download('machine_list_No14.csv', makeCsv(), 'text/csv'); };
+
+// ---- Controls ----
+function doProduct(){
+  if (!st || busyCalc) return;
+  var F = st.F; FL.addProduct(F); FL.prep(F);
+  var P = F.prods[F.prods.length - 1];
+  logLine('Sales', 'w-sys', 'A new product "' + P.name + '" is being added (' + P.vol + ' trips per day; process: ' + routeText(P) + ').');
+  logLine('Current method', 'w-rule', 'Machines are not moved; production continues with the current layout.');
+  draw(); kpis();
+  replan('Added ' + P.name);
+}
+function doAddMachine(){
+  if (!st || busyCalc) return;
+  var F = st.F;
+  if (F.mach.length >= F.B.slots.length - 1){ logLine('Facilities AI', 'w-maint', 'There are no empty positions. The building needs to be enlarged.'); return; }
+  var t = FL.nextType(F), i = FL.addMachine(F, t);
+  FL.rulePlaceNew(F, st.posA, i); FL.rulePlaceNew(F, st.posB, i);
+  logLine('Facilities AI', 'w-maint', 'Adding one ' + TY[t].name + ' (' + mname(i) + ').');
+  logLine('Current method', 'w-rule', 'Placing it in an empty position near the same type (' + 'Col ' + (F.B.slots[st.posA[i]].c + 1) + ' / Row ' + (F.B.slots[st.posA[i]].r + 1) + '). Other machines are not moved.');
+  draw(); kpis();
+  var s = F.B.slots[st.posA[i]]; focus3d(s.x, 1, s.z, 3400, 62);
+  setTimeout(function(){ replan('Added ' + mname(i)); }, 1100);
+}
+function curSize(){ var s = FL.SIZES[$('size').value]; return {n: s[0], p: s[1]}; }
+function resetAll(start){ var s = curSize(); build(FL.makeFactory(s.n, s.p, seed), start); }
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('Pause') >= 0 ? '⏸ Stop' : '▶ Run'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (!st || busyCalc) return;
+  if (!optimized){ replan('Pre-construction layout', function(){ running = true; $('play').textContent = '⏸ Pause'; }); return; }
+  running = !running; $('play').textContent = running ? '⏸ Pause' : '▶ Run transport';
+};
+$('prod').onclick = doProduct;
+$('addm').onclick = doAddMachine;
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+$('pen').oninput = costTable; $('days').oninput = costTable;
+$('own').onclick = function(){
+  var n = Math.max(6, Math.min(40, Math.round(+$('o0').value || 20)));
+  var Wm = Math.max(20, Math.min(120, +$('o1').value || 50)), Dm = Math.max(16, Math.min(80, +$('o2').value || 34));
+  var np = Math.max(2, Math.min(14, Math.round(+$('o3').value || 7)));
+  var heavyN = 0; FL.typeMix(n).forEach(function(t){ if (TY[t].heavy) heavyN++; });
+  var cols = Math.max(3, Math.floor((Wm - 2 * FL.MARG) / FL.SP)), rows = Math.max(2, Math.floor((Dm - 2 * FL.MARG) / FL.SP)), B = FL.gridOf(cols, rows, heavyN + 2), grew = false;
+  while (B.slots.length < n + 3){ if (cols <= rows * 1.8) cols++; else rows++; B = FL.gridOf(cols, rows, heavyN + 2); grew = true; }
+  build(FL.makeFactory(n, np, seed, B));
+  $('ownMsg').textContent = grew ? 'The building was too small for all the machines, so it was enlarged to ' + B.W + ' m wide and ' + B.D + ' m deep.' : 'Built at ' + B.W + ' m wide and ' + B.D + ' m deep (' + B.slots.length + ' positions).';
+  logLine('Plant Manager AI', 'w-boss', 'Built your own factory floor (' + n + ' machines, ' + np + ' products).');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// Guided tour for video (?tour=1)
+window.demoTour = [
+  {say: 'This is the floor of a factory about to be built. The left is the current layout, with machines grouped by type. The right rearranges the same machines with the quantum method.', hl: '', run: function(){ setBig(true); resetAll(); }},
+  {say: 'The quantum method tries tens of thousands of layouts, and the machines fly to their new places. Long red flow lines turn short and green.', hl: '', run: function(){ $('play').click(); }},
+  {say: 'A new product has been added. Because the transport flows change, the right rearranges the positions of all machines.', hl: '', run: function(){ doProduct(); }},
+  {say: 'We add one machine. The left just puts it in an empty spot near the same type. The right reviews the whole layout and rearranges it.', hl: '', run: function(){ doAddMachine(); }},
+  {say: 'We compare transport distance and constraint violations for the current method, conventional optimization and the quantum method side by side.', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: 'The chosen layout is exported as an installation drawing and machine list, and machines are installed only after checking floor, electricity and aisles with the facilities staff.', hl: '#sec-physical', run: function(){ $('sec-physical').scrollIntoView({block: 'center'}); }}
+];
+
+resetAll();
+setEval(5, 'Build your own version from one month of transport records for one building and compare it with the current layout (see 6 below)');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

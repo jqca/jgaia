@@ -1396,6 +1396,19 @@ async function submitInquiry(){{
 # ─────────────────────────────────────────────────────────────
 #  お問い合わせメール送信
 # ─────────────────────────────────────────────────────────────
+def _from_en_page(data):
+    """英語ページからの申込か（JS の lang:'en'・または英語ページの Referer）。"""
+    import en_pages
+    if en_pages.is_en() or data.get("lang") == "en":
+        return True
+    try:
+        from urllib.parse import urlparse
+        path = urlparse(request.referrer or "").path
+        return path == "/en" or path.startswith("/en/")
+    except Exception:
+        return False
+
+
 def _send_industry_inquiry(data):
     if not RESEND_API_KEY:
         return False
@@ -1432,6 +1445,16 @@ def _send_industry_inquiry(data):
 メール: info@jgaia.org
 Web: https://www.jgaia.org
 """
+    subject_user = f"【受付完了】{ind_name}特化型バイブコーディング講座のお問い合わせ"
+    # 英語ページから来た申込者には、本人あての自動返信だけ英語で返す（社内通知は日本語のまま）。
+    # ⛔ 送り先は /api（/en の外）なので is_en() だけでは判定できない＝英語ページの JS が
+    #    lang:'en' を付けて送る。日本語ページは何も付けない＝日本語版の動きは変わらない。
+    if _from_en_page(data):
+        try:
+            import vibe_coding_industry_en as _en
+            subject_user, body_user = _en.auto_reply_en(data)
+        except Exception:
+            pass
     try:
         import resend
         resend.api_key = RESEND_API_KEY
@@ -1441,7 +1464,7 @@ Web: https://www.jgaia.org
         resend.Emails.send({
             "from": "info@jgaia.org",
             "to": [data.get("email")],
-            "subject": f"【受付完了】{ind_name}特化型バイブコーディング講座のお問い合わせ",
+            "subject": subject_user,
             "text": body_user,
         })
         return True
@@ -1453,7 +1476,14 @@ Web: https://www.jgaia.org
 #  Flask ルート登録
 # ─────────────────────────────────────────────────────────────
 def _render_industry(slug):
-    ctx = _render_industry_page(INDUSTRIES[slug])
+    # 英語版（/en/vibe-coding/<業種>）は英語の表と英語の組み立て関数で出す。
+    # ⛔ _en は関数の中で import する（循環 import を避ける）。日本語版の動きは変えない。
+    import en_pages
+    if en_pages.is_en():
+        import vibe_coding_industry_en as _en
+        ctx = _en.render_industry_page_en(slug)
+    else:
+        ctx = _render_industry_page(INDUSTRIES[slug])
     return render_template("vibe_coding_industry.html", **ctx)
 
 

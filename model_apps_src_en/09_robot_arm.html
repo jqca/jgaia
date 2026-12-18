@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.9 Robot Arms | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:280px}.cf-calc{height:280px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px}
+.cf-side canvas{width:100%;height:400px;display:block}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:400px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.prog{background:#0b1630;color:#cfe8ff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;max-height:260px;overflow:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0}
+.phys-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.phys-steps div{background:#f0f5ff;border:1px solid #cfdcf3;border-radius:8px;padding:8px 10px;font-size:12.5px}
+.phys-steps b{display:block;color:var(--navy);font-size:13px}
+@media (max-width:800px){.phys-steps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model App No.9</span>
+  <h1>Robot Arms: Decide the Welding Sequence with the Quantum Method and Run It in One Go</h1>
+  <span class="tag">A demo running on fictional sample data</span>
+</header>
+<div class="app-sub">What this app shows: when several robot arms weld the weld points on a car body frame, how much the time to finish one body (cycle time) differs between the current method, which welds in drawing-number order, and the quantum method, which decides "which arm, in what order". How the plan is rebuilt when a part's orientation shifts or one arm stops. And all the way to turning the chosen sequence into a motion table to hand to real arms.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>Weld two identical car bodies side by side</h2>
+      <div class="controls">
+        <label>Welding scale
+          <select id="size"><option value="s">Small (60 weld points, 2 arms)</option><option value="m">Medium (100 weld points, 3 arms)</option><option value="l" selected>Large (150 weld points, 4 arms)</option></select></label>
+        <label>Speed
+          <select id="speed"><option value="1.5">Slow</option><option value="3" selected>Normal</option><option value="7">Fast</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ Start welding</button>
+        <button class="btn orange" id="shift">↻ Part orientation shifts</button>
+        <button class="btn warn" id="stop">⚠ One arm stops</button>
+        <button class="btn sub" id="reset">Start over</button>
+        <button class="btn sub" id="big" type="button">⛶ Show full screen</button>
+        <span class="cf-clock" id="clock">0 s</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">Robot Arm Welding</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ Run</button>
+        <button class="btn orange" type="button" data-click="shift">↻ Part orientation shifts</button>
+        <button class="btn warn" type="button" data-click="stop">⚠ One arm stops</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ Exit (Esc)</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">Current method (drawing-number order)<small>The nearest arm, in number order</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">Sequence decided by the quantum method<small>Assignment and order at the same time</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>Calculating…</span></div>
+          <div class="cf-kpis" id="kB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">Press ▶ and welding of the same body with the same arms starts on the left and right at the same time. The glowing lines are the paths of the arm tips.</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">Decisions by AI staff (Production Engineering, Quality, Maintenance)</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">Left and right have the same body, the same weld points, the same arms and the same events. The only difference is how they decide "which arm welds in what order". The middle of the body is a "shared zone" reachable by arms on both sides, and only one arm can enter at a time (others wait when they cannot enter). The quantum method "simulates the quantum annealing calculation method on a PC" and does not use a real quantum computer. In this demo, the AI staff messages are fixed, predefined sentences.</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results (with conventional optimization alongside)</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">"Conventional optimization" is a method (hill climbing) that tries exactly the same moves as the quantum method (reassigning arms + swapping the order), from the same initial solution and the same number of times, and keeps only the swaps that improve the result. The quantum method (simulated) is annealing that at first also accepts worsening swaps. The only difference is "how moves are accepted". All three are forecasts calculated from the same moment until one body is finished. The calculation times are actually measured in this browser on this PC.</p>
+      <div class="verdict" id="verdict">Run the welding and trigger events, and the results will appear here.</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The "branch point" where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">While increasing the number of weld points and arms (20 weld points, 2 arms → 300 weld points, 6 arms), we calculate with one arm stopped (average of three fictional bodies). The "branch point" is where the quantum method's extra gain (time shortened beyond conventional optimization) exceeds <b>35%</b> of the effect of conventional optimization and stays above it from then on.</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Within the scope of this demo: conventional optimization is enough</b><br>Up to 300 weld points and 6 arms (with one arm stopped), there is almost no difference between hill climbing and the quantum method (simulated) using the same moves and the same number of trials. Most of the effect comes from the very act of "dropping drawing-number order and rebuilding the order and assignment".</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">If you were to consider the quantum method</b><br>Lines with thousands of weld points and dozens of arms, with detailed collision constraints, that need to be re-planned many times in a short time. This demo has not verified whether a difference appears there. Decide by making the same comparison at your own company's scale.</div>
+      </div>
+      <p class="note" style="margin-top:8px">This demo goes up to 300 weld points and 6 arms. A real car body has thousands of welds and dozens of arms lined up, so the number of combinations grows by orders of magnitude.</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>Send to the real world (physical): the chosen sequence to real arms</h2>
+      <p class="note" style="margin:0 0 8px">The "which arm, in what order, where, and at what speed" decided in cyberspace is turned into a motion table to hand to the arms and a motion program (in a generic, vendor-neutral format). It is created from the current sequence of the quantum method on the right.</p>
+      <div class="cf-bar">
+        <button class="btn" id="dlCsv" type="button">⬇ Motion table (CSV)</button>
+        <button class="btn" id="dlPrg" type="button">⬇ Motion program (text)</button>
+        <span class="note" id="physMsg"></span>
+      </div>
+      <div class="two">
+        <div><div class="scroll"><table class="t" id="physTbl"></table></div></div>
+        <pre class="prog" id="prog"></pre>
+      </div>
+      <div class="phys-steps">
+        <div><b>① Check positions</b>Using the handheld teaching pendant, move the arm one point at a time and check that the tip lines up with each weld point.</div>
+        <div><b>② Dry run</b>Turn off the welding current, reduce speed to 10%, and run through the whole sequence. Check that arms do not collide in the shared zone and that no one is inside the fence.</div>
+        <div><b>③ Weld the first body only</b>Weld the first body at low speed and inspect the weld strength (that it does not come apart).</div>
+        <div><b>④ Move to production speed</b>If there are no problems, raise the speed and put it into production. Part orientation shifts are passed as correction values measured by camera.</div>
+      </div>
+      <p class="note"><b>When connecting to real arms:</b> load this table (arm, order, point number, position, speed) into the conversion tool provided by the arm manufacturer or into an offline teaching tool that creates motions on a PC, and convert it into a motion program in that arm's language. Positions are coordinates (mm) measured from the body's reference point. The control panel of the production line in the factory receives only a number saying "this body uses this program". What the quantum method outputs is a proposed order and assignment; before the arms move, a person always checks it through steps ① to ③.</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>Try it with your own company</h2>
+      <p class="note" style="margin:0 0 8px">Enter the number of weld points, the number of arms and the arms' working range (reach radius), and your own version of the welding line is built on the spot (the numbers are used only on this PC and are not sent anywhere).</p>
+      <div class="cf-own">
+        <label>Number of weld points<input type="number" id="o0" min="20" max="300" value="120"></label>
+        <label>Number of arms<input type="number" id="o1" min="1" max="6" value="4"></label>
+        <label>Working range (reach radius)<select id="o2"><option value="0" selected>Auto (reaches all points)</option><option value="2.5">2.5m</option><option value="3">3.0m</option><option value="3.5">3.5m</option><option value="4">4.0m</option></select></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">Build your own welding line</button><span class="note">Once built, it replaces the view above. Points that no arm can reach are shown in red as "manual welding".</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and payback period</h2>
+      <div class="controls">
+        <label>Bodies produced per day<input type="number" id="cars" value="300" step="10" min="1"></label>
+        <label>Hourly cost of the welding station (yen)<input type="number" id="hour" value="30000" step="5000" min="0"></label>
+        <label>Operating days per month<input type="number" id="days" value="20" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Effect = (time per body with the current method − time per body with the new method, calculated from the morning setup forecast with no events) × bodies per day × hourly cost (labor, electricity, equipment) × operating days. All initial and monthly costs are fictional assumptions (usage fees for cloud quantum annealing and quantum-inspired computing vary greatly depending on the contract).</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>A path to a small-scale trial</h2>
+      <div class="trial"><ol>
+        <li>Build your own welding line in cyberspace from the drawing's weld points and the current motion programs of one welding station (a few arms).</li>
+        <li>Compare the current sequence and the quantum method's sequence side by side, under the same part shifts and the same arm stops.</li>
+        <li>If there is a difference, replace just one program and test it with a low-speed dry run on a day off (after a person checks it on the pendant).</li>
+        <li>If the number of weld points and arms is beyond the branch point, consider full-scale operation on a quantum cloud. If not, conclude that conventional optimization is sufficient.</li>
+      </ol></div>
+      <p class="note">The Adoption Evaluation Service uses the same yardstick as this demo to verify, from a neutral standpoint, the effects of proposed "robot sequence optimization" and trials in cyberspace (digital twins). For the flow of the whole factory, see <a href="/en/model-apps/07_cyber_factory">Cyber Factory (No.7)</a>.</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current method and conventional techniques</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for the claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until results</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small-scale trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">The Adoption Evaluation Service verifies, from a neutral standpoint, whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are fictional samples and are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// App core (no external libraries; calculated in the browser only)
+/*ENGINE-START*/
+var RW = (function(){
+  'use strict';
+  var V = 0.6;        // arm tip travel speed (m/s)
+  var WT = 1.0;       // time to weld one point (s)
+  var ZX0 = -2.4, ZX1 = 2.4, NZ = 6;   // "shared zones" where left and right arms may collide (center of the body split into 6 front-to-back)
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  // Body frame (fictional): [start, end] (x = front-back, y = height, z = left-right). side=1 is built on both sides
+  var SIDE = [
+    [[-1.9, .3], [1.9, .3]], [[-1.65, .3], [-1.65, .85]], [[-1.65, .85], [-1.0, 1.35]], [[-1.0, 1.35], [1.15, 1.35]],
+    [[.05, .3], [.05, 1.35]], [[1.15, 1.35], [1.8, .9]], [[1.9, .3], [1.8, .9]], [[-2.2, .55], [-1.65, .55]], [[1.9, .55], [2.25, .6]], [[-1.65, .85], [1.8, .9]]
+  ];
+  var CROSS = [[-2.2, .55], [-1.65, .85], [-.8, .3], [.6, .3], [1.6, .3], [-1.0, 1.35], [.05, 1.35], [1.15, 1.35], [2.25, .6], [-.45, 1.35], [.6, 1.35]];
+  var HW = .8;
+  function beams(){
+    var b = [];
+    SIDE.forEach(function(s){ [-1, 1].forEach(function(sd){ b.push([[s[0][0], s[0][1], sd * HW], [s[1][0], s[1][1], sd * HW]]); }); });
+    CROSS.forEach(function(c){ b.push([[c[0], c[1], -HW], [c[0], c[1], HW]]); });
+    return b;
+  }
+  function d3(a, b){ var x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return Math.sqrt(x * x + y * y + z * z); }
+
+  // Create weld points. no = drawing number (numbered in bill-of-materials order)
+  function makeWork(nPts, nArms, reach, seed){
+    var r = rng(seed * 977 + nPts * 13 + nArms), B = beams(), len = B.map(function(b){ return d3(b[0], b[1]); });
+    var tot = len.reduce(function(a, b){ return a + b; }, 0), cnt = len.map(function(l){ return Math.max(1, Math.floor(nPts * l / tot)); });
+    var sum = cnt.reduce(function(a, b){ return a + b; }, 0), k = 0;
+    while (sum < nPts){ cnt[k % cnt.length]++; sum++; k += 7; }
+    while (sum > nPts){ var j = cnt.indexOf(Math.max.apply(null, cnt)); cnt[j]--; sum--; }
+    // Drawing part order (by part number) = jumps front/back and left/right regardless of geometry
+    var order = B.map(function(_, i){ return i; });
+    for (var i = order.length - 1; i > 0; i--){ var q = Math.floor(r() * (i + 1)), t = order[i]; order[i] = order[q]; order[q] = t; }
+    var P = [];
+    order.forEach(function(bi, oi){
+      var b = B[bi];
+      for (var m = 0; m < cnt[bi]; m++){
+        var f = (m + .5) / cnt[bi]; if (oi % 2) f = 1 - f;
+        var l = [b[0][0] + (b[1][0] - b[0][0]) * f, b[0][1] + (b[1][1] - b[0][1]) * f, b[0][2] + (b[1][2] - b[0][2]) * f];
+        P.push({no: P.length + 1, part: bi, l: l, w: l.slice(), zone: -1});
+      }
+    });
+    var W = {P: P, arms: armsFor(nArms), reach: 0, pose: {ang: 0, dx: 0, dz: 0}, seed: seed};
+    place(W);
+    W.reach = reach > 0 ? reach : autoReach(W);
+    W.reachAuto = !(reach > 0);
+    return W;
+  }
+  // Arm placement: alternating left and right of the body, evenly spaced front to back
+  function armsFor(K){
+    var A = [], ns = [Math.ceil(K / 2), Math.floor(K / 2)], c = [0, 0];
+    for (var a = 0; a < K; a++){
+      var s = a % 2, j = c[s]++, n = ns[s], x = n === 1 ? (K === 1 ? 0 : (s ? .5 : -.5)) : -1.75 + (j + .5) * 3.5 / n;
+      var z = s ? 1.95 : -1.95;
+      A.push({x: x, z: z, home: [x, 1.55, z * .55]});
+    }
+    return A;
+  }
+  function hd(arm, p){ var x = arm.x - p[0], z = arm.z - p[2]; return Math.sqrt(x * x + z * z); }
+  function autoReach(W){
+    var R = 0;
+    W.P.forEach(function(p){
+      var ds = W.arms.map(function(a){ return hd(a, p.w); }).sort(function(a, b){ return a - b; });
+      R = Math.max(R, ds[Math.min(1, ds.length - 1)]);
+    });
+    return Math.ceil((R * 1.02 + .3) * 10) / 10;
+  }
+  // Apply part position/orientation (shift) to point positions
+  function place(W){
+    var c = Math.cos(W.pose.ang), s = Math.sin(W.pose.ang);
+    W.P.forEach(function(p){
+      var x = p.l[0], z = p.l[2];
+      p.w = [x * c + z * s + W.pose.dx, p.l[1], -x * s + z * c + W.pose.dz];
+      p.zone = Math.abs(p.w[2] - W.pose.dz) < .6 ? Math.max(0, Math.min(NZ - 1, Math.floor((p.w[0] - ZX0) / (ZX1 - ZX0) * NZ))) : -1;
+    });
+  }
+  function canReach(W, a, p){ return hd(W.arms[a], W.P[p].w) <= W.reach + 1e-6; }
+
+  // Run one body (only one arm at a time in a shared zone). init[a]={t,pos,down}
+  function simulate(W, seqs, init, rec){
+    var K = W.arms.length, P = W.P, own = new Int32Array(NZ).fill(-1), until = new Float64Array(NZ);
+    var t = [], pos = [], idx = [], zn = [], dist = [], wait = [], fin = [], segs = [], home = [];
+    for (var a = 0; a < K; a++){
+      t[a] = init[a].t; pos[a] = init[a].pos; idx[a] = 0; zn[a] = -1; dist[a] = 0; wait[a] = 0; fin[a] = init[a].t; segs.push([]); home[a] = init[a].down || !seqs[a].length;
+    }
+    var guard = 0, n = 0;
+    for (a = 0; a < K; a++) n += seqs[a].length;
+    while (guard++ < n * 40 + 100){
+      var b = -1;
+      for (a = 0; a < K; a++) if (!home[a] && (b < 0 || t[a] < t[b])) b = a;
+      if (b < 0) break;
+      a = b;
+      if (idx[a] >= seqs[a].length){       // return home when everything is done
+        if (zn[a] >= 0 && own[zn[a]] === a){ own[zn[a]] = -1; until[zn[a]] = t[a]; } zn[a] = -1;
+        var hm = W.arms[a].home, dh = d3(pos[a], hm), th = dh / V;
+        if (rec) segs[a].push({k: 0, t0: t[a], t1: t[a] + th, f: pos[a], to: hm, p: -1});
+        dist[a] += dh; t[a] += th; fin[a] = t[a]; pos[a] = hm; home[a] = true; continue;
+      }
+      var p = seqs[a][idx[a]], z = P[p].zone, o = z >= 0 ? own[z] : -1;
+      if (z >= 0 && ((o >= 0 && o !== a) || (o < 0 && until[z] > t[a] + 1e-9))){
+        if (zn[a] >= 0 && own[zn[a]] === a){ own[zn[a]] = -1; until[zn[a]] = t[a]; zn[a] = -1; }
+        var nt = o >= 0 ? Math.max(t[o], t[a] + .05) : until[z];
+        if (rec){ var L = segs[a][segs[a].length - 1]; if (L && L.k === 2 && Math.abs(L.t1 - t[a]) < 1e-9) L.t1 = nt; else segs[a].push({k: 2, t0: t[a], t1: nt, f: pos[a], to: pos[a], p: -1, z: z}); }
+        wait[a] += nt - t[a]; t[a] = nt; continue;
+      }
+      if (zn[a] >= 0 && zn[a] !== z && own[zn[a]] === a){ own[zn[a]] = -1; until[zn[a]] = t[a]; }
+      if (z >= 0) own[z] = a;
+      zn[a] = z;
+      var tg = P[p].w, d = d3(pos[a], tg), tm = d / V;
+      if (rec){ segs[a].push({k: 0, t0: t[a], t1: t[a] + tm, f: pos[a], to: tg, p: -1}); segs[a].push({k: 1, t0: t[a] + tm, t1: t[a] + tm + WT, f: tg, to: tg, p: p}); }
+      dist[a] += d; t[a] += tm + WT; pos[a] = tg; idx[a]++;
+    }
+    var T = 0, sd = 0, sw = 0;
+    for (a = 0; a < K; a++){ T = Math.max(T, fin[a]); sd += dist[a]; sw += wait[a]; }
+    return {T: T, dist: dist, wait: wait, sumD: sd, sumW: sw, segs: rec ? segs : null, c: T + .15 * sd / V / K};
+  }
+
+  function freshInit(W){ return W.arms.map(function(a){ return {t: 0, pos: a.home, down: false}; }); }
+  function workers(W, init){ var r = []; for (var a = 0; a < W.arms.length; a++) if (!init[a].down) r.push(a); return r; }
+  // Points no arm can reach (manual welding)
+  function unreachable(W, init, ids){
+    var wk = workers(W, init);
+    return ids.filter(function(p){ return !wk.some(function(a){ return canReach(W, a, p); }); });
+  }
+  // Current method: the nearest arm is assigned and welds in drawing-number order
+  function rulePlan(W, init, ids){
+    var wk = workers(W, init), seqs = W.arms.map(function(){ return []; });
+    ids.slice().sort(function(a, b){ return W.P[a].no - W.P[b].no; }).forEach(function(p){
+      var best = -1, bd = Infinity;
+      wk.forEach(function(a){ var d = hd(W.arms[a], W.P[p].w); if (d <= W.reach + 1e-6 && d < bd){ bd = d; best = a; } });
+      if (best >= 0) seqs[best].push(p);
+    });
+    return seqs;
+  }
+  function knn(W, ids, k){
+    var N = {}, n = ids.length;
+    for (var i = 0; i < n; i++){
+      var p = ids[i], pw = W.P[p].w, bq = [], bd = [];
+      for (var j = 0; j < n; j++){
+        if (j === i) continue;
+        var q = ids[j], w = W.P[q].w, dx = pw[0] - w[0], dy = pw[1] - w[1], dz = pw[2] - w[2], d = dx * dx + dy * dy + dz * dz;
+        if (bq.length < k || d < bd[bq.length - 1]){
+          var m = Math.min(bq.length, k - 1);
+          while (m > 0 && bd[m - 1] > d){ bd[m] = bd[m - 1]; bq[m] = bq[m - 1]; m--; }
+          bd[m] = d; bq[m] = q;
+        }
+      }
+      N[p] = bq.slice(0, k);
+    }
+    return N;
+  }
+  function copy(seqs){ return seqs.map(function(s){ return s.slice(); }); }
+  // Fast estimate (ignoring zone waits, compute finish time from each arm's path length and point count). Verified with simulate at the end
+  function armTime(W, init, a, s){
+    if (init[a].down || !s.length) return [init[a].t, 0];
+    var P = W.P, d = d3(init[a].pos, P[s[0]].w);
+    for (var i = 1; i < s.length; i++) d += d3(P[s[i - 1]].w, P[s[i]].w);
+    d += d3(P[s[s.length - 1]].w, W.arms[a].home);
+    return [init[a].t + d / V + s.length * WT, d];
+  }
+  function Opt(W, init, seqs){
+    var K = seqs.length, o = {x: seqs, tm: [], dd: [], zc: [], K: K};
+    o.upd = function(a){ var r = armTime(W, init, a, o.x[a]); o.tm[a] = r[0]; o.dd[a] = r[1];
+      var z = new Int32Array(NZ), s = o.x[a]; for (var i = 0; i < s.length; i++){ var q = W.P[s[i]].zone; if (q >= 0) z[q]++; } o.zc[a] = z; };
+    o.ow = new Int32Array(W.P.length).fill(-1);
+    for (var a = 0; a < K; a++){ o.upd(a); for (var i = 0; i < seqs[a].length; i++) o.ow[seqs[a][i]] = a; }
+    // Yardstick: time to finish one body + a little for path length + penalty for "2+ arms in a shared zone" (source of waits)
+    o.cost = function(){ var T = 0, D = 0, Z = 0, a, z; for (a = 0; a < K; a++){ if (o.tm[a] > T) T = o.tm[a]; D += o.dd[a]; }
+      for (z = 0; z < NZ; z++){ var n = 0, mx = 0; for (a = 0; a < K; a++){ var v = o.zc[a][z]; n += v; if (v > mx) mx = v; } Z += n - mx; }
+      return T + .15 * D / V / K + ZP * Z; };
+    return o;
+  }
+  var ZP = 1;
+  // Small moves: (1) reverse part of one arm's order (2) move one point next to a nearby point (3) swap two nearby points
+  // Conventional optimization and the quantum method both use free=true (reassign and reorder at the same time). Same initial solution, same number of trials
+  function move(W, o, N, ids, r, free){
+    var x = o.x, kind = r(), p = ids[Math.floor(r() * ids.length)], q = N[p][Math.floor(r() * N[p].length)];
+    if (q === undefined) return null;
+    var ap = o.ow[p], aq = o.ow[q];
+    if (ap < 0 || aq < 0 || (!free && ap !== aq)) return null;
+    var A = [ap, x[ap].indexOf(p)], B = [aq, x[aq].indexOf(q)];
+    var sa = x[A[0]], sb = x[B[0]], u;
+    if (kind < .4){
+      if (A[0] !== B[0]) return null;
+      var i = Math.min(A[1], B[1]) + 1, j = Math.max(A[1], B[1]);
+      if (r() < .5){ i--; j--; }
+      if (j - i < 1) return null;
+      u = [[A[0], sa.slice()]];
+      var mid = sa.slice(i, j + 1).reverse();
+      for (var m = 0; m < mid.length; m++) sa[i + m] = mid[m];
+    } else if (kind < .8){
+      if (!canReach(W, B[0], p)) return null;
+      u = A[0] === B[0] ? [[A[0], sa.slice()]] : [[A[0], sa.slice()], [B[0], sb.slice()]];
+      sa.splice(A[1], 1);
+      sb.splice(sb.indexOf(q) + (r() < .5 ? 1 : 0), 0, p);
+      o.ow[p] = B[0]; u.ow = [[p, A[0]]];
+    } else {
+      if (A[0] !== B[0] && (!canReach(W, B[0], p) || !canReach(W, A[0], q))) return null;
+      u = A[0] === B[0] ? [[A[0], sa.slice()]] : [[A[0], sa.slice()], [B[0], sb.slice()]];
+      sa[A[1]] = q; sb[B[1]] = p;
+      o.ow[p] = B[0]; o.ow[q] = A[0]; u.ow = [[p, A[0]], [q, B[0]]];
+    }
+    u.forEach(function(v){ u.tm = u.tm || []; u.tm.push([v[0], o.tm[v[0]], o.dd[v[0]], o.zc[v[0]]]); o.upd(v[0]); });
+    return u;
+  }
+  function undo(o, u){ for (var i = u.length - 1; i >= 0; i--){ o.x[u[i][0]] = u[i][1]; } u.tm.forEach(function(v){ o.tm[v[0]] = v[1]; o.dd[v[0]] = v[2]; o.zc[v[0]] = v[3]; }); if (u.ow) u.ow.forEach(function(v){ o.ow[v[0]] = v[1]; }); }
+
+  // Conventional optimization (hill climbing): same moves as the quantum method (assignment + order), same number of trials, accept only improving moves
+  function hillClimb(W, init, ids, budget, seed){
+    var r = rng(seed + 17), o = Opt(W, init, rulePlan(W, init, ids)), cur = o.cost(), e = 1, N = knn(W, ids, 8), tries = 0;
+    if (ids.length < 2) return {seqs: o.x, evals: e};
+    while (e < budget && tries++ < budget * 8){
+      var u = move(W, o, N, ids, r, true); if (!u) continue;
+      var c = o.cost(); e++;
+      if (c <= cur) cur = c; else undo(o, u);
+    }
+    return {seqs: o.x, evals: e};
+  }
+  // Quantum method (simulated): annealing. Changes assignment and order together, at first also accepting worsening moves
+  // to jump over "dead ends", then gradually weakens the fluctuation to settle on a good answer (simulates the quantum annealing method on a PC)
+  function anneal(W, init, ids, budget, seed){
+    var r = rng(seed + 29), o = Opt(W, init, rulePlan(W, init, ids)), cur = o.cost(), best = cur, bx = copy(o.x), e = 1, N = knn(W, ids, 8), tries = 0;
+    if (ids.length < 2) return {seqs: o.x, evals: e};
+    var T0 = TQ[0], T1 = TQ[1];
+    while (e < budget && tries++ < budget * 8){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var u = move(W, o, N, ids, r, true); if (!u) continue;
+      var c = o.cost(); e++;
+      if (c <= cur || r() < Math.exp((cur - c) / T)){ cur = c; if (c < best){ best = c; bx = copy(o.x); } }
+      else undo(o, u);
+    }
+    return {seqs: bx, evals: e};
+  }
+  var TQ = [.1, .002];
+  function budgetFor(n){ return Math.min(30000, Math.max(2000, n * 100)); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  // Forecast "from now to the end" with three methods (conventional optimization and the quantum method try the same number of times)
+  function compare(W, init, ids, budget, seed){
+    budget = budget || budgetFor(ids.length);
+    var t0 = now(), rs = rulePlan(W, init, ids), rr = simulate(W, rs, init), t1 = now();
+    var hc = hillClimb(W, init, ids, budget, seed), t2 = now(), hr = simulate(W, hc.seqs, init);
+    var t3 = now(), qa = anneal(W, init, ids, budget, seed), t4 = now(), qr = simulate(W, qa.seqs, init);
+    function pk(R, s, ms){ return {T: R.T, sumD: R.sumD, sumW: R.sumW, c: R.c, ms: ms, seqs: s}; }
+    return {budget: budget, rule: pk(rr, rs, t1 - t0), hc: pk(hr, hc.seqs, t2 - t1), qa: pk(qr, qa.seqs, t4 - t3)};
+  }
+  var SIZES = {s: [60, 2], m: [100, 3], l: [150, 4]};
+  return {V: V, WT: WT, NZ: NZ, ZX0: ZX0, ZX1: ZX1, HW: HW, rng: rng, beams: beams, makeWork: makeWork, armsFor: armsFor, place: place, canReach: canReach,
+          simulate: simulate, freshInit: freshInit, rulePlan: rulePlan, unreachable: unreachable, hillClimb: hillClimb, anneal: anneal,
+          compare: compare, TQ: TQ, budgetFor: budgetFor, SIZES: SIZES, d3: d3, hd: hd, workers: workers};
+})();
+if (typeof module !== 'undefined') module.exports = RW;
+/*ENGINE-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('ja-JP'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('ja-JP'); };
+var msf = function(ms){ return ms < 1 ? '< 1 ms' : (ms < 1000 ? Math.round(ms) + ' ms' : f1(ms / 1000) + ' s'); };
+var PI = Math.PI;
+
+var st = null;     // {A: current-method side, B: quantum-method side, t: elapsed (s), n, K}
+var running = false, lastTs = 0, simSpeed = 3, seed = 3, replans = [], lastCmp = null, branch = null, busyCalc = false;
+var ACOL = [0x3aa0ff, 0xff9a3c, 0x2fe0c0, 0xc08bff, 0xffd23f, 0xff5a8a];
+var ACSS = ['#5aa0ff', '#ff9a3c', '#2fe0c0', '#c08bff', '#ffd23f', '#ff5a8a'];
+
+function sec(t){ return Math.round(t) + ' s'; }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + (st ? sec(st.t) : '0 s') + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+// ---- State of one side (current method / quantum method) ----
+function mkSide(W){
+  var n = W.P.length;
+  return {W: W, segs: W.arms.map(function(){ return []; }), we: new Float64Array(n).fill(Infinity), asg: new Int8Array(n).fill(-1),
+          T: 0, down: W.arms.map(function(){ return false; }), manual: [], stopAt: W.arms.map(function(){ return -1; })};
+}
+function calcT(S){ var T = 0; S.segs.forEach(function(ss){ if (ss.length) T = Math.max(T, ss[ss.length - 1].t1); }); return T; }
+function applyPlan(S, seqs, init){
+  var r = RW.simulate(S.W, seqs, init, true);
+  r.segs.forEach(function(ss, a){ ss.forEach(function(s){ S.segs[a].push(s); if (s.k === 1) S.we[s.p] = s.t1; }); });
+  seqs.forEach(function(q, a){ q.forEach(function(p){ S.asg[p] = a; }); });
+  S.T = calcT(S);
+  return r;
+}
+// At event time tE, finish only the segment currently in progress and discard the rest. The stopA arm stops on the spot
+function cut(S, tE, stopA){
+  var W = S.W, init = [];
+  if (stopA >= 0){ S.down[stopA] = true; S.stopAt[stopA] = tE; }
+  W.arms.forEach(function(arm, a){
+    var ss = S.segs[a], keep = [], stopNow = a === stopA;
+    for (var i = 0; i < ss.length; i++){
+      var s = ss[i];
+      if (s.t1 <= tE){ keep.push(s); continue; }
+      if (s.t0 >= tE) break;
+      if (stopNow){
+        var f = (tE - s.t0) / Math.max(1e-6, s.t1 - s.t0);
+        if (s.k === 0){ var to = [s.f[0] + (s.to[0] - s.f[0]) * f, s.f[1] + (s.to[1] - s.f[1]) * f, s.f[2] + (s.to[2] - s.f[2]) * f]; keep.push({k: 0, t0: s.t0, t1: tE, f: s.f, to: to, p: -1}); }
+        else keep.push({k: 2, t0: s.t0, t1: tE, f: s.f, to: s.to, p: -1});
+        break;
+      }
+      if (s.k === 2){ keep.push({k: 2, t0: s.t0, t1: tE, f: s.f, to: s.to, p: -1, z: s.z}); break; }
+      keep.push(s);
+      if (s.k === 0 && ss[i + 1] && ss[i + 1].k === 1) keep.push(ss[i + 1]);
+      break;
+    }
+    S.segs[a] = keep;
+    var last = keep[keep.length - 1];
+    init.push({t: Math.max(tE, last ? last.t1 : 0), pos: last ? last.to : arm.home, down: S.down[a]});
+  });
+  S.we.fill(Infinity);
+  S.segs.forEach(function(ss){ ss.forEach(function(s){ if (s.k === 1) S.we[s.p] = s.t1; }); });
+  var ids = [];
+  for (var p = 0; p < W.P.length; p++) if (S.we[p] === Infinity) ids.push(p);
+  S.manual = RW.unreachable(W, init, ids);
+  var man = {}; S.manual.forEach(function(p){ man[p] = 1; S.asg[p] = -2; });
+  ids = ids.filter(function(p){ return !man[p]; });
+  return {init: init, ids: ids};
+}
+function seqOf(S){   // the order actually run (or that ran)
+  return S.segs.map(function(ss){ return ss.filter(function(s){ return s.k === 1; }).map(function(s){ return s.p; }); });
+}
+
+function build(n, K, reach, start){
+  var WA = RW.makeWork(n, K, reach, seed), WB = RW.makeWork(n, K, reach, seed);
+  st = {A: mkSide(WA), B: mkSide(WB), t: 0, n: n, K: K, stopN: 0, shiftN: 0};
+  replans = []; lastCmp = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ Start welding';
+  logLine('Production Engineering AI', 'w-boss', 'Planning the welding sequence for one body with ' + n + ' weld points and ' + K + ' arms (arm reach radius ' + f1(WA.reach) + ' m).');
+  replan('Morning setup', function(){ return {A: cut(st.A, 0, -1), B: cut(st.B, 0, -1)}; }, start ? function(){ running = true; $('play').textContent = '⏸ Pause'; } : null);
+  $('diff').textContent = 'Press ▶ and welding of the same body with the same arms starts on the left and right at the same time. The glowing lines are the paths of the arm tips.';
+}
+
+// Replanning takes a little time, so show "Calculating" on screen before calculating
+function replan(why, prep, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  ['shift', 'stop', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = 'Re-planning the assignment and order of the remaining weld points with the quantum method…';
+  setTimeout(function(){
+    var cs = prep();
+    $('calcB').querySelector('span').textContent = 'Re-planning the assignment and order of the remaining ' + cs.B.ids.length + ' points with the quantum method…';
+    replanNow(why, cs);
+    $('calcB').style.display = 'none';
+    ['shift', 'stop', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why, cs){
+  applyPlan(st.A, RW.rulePlan(st.A.W, cs.A.init, cs.A.ids), cs.A.init);
+  var c = RW.compare(st.B.W, cs.B.init, cs.B.ids, 0, seed + replans.length);
+  applyPlan(st.B, c.qa.seqs, cs.B.init);
+  replans.push({why: why, t: st.t, c: c});
+  lastCmp = c;
+  pulse3d();
+  var n = cs.B.ids.length;
+  if (why === 'Morning setup'){
+    logLine('Drawing order', 'w-rule', 'The nearest arm takes each point and welds in drawing-number order. Forecast: ' + sec(st.A.T) + '.');
+    logLine('Production Engineering AI', 'w-boss', 'Planning assignment and order with the quantum method gives a forecast of <b>' + sec(c.qa.T) + '</b> per body (calculated in ' + msf(c.qa.ms) + ').');
+  } else {
+    logLine('Production Engineering AI', 'w-boss', 'In response to "' + why + '", re-planned the assignment and order of the remaining ' + n + ' points with the quantum method (' + msf(c.qa.ms) + '). Forecast time to finish one body: current method ' + sec(st.A.T) + ' → <b>' + sec(st.B.T) + '</b>.');
+  }
+  if (st.B.manual.length) logLine('Quality AI', 'w-logi', 'There are ' + st.B.manual.length + ' points no arm can reach. They will be welded manually (red points).');
+  showResult();
+  physical();
+}
+
+function tick(ts){
+  if (!running){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(.1, (ts - lastTs) / 1000); lastTs = ts;
+  if (!busyCalc){
+    st.t += dt * simSpeed;
+    kpis();
+    var end = Math.max(st.A.T, st.B.T);
+    if (st.t >= st.B.T && !st.doneB){ st.doneB = true; logLine('Production Engineering AI', 'w-boss', 'The quantum-method side has finished one body: <b>' + sec(st.B.T) + '</b>.'); }
+    if (st.t >= st.A.T && !st.doneA){ st.doneA = true; logLine('Drawing order', 'w-rule', 'The current-method side has finished one body: ' + sec(st.A.T) + '.'); }
+    if (st.t >= end){ st.t = end; running = false; $('play').textContent = '▶ Run again'; finish(); }
+  }
+  requestAnimationFrame(tick);
+}
+function finish(){
+  var a = st.A.T, b = st.B.T;
+  logLine('Production Engineering AI', 'w-boss', 'Time to finish one body: current method ' + sec(a) + ' / quantum method <b>' + sec(b) + '</b> (' + Math.round(100 * (a - b) / a) + '% shorter).');
+  showResult(true);
+}
+
+// ---- 3D: welding line in cyberspace ----
+var V = {A: null, B: null}, SPR = null;
+function spriteTex(){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function envFor(renderer){
+  var s = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), new THREE.MeshStandardMaterial({color: 0x30353d, side: THREE.BackSide}));
+  room.position.y = 5; s.add(room); s.add(new THREE.AmbientLight(0xffffff, 1));
+  var lm = new THREE.MeshBasicMaterial({color: 0xffffff}); lm.color.setScalar(9);
+  for (var i = -2; i <= 2; i++){ var l = new THREE.Mesh(new THREE.BoxGeometry(2.5, .1, 14), lm); l.position.set(i * 5.5, 10.9, 0); s.add(l); }
+  var pm = new THREE.PMREMGenerator(renderer), tx = pm.fromScene(s, 0.03).texture; pm.dispose();
+  return tx;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }
+function cy(r1, r2, h, m, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 20), m); o.position.set(x, y, z); par.add(o); return o; }
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flowTex(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 32; var g = c.getContext('2d');
+  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(0,200,255,.0)'); gr.addColorStop(.5, 'rgba(0,200,255,.18)'); gr.addColorStop(1, 'rgba(0,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (var x = 0; x < 256; x += 32){ var a = g.createLinearGradient(x, 0, x + 26, 0); a.addColorStop(0, 'rgba(120,230,255,0)'); a.addColorStop(1, 'rgba(160,240,255,.95)'); g.fillStyle = a; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 22, 10); g.lineTo(x + 28, 16); g.lineTo(x + 22, 22); g.lineTo(x, 22); g.lineTo(x + 6, 16); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// Turn objects into "holograms": translucent blue glass + glowing outlines
+function holoize(root, hex, op){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: op || .62});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+// Home-made bloom: extract only bright areas, blur, and overlay
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// "Computation core" floating above: right (quantum method) is a glowing quantum core, left (current method) is a static rule panel
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.8, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.34, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.1 + i * .18, .016, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('Drawing order', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('Nearest arm, by number', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+// Industrial robot arm (simplified 6-axis). Shoulder height HS, arm lengths L1/L2, welding torch at the tip LT
+var HS = 1.1, LT = .32;
+function robot(hex, L){
+  var K = {m: M({color: 0xf08c1c, metalness: .35, roughness: .35}), d: M({color: 0x3a414b, metalness: .55, roughness: .4})};
+  var g = new THREE.Group(), a = {g: g};
+  cy(.46, .52, .12, K.d, 0, .06, 0, g, 24);
+  cy(.3, .36, .4, K.m, 0, .32, 0, g, 24);
+  var tur = new THREE.Group(); tur.position.y = .5; g.add(tur);
+  cy(.29, .31, .2, K.m, 0, .1, 0, tur, 20); bx(.36, .45, .42, K.m, 0, .38, -.04, tur);
+  var sh = new THREE.Group(); sh.position.y = HS - .5; tur.add(sh);
+  cy(.19, .19, .5, K.d, 0, 0, 0, sh, 16).rotation.z = PI / 2;
+  bx(.26, L, .26, K.m, 0, L / 2, 0, sh);
+  var el = new THREE.Group(); el.position.y = L; sh.add(el);
+  cy(.15, .15, .42, K.d, 0, 0, 0, el, 16).rotation.z = PI / 2;
+  bx(.22, .36, .3, K.m, 0, -.02, 0, el);
+  cy(.1, .13, L, K.m, 0, L / 2, 0, el, 14);
+  var wr = new THREE.Group(); wr.position.y = L; el.add(wr);
+  cy(.09, .09, .22, K.d, 0, 0, 0, wr, 12).rotation.z = PI / 2;
+  var tool = new THREE.Group(); wr.add(tool);
+  cy(.07, .05, .12, K.d, 0, .06, 0, tool, 12); cy(.045, .02, LT - .1, K.m, 0, .12 + (LT - .1) / 2, 0, tool, 10);
+  var tipM = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), new THREE.MeshBasicMaterial({color: new THREE.Color(hex).multiplyScalar(3)})); tipM.position.y = LT; tool.add(tipM);
+  a.tur = tur; a.sh = sh; a.el = el; a.tool = tool; a.L = L; a.tipM = tipM;
+  return a;
+}
+// Simple inverse kinematics: torch tip to the target point (elbow-up configuration)
+function ik(a, base, tp){
+  var dx = tp[0] - base.x, dz = tp[2] - base.z, r = Math.sqrt(dx * dx + dz * dz), h = tp[1] + LT - HS, L = a.L;
+  a.tur.rotation.y = Math.atan2(dx, dz);
+  var d = Math.max(.2, Math.min(2 * L - .01, Math.sqrt(r * r + h * h))), phi = Math.atan2(r, h);
+  var al = Math.acos(Math.min(1, d / (2 * L))), be = Math.acos(Math.max(-1, Math.min(1, (2 * L * L - d * d) / (2 * L * L))));
+  var a1 = phi - al, a2 = PI - be;
+  a.sh.rotation.x = a1; a.el.rotation.x = a2; a.tool.rotation.x = PI - a1 - a2;
+}
+function sigOf(S){ return S.W.P.length + '|' + S.W.arms.length + '|' + S.W.reach; }
+function wpos(pose, l, out){
+  var c = Math.cos(pose.ang), s = Math.sin(pose.ang);
+  out[0] = l[0] * c + l[2] * s + pose.dx; out[1] = l[1]; out[2] = -l[0] * s + l[2] * c + pose.dz; return out;
+}
+
+function build3d(key, S){
+  var cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sigOf(S)){ old.S = S; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene(), W = S.W, K = W.arms.length, n = W.P.length;
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .02);
+  scene.environment = envFor(renderer);
+  if (!SPR) SPR = spriteTex();
+  // Floor (glowing grid), flowing light bands, data wall at the back, drifting light particles
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set(12, 9);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), M({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .85, roughness: .3, metalness: .6}));
+  floor.rotation.x = -PI / 2; scene.add(floor);
+  var walkTex = flowTex(); walkTex.repeat.set(5, 1);
+  [-2.75, 2.75].forEach(function(z){ var w = new THREE.Mesh(new THREE.PlaneGeometry(9, .9), new THREE.MeshBasicMaterial({map: walkTex, color: new THREE.Color(1, 1, 1).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); w.rotation.x = -PI / 2; w.position.set(0, .004, z); scene.add(w); });
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set(6, 2);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set(0, 6, -7); scene.add(dwall);
+  var ND = 500, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = -8 + Math.random() * 16; dp[di * 3 + 1] = Math.random() * 7; dp[di * 3 + 2] = -6 + Math.random() * 10; }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .05, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .5));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.3); sun.position.set(6, 12, 8); scene.add(sun);
+  // Jig (stand holding the body)
+  var jig = new THREE.Group(); scene.add(jig);
+  bx(4.6, .1, .22, M({}), 0, .05, -.55, jig); bx(4.6, .1, .22, M({}), 0, .05, .55, jig);
+  [-1.6, -.2, 1.6].forEach(function(x){ [-.8, .8].forEach(function(z){ bx(.14, .22, .14, M({}), x, .19, z, jig); }); });
+  holoize(jig, 0x2a6cff, .5);
+  // Body frame (hologram)
+  var car = new THREE.Group(); scene.add(car);
+  var gm = M({}), _a = new THREE.Vector3(), _b = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0);
+  RW.beams().forEach(function(b){
+    _a.fromArray(b[0]); _b.fromArray(b[1]); var L = _a.distanceTo(_b);
+    var m = new THREE.Mesh(new THREE.BoxGeometry(L + .06, .075, .075), gm);
+    m.position.copy(_a).add(_b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(X, _b.clone().sub(_a).normalize()); car.add(m);
+  });
+  var pan = new THREE.Mesh(new THREE.BoxGeometry(3.6, .02, 1.5), gm); pan.position.set(.05, .27, 0); car.add(pan);
+  var carH = holoize(car, 0x40d8ff, .45);
+  // Weld points (light particles)
+  var pg = new THREE.BufferGeometry(), pp = new Float32Array(n * 3), pc = new Float32Array(n * 3);
+  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
+  var pts = new THREE.Points(pg, new THREE.PointsMaterial({size: .2, map: SPR, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  pts.frustumCulled = false; scene.add(pts);
+  // Shared zones (glow red when waiting occurs)
+  var zones = [], zw = (RW.ZX1 - RW.ZX0) / RW.NZ;
+  for (var z = 0; z < RW.NZ; z++){
+    var zb = new THREE.Mesh(new THREE.BoxGeometry(zw - .04, 1.5, 1.2), new THREE.MeshBasicMaterial({color: new THREE.Color(0xff2a3a).multiplyScalar(1.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false}));
+    zb.position.set(RW.ZX0 + (z + .5) * zw, .85, 0); scene.add(zb);
+    var ze = new THREE.LineSegments(new THREE.EdgesGeometry(zb.geometry), new THREE.LineBasicMaterial({color: new THREE.Color(0xff4050).multiplyScalar(2.5), transparent: true, opacity: 0})); zb.add(ze);
+    zones.push({b: zb, e: ze});
+  }
+  // Arms
+  var Lk = Math.max(1.3, Math.sqrt(W.reach * W.reach + .8) / 2 * 1.04);
+  var arms = W.arms.map(function(ar, a){
+    var r = robot(ACOL[a % 6], Lk); r.g.position.set(ar.x, 0, ar.z); scene.add(r.g); r.holo = holoize(r.g, ACOL[a % 6], .7);
+    var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 12) * 3), 3));
+    var past = new THREE.Line(lg, new THREE.LineBasicMaterial({color: new THREE.Color(ACOL[a % 6]).multiplyScalar(3.2), transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false}));
+    past.frustumCulled = false; scene.add(past);
+    [[.012, .012], [-.012, -.012], [.012, -.012]].forEach(function(d){ var cp = new THREE.Line(lg, past.material); cp.position.set(d[0], .01, d[1]); cp.frustumCulled = false; past.add(cp); });
+    var fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 12) * 3), 3));
+    var fut = new THREE.Line(fg, new THREE.LineBasicMaterial({color: new THREE.Color(ACOL[a % 6]).multiplyScalar(.9), transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false}));
+    fut.frustumCulled = false; scene.add(fut);
+    var glow = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR, color: 0xbfe2ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); glow.visible = false; scene.add(glow);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(.55, .68, 40), new THREE.MeshBasicMaterial({color: new THREE.Color(ACOL[a % 6]).multiplyScalar(2), transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false}));
+    ring.rotation.x = -PI / 2; ring.position.set(ar.x, .01, ar.z); scene.add(ring);
+    return {r: r, past: past, fut: fut, glow: glow, ring: ring, tip: [0, 0, 0], st: 3};
+  });
+  // Computation core and light lines from the core to each arm
+  var core = makeCore(scene, key === 'B', 1.5, 2.75, -2.9); core.g.scale.setScalar(.62);
+  var bp = new Float32Array(K * 6);
+  W.arms.forEach(function(ar, a){ bp.set([1.5, 2.75, -2.9, ar.x, 2.2, ar.z], a * 6); });
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  // Sparks
+  var NP = 600, sg = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3), life = new Float32Array(NP);
+  sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var sparks = new THREE.Points(sg, new THREE.PointsMaterial({color: new THREE.Color(0xffc46b).multiplyScalar(2), size: .06, map: SPR, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  sparks.frustumCulled = false; scene.add(sparks);
+  var camera = new THREE.PerspectiveCamera(34, 1.6, .3, 120);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sigOf(S), S: S, renderer: renderer, scene: scene, camera: camera, car: car, carH: carH, pts: pts, zones: zones, arms: arms, sparks: sparks, pos: pos, vel: vel, life: life, NP: NP, pi: 0,
+           ov: ov, cv: cv, box: {x0: -3.0, x1: 3.0, z0: -2.3, z1: 2.5}, last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, walkTex: walkTex, dust: dust,
+           pulseUntil: 0, nF: 0, sumDt: 0, pose: {ang: 0, dx: 0, dz: 0}, lowQ: /[?&]lite=1/.test(location.search)};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+function emit(o, p, n, speed){
+  for (var i = 0; i < n; i++){
+    var k = o.pi = (o.pi + 1) % o.NP;
+    o.pos[k * 3] = p[0]; o.pos[k * 3 + 1] = p[1]; o.pos[k * 3 + 2] = p[2];
+    var an = Math.random() * 6.283, up = Math.random();
+    o.vel[k * 3] = Math.cos(an) * speed * (.4 + Math.random()); o.vel[k * 3 + 1] = up * speed * 1.2; o.vel[k * 3 + 2] = Math.sin(an) * speed * (.4 + Math.random());
+    o.life[k] = .3 + Math.random() * .45;
+  }
+}
+// Where the arm tip is and what it is doing at time t
+function tipAt(S, a, t){
+  var ss = S.segs[a], arm = S.W.arms[a];
+  if (!ss.length) return {p: arm.home, k: S.down[a] ? 4 : 3, i: -1};
+  if (t < ss[0].t0) return {p: ss[0].f, k: 3, i: -1};
+  for (var i = 0; i < ss.length; i++){
+    var s = ss[i];
+    if (t < s.t1){
+      if (t < s.t0) return {p: s.f, k: 2, i: i};
+      var f = (t - s.t0) / Math.max(1e-6, s.t1 - s.t0);
+      if (s.k === 0){
+        var lift = Math.sin(PI * f) * Math.min(.35, .12 * RW.d3(s.f, s.to));
+        return {p: [s.f[0] + (s.to[0] - s.f[0]) * f, s.f[1] + (s.to[1] - s.f[1]) * f + lift, s.f[2] + (s.to[2] - s.f[2]) * f], k: 0, i: i, nx: ss[i + 1] && ss[i + 1].k === 1 ? ss[i + 1].p : -1};
+      }
+      return {p: s.to, k: s.k, i: i, nx: s.p, z: s.z};
+    }
+  }
+  return {p: ss[ss.length - 1].to, k: S.down[a] ? 4 : 5, i: ss.length};
+}
+var _v = new THREE.Vector3(), _w = [0, 0, 0];
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 14, tg = o.tg || new THREE.Vector3(0, .9, 0);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0, B.x1], ys = [0, 2.7], zs = [B.z0, B.z1];
+  var tv = Math.tan(cam.fov * PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2 / .97, (e - c) / 2 / .9);
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  // When an event happens, zoom in on that spot for a few seconds
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var cdir = new THREE.Vector3(Math.sin(ang + .2) * Math.cos(.78), Math.sin(.78), Math.cos(ang + .2) * Math.cos(.78));
+    pos.lerp(f.p.clone().addScaledVector(cdir, f.d || 7), k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d}; }); }
+function render3d(o, now){
+  var S = o.S, W = S.W, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.25; fitCam(o, (por ? .15 : .38) + Math.sin(T * .12) * .1, por ? .95 : .8);
+  var t = st.t, n = W.P.length;
+  // Body position and orientation (shifts are animated gradually)
+  var P = o.pose, Q = W.pose, kk = Math.min(1, dt * 3);
+  P.ang += (Q.ang - P.ang) * kk; P.dx += (Q.dx - P.dx) * kk; P.dz += (Q.dz - P.dz) * kk;
+  o.car.rotation.y = P.ang; o.car.position.set(P.dx, 0, P.dz);
+  var pa = o.pts.geometry.attributes.position.array, ca = o.pts.geometry.attributes.color.array, c = new THREE.Color();
+  for (var p = 0; p < n; p++){
+    wpos(P, W.P[p].l, _w); pa[p * 3] = _w[0]; pa[p * 3 + 1] = _w[1]; pa[p * 3 + 2] = _w[2];
+    var we = S.we[p], as = S.asg[p];
+    if (we <= t){ var fl = Math.max(0, 1 - (t - we) / 3); c.setRGB(2.4 + fl * 3, 1.7 + fl * 2.5, .9 + fl * 2); }
+    else if (as === -2) c.setHex(0xff2030).multiplyScalar(2.2 + Math.sin(T * 6) * .8);
+    else if (as >= 0) c.setHex(ACOL[as % 6]).multiplyScalar(.85);
+    else c.setRGB(.4, .5, .6);
+    ca[p * 3] = c.r; ca[p * 3 + 1] = c.g; ca[p * 3 + 2] = c.b;
+  }
+  o.pts.geometry.attributes.position.needsUpdate = true; o.pts.geometry.attributes.color.needsUpdate = true;
+  // Arms and paths
+  var waitZ = {};
+  o.arms.forEach(function(A, a){
+    var ti = tipAt(S, a, t), ss = S.segs[a], base = W.arms[a];
+    A.tip = ti.p; A.st = ti.k; A.nx = ti.nx;
+    ik(A.r, base, ti.p);
+    if (ti.k === 2 && ti.z >= 0) waitZ[ti.z] = 1;
+    var welding = ti.k === 1 && !S.down[a];
+    A.glow.visible = welding;
+    if (welding){ A.glow.position.fromArray(ti.p); A.glow.scale.setScalar(.45 + Math.random() * .5); emit(o, ti.p, 3, 1.4); }
+    // Path traveled (bright line) and path ahead (dark line)
+    var la = A.past.geometry.attributes.position.array, m = 0, i;
+    if (ss.length && t > ss[0].t0){ la[0] = ss[0].f[0]; la[1] = ss[0].f[1]; la[2] = ss[0].f[2]; m = 1; }
+    for (i = 0; i < ss.length && ss[i].t1 <= t && m < n + 10; i++) if (ss[i].k === 0){ la[m * 3] = ss[i].to[0]; la[m * 3 + 1] = ss[i].to[1]; la[m * 3 + 2] = ss[i].to[2]; m++; }
+    if (m){ la[m * 3] = ti.p[0]; la[m * 3 + 1] = ti.p[1]; la[m * 3 + 2] = ti.p[2]; m++; }
+    A.past.geometry.setDrawRange(0, m); A.past.geometry.attributes.position.needsUpdate = true;
+    var fa = A.fut.geometry.attributes.position.array, q = 0;
+    if (!S.down[a]){
+      fa[0] = ti.p[0]; fa[1] = ti.p[1]; fa[2] = ti.p[2]; q = 1;
+      for (i = Math.max(0, ti.i); i < ss.length && q < n + 10; i++) if (ss[i].k === 0 && ss[i].t1 > t){ fa[q * 3] = ss[i].to[0]; fa[q * 3 + 1] = ss[i].to[1]; fa[q * 3 + 2] = ss[i].to[2]; q++; }
+    }
+    A.fut.geometry.setDrawRange(0, q); A.fut.geometry.attributes.position.needsUpdate = true;
+    var hh = A.r.holo, down = S.down[a];
+    if (down){ var fl2 = Math.sin(T * 10) > 0; hh.body.emissive.setHex(0xff2030); hh.body.emissiveIntensity = fl2 ? .7 : .25; hh.edge.color.setHex(0xff3040).multiplyScalar(fl2 ? 3 : 1.2); A.ring.material.color.setHex(0xff2030).multiplyScalar(fl2 ? 2.5 : .8); }
+    else { hh.body.emissive.setHex(hh.hex); hh.body.emissiveIntensity = ti.k === 1 ? .32 : (ti.k === 2 ? .1 : .2); hh.edge.color.setHex(ti.k === 2 ? 0xff5060 : hh.hex).multiplyScalar(ti.k === 2 ? (Math.sin(T * 8) > 0 ? 2.6 : 1) : 2.2); A.ring.material.color.setHex(ACOL[a % 6]).multiplyScalar(2); }
+  });
+  o.zones.forEach(function(Z, z){ var on = waitZ[z], fl = .5 + .5 * Math.sin(T * 8); Z.b.material.opacity = on ? .12 + .1 * fl : 0; Z.e.material.opacity = on ? .9 : 0; });
+  // Spark motion
+  for (var k = 0; k < o.NP; k++){
+    if (o.life[k] <= 0){ o.pos[k * 3 + 1] = -50; continue; }
+    o.life[k] -= dt; o.vel[k * 3 + 1] -= 9.8 * dt;
+    o.pos[k * 3] += o.vel[k * 3] * dt; o.pos[k * 3 + 1] += o.vel[k * 3 + 1] * dt; o.pos[k * 3 + 2] += o.vel[k * 3 + 2] * dt;
+    if (o.pos[k * 3 + 1] < .02){ o.pos[k * 3 + 1] = .02; o.vel[k * 3 + 1] *= -.3; o.vel[k * 3] *= .5; o.vel[k * 3 + 2] *= .5; }
+  }
+  o.sparks.geometry.attributes.position.needsUpdate = true;
+  cyberTick(o, T, dt);
+  // On slow PCs, drop the glow post-processing and draw lighter (if the average over 90 frames after starting falls below 20 fps)
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (o.bw !== bw || o.bh !== bh){ o.bloom.size(bw, bh); o.bw = bw; o.bh = bh; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function cyberTick(o, T, dt){
+  var now = performance.now(), pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  o.walkTex.offset.x -= dt * .55;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .12 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .06; }
+  o.carH.edge.color.setHex(0x40d8ff).multiplyScalar(1.6 + pu * 1.5);
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 7) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var S = o.S, W = S.W, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), t = st.t;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 760, small = w < 520, fs = big ? 15 : (small ? 10 : 12);
+  function tag(x, y, text, bg, fg, sz, bd){
+    g.font = '800 ' + sz + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = sz + 8;
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 5); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.strokeStyle = bd || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var NM = ['Moving', 'Welding', 'Waiting (zone)', 'Idle', 'Stopped', 'Done'];
+  o.arms.forEach(function(A, a){
+    var ar = W.arms[a], left = 0;
+    S.segs[a].forEach(function(s){ if (s.k === 1 && s.t1 > t) left++; });
+    var c = scr(o, ar.x, 0, ar.z + (ar.z > 0 ? .75 : -.75), w, h), stt = NM[A.st] || '';
+    var bg = A.st === 4 || A.st === 2 ? 'rgba(170,20,35,.92)' : 'rgba(8,14,26,.82)';
+    tag(c[0], c[1] + fs + 6, 'Arm ' + (a + 1) + ' · ' + stt + (A.st < 3 ? ' (' + left + ' left)' : ''), bg, ACSS[a % 6], fs, ACSS[a % 6]);
+    if (A.nx >= 0 && A.nx !== undefined && (A.st === 0 || A.st === 1) && !small){ var tp = scr(o, A.tip[0], A.tip[1] + .28, A.tip[2], w, h); tag(tp[0], tp[1], '#' + W.P[A.nx].no, 'rgba(8,14,26,.7)', '#fff', fs - 2); }
+  });
+  var done = 0; for (var p = 0; p < W.P.length; p++) if (S.we[p] <= t) done++;
+  g.textAlign = 'left'; g.font = '800 ' + (fs + 4) + 'px sans-serif';
+  var s1 = 'Welded ' + done + ' / ' + (W.P.length - S.manual.length) + ' pts', x0 = 10, y0 = fs + 16;
+  g.fillStyle = 'rgba(4,20,40,.75)'; g.fillRect(6, 6, g.measureText(s1).width + 12, fs + 16); g.fillStyle = '#fff'; g.fillText(s1, x0, y0);
+  var yy = y0 + fs + 12;
+  if (S.manual.length){ g.font = '800 ' + fs + 'px sans-serif'; g.fillStyle = '#ff7b86'; g.fillText('Manual welding ' + S.manual.length + ' pts', x0, yy); yy += fs + 8; }
+  if (t >= S.T && S.T > 0){ g.font = '800 ' + (fs + 2) + 'px sans-serif'; var s2 = '1 body done ' + sec(S.T); g.fillStyle = 'rgba(20,110,60,.92)'; g.fillRect(6, yy - fs - 4, g.measureText(s2).width + 12, fs + 10); g.fillStyle = '#fff'; g.fillText(s2, x0, yy); }
+  g.textAlign = 'center';
+}
+function loop3d(now){
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o && o.visible && st) render3d(o, now); });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A', st.A); build3d('B', st.B); }
+requestAnimationFrame(loop3d);
+
+// ---- Numbers ----
+function stats(S, t){
+  var done = 0, dist = 0, wait = 0, K = S.W.arms.length;
+  for (var p = 0; p < S.W.P.length; p++) if (S.we[p] <= t) done++;
+  S.segs.forEach(function(ss){ ss.forEach(function(s){
+    if (s.t0 >= t) return; var f = Math.min(1, (t - s.t0) / Math.max(1e-6, s.t1 - s.t0));
+    if (s.k === 0) dist += RW.d3(s.f, s.to) * f; else if (s.k === 2) wait += (s.t1 - s.t0) * f;
+  }); });
+  return {done: done, dist: dist / K, wait: wait, T: S.T, n: S.W.P.length - S.manual.length};
+}
+function kpiHtml(a, b){
+  function cl(x, y){ return x < y - .05 ? 'good' : (x > y + .05 ? 'bad' : ''); }
+  return '<div>Points welded<b>' + a.done + '/' + a.n + '</b></div><div>Travel distance per body<b class="' + cl(a.dist, b.dist) + '">' + f1(a.dist) + ' m</b></div>' +
+         '<div>Waiting time<b class="' + cl(a.wait, b.wait) + '">' + f1(a.wait) + ' s</b></div><div>Time to finish one body<b class="' + cl(a.T, b.T) + '">' + sec(a.T) + (st.t >= a.T ? '' : '<small style="font-size:11px;font-weight:600"> forecast</small>') + '</b></div>';
+}
+function kpis(){
+  if (!st) return;
+  var a = stats(st.A, st.t), b = stats(st.B, st.t);
+  $('kA').innerHTML = kpiHtml(a, b); $('kB').innerHTML = kpiHtml(b, a);
+  $('clock').textContent = 'Elapsed ' + sec(st.t);
+  if (lastCmp){
+    var d = a.T - b.T;
+    $('diff').innerHTML = 'Time to finish one body: current method <b>' + sec(a.T) + '</b> / quantum method <b>' + sec(b.T) + '</b>' + (d > .5 ? ' → forecast <b>' + sec(d) + ' (' + Math.round(100 * d / a.T) + '%) shorter</b>' + (Math.abs(lastCmp.hc.T - lastCmp.qa.T) < 1.5 ? '<br><span style="font-weight:600;font-size:14px">* Re-planning with conventional optimization from the same moment also gives ' + sec(lastCmp.hc.T) + ' (almost the same as the quantum method). At this scale, conventional optimization is enough</span>' : '') : '');
+  }
+}
+
+// ---- Results table and evaluation points ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, n = st.n, K = st.K;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">Current method (drawing-number order)</div><div class="v">' + Math.round(c.rule.T) + '<small> s / body</small></div></div>' +
+    '<div class="kpi warn"><div class="k">Conventional optimization</div><div class="v">' + Math.round(c.hc.T) + '<small> s</small></div></div>' +
+    '<div class="kpi good"><div class="k">Quantum method (simulated)</div><div class="v">' + Math.round(c.qa.T) + '<small> s</small></div></div>' +
+    '<div class="kpi"><div class="k">Re-plans</div><div class="v">' + replans.length + '<small> times</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + f1(r.T) + '</td><td class="num">' + f1(r.sumD / K) + '</td><td class="num">' + f1(r.sumW) + '</td><td class="num">' + msf(r.ms) + '</td></tr>'; }
+  $('cmp').innerHTML = '<tr><th>Method (from the current state of the right view until one body is finished)</th><th class="num">Finish time (s)</th><th class="num">Travel per body (m)</th><th class="num">Waiting (s)</th><th class="num">Calc. time</th></tr>' +
+    row('Current method (nearest arm, drawing-number order)', c.rule) + row('Conventional optimization (assignment and order, hill climbing)', c.hc) + row('Quantum method (simulated; annealing assignment and order together)', c.qa) +
+    (final ? '<tr class="best"><td colspan="5"><b>Actual for one body:</b> current method ' + sec(st.A.T) + ' / quantum method ' + sec(st.B.T) + ' (result of running both sides to the end)</td></tr>' : '');
+  var gainHc = c.rule.T - c.hc.T, gainQa = c.hc.T - c.qa.T, v = $('verdict');
+  v.className = 'verdict' + (gainQa < 1 ? ' warn' : '');
+  v.innerHTML = gainQa >= 1
+    ? 'At this point, the quantum method is expected to shorten the time by <b>a further ' + f1(gainQa) + ' s</b> beyond conventional optimization (' + f1(c.rule.T - c.qa.T) + ' s shorter than the current method).'
+    : 'At this scale and in this situation, there is almost no difference between conventional optimization and the quantum method (' + f1(c.hc.T) + ' s and ' + f1(c.qa.T) + ' s). <b>At this scale, conventional optimization is enough.</b> The reduction from the current method (' + f1(c.rule.T - c.hc.T) + ' s) comes from rebuilding the order and assignment itself.';
+  setEval(1, branch ? (branch.bp ? 'The branch point is around <b>' + branch.bp.n + ' weld points and ' + branch.bp.k + ' arms</b>. This line (' + n + ' points, ' + K + ' arms) is ' + (n >= branch.bp.n ? 'beyond the branch point = time for the quantum method' : 'before the branch point = conventional optimization is enough') : 'No branch point up to 300 weld points and 6 arms = conventional optimization is enough for this line') : 'Extra gain on this line (' + n + ' points, ' + K + ' arms): ' + (gainQa >= 1 ? f1(gainQa) + ' s' : 'almost none') + '. Use "Find the branch point" to judge by scale');
+  setEval(2, 'Time per body: current method ' + Math.round(c.rule.T) + ' s / conventional optimization ' + Math.round(c.hc.T) + ' s / quantum method ' + Math.round(c.qa.T) + ' s' + (final ? '. Actual ' + sec(st.A.T) + ' → ' + sec(st.B.T) : ''));
+  setEval(3, 'Actually calculated in this browser with the same fictional body, shifts and stops (' + replans.length + ' re-plans; quantum method calculation average ' + msf(avg) + ')');
+  costTable();
+  setEval(5, 'Build your own version from the drawings and current programs of one welding station, and test just one program with a low-speed dry run on a day off (see 6 below)');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var cars = +$('cars').value || 0, hr = +$('hour').value || 0, days = +$('days').value || 20;
+  var c0 = replans[0].c, a = c0.rule.T, q = c0.qa.T, hT = c0.hc.T;
+  var mQ = Math.max(0, a - q) * cars / 3600 * hr * days, mH = Math.max(0, a - hT) * cars / 3600 * hr * days;
+  var rows = [['Conventional optimization (sequence optimization software)', 3000000, 150000, mH], ['Quantum method (quantum cloud / quantum-inspired usage)', 5000000, 400000, mQ]];
+  $('cost').innerHTML = '<tr><th>Method</th><th class="num">Initial cost (assumed)</th><th class="num">Monthly fee (assumed)</th><th class="num">Effect / month</th><th class="num">Payback period</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">' + '¥' + fmt(r[1]) + '</td><td class="num">¥' + fmt(r[2]) + '</td><td class="num">¥' + fmt(r[3]) + '</td><td class="num">' + (net > 0 ? f1(r[1] / net) + ' months' : 'No payback') + '</td></tr>'; }).join('');
+  var nq = mQ - 400000;
+  setEval(4, 'Quantum method: effect ¥' + fmt(mQ) + '/month (assuming ' + fmt(cars) + ' bodies/day and ¥' + fmt(hr) + '/hour) → ' + (nq > 0 ? 'pays back in ' + f1(5000000 / nq) + ' months' : '<span style="color:#c62f3a">no payback at this scale</span>'));
+}
+
+// ---- Send to the real world: motion table and program ----
+var MOVE_V = Math.round(RW.V * 1000);
+function physical(){
+  if (!st) return;
+  var S = st.B, W = S.W, seqs = seqOf(S), rows = [], a, i;
+  for (a = 0; a < seqs.length; a++) for (i = 0; i < seqs[a].length; i++){ var p = W.P[seqs[a][i]]; rows.push([a + 1, i + 1, p.no, Math.round(p.l[0] * 1000), Math.round(p.l[1] * 1000), Math.round(p.l[2] * 1000), MOVE_V]); }
+  st.phys = {rows: rows, seqs: seqs};
+  var h = '<tr><th>Arm</th><th class="num">Order</th><th class="num">Point no.</th><th class="num">x</th><th class="num">y</th><th class="num">z</th><th class="num">Speed</th></tr>';
+  rows.slice(0, 9).forEach(function(r){ h += '<tr><td>Arm ' + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td><td class="num">' + r[4] + '</td><td class="num">' + r[5] + '</td><td class="num">' + r[6] + '</td></tr>'; });
+  h += '<tr><td colspan="7" class="note">…' + rows.length + ' rows in total (positions in mm, speed in mm/s)</td></tr>';
+  $('physTbl').innerHTML = h;
+  var txt = progText(0, 14);
+  $('prog').textContent = txt;
+  $('physMsg').textContent = W.arms.length + ' arms, ' + rows.length + ' points (' + (S.down.some(function(d){ return d; }) ? 'stopped arm\'s points already reassigned to the remaining arms; ' : '') + 'forecast ' + sec(S.T) + ' per body)';
+}
+function progText(only, maxLines){
+  var S = st.B, W = S.W, seqs = st.phys.seqs, P = W.pose, out = [];
+  out.push('; Welding motion program (generic format, fictional sample) for one car body');
+  out.push('; Sequence: assignment and order decided in cyberspace by the quantum method (simulated)');
+  out.push('; Coordinates: work coordinates (from the body reference point, mm)');
+  out.push('; Shift correction: x=' + Math.round(P.dx * 1000) + ' z=' + Math.round(P.dz * 1000) + ' rotation=' + f1(P.ang * 180 / PI) + ' deg (measured by camera)');
+  out.push('; Keep the speed limit at 10% until verification is complete');
+  for (var a = 0; a < seqs.length; a++){
+    if (only !== undefined && only !== null && a !== only) continue;
+    out.push(''); out.push('PROGRAM ARM' + (a + 1) + (S.down[a] ? '   ; this arm is stopped (remaining points go to other arms)' : ''));
+    out.push('  SPEED_LIMIT 10%'); out.push('  MOVE HOME');
+    seqs[a].forEach(function(id, i){
+      var p = W.P[id];
+      out.push('  MOVE P' + (i + 1) + ' X=' + Math.round(p.l[0] * 1000) + ' Y=' + Math.round(p.l[1] * 1000) + ' Z=' + Math.round(p.l[2] * 1000) + ' SPEED=' + MOVE_V + '   ; #' + p.no);
+      out.push('  WELD P' + (i + 1) + ' TIME=' + RW.WT.toFixed(1));
+    });
+    out.push('  MOVE HOME'); out.push('END');
+  }
+  if (maxLines && out.length > maxLines) out = out.slice(0, maxLines).concat(['  … (the rest is in the downloaded file)']);
+  return out.join('\n');
+}
+function download(name, text, type){
+  var b = new Blob(['﻿' + text], {type: type}), u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 500);
+}
+
+// ---- Branch point ----
+function branchSweep(){
+  var sizes = [[20, 2], [40, 2], [60, 3], [100, 3], [150, 4], [220, 5], [300, 6]];
+  var seeds = [11, 23, 37], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = 'Calculating…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= sizes.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var n = sizes[i][0], K = sizes[i][1];
+      if (!acc) acc = {n: n, k: K, rule: 0, hc: 0, qa: 0};
+      var W = RW.makeWork(n, K, 0, seeds[j]), init = RW.freshInit(W), ids = W.P.map(function(p, q){ return q; });
+      init[seeds[j] % K].down = true;
+      var c = RW.compare(W, init, ids, 0, seeds[j]);
+      acc.rule += c.rule.T / seeds.length; acc.hc += c.hc.T / seeds.length; acc.qa += c.qa.T / seeds.length;
+      $('branchMsg').textContent = 'Calculating… ' + n + ' weld points, ' + K + ' arms';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null;
+  pts.forEach(function(p){ p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa); p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0; });
+  for (var i = pts.length - 1; i >= 0 && pts[i].ratio >= .35; i--) bp = pts[i];
+  branch = {pts: pts, bp: bp};
+  $('branchMsg').innerHTML = bp ? 'The branch point is around <b>' + bp.n + ' weld points and ' + bp.k + ' arms</b>. Larger lines start to need the quantum method.'
+                                : 'There is no branch point up to 300 weld points and 6 arms. Within this range, conventional optimization is enough.';
+  var W = 800, H = 260, Lm = 56, R = 24, T = 20, B = 44;
+  var minX = pts[0].n, maxX = pts[pts.length - 1].n;
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([.5])) * 1.12;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R); };
+  var Y = function(v){ return H - B - v / maxY * (H - T - B); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp.n) + '" y="' + T + '" width="' + (W - R - X(bp.n)) + '" height="' + (H - T - B) + '" fill="#fff3e6"/><line x1="' + X(bp.n) + '" x2="' + X(bp.n) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp.n) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">Branch point (' + bp.n + ' points, ' + bp.k + ' arms)</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(.35) + '" y2="' + Y(.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">Threshold 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11.5" fill="#5d6573">' + p.n + ' pts</text><text x="' + X(p.n) + '" y="' + (H - B + 30) + '" text-anchor="middle" font-size="10.5" fill="#8a93a3">' + p.k + ' arms</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">Extra gain</text><text x="' + (W / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="12" fill="#5d6573">Number of weld points and arms (with one arm stopped)</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && st.t >= Math.max(st.A.T, st.B.T));
+}
+
+// ---- Events ----
+function doShift(){
+  if (!st || busyCalc) return;
+  var sg = st.shiftN % 2 ? -1 : 1; st.shiftN++;
+  var ang = sg * 8 * PI / 180, dx = sg * .28, dz = .14 * sg;
+  [st.A, st.B].forEach(function(S){ S.W.pose = {ang: S.W.pose.ang + ang, dx: S.W.pose.dx + dx, dz: S.W.pose.dz + dz}; });
+  logLine('Quality AI', 'w-logi', 'Camera measurement shows the body is rotated 8 degrees to the ' + (sg > 0 ? 'left' : 'right') + ' and placed ' + Math.round(Math.abs(dx) * 1000) + ' mm off. Correcting the positions of all weld points.');
+  logLine('Drawing order', 'w-rule', 'At the corrected positions, the nearest arms re-weld in number order.');
+  focus3d(0, .9, 0, 4200, 10.5);
+  var tE = st.t;
+  replan('Part orientation shift', function(){
+    [st.A, st.B].forEach(function(S){ RW.place(S.W); });
+    return {A: cut(st.A, tE, -1), B: cut(st.B, tE, -1)};
+  });
+}
+function doStop(){
+  if (!st || busyCalc) return;
+  var work = []; st.B.down.forEach(function(d, a){ if (!d) work.push(a); });
+  if (work.length < 2){ logLine('Maintenance AI', 'w-maint', 'Only one arm is still working, so no more arms will be stopped.'); return; }
+  // Stop the arm with the most remaining work (the same arm on both sides)
+  var best = work[0], bm = -1, tE = st.t;
+  work.forEach(function(a){ var m = st.A.segs[a].filter(function(s){ return s.k === 1 && s.t1 > tE; }).length + st.B.segs[a].filter(function(s){ return s.k === 1 && s.t1 > tE; }).length; if (m > bm){ bm = m; best = a; } });
+  st.stopN++;
+  logLine('Maintenance AI', 'w-maint', 'Arm ' + (best + 1) + ' has stopped (clogged welding tip). It will be restored after this body is finished. Its assigned points are passed to the other arms.');
+  logLine('Drawing order', 'w-rule', 'The stopped arm\'s points are added in number order to the end of the next-nearest arm\'s queue.');
+  var ar = st.B.W.arms[best]; focus3d(ar.x * .7, 1.0, ar.z * .45, 4600, 10);
+  replan('Arm ' + (best + 1) + ' stopped', function(){ return {A: cut(st.A, tE, best), B: cut(st.B, tE, best)}; });
+}
+function curSize(){ var s = RW.SIZES[$('size').value]; return {n: s[0], k: s[1]}; }
+function resetAll(start){ var s = curSize(); build(s.n, s.k, 0, start); }
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('Pause') >= 0 ? '⏸ Stop' : '▶ Run'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && st.t >= Math.max(st.A.T, st.B.T) && st.t > 0){ resetAll(true); return; }
+  running = !running; $('play').textContent = running ? '⏸ Pause' : '▶ Start welding';
+};
+$('shift').onclick = doShift;
+$('stop').onclick = doStop;
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+['cars', 'hour', 'days'].forEach(function(id){ $(id).oninput = costTable; });
+$('dlCsv').onclick = function(){
+  if (!st || !st.phys) return;
+  var lines = ['Arm,Order,Point no.,x(mm),y(mm),z(mm),Speed(mm/s),Weld time(s)'];
+  st.phys.rows.forEach(function(r){ lines.push(r.concat([RW.WT.toFixed(1)]).join(',')); });
+  download('welding_motion_table_sample.csv', lines.join('\r\n'), 'text/csv');
+};
+$('dlPrg').onclick = function(){ if (st && st.phys) download('welding_motion_program_generic_sample.txt', progText(null, 0), 'text/plain'); };
+$('own').onclick = function(){
+  var n = Math.max(20, Math.min(300, Math.round(+$('o0').value || 120))), K = Math.max(1, Math.min(6, Math.round(+$('o1').value || 4))), R = +$('o2').value || 0;
+  build(n, K, R);
+  logLine('Production Engineering AI', 'w-boss', 'Built your own welding line (' + n + ' weld points, ' + K + ' arms, reach radius ' + f1(st.B.W.reach) + ' m).');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+window.__rw = function(){ return st; };
+
+// Guided tour for video (?tour=1)
+window.demoTour = [
+  {say: 'Here are two car body frames side by side. On the left, welding follows drawing-number order; on the right, the quantum method decides which arm welds in what order.', hl: '', run: function(){ $('speed').value = '1.5'; simSpeed = 1.5; setBig(true); resetAll(true); }},
+  {say: 'The arms on the left chase the numbers back and forth across long distances. The right follows nearby points in turn, so the light trails stay short and compact.', hl: '', run: function(){}},
+  {say: 'The part orientation has shifted slightly. The right re-plans the assignment and order of all points on the spot.', hl: '', run: function(){ doShift(); }},
+  {say: 'One arm has stopped. The left passes everything to the neighboring arm, while the right shares the work among the remaining arms.', hl: '', run: function(){ setTimeout(doStop, 400); }},
+  {say: 'We compare the time per body for three methods. At this scale, conventional optimization gives almost the same time as the quantum method.', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: 'The chosen sequence becomes a motion table and is sent to the real arms only after a person checks it with a low-speed dry run.', hl: '#sec-physical', run: function(){}}
+];
+
+resetAll();
+setEval(5, 'Build your own version from the drawings and current programs of one welding station, and test just one program with a low-speed dry run on a day off (see 6 below)');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

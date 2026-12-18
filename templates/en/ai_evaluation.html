@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Generative AI Adoption Evaluation Service (Neutral Evaluation of Proposals){% endblock %}
+{% block description %}The Generative AI Adoption Evaluation Service of the Japan Generative AI Association (JGAIA). We evaluate proposals to adopt generative AI and AI agents neutrally, on the customer's side.{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/ai-evaluation{% endblock %}
+{% block og_url %}https://www.jgaia.org/en/ai-evaluation{% endblock %}
+
+{% block extra_head %}
+<style>
+    .aieval .lead {
+        font-size: clamp(1rem, 1.3vw, 1.2rem);
+        line-height: 1.9;
+        color: #333;
+    }
+    .aieval .section-title {
+        font-size: 1.5rem;
+        color: #041f4e;
+        margin: 2.4em 0 1em;
+        padding-bottom: 0.4em;
+        border-bottom: 2px solid #041f4e;
+    }
+    .aieval .steps {
+        counter-reset: step;
+        list-style: none;
+        margin: 1.5em 0;
+        padding: 0;
+    }
+    .aieval .steps li {
+        position: relative;
+        padding: 0.4em 0 1.2em 3em;
+        line-height: 1.8;
+        color: #333;
+    }
+    .aieval .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0; top: 0.1em;
+        width: 2em; height: 2em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+    .aieval .price-note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.8em;
+    }
+    .aieval .promise {
+        background: #f7f8fc;
+        border-left: 4px solid #041f4e;
+        border-radius: 12px;
+        padding: 1.5em 1.8em;
+        margin: 1.2em 0;
+        line-height: 1.9;
+        color: #333;
+    }
+    .aieval .figure { margin: 1.8em 0 0.6em; }
+    .aieval .figure img { width: 100%; height: auto; display: block; }
+    .aieval .points { line-height: 2; color: #333; padding-left: 1.4em; }
+    .aieval .points li { margin-bottom: 0.5em; }
+    .aieval .cta {
+        text-align: center;
+        margin-top: 2.5em;
+    }
+    .aieval .cta a {
+        display: inline-block;
+        padding: 0.9em 3em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 2em;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.05rem;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .aieval .cta a:hover { background: #0a3a8a; transform: translateY(-1px); }
+    .aieval .models { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.2em; margin:1.2em 0; }
+    .aieval .model { border:1px solid #d9dee7; border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+    .aieval .model video { width:100%; aspect-ratio:16/9; background:#0b1630; display:block; }
+    .aieval .model .mb { padding:0.9em 1.1em 1.1em; display:flex; flex-direction:column; gap:0.4em; flex:1; }
+    .aieval .model h3 { font-size:1.05rem; color:#041f4e; margin:0; }
+    .aieval .model p { font-size:0.92rem; line-height:1.7; color:#333; margin:0; }
+    .aieval .model a { margin-top:auto; font-weight:700; color:#1f5fbf; }
+    .aieval .model .lab { font-size:0.75rem; font-weight:700; border-radius:2em; padding:0.1em 0.8em; align-self:flex-start; background:#e6f5ec; color:#1d8a4a; }
+    .aieval .model .lab.q { background:#e8f0fc; color:#1f5fbf; }
+    .aieval .qlist { line-height:2; padding-left:1.4em; color:#333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Generative AI Adoption Evaluation Service</h1>
+        <div class="page-hero__sub">Will that AI investment really pay off?</div>
+    </div>
+
+    <div class="page-section aieval">
+        <div class="panel panel-rounded">
+
+            <p class="lead">
+                Proposals to adopt generative AI and AI agents are increasing rapidly. At the same time, there are cases where companies are pushed into
+                expensive contracts while the expected benefits and the basis for the costs remain unclear. The Japan Generative AI Association (JGAIA)
+                <strong>stands on the side of the customer</strong> considering adoption and <strong>evaluates proposals neutrally</strong>.
+            </p>
+
+            <div class="figure">
+                <img src="{{ url_for('static', filename='img/ai_evaluation_compare.svg') }}"
+                     alt="On the left, the seller's pitch (AI will cut your workload in half; the annual contract is 30 million yen; accuracy improves as you use it), with no baseline for comparison and no evidence given. On the right, a neutral evaluation that solves the same task with the current method, the proposed generative AI, and existing tools or a trial, compares them on accuracy, time and cost, and verifies the evidence and the total cost.">
+            </div>
+
+            <h2 class="section-title">What We Evaluate</h2>
+            <ol class="points">
+                <li>Whether the task can really be improved with AI (compared with your current method and existing tools)</li>
+                <li>Whether the claims about the proposed AI's accuracy, speed and safety are backed by evidence</li>
+                <li>The total cost of implementation, operation and staff training, and how long it will take to see results</li>
+                <li>Safeguards against information leaks, copyright issues and incorrect output</li>
+                <li>Whether there are other options, such as starting small and scaling up</li>
+            </ol>
+
+            <h2 class="section-title">How It Works</h2>
+            <ol class="steps">
+                <li>Inquiry (we receive your proposal documents and quotations)</li>
+                <li>Interview about your challenges and the proposal</li>
+                <li>Evaluation (where needed, we actually run the same task with AI and with conventional methods and compare them)</li>
+                <li>Delivery and explanation of the evaluation report</li>
+            </ol>
+
+            <h2 class="section-title">Our Commitment to Neutrality</h2>
+            <div class="promise">
+                • Evaluators have no conflict of interest with the company submitting the proposal.<br>
+                • If a conflict of interest exists, we will disclose it in advance and the person concerned will step away from the evaluation.<br>
+                • The evaluation method and its basis are stated clearly in the report.<br>
+                • Materials you entrust to us are not used for any purpose other than the evaluation.
+            </div>
+
+            <h2 class="section-title" id="model-apps">Model Apps (Manufacturing Examples)</h2>
+            <p class="lead">
+                We show what a good AI app looks like, using examples from the factory floor. In every app, the
+                <strong>"Evaluation Points"</strong> panel on the right side of the screen shows the five perspectives we check in an evaluation (Is AI really needed? / Comparison with the current method / Evidence for the claims / Total cost and time to results / A path to start small).
+                All data comes from a fictional sample factory, and the apps run entirely in your browser.
+            </p>
+            <div class="models">
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/02_inspection.jpg" src="/static/model-apps/video/02_inspection.mp4"></video>
+                    <div class="mb"><span class="lab">AI-focused</span><h3>AI Visual Inspection</h3>
+                    <p>AI detects scratches and stains on parts, and its miss rate and false-detection rate are compared with human visual inspection. It also shows how many training images are needed for practical use and how misjudgments are handled.</p>
+                    <a href="/en/model-apps/02_inspection" target="_blank" rel="noopener">Open the app</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/03_maintenance.jpg" src="/static/model-apps/video/03_maintenance.mp4"></video>
+                    <div class="mb"><span class="lab">AI-focused</span><h3>Predictive Maintenance for Equipment</h3>
+                    <p>Finds early signs of failure in vibration and temperature data. It calculates cost-effectiveness as "loss when the line stops × probability of a correct prediction," and honestly shows which equipment can be handled with simple rules.</p>
+                    <a href="/en/model-apps/03_maintenance" target="_blank" rel="noopener">Open the app</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/05_knowhow.jpg" src="/static/model-apps/video/05_knowhow.mp4"></video>
+                    <div class="mb"><span class="lab">AI-focused</span><h3>Expert Know-How Search AI</h3>
+                    <p>Answers based only on work procedures and trouble records, and always shows the source documents. If there is no supporting source, it does not answer. It also demonstrates safeguards against information leaks, such as filtering by access rights.</p>
+                    <a href="/en/model-apps/05_knowhow" target="_blank" rel="noopener">Open the app</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/01_schedule.jpg" src="/static/model-apps/video/01_schedule.mp4"></video>
+                    <div class="mb"><span class="lab">Quantum-focused</span><h3>Production Schedule Optimization</h3>
+                    <p>Solves the assignment of equipment, staff and delivery dates with the current method, conventional optimization and a quantum approach, and lays out the results, computation time and cost side by side. You can see on the spot when "conventional methods are sufficient at this scale."</p>
+                    <a href="/en/model-apps/01_schedule" target="_blank" rel="noopener">Open the app</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/04_inventory.jpg" src="/static/model-apps/video/04_inventory.mp4"></video>
+                    <div class="mb"><span class="lab">Quantum-focused</span><h3>Parts Inventory and Ordering Optimization</h3>
+                    <p>Compares the trade-off between stockouts and excess inventory under your current ordering rules, conventional optimization and a quantum approach, and shows how much the inventory value can be reduced.</p>
+                    <a href="/en/model-apps/04_inventory" target="_blank" rel="noopener">Open the app</a></div>
+                </div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/06_quantum_crypto_readiness.jpg" src="/static/model-apps/video/06_quantum_crypto_readiness.mp4"></video>
+                    <div class="mb"><span class="lab">Quantum-focused</span><h3>Factory Cryptography "Quantum Readiness" Assessment</h3>
+                    <p>Shows which of the factory's communications should be re-secured, when, and with what. It starts with a migration plan to post-quantum cryptography, and considers quantum key distribution only for links between especially critical sites.</p>
+                    <a href="/en/model-apps/06_quantum_crypto_readiness" target="_blank" rel="noopener">Open the app</a></div>
+                <div class="model">
+                    <video controls preload="none" playsinline poster="/static/model-apps/video/07_cyber_factory.jpg" src="/static/model-apps/video/07_cyber_factory.mp4"></video>
+                    <div class="mb"><span class="lab">Quantum-focused</span><h3>Cyber Factory (Digital Twin)</h3>
+                    <p>Runs two identical copies of a factory built inside a computer side by side, and shows how delivery delays change between the current method and quantum-based rescheduling when a machine breaks down or a rush order comes in.</p>
+                    <a href="/en/model-apps/07_cyber_factory" target="_blank" rel="noopener">Open the app</a></div>
+                </div>
+            </div>
+            <p class="lead">The four quantum-focused apps are also featured in the <a href="https://www.jqca.org/quantum-evaluation#model-apps">Quantum Technology Adoption Evaluation Service</a> of the Japan Quantum Computing Association (JQCA).</p>
+            <p class="lead"><a href="/en/model-apps">See all 17 examples and videos (including 10 manufacturing cases: "Test in the cyber world, decide in one shot in the real world")</a></p>
+
+            <h2 class="section-title">Fees</h2>
+            <p class="lead">The first consultation (30 minutes) is free. Evaluations are quoted according to their scope.</p>
+
+            <div class="cta">
+                <a href="/en/contact?purpose=生成AI 導入評価サービス&amp;from=aieval">Inquire about the adoption evaluation service</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

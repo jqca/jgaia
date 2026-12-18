@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Qualifications and Certified Courses{% endblock %}
+{% block description %}JGAIA Generative AI Generalist Exam, Generative AI Engineer Certification and the QAI-Zen learning platform{% endblock %}
+{% block og_title %}Qualifications and Certified Courses | JGAIA{% endblock %}
+{% block og_description %}JGAIA Generative AI Generalist Exam, Generative AI Engineer Certification and the QAI-Zen learning platform{% endblock %}
+{% block tw_title %}Qualifications and Certified Courses | JGAIA{% endblock %}
+{% block tw_description %}JGAIA Generative AI Generalist Exam, Generative AI Engineer Certification and the QAI-Zen learning platform{% endblock %}
+{% block og_url %}https://www.jgaia.org/en/course{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/course{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Qualifications</h1>
+        <div class="page-hero__sub">Qualifications and Certified Courses</div>
+    </div>
+
+    <div class="page-section">
+        <div class="panel panel-rounded">
+
+            <div class="course-block">
+                <p style="font-size:1.05rem;line-height:1.8;color:#333;margin-bottom:2em;">
+                    JGAIA offers qualifications and certified courses that let you learn generative AI skills systematically and prove your ability.
+                    From non-engineers to professionals, we provide learning programs and certification exams suited to each level.
+                    Courses and exams are conducted in Japanese.
+                </p>
+            </div>
+
+            <div class="course-block">
+                <h3>Generative AI Generalist Exam</h3>
+                <img src="{{ url_for('static', filename='img/course-generalist.png') }}" alt="Generative AI Generalist Exam" style="max-width:400px; width:100%;">
+                <p>An exam that lets business professionals systematically learn the knowledge they need, from the basic concepts of generative AI to use cases. Non-engineers can take it with confidence.</p>
+            </div>
+
+            <div class="course-block">
+                <h3>Generative AI Engineer Certification</h3>
+                <img src="{{ url_for('static', filename='img/course-engineer.png') }}" alt="Generative AI Engineer Certification" style="max-width:400px; width:100%;">
+                <p>A certification exam for engineers that assesses skills in implementing and applying generative AI technology. It demonstrates practical technical ability, from prompt engineering and model fine-tuning to application development.</p>
+            </div>
+
+            <div class="course-block">
+                <h3>Certificate</h3>
+                <img src="{{ url_for('static', filename='img/course-certificate.png') }}" alt="JGAIA certificate" style="max-width:400px; width:100%;">
+                <p>Those who pass the exam receive an official JGAIA certificate. You can use it in business as a qualification that demonstrates your knowledge and skills in the generative AI field.</p>
+            </div>
+
+            <div class="course-block">
+                <h3>QAI-Zen Learning Platform</h3>
+                <img src="{{ url_for('static', filename='img/course-qaizen.png') }}" alt="QAI-Zen" style="max-width:400px; width:100%;">
+                <p>Study toward JGAIA qualifications is available on the online platform "QAI-Zen" (pronounced "kaizen"). Everything, from watching video lessons to taking the certification exam, is completed online.</p>
+            </div>
+
+            <div class="course-links">
+                <a href="https://jgaia.connpass.com/" target="_blank" rel="noopener">Events on connpass</a>
+                <a href="https://www.qai-zen.com/?utm_source=jgaia_org&amp;utm_medium=referral&amp;utm_campaign=site_link" target="_blank" rel="noopener">QAI-Zen platform</a>
+                <a href="/en/vibe-coding">Vibe Coding Course</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% include "_cancel_note.html" %}
+{% endblock %}

@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.13 Paint Sequence | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.cf-twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.cf-twins{grid-template-columns:minmax(0,1fr)}.cf-side canvas{height:300px}.cf-calc{height:300px}}
+@media (max-width:600px){.cf-kpis b{font-size:15px}.cf-kpis div{font-size:10px;padding:5px}.cf-clock{margin-left:0;width:100%}}
+.cf-bigbar{display:none}
+body.cf-big{overflow:hidden}
+.cf-big .cf-twins{position:fixed;inset:0;z-index:9000;background:#070d18;padding:58px 12px 12px;gap:12px}
+.cf-big .cf-side canvas{height:calc(100vh - 175px)}
+.cf-big .cf-calc{height:calc(100vh - 175px)}
+.cf-big .cf-bigbar{display:flex;position:fixed;top:8px;left:12px;right:12px;z-index:9001;gap:8px;align-items:center}
+.cf-big .cf-bigbar .cf-clock{color:#fff;font-size:20px}
+.cf-big .cf-bigbar .ttl{color:#fff;font-weight:800;font-size:18px;margin-right:8px}
+.cf-big .cf-kpis b{font-size:24px}.cf-big .cf-kpis div{font-size:13px}
+.cf-side{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1630;position:relative}
+.cf-side.q{border:2px solid var(--orange)}
+.cf-side .cf-title{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:14px;background:#13254a;gap:8px}
+.cf-side.q .cf-title{background:#7a3d06}
+.cf-side .cf-title small{font-weight:600;opacity:.85;font-size:12px;text-align:right}
+.cf-side canvas{width:100%;height:420px;display:block}
+.cf-side canvas.cf-ov{position:absolute;left:0;top:36px;pointer-events:none}
+.cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#22345a}
+.cf-kpis div{background:#0f1d3b;color:#cfe0ff;padding:6px 8px;font-size:11px}
+.cf-kpis b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.cf-kpis b.bad{color:#ff7b86}.cf-kpis b.good{color:#7ee2a2}
+.cf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cf-bar .btn{padding:8px 14px}
+.btn.warn{background:var(--red)}
+.btn.orange{background:var(--orange)}
+.cf-clock{font-weight:800;color:var(--navy);font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cf-diff{border-radius:10px;padding:10px 14px;font-weight:800;font-size:16px;background:#fff7ee;border:2px solid var(--orange);color:#7a3d06;margin:8px 0;min-height:24px}
+.cf-log{background:#0b1630;border-radius:10px;padding:8px 10px;height:170px;overflow-y:auto;font-size:13px;color:#dce7ff;line-height:1.55}
+.cf-log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cf-log .who{display:inline-block;min-width:96px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;text-align:center}
+.cf-log .t{color:#8fa6cf;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.w-boss{background:#f5b400;color:#1d1300}.w-maint{background:#ff7b86;color:#2a0006}.w-logi{background:#7ee2a2;color:#002a12}.w-rule{background:#8fa6cf;color:#0b1630}.w-sys{background:#cfd8e6;color:#0b1630}
+.cf-calc{position:absolute;left:0;right:0;top:36px;height:420px;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(122,61,6,.55);color:#fff;font-weight:800;font-size:16px;z-index:4;text-align:center;padding:0 16px}
+.cf-calc i{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cfspin .8s linear infinite;flex:none}
+@keyframes cfspin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+.cf-own{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cf-own label{font-size:12.5px;color:var(--gray);display:flex;flex-direction:column;gap:3px}
+.cf-own input,.cf-own select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.chip{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.25)}
+.ps-strip{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0;padding:8px;background:#0b1630;border-radius:8px}
+.ps-strip i{display:block;width:12px;height:20px;border-radius:2px}
+.ps-strip i.ch{margin-left:6px}
+.ps-strip i.r{outline:2px solid #fff}
+table.t tr.chg td{border-top:2px solid #e07a1f}
+.ps-sum{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.ps-sum div{background:var(--sky);border-radius:8px;padding:6px 10px;font-size:13px}
+.ps-sum b{color:var(--navy);font-size:16px}
+#sheet{display:none}
+@media print{
+  body *{visibility:hidden}
+  #sheet,#sheet *{visibility:visible}
+  #sheet{display:block;position:absolute;left:0;top:0;width:100%;font-size:11px;color:#000}
+  #sheet table{width:100%;border-collapse:collapse}
+  #sheet th,#sheet td{border:1px solid #444;padding:2px 4px}
+  #sheet tr.chg td{border-top:3px solid #000}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model App No.13</span>
+  <h1>Paint sequence: cutting color changes and wasted paint with the quantum method</h1>
+  <span class="tag">Demo running on fictional sample data</span>
+</header>
+<div class="app-sub">What this app shows: how much you can cut the number of color changes and the paint that is flushed and thrown away, simply by changing which body is sent next from the queue lanes in front of the paint booth. Whether due times can still be met when a rush body arrives or a paint color runs out. And, as the number of bodies, colors and queue lanes grows, at what point the quantum method becomes necessary.</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-twin"><h2><span class="step">1</span>Run two identical paint lines side by side and compare</h2>
+      <div class="controls">
+        <label>Line size
+          <select id="size"><option value="s">Small line (40 bodies, 8 colors, 4 queue lanes)</option><option value="m" selected>Medium line (90 bodies, 10 colors, 6 queue lanes)</option><option value="l">Large line (160 bodies, 12 colors, 8 queue lanes)</option></select></label>
+        <label>Speed
+          <select id="speed"><option value="2">Slow</option><option value="4" selected>Normal</option><option value="8">Fast</option></select></label>
+      </div>
+      <div class="cf-bar">
+        <button class="btn" id="play">▶ Run the lines</button>
+        <button class="btn orange" id="rush">⚡ A rush body arrives</button>
+        <button class="btn warn" id="out">⚠ One paint color runs out</button>
+        <button class="btn sub" id="reset">Start over</button>
+        <button class="btn sub" id="big" type="button">⛶ Full-screen view</button>
+        <span class="cf-clock" id="clock">8:00</span>
+      </div>
+      <div class="cf-bigbar"><span class="ttl">Cyber Paint Line</span>
+        <button class="btn" type="button" data-click="play" id="bPlay">▶ Run</button>
+        <button class="btn orange" type="button" data-click="rush">⚡ Rush body</button>
+        <button class="btn warn" type="button" data-click="out">⚠ Paint runs out</button>
+        <span class="cf-clock" id="clock2"></span>
+        <button class="btn sub" type="button" id="bigClose" style="margin-left:auto">✕ Exit (Esc)</button></div>
+      <div class="cf-twins">
+        <div class="cf-side" id="sideA"><div class="cf-title">Current method (paint in arrival order)<small>Groups colors only when the same color arrives back to back</small></div>
+          <canvas id="cvA"></canvas>
+          <div class="cf-kpis" id="kA"></div></div>
+        <div class="cf-side q" id="sideB"><div class="cf-title">Quantum method picks the next body<small>Plans which queue lane to pull from, for all bodies at once</small></div>
+          <canvas id="cvB"></canvas>
+          <div class="cf-calc" id="calcB"><i></i><span>Calculating…</span></div>
+          <div class="cf-kpis" id="kB"></div></div>
+      </div>
+      <div class="cf-diff" id="diff">Press ▶ and two paint lines with the same bodies and the same queue lanes start running at the same time.</div>
+      <h2 style="font-size:14px;margin:12px 0 6px;color:var(--navy)">AI staff decisions (Line Lead, Paint, Process)</h2>
+      <div class="cf-log" id="log"></div>
+      <p class="note">Both sides have the same bodies, the same queue lanes, the same rush order and the same paint outage. The only difference is how they decide which queue lane the next body comes from. Bodies in the queue lanes glow faintly in the color they will be painted. At every color change, the cleaning fluid used to wash the booth and the paint left in the lines are thrown away (gray mist). The more you change from a dark color to a light one, the more is thrown away. The quantum method simulates the quantum annealing calculation on a PC; no real quantum computer is used. In this demo, the AI staff messages are fixed sentences.</p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results (with conventional optimization alongside)</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table class="t" id="cmp"></table></div>
+      <p class="note">"Conventional optimization" tries swapping the order the same number of times as the quantum method and keeps only swaps that do not make things worse (hill climbing). All three are projections calculated to the end from the same line state at the same moment. The yardstick is the sum of "1 liter of wasted paint = 50 points, 1 late body = 100 points + minutes late (×3 for rush bodies)"; the smaller, the better the sequence. The amount of paint thrown away depends on the color pair (changing from a dark to a light color needs a thorough wash, so more is wasted). Calculation times are actually measured in this PC’s browser.</p>
+      <div class="verdict" id="verdict">Run the lines and trigger a rush body or a paint outage; the results appear here.</div>
+    </section>
+
+    <section class="card" id="sec-branch"><h2><span class="step">★</span>The "branch point" where quantum becomes necessary</h2>
+      <p class="note" style="margin:0 0 8px">We calculate while increasing the number of bodies, colors and queue lanes together (average of two fictional lines, with one rush body and one paint outage). The "branch point" is where the quantum method’s extra gain (the further reduction beyond conventional optimization) exceeds <b>35%</b> of the effect of conventional optimization (the same criterion as No.4 and No.7).</p>
+      <button class="btn" id="branchBtn" type="button">Find the branch point</button> <span class="note" id="branchMsg"></span>
+      <div class="scroll"><svg class="chart" id="branchChart" viewBox="0 0 800 260"></svg></div>
+      <div class="two" style="margin-top:10px">
+        <div style="border:1px solid #cfd8e6;border-radius:8px;padding:10px;background:#f5f8fc"><b style="color:#1f5fbf">Before the branch point: lines where conventional optimization is enough</b><br>Lines with only a few colors and few queue lanes. There are few choices, so conventional optimization, which swaps the order little by little, delivers almost all of the effect.</div>
+        <div style="border:1px solid #f0c9a0;border-radius:8px;padding:10px;background:#fff7ee"><b style="color:#e07a1f">Beyond the branch point: lines that need the quantum method</b><br>Lines with more than 10 colors, many queue lanes, and overlapping rush orders and paint outages. The combinations of "which color, in what order, from which lane" explode, and there are more dead ends that little-by-little swaps cannot escape.</div>
+      </div>
+      <p class="note" style="margin-top:8px">This demo goes up to 240 bodies, 14 colors and 10 queue lanes. A real plant paints several hundred to a thousand bodies a day in dozens of colors, and the sequencing rules of assembly after painting are added on top, so the combinations grow by orders of magnitude.</p>
+    </section>
+
+    <section class="card" id="sec-physical"><h2><span class="step">3</span>Run it in the real world (physical): create the line loading sequence</h2>
+      <p class="note" style="margin:0 0 8px">The sequence decided in cyberspace is turned into a "loading sequence sheet" that can be used on the shop floor as is. It is the order for painting all remaining bodies, starting from the current state of the right-hand line (quantum method).</p>
+      <div class="cf-bar">
+        <button class="btn" id="mkPlan" type="button">Create loading sequence</button>
+        <button class="btn sub" id="dlCsv" type="button">Save as CSV (format for line control)</button>
+        <button class="btn sub" id="prPlan" type="button">Print the loading sequence sheet (for floor staff)</button>
+      </div>
+      <div class="ps-sum" id="planSum"></div>
+      <div class="ps-strip" id="planStrip" title="Loading order from left. Gaps are color changes. White outline = rush"></div>
+      <div class="scroll" style="max-height:330px;overflow-y:auto"><table class="t" id="planTbl"></table></div>
+      <p class="note" style="margin-top:8px"><b>Connecting to a real paint line:</b> The same content as this sheet (order, body number, color, which queue lane to pull from, scheduled time) is passed as CSV to the "loading instruction intake" of the control system running the line (the computer that issues body routing and loading instructions). Nothing is sent straight to the line. First the team leader (line supervisor) checks paint stock, rush bodies and the needs of upstream and downstream processes on screen, and only what they "Approve" is released. When a rush order or a paint outage occurs, the new sequence recalculated in cyberspace is likewise checked before it replaces the old one. People make the final decision.</p>
+    </section>
+
+    <section class="card" id="sec-own"><h2><span class="step">4</span>Try it with your own plant</h2>
+      <p class="note" style="margin:0 0 8px">Enter the number of bodies painted per day, the number of colors and the number of queue lanes, and your own cyber paint line is built on the spot (the numbers are used only on this PC and are not sent anywhere). If the volume is large, this demo runs the first 240 bodies.</p>
+      <div class="cf-own">
+        <label>Bodies per day<input type="number" id="o0" min="20" max="1000" value="120"></label>
+        <label>Number of colors<input type="number" id="o1" min="2" max="14" value="10"></label>
+        <label>Number of queue lanes<input type="number" id="o2" min="2" max="12" value="6"></label>
+        <label>Bodies per lane<input type="number" id="o3" min="3" max="10" value="6"></label>
+        <label>Due-time tightness<select id="o4"><option value="1.2">Loose</option><option value="1.0" selected>Normal</option><option value="0.75">Tight</option></select></label>
+      </div>
+      <div class="cf-bar"><button class="btn" id="own">Build my own line</button><span class="note">Once built, it replaces the lines above.</span></div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">5</span>Total cost and payback period</h2>
+      <div class="controls">
+        <label>Cost per liter of paint and cleaning fluid (yen, incl. disposal)<input type="number" id="lit" value="1500" step="500" min="0"></label>
+        <label>Loss per late body (yen)<input type="number" id="pen" value="20000" step="5000" min="0"></label>
+        <label>Bodies painted per day<input type="number" id="perDay" value="240" step="20" min="10"></label>
+        <label>Operating days per month<input type="number" id="days" value="20" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Benefit = (difference in wasted paint × cost per liter + difference in late bodies × loss), scaled from this demo’s volume to the daily volume and multiplied by operating days. All initial and monthly costs are fictional assumptions (fees for quantum annealing cloud services and quantum-inspired (simulated quantum) services vary widely depending on the contract).</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">6</span>A path to a small trial</h2>
+      <div class="trial"><ol>
+        <li>Build your own cyber paint line from two weeks of real records for one paint line (body colors, arrival order, due times, number of color changes, wasted paint).</li>
+        <li>Compare the current dispatching and the quantum method’s sequence side by side under the same rush orders and paint outages (on three measures: number of color changes, wasted paint and late bodies).</li>
+        <li>If there is a difference, run a one-month trial in which the team leader reviews the draft "loading sequence sheet" every morning and only approved bodies are released (the sequence is never left entirely to the machine).</li>
+        <li>If the line’s scale and effect are beyond the branch point, consider full operation on a quantum cloud. If not, conclude that conventional optimization is enough.</li>
+      </ol></div>
+      <p class="note">Our Adoption Evaluation Service uses the same yardstick as this demo to verify, from a neutral standpoint, the effect of proposed "paint sequence optimization" or "cyberspace factories (digital twins)". Related: <a href="/en/model-apps/07_cyber_factory">Cyber Factory (No.7)</a> / <a href="/en/model-apps/01_schedule">Production Schedule (No.1)</a></p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current method and conventional techniques</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for the claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">Our Adoption Evaluation Service checks from a neutral standpoint whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<div id="sheet"></div>
+<footer class="app-footer">All figures are for a fictional sample paint line. They have no connection with any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="three.min.js"></script>
+<script src="common.js"></script>
+<script>
+// App core (no external libraries; calculated in the browser only)
+/*ENGINE-START*/
+var PS = (function(){
+  'use strict';
+  // Colors (name, glow color, liters of paint and cleaning fluid thrown away per color change)
+  var COLORS = [
+    {n: 'White', h: 0xeaf2ff, v: 1}, {n: 'Black', h: 0x7a8cff, v: .05}, {n: 'Silver', h: 0xb8d4ff, v: .85}, {n: 'Red', h: 0xff2e44, v: .45},
+    {n: 'Blue', h: 0x2f7bff, v: .35}, {n: 'Green', h: 0x2fe07a, v: .4}, {n: 'Yellow', h: 0xffd400, v: .8}, {n: 'Orange', h: 0xff8a1e, v: .6},
+    {n: 'Purple', h: 0xb05cff, v: .3}, {n: 'Sky blue', h: 0x38e0ff, v: .75}, {n: 'Pink', h: 0xff6fc8, v: .7}, {n: 'Gold', h: 0xffb84a, v: .65},
+    {n: 'Lime', h: 0xa8ff3a, v: .7}, {n: 'Vermilion', h: 0xff5a2a, v: .5}
+  ];
+  // Paint and cleaning fluid thrown away per color change (liters). Changing from a dark to a light color needs a thorough wash, so more is used
+  var NCOL = COLORS.length, WM = new Float64Array(NCOL * NCOL);
+  (function(){ var r = rng(77); for (var a = 0; a < NCOL; a++) for (var b = 0; b < NCOL; b++){ var d = COLORS[b].v - COLORS[a].v; WM[a * NCOL + b] = a === b ? 0 : Math.round((.6 + (d > 0 ? 1.9 * d : .35 * -d) + r() * .4) * 10) / 10; } })();
+  function wasteOf(a, b){ return WM[a * NCOL + b]; }
+  var PAINT = 1.0;     // Time to paint one body (min)
+  var FLUSH = 1.0;     // Downtime for cleaning at a color change (min)
+  var GAP = 1.55;     // Interval between body arrivals (min)
+  var OUT_MIN = 40;    // Time from paint outage to refill (min)
+  var DUE_K = 0.9;
+  var W_L = 50, W_LATE = 100, RUSH_W = 3;
+
+  function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+  function makeLine(nB, nC, nL, cap, tight, seed){
+    var r = rng(seed * 7919 + nB * 31 + nC * 7 + nL);
+    var wts = [], sw = 0, i;
+    for (i = 0; i < nC; i++){ wts.push(1 / Math.pow(i + 1, 0.55)); sw += wts[i]; }
+    var B = [], pre = Math.round(nL * cap * 0.6);
+    for (i = 0; i < nB; i++){
+      var x = r() * sw, c = 0; while (c < nC - 1 && x > wts[c]){ x -= wts[c]; c++; }
+      var arrive = i < pre ? 0 : Math.round((i - pre + 1) * GAP + (r() - .5) * .6);
+      var due = arrive + Math.round((nL * cap * DUE_K + 12 + r() * 60) * tight);
+      B.push({id: i, c: c, arrive: arrive, due: due, rush: false});
+    }
+    var F = {t: 0, B: B, L: nL, cap: cap, nC: nC, lanes: [], ord: B.map(function(b){ return b.id; }), nx: 0, wait: [],
+      cur: -1, booth: null, fin: B.map(function(){ return -1; }), done: 0, changes: 0, waste: 0, out: {c: -1, until: 0}, seq: [], pulls: [], seed: seed};
+    for (i = 0; i < nL; i++) F.lanes.push([]);
+    admit(F);
+    return F;
+  }
+  function clone(F, light){
+    return {t: F.t, B: F.B, L: F.L, cap: F.cap, nC: F.nC, lanes: F.lanes.map(function(l){ return l.slice(); }), ord: F.ord, nx: F.nx, wait: F.wait.slice(),
+      cur: F.cur, booth: F.booth ? {id: F.booth.id, start: F.booth.start, until: F.booth.until, flush: F.booth.flush, lane: F.booth.lane} : null,
+      fin: F.fin.slice(), done: F.done, changes: F.changes, waste: F.waste, out: {c: F.out.c, until: F.out.until}, seq: light ? null : F.seq.slice(), pulls: light ? null : F.pulls.slice(), seed: F.seed};
+  }
+  // Put into a queue lane (lane whose last body has the same color -> emptiest lane). Same rule on both sides
+  function laneFor(F, id){
+    var c = F.B[id].c, best = -1, bl = 1e9, i, l;
+    for (i = 0; i < F.L; i++){ l = F.lanes[i]; if (l.length && l.length < F.cap && F.B[l[l.length - 1]].c === c) return i; }
+    for (i = 0; i < F.L; i++){ l = F.lanes[i]; if (l.length < F.cap && l.length < bl){ bl = l.length; best = i; } }
+    return best;
+  }
+  function admit(F){
+    while (F.nx < F.ord.length && F.B[F.ord[F.nx]].arrive <= F.t) F.wait.push(F.ord[F.nx++]);
+    while (F.wait.length){ var li = laneFor(F, F.wait[0]); if (li < 0) break; F.lanes[li].push(F.wait.shift()); }
+  }
+  function heads(F){
+    var h = [];
+    for (var i = 0; i < F.L; i++){ var l = F.lanes[i]; if (l.length && !(F.out.until > F.t && F.B[l[0]].c === F.out.c)) h.push(i); }
+    return h;
+  }
+  // Run the paint booth until tEnd. choose(F, list of lane numbers that can be pulled) returns the next lane to pull
+  function step(F, tEnd, choose){
+    var g = 0, n = F.B.length;
+    while (g++ < 100000){
+      if (F.booth){
+        if (F.booth.until > tEnd){ F.t = Math.max(F.t, tEnd); admit(F); return F; }
+        var b = F.booth; F.t = b.until; F.fin[b.id] = b.until; F.done++; if (F.seq) F.seq.push(b.id); F.booth = null;
+      }
+      admit(F);
+      if (F.done >= n) { if (isFinite(tEnd)) F.t = Math.max(F.t, tEnd); return F; }
+      var h = heads(F);
+      if (!h.length){
+        var tn = Infinity;
+        if (F.nx < F.ord.length) tn = F.B[F.ord[F.nx]].arrive;
+        if (F.out.until > F.t) tn = Math.min(tn, F.out.until);
+        if (tn === Infinity || tn > tEnd){ if (isFinite(tEnd)) F.t = Math.max(F.t, tEnd); return F; }
+        F.t = Math.max(F.t, tn); continue;
+      }
+      var li = h.length === 1 ? h[0] : choose(F, h), id = F.lanes[li].shift(), c = F.B[id].c;
+      var fl = F.cur >= 0 && c !== F.cur;
+      if (fl){ F.changes++; F.waste += wasteOf(F.cur, c); }
+      F.booth = {id: id, start: F.t, until: F.t + PAINT + (fl ? FLUSH : 0), flush: fl, lane: li};
+      if (F.pulls) F.pulls.push({id: id, lane: li, t: F.t, flush: fl});
+      F.cur = c;
+      admit(F);
+    }
+    return F;
+  }
+  // Current method: arrival order. But if a body of the same color as the previous one arrived at about the same time, paint it next (small grouping)
+  var GROUP = 3, MOVE_SAME = 0.35;
+  function chooseRule(F, h){
+    var B = F.B, oi = h[0], i;
+    for (i = 1; i < h.length; i++){ var a = B[F.lanes[h[i]][0]], o = B[F.lanes[oi][0]]; if (a.arrive < o.arrive || (a.arrive === o.arrive && a.id < o.id)) oi = h[i]; }
+    var oa = B[F.lanes[oi][0]].arrive, best = -1;
+    for (i = 0; i < h.length; i++){ var b = B[F.lanes[h[i]][0]]; if (b.c === F.cur && b.arrive <= oa + GROUP && (best < 0 || b.arrive < B[F.lanes[best][0]].arrive)) best = h[i]; }
+    return best >= 0 ? best : oi;
+  }
+  function chooseRank(rank){
+    return function(F, h){ var bi = h[0], bv = Infinity, si = -1, sv = Infinity;
+      for (var i = 0; i < h.length; i++){ var id = F.lanes[h[i]][0], v = id >= rank.length ? 1e9 + id : rank[id]; if (v < bv){ bv = v; bi = h[i]; } if (F.B[id].c === F.cur && v < sv){ sv = v; si = h[i]; } }
+      if (si >= 0 && bi !== si && OPT.sticky && F.B[F.lanes[bi][0]].due - F.t > OPT.urg) bi = si;
+      return bi; };
+  }
+  // Yardstick
+  function measure(F){
+    var late = 0, lr = 0, c = F.waste * W_L, B = F.B;
+    for (var i = 0; i < B.length; i++){
+      var f = F.fin[i] >= 0 ? F.fin[i] : Math.max(F.t, B[i].due), d = f - B[i].due;
+      if (d > 0){ late++; if (B[i].rush) lr++; c += (B[i].rush ? RUSH_W : 1) * (W_LATE + d); }
+    }
+    return {c: c, late: late, lateRush: lr, changes: F.changes, waste: F.waste};
+  }
+  function lateNow(F){ var n = 0; for (var i = 0; i < F.B.length; i++){ var f = F.fin[i]; if ((f >= 0 && f > F.B[i].due) || (f < 0 && F.t > F.B[i].due && F.B[i].arrive <= F.t)) n++; } return n; }
+  // For projections only (runs the same rules as step quickly using arrays only)
+  function statics(F){
+    var B = F.B, n = B.length, S = F._st;
+    if (S && S.n === n) return S;
+    S = {n: n, col: new Int32Array(n), due: new Float64Array(n), rush: new Uint8Array(n), arr: new Float64Array(n), ord: new Int32Array(F.ord)};
+    for (var i = 0; i < n; i++){ S.col[i] = B[i].c; S.due[i] = B[i].due; S.rush[i] = B[i].rush ? 1 : 0; S.arr[i] = B[i].arrive; }
+    F._st = S; return S;
+  }
+  var _buf = {};
+  function evalRank(F, rk){
+    var S = statics(F), n = S.n, L = F.L, cap = F.cap, CAPX = cap + 12, i, j, k;
+    var col = S.col, due = S.due, rush = S.rush, arr = S.arr, ord = S.ord, nO = ord.length;
+    var key = L * CAPX + ':' + n, bf = _buf[key];
+    if (!bf) bf = _buf[key] = {lane: new Int32Array(L * CAPX), hd: new Int32Array(L), ln: new Int32Array(L), wait: new Int32Array(n + 8)};
+    var lane = bf.lane, hd = bf.hd, ln = bf.ln, wait = bf.wait;
+    for (i = 0; i < L; i++){ var l = F.lanes[i]; for (j = 0; j < l.length; j++) lane[i * CAPX + j] = l[j]; ln[i] = l.length; hd[i] = 0; }
+    var wn = 0, wh = 0;
+    for (i = 0; i < F.wait.length; i++) wait[wn++] = F.wait[i];
+    var nx = F.nx, t = F.t, cur = F.cur, ch = F.changes, done = F.done, oc = F.out.c, ou = F.out.until;
+    var cost = 0, late = 0, lr = 0, wsum = 0, d, id, c;
+    for (i = 0; i < n; i++){ var f0 = F.fin[i]; if (f0 >= 0){ d = f0 - due[i]; if (d > 0){ late++; if (rush[i]) lr++; cost += (rush[i] ? RUSH_W : 1) * (W_LATE + d); } } }
+    var bid = -1, bt = 0;
+    if (F.booth){ bid = F.booth.id; bt = F.booth.until; }
+    var g = 0;
+    while (g++ < 400000){
+      if (bid >= 0){ t = bt; d = bt - due[bid]; if (d > 0){ late++; if (rush[bid]) lr++; cost += (rush[bid] ? RUSH_W : 1) * (W_LATE + d); } done++; bid = -1; }
+      // Acceptance
+      while (nx < nO && arr[ord[nx]] <= t) wait[wn++] = ord[nx++];
+      while (wh < wn){
+        id = wait[wh]; c = col[id]; var best = -1, bl = 1e9;
+        for (k = 0; k < L; k++){ if (ln[k] && ln[k] < cap && col[lane[k * CAPX + ((hd[k] + ln[k] - 1) % CAPX)]] === c){ best = k; break; } }
+        if (best < 0) for (k = 0; k < L; k++) if (ln[k] < cap && ln[k] < bl){ bl = ln[k]; best = k; }
+        if (best < 0) break;
+        lane[best * CAPX + ((hd[best] + ln[best]) % CAPX)] = id; ln[best]++; wh++;
+      }
+      if (done >= n) break;
+      var bi = -1, bv = Infinity, blocked = ou > t;
+      var si = -1, sv = Infinity;
+      for (i = 0; i < L; i++){ if (!ln[i]) continue; var h = lane[i * CAPX + hd[i]]; if (blocked && col[h] === oc) continue; if (rk[h] < bv){ bv = rk[h]; bi = i; } if (col[h] === cur && rk[h] < sv){ sv = rk[h]; si = i; } }
+      if (si >= 0 && bi !== si && OPT.sticky && due[lane[bi * CAPX + hd[bi]]] - t > OPT.urg) bi = si;
+      if (bi < 0){
+        var tn = Infinity; if (nx < nO) tn = arr[ord[nx]]; if (blocked && ou < tn) tn = ou;
+        if (tn === Infinity) break; if (tn > t) t = tn; continue;
+      }
+      id = lane[bi * CAPX + hd[bi]]; hd[bi] = (hd[bi] + 1) % CAPX; ln[bi]--;
+      var fl = cur >= 0 && col[id] !== cur;
+      if (fl){ ch++; wsum += WM[cur * NCOL + col[id]]; }
+      cur = col[id]; bid = id; bt = t + PAINT + (fl ? FLUSH : 0);
+    }
+    return {c: cost + (F.waste + wsum) * W_L, late: late, lateRush: lr, changes: ch, waste: F.waste + wsum};
+  }
+  function rankOf(order, n){
+    var m = Math.max(n || 0, order.length ? Math.max.apply(null, order) + 1 : 0), r = new Float64Array(m);
+    for (var i = 0; i < m; i++) r[i] = 1e9 + i;
+    for (i = 0; i < order.length; i++) r[order[i]] = i;
+    return r;
+  }
+  function evalOrder(F, order){ return evalRank(F, rankOf(order, F.B.length)); }
+  function openIds(F){ var a = []; for (var i = 0; i < F.B.length; i++) if (F.fin[i] < 0 && !(F.booth && F.booth.id === i)) a.push(i); return a; }
+  function startOrder(F){ return openIds(F).sort(function(a, b){ return (F.B[a].due - F.B[b].due) || a - b; }); }
+  function ruleProjection(F){ var G = clone(F, true); step(G, Infinity, chooseRule); return measure(G); }
+
+  // Small reorderings of the sequence (swap two bodies / move one body forward or back / move next to a body of the same color). Shared by conventional optimization and the quantum method
+  function move(x, r, B){
+    var n = x.length, a = Math.floor(r() * n), b = a + Math.round((r() * 2 - 1) * Math.max(2, n * OPT.dist));
+    if (B && r() < MOVE_SAME){
+      var c = B[x[a]].c, k0 = Math.floor(r() * n);
+      for (var k = 0; k < n; k++){ var q = (k0 + k) % n; if (q !== a && B[x[q]].c === c){ b = q < a ? q + 1 : q; break; } }
+      b = Math.max(0, Math.min(n - 1, b)); if (a === b) return null;
+      var w = x.splice(a, 1)[0]; x.splice(b, 0, w); return [1, a, b];
+    }
+    b = Math.max(0, Math.min(n - 1, b));
+    if (a === b) return null;
+    if (r() < 0.5){ var t = x[a]; x[a] = x[b]; x[b] = t; return [0, a, b]; }
+    var v = x.splice(a, 1)[0]; x.splice(b, 0, v); return [1, a, b];
+  }
+  function undo(x, m){
+    if (m[0] === 0){ var t = x[m[1]]; x[m[1]] = x[m[2]]; x[m[2]] = t; }
+    else { var v = x.splice(m[2], 1)[0]; x.splice(m[1], 0, v); }
+  }
+  // Conventional optimization (hill climbing): keep only reorderings that do not make things worse
+  function hillClimb(F, budget, seed){
+    var r = rng(seed + 17), x = startOrder(F), cur = evalOrder(F, x).c, e = 1;
+    if (x.length < 2) return {order: x, evals: e};
+    while (e < budget){ var m = move(x, r, F.B); if (!m) continue; var c = evalOrder(F, x).c; e++; if (c < cur || (OPT.eq && c === cur)) cur = c; else undo(x, m); }
+    return {order: x, evals: e};
+  }
+  // Quantum method (simulated): annealing
+  function anneal(F, budget, seed){
+    var r = rng(seed + 29), x = startOrder(F), cur = evalOrder(F, x).c, best = cur, bx = x.slice(), e = 1;
+    if (x.length < 2) return {order: x, evals: e};
+    var T0 = OPT.T0, T1 = OPT.T1;
+    while (e < budget){
+      var T = T0 * Math.pow(T1 / T0, e / budget);
+      var m = move(x, r, F.B); if (!m) continue;
+      var c = evalOrder(F, x).c; e++;
+      if (c <= cur || r() < Math.exp((cur - c) / T)){ cur = c; if (c < best){ best = c; bx = x.slice(); } }
+      else undo(x, m);
+    }
+    return {order: bx, evals: e};
+  }
+  var OPT = {T0: 60, T1: 3, per: 30, sticky: 1, urg: 4, dist: .2, eq: 1};
+  function budgetFor(F){ var n = openIds(F).length; return Math.max(300, Math.round(n * OPT.per)); }
+  function now(){ return (typeof performance !== 'undefined' ? performance.now() : Date.now()); }
+  function compare(F, budget, seed){
+    budget = budget || budgetFor(F);
+    var t0 = now(), rp = ruleProjection(F), t1 = now();
+    var hc = hillClimb(F, budget, seed), t2 = now(), hcR = evalOrder(F, hc.order);
+    var t3 = now(), qa = anneal(F, budget, seed), t4 = now(), qaR = evalOrder(F, qa.order);
+    function pack(R, ms, o){ return {late: R.late, lateRush: R.lateRush, c: R.c, changes: R.changes, waste: R.waste, ms: ms, order: o}; }
+    return {budget: budget, rule: pack(rp, t1 - t0), hc: pack(hcR, t2 - t1, hc.order), qa: pack(qaR, t4 - t3, qa.order)};
+  }
+  // Loading sequence when run to the end in the decided order (sheet handed to the floor)
+  function planList(F, rank){
+    var G = clone(F); G.pulls = []; step(G, Infinity, chooseRank(rank));
+    return G.pulls.map(function(p){ return {id: p.id, lane: p.lane, t: p.t, flush: p.flush, fin: G.fin[p.id]}; });
+  }
+  function addRush(F, id){
+    var li = laneFor(F, id); if (li < 0){ li = 0; var m = 1e9; for (var i = 0; i < F.L; i++) if (F.lanes[i].length < m){ m = F.lanes[i].length; li = i; } }
+    F.lanes[li].push(id); F.fin.push(-1);
+    return li;
+  }
+  function paintOut(F, c){ F.out = {c: c, until: F.t + OUT_MIN}; }
+  var SIZES = {s: [40, 8, 4, 6], m: [90, 10, 6, 6], l: [160, 12, 8, 7]};
+  return {OPT: OPT, wasteOf: wasteOf, W_L: W_L, COLORS: COLORS, PAINT: PAINT, FLUSH: FLUSH, OUT_MIN: OUT_MIN, rng: rng, makeLine: makeLine, clone: clone, step: step, chooseRule: chooseRule, chooseRank: chooseRank,
+    measure: measure, lateNow: lateNow, evalRank: evalRank, rankOf: rankOf, ruleProjection: ruleProjection, hillClimb: hillClimb, anneal: anneal, budgetFor: budgetFor,
+    compare: compare, planList: planList, addRush: addRush, paintOut: paintOut, openIds: openIds, SIZES: SIZES, laneFor: laneFor};
+})();
+if (typeof module !== 'undefined') module.exports = PS;
+/*ENGINE-END*/
+(function(){
+if (typeof document === 'undefined') return;
+var $ = function(id){ return document.getElementById(id); };
+var fmt = function(x){ return Math.round(x).toLocaleString('en-US'); };
+var f1 = function(x){ return (Math.round(x * 10) / 10).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}); };
+var sec = function(ms){ return ms < 1000 ? Math.max(1, Math.round(ms)) + ' ms' : f1(ms / 1000) + ' s'; };
+var CN = function(c){ return PS.COLORS[c].n; };
+var hexCss = function(c){ return '#' + ('000000' + PS.COLORS[c].h.toString(16)).slice(-6); };
+
+var st = null;   // {A: current method, B: quantum method, rank, plan, cfg}
+var running = false, lastTs = 0, simSpeed = 4, seed = 3;
+var replans = [], lastCmp = null, branch = null;
+
+function hhmm(t){ var m = 480 + Math.floor(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function bodyNo(id){ return 'C-' + String(id + 1).padStart(4, '0'); }
+function logLine(who, cls, text){
+  var el = $('log'), d = document.createElement('div');
+  d.innerHTML = '<span class="t">' + hhmm(st ? st.B.t : 0) + '</span><span class="who ' + cls + '">' + who + '</span>' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+function build(cfg, start){
+  var F = PS.makeLine(cfg.n, cfg.nC, cfg.L, cfg.cap, cfg.tight, seed);
+  st = {A: PS.clone(F), B: PS.clone(F), rank: null, plan: null, cfg: cfg, rushN: 0, outN: 0, lastFlA: 0};
+  replans = []; lastCmp = null;
+  $('log').innerHTML = '';
+  running = false; $('play').textContent = '▶ Run the lines';
+  logLine('Line Lead AI', 'w-boss', 'Planning today’s paint sequence for ' + cfg.n + ' bodies, ' + cfg.nC + ' colors and ' + cfg.L + ' queue lanes.');
+  draw(); kpis();
+  replan('Morning plan', start ? function(){ running = true; $('play').textContent = '⏸ Pause'; } : null);
+  $('diff').textContent = 'Press ▶ and two paint lines with the same bodies and the same queue lanes start running at the same time.';
+}
+
+var busyCalc = false;
+function replan(why, after){
+  busyCalc = true;
+  var wasRunning = running; running = false;
+  ['rush', 'out', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = true; });
+  $('calcB').style.display = 'flex';
+  $('calcB').querySelector('span').textContent = 'Re-planning the sequence of the remaining ' + PS.openIds(st.B).length + ' bodies with the quantum method…';
+  setTimeout(function(){
+    replanNow(why);
+    $('calcB').style.display = 'none';
+    ['rush', 'out', 'play', 'own', 'reset'].forEach(function(id){ $(id).disabled = false; });
+    busyCalc = false; running = wasRunning;
+    draw(); kpis(true);
+    if (after) after();
+  }, 60);
+}
+function replanNow(why){
+  var F = st.B, n = PS.openIds(F).length;
+  var c = PS.compare(F, 0, seed + replans.length);
+  st.rank = PS.rankOf(c.qa.order, F.B.length);
+  st.plan = PS.planList(F, st.rank);
+  replans.push({why: why, t: F.t, c: c});
+  lastCmp = c;
+  pulse3d();
+  if (why !== 'Morning plan'){
+    logLine('Line Lead AI', 'w-boss', 'In response to "' + why + '", re-planned the dispatch of the remaining ' + n + ' bodies with the quantum method (' + sec(c.qa.ms) + '). Color changes ahead: ' + c.rule.changes + ' → <b>' + c.qa.changes + '</b>; late bodies: ' + c.rule.late + ' → <b>' + c.qa.late + '</b>.');
+  } else {
+    logLine('Line Lead AI', 'w-boss', 'Morning plan: in arrival order, we expect ' + c.rule.changes + ' color changes and ' + f1(c.rule.waste) + ' L of wasted paint. Sequenced with the quantum method: <b>' + c.qa.changes + ' changes, ' + f1(c.qa.waste) + ' L</b> (calculated in ' + sec(c.qa.ms) + ').');
+  }
+  showResult();
+  if (st.plan) renderPlan();
+}
+function prioB(F, h){ return PS.chooseRank(st.rank)(F, h); }
+
+function tick(ts){
+  if (!running){ lastTs = ts; requestAnimationFrame(tick); return; }
+  var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  var tgt = st.B.t + dt * simSpeed;
+  var pA = st.A.pulls.length, pB = st.B.pulls.length;
+  PS.step(st.A, tgt, PS.chooseRule);
+  PS.step(st.B, tgt, prioB);
+  if (st.B.pulls.length > pB){
+    var p = st.B.pulls[st.B.pulls.length - 1];
+    if (p.flush){
+      var run = 0, k = -1;
+      for (var i = 0; i < st.plan.length; i++) if (st.plan[i].id === p.id){ k = i; break; }
+      if (k >= 0){ var c = st.B.B[p.id].c; while (k + run < st.plan.length && st.B.B[st.plan[k + run].id].c === c) run++; }
+      var lanes = {}; for (i = k; i >= 0 && i < k + run; i++) lanes[st.plan[i].lane + 1] = 1;
+      logLine('Process AI', 'w-logi', 'Color change → <b>' + CN(st.B.B[p.id].c) + '</b>. ' + (run > 1 ? 'Next, ' + run + ' bodies will be painted in a row (pulled from queue lanes ' + Object.keys(lanes).join(', ') + ').' : 'Painting the rush body first.'));
+    }
+  }
+  if (st.A.pulls.length > pA){
+    var q = st.A.pulls[st.A.pulls.length - 1];
+    if (q.flush && st.A.changes - st.lastFlA >= 6){ st.lastFlA = st.A.changes; logLine('Current method', 'w-rule', 'Painting in arrival order, so another color change (no. ' + st.A.changes + '). Paint flushed so far: ' + f1(st.A.waste) + ' L.'); }
+  }
+  draw(); kpis();
+  if (allDone(st.A) && allDone(st.B)){
+    running = false; $('play').textContent = '▶ Run again';
+    finish();
+  }
+  requestAnimationFrame(tick);
+}
+function allDone(F){ return F.done >= F.B.length; }
+function finish(){
+  logLine('Line Lead AI', 'w-boss', 'All bodies have been painted. Color changes: current method ' + st.A.changes + ' / quantum method <b>' + st.B.changes + '</b>. Wasted paint: ' + f1(st.A.waste) + ' L / <b>' + f1(st.B.waste) + ' L</b>. Late bodies: ' + PS.lateNow(st.A) + ' / <b>' + PS.lateNow(st.B) + '</b>.');
+  showResult(true);
+}
+
+// ---- Screen: paint line in cyberspace (three.js) ----
+var V = {A: null, B: null}, SPR = null;
+var PX = 1.15, LZ = 1.08, BX = 3.8, OUTN = 33, OUTC = 11;
+function spriteTex(kind){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (kind === 'smoke'){ gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(.5, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function M(o){ return new THREE.MeshStandardMaterial(o); }
+function bx(w, h, d, m, x, y, z, par){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }
+function cy(r1, r2, h, m, x, y, z, par, seg){ var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 20), m); o.position.set(x, y, z); par.add(o); return o; }
+function gridTex(bg, line, n, glow){
+  var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.globalAlpha = .35; g.lineWidth = 1;
+  for (var i = 0; i <= n; i++){ var p = i * 256 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke(); }
+  g.globalAlpha = 1; g.lineWidth = glow || 3; g.strokeRect(0, 0, 256, 256);
+  g.fillStyle = line; for (i = 0; i < 4; i++) g.fillRect(Math.random() * 240, Math.random() * 240, 2, 2);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flowTex(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 32; var g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 32);
+  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(0,200,255,.0)'); gr.addColorStop(.5, 'rgba(0,200,255,.18)'); gr.addColorStop(1, 'rgba(0,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (var x = 0; x < 256; x += 32){ var a = g.createLinearGradient(x, 0, x + 26, 0); a.addColorStop(0, 'rgba(120,230,255,0)'); a.addColorStop(1, 'rgba(160,240,255,.95)'); g.fillStyle = a; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 22, 10); g.lineTo(x + 28, 16); g.lineTo(x + 22, 22); g.lineTo(x, 22); g.lineTo(x + 6, 16); g.fill(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function holoize(root, hex){
+  var body = new THREE.MeshStandardMaterial({color: 0x07182e, emissive: hex, emissiveIntensity: .16, metalness: .5, roughness: .18, transparent: true, opacity: .55});
+  var edge = new THREE.LineBasicMaterial({color: new THREE.Color(hex).multiplyScalar(2.4), transparent: true, opacity: .95});
+  var list = [];
+  root.traverse(function(o){ if (o.isMesh && !o.userData.keep && !(o.material && o.material.isMeshBasicMaterial)) list.push(o); });
+  list.forEach(function(o){
+    o.material = body;
+    var eg = o.geometry.userData.edges || (o.geometry.userData.edges = new THREE.EdgesGeometry(o.geometry, 30));
+    o.add(new THREE.LineSegments(eg, edge));
+  });
+  return {body: body, edge: edge, hex: hex};
+}
+var FSV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+function makeBloom(renderer){
+  var opt = {type: THREE.HalfFloatType, depthBuffer: true};
+  var rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({samples: 4}, opt)), a = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var a2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType}), b2 = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType});
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(geo); quad.frustumCulled = false; sc.add(quad);
+  var bright = new THREE.ShaderMaterial({uniforms: {t: {value: null}, th: {value: .75}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform float th; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th + .6, l), 1.); }'});
+  var blur = new THREE.ShaderMaterial({uniforms: {t: {value: null}, d: {value: new THREE.Vector2()}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 s = texture2D(t, vUv).rgb * .227;' +
+      ' s += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; s += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .07; gl_FragColor = vec4(s, 1.); }'});
+  var comp = new THREE.ShaderMaterial({uniforms: {s: {value: null}, b1: {value: null}, b2: {value: null}, k: {value: 1.15}, ex: {value: 1.0}}, vertexShader: FSV, depthTest: false, depthWrite: false,
+    fragmentShader: 'uniform sampler2D s, b1, b2; uniform float k, ex; varying vec2 vUv;' +
+      ' vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }' +
+      ' vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }' +
+      ' void main(){ vec3 c = texture2D(s, vUv).rgb + (texture2D(b1, vUv).rgb * .8 + texture2D(b2, vUv).rgb * 1.1) * k;' +
+      ' vec2 q = vUv - .5; c *= 1. - dot(q, q) * .9; gl_FragColor = vec4(srgb(aces(c * ex)), 1.); }'});
+  function pass(m, target){ quad.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
+  return {
+    size: function(w, h){ rt.setSize(w, h); a.setSize(w >> 1, h >> 1); b.setSize(w >> 1, h >> 1); a2.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); },
+    render: function(scene, camera){
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bright.uniforms.t.value = rt.texture; pass(bright, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a.width, 0); pass(blur, b);
+      blur.uniforms.t.value = b.texture; blur.uniforms.d.value.set(0, 1 / a.height); pass(blur, a);
+      blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(1 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 1 / a2.height); pass(blur, a2);
+      blur.uniforms.t.value = a2.texture; blur.uniforms.d.value.set(2 / a2.width, 0); pass(blur, b2);
+      blur.uniforms.t.value = b2.texture; blur.uniforms.d.value.set(0, 2 / a2.height); pass(blur, a2);
+      comp.uniforms.s.value = rt.texture; comp.uniforms.b1.value = a.texture; comp.uniforms.b2.value = a2.texture; pass(comp, null);
+    }
+  };
+}
+// "Calculation core" floating above the line: right (quantum method) is a glowing quantum core, left (arrival order) is a static rule board
+function makeCore(scene, isQ, x, y, z){
+  var g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  var o = {g: g, isQ: isQ, rings: []};
+  if (isQ){
+    var shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.0, 1)), new THREE.LineBasicMaterial({color: new THREE.Color(0x66e0ff).multiplyScalar(2.6)}));
+    g.add(shell); o.shell = shell;
+    var core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshBasicMaterial({color: new THREE.Color(0x7fd4ff).multiplyScalar(3)})); g.add(core); o.core = core;
+    [0, 1, 2].forEach(function(i){
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .22, .018, 8, 96), new THREE.MeshBasicMaterial({color: new THREE.Color(i === 1 ? 0xff9a3c : 0x5ab8ff).multiplyScalar(2.2)}));
+      r.rotation.set(Math.PI / 2 + i * .6, i * .9, 0); g.add(r); o.rings.push(r);
+    });
+  } else {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128; var cx = c.getContext('2d');
+    cx.fillStyle = 'rgba(20,30,48,.9)'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#8fa6cf'; cx.lineWidth = 4; cx.strokeRect(2, 2, 252, 124);
+    cx.fillStyle = '#cfe0ff'; cx.font = '800 30px sans-serif'; cx.textAlign = 'center'; cx.fillText('Arrival-order rule', 128, 56); cx.font = '600 20px sans-serif'; cx.fillText('Oldest body first', 128, 96);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({map: t, transparent: true})); g.add(p); o.panel = p;
+  }
+  return o;
+}
+// Car body (extrude the side profile)
+var CAR = null;
+function carGeo(){
+  if (CAR) return CAR;
+  var s = new THREE.Shape(), P = [[-.5, .1], [.5, .1], [.52, .24], [.4, .29], [.2, .31], [.08, .47], [-.2, .48], [-.33, .32], [-.5, .29]];
+  s.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) s.lineTo(P[i][0], P[i][1]); s.closePath();
+  var g = new THREE.ExtrudeGeometry(s, {depth: .4, bevelEnabled: true, bevelThickness: .04, bevelSize: .03, bevelSegments: 2});
+  g.translate(0, 0, -.2); g.computeVertexNormals(); CAR = g; return g;
+}
+function glowCarMat(){
+  var m = M({color: 0xffffff, metalness: .45, roughness: .25});
+  m.onBeforeCompile = function(sh){ sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n totalEmissiveRadiance += vColor.rgb * .55;\n#endif'); };
+  return m;
+}
+var TANKX = .2;
+function sig(F){ return [F.L, F.cap, F.nC].join(','); }
+function laneZ(F, i){ return (i - (F.L - 1) / 2) * LZ; }
+function slotX(j){ return -.75 - j * PX; }
+function boxOf(F){
+  var zMin = laneZ(F, 0), zMax = laneZ(F, F.L - 1);
+  return {x0: slotX(F.cap - 1) - 2.2, x1: BX + 2.4, zB: zMin - 2.4, zF: zMax + 4.3, zMin: zMin, zMax: zMax};
+}
+function outPos(F, k){ var B = boxOf(F), r = Math.floor(k / OUTC), c = k % OUTC; return [BX + .6 - c * PX, B.zMax + 1.9 + r * .95]; }
+
+function build3d(key, F){
+  var cv = $('cv' + key), old = V[key];
+  if (old && old.sig === sig(F)){ old.F = F; return old; }
+  if (old){ old.renderer.dispose(); old.renderer.forceContextLoss && old.renderer.forceContextLoss(); var nc = cv.cloneNode(false); cv.parentNode.replaceChild(nc, cv); cv = nc; }
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x01050d); scene.fog = new THREE.FogExp2(0x01050d, .012);
+  var B = boxOf(F), x0 = B.x0, x1 = B.x1, zB = B.zB, zF = B.zF;
+  // Floor, data walls, light particles
+  var ft = gridTex('#020a18', '#1ea8ff', 4, 3); ft.repeat.set((x1 - x0 + 16) / 2, (zF - zB + 16) / 2);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 16, zF - zB + 16), M({color: 0x0a1426, map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: .85, roughness: .3, metalness: .6}));
+  floor.rotation.x = -Math.PI / 2; floor.position.set((x0 + x1) / 2, 0, (zB + zF) / 2); scene.add(floor);
+  var wt = gridTex('#000000', '#1e6cff', 8, 2); wt.repeat.set((x1 - x0 + 40) / 6, 2);
+  var dwall = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 40, 14), new THREE.MeshBasicMaterial({map: wt, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dwall.position.set((x0 + x1) / 2, 6, zB - 4); scene.add(dwall);
+  var ND = 600, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3);
+  for (var di = 0; di < ND; di++){ dp[di * 3] = x0 - 6 + Math.random() * (x1 - x0 + 12); dp[di * 3 + 1] = Math.random() * 9; dp[di * 3 + 2] = zB - 3 + Math.random() * (zF - zB + 5); }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  if (!SPR) SPR = {glow: spriteTex('glow'), smoke: spriteTex('smoke')};
+  var dust = new THREE.Points(dg, new THREE.PointsMaterial({color: new THREE.Color(0x5fd0ff).multiplyScalar(1.6), size: .06, map: SPR.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  dust.frustumCulled = false; scene.add(dust);
+  scene.add(new THREE.HemisphereLight(0x8fc8ff, 0x020814, .7));
+  var sun = new THREE.DirectionalLight(0x9fd8ff, 1.4); sun.position.set(x1 + 6, 16, zF + 8); scene.add(sun);
+  var fill = new THREE.DirectionalLight(0x9fc0ff, .7); fill.position.set(x0 - 8, 8, zF + 4); scene.add(fill);
+  // Queue lanes (glowing lanes)
+  var lineM = new THREE.MeshBasicMaterial({color: new THREE.Color(0x40d8ff).multiplyScalar(2)});
+  var flows = [], laneLen = F.cap * PX + .4, lx = slotX(0) + .55 - laneLen / 2;
+  for (var i = 0; i < F.L; i++){
+    var z = laneZ(F, i);
+    [-.42, .42].forEach(function(dz){ var s = new THREE.Mesh(new THREE.PlaneGeometry(laneLen, .05), lineM); s.rotation.x = -Math.PI / 2; s.position.set(lx, .012, z + dz); scene.add(s); });
+    var ftx = flowTex(); ftx.repeat.set(laneLen / 1.8, 1); flows.push(ftx);
+    var fl = new THREE.Mesh(new THREE.PlaneGeometry(laneLen, .7), new THREE.MeshBasicMaterial({map: ftx, color: new THREE.Color(1, 1, 1).multiplyScalar(1.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+    fl.rotation.x = -Math.PI / 2; fl.position.set(lx, .008, z); scene.add(fl);
+  }
+  // Queue lanes -> feed to booth (vertical collector line and line to booth)
+  var tr = new THREE.Mesh(new THREE.PlaneGeometry(.7, B.zMax - B.zMin + .9), new THREE.MeshBasicMaterial({color: new THREE.Color(0x2a8cff).multiplyScalar(.9), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false}));
+  tr.rotation.x = -Math.PI / 2; tr.position.set(.55, .01, (B.zMin + B.zMax) / 2); scene.add(tr);
+  var ftb = flowTex(); ftb.repeat.set(2, 1); flows.push(ftb);
+  var tb = new THREE.Mesh(new THREE.PlaneGeometry(BX - .55, .7), new THREE.MeshBasicMaterial({map: ftb, color: new THREE.Color(1, 1, 1).multiplyScalar(1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+  tb.rotation.x = -Math.PI / 2; tb.position.set((BX + .55) / 2, .012, 0); scene.add(tb);
+  // Finished-body area
+  var ozA = outPos(F, 0), ozB = outPos(F, OUTN - 1);
+  var opad = new THREE.Mesh(new THREE.PlaneGeometry(ozA[0] - ozB[0] + 1.3, ozB[1] - ozA[1] + 1.0), new THREE.MeshBasicMaterial({color: new THREE.Color(0x2fe08a).multiplyScalar(.35), transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false}));
+  opad.rotation.x = -Math.PI / 2; opad.position.set((ozA[0] + ozB[0]) / 2, .006, (ozA[1] + ozB[1]) / 2); scene.add(opad);
+  var oedge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(ozA[0] - ozB[0] + 1.3, ozB[1] - ozA[1] + 1.0)), new THREE.LineBasicMaterial({color: new THREE.Color(0x2fe08a).multiplyScalar(2.2)}));
+  oedge.rotation.x = -Math.PI / 2; oedge.position.copy(opad.position); oedge.position.y = .02; scene.add(oedge);
+  // Paint booth (glass box, ceiling duct, paint robots on both sides)
+  var booth = new THREE.Group(); booth.position.set(BX, 0, 0); scene.add(booth);
+  bx(3.0, .12, 2.6, M({}), 0, .06, 0, booth);
+  bx(.12, 2.5, 2.6, M({}), -1.5, 1.25, 0, booth).userData.wall = 1; bx(.12, 2.5, 2.6, M({}), 1.5, 1.25, 0, booth).userData.wall = 1;
+  bx(3.0, .14, 2.6, M({}), 0, 2.5, 0, booth); bx(3.0, 2.5, .08, M({}), 0, 1.25, -1.3, booth);
+  bx(1.4, .5, .9, M({}), 0, 2.82, 0, booth); cy(.22, .22, 1.0, M({}), .9, 3.1, -.6, booth, 14);
+  var arms = [];
+  [-1, 1].forEach(function(sd){
+    var a = new THREE.Group(); a.position.set(0, .2, sd * 1.0); booth.add(a);
+    cy(.16, .2, .4, M({}), 0, .2, 0, a, 14);
+    var up = new THREE.Group(); up.position.set(0, .45, 0); a.add(up);
+    bx(.14, .9, .14, M({}), 0, .45, 0, up);
+    var fo = new THREE.Group(); fo.position.set(0, .9, 0); up.add(fo);
+    bx(.12, .12, .7, M({}), 0, 0, -sd * .35, fo);
+    var tip = new THREE.Object3D(); tip.position.set(0, -.08, -sd * .72); fo.add(tip);
+    arms.push({g: a, up: up, fo: fo, tip: tip, sd: sd});
+  });
+  var bh = holoize(booth, 0x38e0ff);
+  var glass = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.4, .02), new THREE.MeshBasicMaterial({color: 0x38e0ff, transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false}));
+  glass.position.set(BX, 1.25, 1.3); scene.add(glass);
+  var boothLight = new THREE.PointLight(0xffffff, 0, 6); boothLight.position.set(BX, 1.6, .6); scene.add(boothLight);
+  // Paint drums (one per color) and tank for paint thrown away at color changes
+  var drums = [], dz0 = B.zMin - 1.7, dsp = Math.min(.62, 6.2 / F.nC);
+  for (var c = 0; c < F.nC; c++){
+    var hx = PS.COLORS[c].h, dx = BX - (F.nC - 1) * dsp / 2 + c * dsp;
+    var dm = new THREE.Mesh(new THREE.CylinderGeometry(dsp * .38, dsp * .38, .7, 18), new THREE.MeshStandardMaterial({color: 0x081428, emissive: hx, emissiveIntensity: .5, metalness: .4, roughness: .3, transparent: true, opacity: .9}));
+    dm.position.set(dx, .35, dz0); scene.add(dm);
+    var de = new THREE.LineSegments(new THREE.EdgesGeometry(dm.geometry, 30), new THREE.LineBasicMaterial({color: new THREE.Color(hx).multiplyScalar(2)})); dm.add(de);
+    var hp = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(dx, .72, dz0), new THREE.Vector3(dx, 2.0, dz0 + .4), new THREE.Vector3(BX + (dx - BX) * .3, 2.95, -.4)]);
+    var hose = new THREE.Line(hp, new THREE.LineBasicMaterial({color: new THREE.Color(hx).multiplyScalar(1.2), transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false}));
+    scene.add(hose);
+    drums.push({m: dm, e: de, hose: hose, x: dx, z: dz0, hex: hx});
+  }
+  var tank = new THREE.Group(); tank.position.set(TANKX, 0, B.zMin - 1.7); scene.add(tank);
+  var tshell = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.2, 24, 1, true), new THREE.MeshBasicMaterial({color: 0x9aa6b8, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false}));
+  tshell.position.y = 1.1; tank.add(tshell);
+  tank.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(.55, .55, 2.2, 12), 1), new THREE.LineBasicMaterial({color: new THREE.Color(0xc8d2e0).multiplyScalar(1.6)}))).position.y = 1.1;
+  var liquid = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 24), new THREE.MeshStandardMaterial({color: 0x5a6270, emissive: 0xaab4c4, emissiveIntensity: .7, transparent: true, opacity: .9}));
+  liquid.position.y = .01; liquid.scale.y = .001; tank.add(liquid);
+  // Bodies (drawn together as instances)
+  var NI = F.L * (F.cap + 12) + OUTN + 16;
+  var cars = new THREE.InstancedMesh(carGeo(), glowCarMat(), NI);
+  cars.instanceMatrix.setUsage(THREE.DynamicDrawUsage); cars.setColorAt(0, new THREE.Color(1, 1, 1)); cars.frustumCulled = false; scene.add(cars);
+  var boothCarMat = M({color: 0x8090a0, metalness: .5, roughness: .25, emissive: 0x000000});
+  var boothCar = new THREE.Mesh(carGeo(), boothCarMat); boothCar.visible = false; scene.add(boothCar);
+  var bce = new THREE.LineSegments(new THREE.EdgesGeometry(carGeo(), 25), new THREE.LineBasicMaterial({color: new THREE.Color(0x9fe8ff).multiplyScalar(2)})); boothCar.add(bce);
+  // Calculation core and light beams from the core to the head of each queue lane
+  var core = makeCore(scene, key === 'B', (x0 + x1) / 2 - 1, 4.3, zB + .2);
+  var bp = new Float32Array(F.L * 6);
+  for (i = 0; i < F.L; i++) bp.set([core.g.position.x, core.g.position.y, core.g.position.z, slotX(0), .5, laneZ(F, i)], i * 6);
+  var bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  var beams = new THREE.LineSegments(bgm, new THREE.LineBasicMaterial({color: new THREE.Color(key === 'B' ? 0x66e0ff : 0x8fa6cf).multiplyScalar(2), transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false}));
+  beams.frustumCulled = false; scene.add(beams);
+  // Mist (paint mist, gray cleaning mist)
+  var mists = []; for (i = 0; i < 46; i++){ var sm = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.smoke, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); sm.visible = false; scene.add(sm); mists.push(sm); }
+  var greys = []; for (i = 0; i < 40; i++){ var gs = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.smoke, color: 0xaab4c2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); gs.visible = false; scene.add(gs); greys.push(gs); }
+  var tags = []; for (i = 0; i < 12; i++){ var tg = new THREE.Sprite(new THREE.SpriteMaterial({map: SPR.glow, color: 0xff2a2a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); tg.visible = false; scene.add(tg); tags.push(tg); }
+  var camera = new THREE.PerspectiveCamera(34, 1.2, .5, 200);
+  var ov = cv.parentNode.querySelector('canvas.cf-ov');
+  if (!ov){ ov = document.createElement('canvas'); ov.className = 'cf-ov'; cv.parentNode.insertBefore(ov, cv.nextSibling); }
+  var o = {key: key, sig: sig(F), F: F, renderer: renderer, scene: scene, camera: camera, cars: cars, NI: NI, boothCar: boothCar, boothCarMat: boothCarMat, bce: bce,
+    arms: arms, bh: bh, boothLight: boothLight, drums: drums, liquid: liquid, mists: mists, greys: greys, tags: tags, ov: ov, cv: cv, box: B,
+    last: performance.now(), visible: true, bloom: makeBloom(renderer), core: core, beams: beams, flows: flows, dust: dust, pulseUntil: 0, nF: 0, sumDt: 0,
+    disp: {}, lowQ: /[?&]lite=1/.test(location.search)};
+  if ('IntersectionObserver' in window){ new IntersectionObserver(function(es){ o.visible = es[0].isIntersecting; }).observe(cv); }
+  V[key] = o; return o;
+}
+
+var _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color(), _e = new THREE.Euler();
+function fitCam(o, ang, el){
+  var B = o.box, cam = o.camera, d = o.d || 40, tg = o.tg || new THREE.Vector3((B.x0 + B.x1) / 2, .8, (B.zB + B.zF) / 2);
+  var dir = new THREE.Vector3(Math.sin(ang) * Math.cos(el), Math.sin(el), Math.cos(ang) * Math.cos(el));
+  var xs = [B.x0 + .6, B.x1 - .2], ys = [0, 3.4], zs = [B.zB + .8, B.zF - .3];
+  var tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect, right = new THREE.Vector3(), up = new THREE.Vector3();
+  for (var it = 0; it < 6; it++){
+    cam.position.copy(tg).addScaledVector(dir, d); cam.lookAt(tg); cam.updateMatrixWorld();
+    var a = 9, b = -9, c = 9, e = -9;
+    for (var i = 0; i < 8; i++){ _v.set(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1]).project(cam); a = Math.min(a, _v.x); b = Math.max(b, _v.x); c = Math.min(c, _v.y); e = Math.max(e, _v.y); }
+    right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    tg.addScaledVector(right, (a + b) / 2 * d * th * .9).addScaledVector(up, (c + e) / 2 * d * tv * .9);
+    d *= Math.max((b - a) / 2, (e - c) / 2 * .97) / .96;
+  }
+  o.d = d; o.tg = tg;
+  var pos = tg.clone().addScaledVector(dir, d), look = tg.clone();
+  var f = o.focus, k = 0, now = performance.now();
+  if (f && now < f.until){ var age = now - f.start, rest = f.until - now; k = Math.min(1, age / 900, rest / 1100); k = k * k * (3 - 2 * k); }
+  if (k > 0){
+    var fa = f.ang === undefined ? .75 : f.ang, cdir = new THREE.Vector3(Math.sin(fa) * Math.cos(.62), Math.sin(.62), Math.cos(fa) * Math.cos(.62));
+    var cpos = f.p.clone().addScaledVector(cdir, f.d || 9);
+    pos.lerp(cpos, k); look.lerp(f.p, k);
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+}
+function focus3d(x, y, z, ms, d, ang){ ['A', 'B'].forEach(function(k){ var o = V[k]; if (o) o.focus = {p: new THREE.Vector3(x, y, z), start: performance.now(), until: performance.now() + (ms || 4500), d: d, ang: ang}; }); }
+
+function setCar(o, n, x, y, z, ry, hex, k){
+  _e.set(0, ry || 0, 0); _q.setFromEuler(_e); _v.set(x, y, z); _m.compose(_v, _q, _s);
+  o.cars.setMatrixAt(n, _m); o.cars.setColorAt(n, _c.setHex(hex).multiplyScalar(k));
+}
+function render3d(o, now){
+  var F = o.F, dt = Math.min(.05, (now - o.last) / 1000), T = now / 1000; o.last = now;
+  var cv = o.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  var pr = o.renderer.getPixelRatio();
+  if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) o.renderer.setSize(w, h, false);
+  o.camera.aspect = w / h; o.camera.updateProjectionMatrix();
+  var por = w / h < 1.25; fitCam(o, (por ? .2 : .3) + Math.sin(T * .12) * .05, por ? .9 : .78);
+  var t = F.t, n = 0, Bd = F.B, blockedC = F.out.until > t ? F.out.c : -1, ti = 0;
+  var lerpK = Math.min(1, dt * 7);
+  function smooth(id, tx, tz){ var d = o.disp[id]; if (!d){ d = o.disp[id] = [tx - 1.5, tz]; } d[0] += (tx - d[0]) * lerpK; d[1] += (tz - d[1]) * lerpK; return d; }
+  // Bodies in queue lanes
+  for (var i = 0; i < F.L; i++){
+    var l = F.lanes[i], z = laneZ(F, i);
+    for (var j = 0; j < l.length && n < o.NI - OUTN - 4; j++){
+      var id = l[j], b = Bd[id], p = smooth(id, slotX(j), z), k = .42;
+      if (j === 0 && o.key === 'B' && st && st.rank) k = .55;
+      if (b.c === blockedC) k = .12 + (Math.sin(T * 6) > 0 ? .08 : 0);
+      setCar(o, n++, p[0], .02, p[1], 0, PS.COLORS[b.c].h, k);
+      if (b.rush && ti < o.tags.length){ var tg = o.tags[ti++]; tg.visible = true; tg.position.set(p[0], .95 + Math.sin(T * 6) * .08, p[1]); tg.scale.setScalar(.9); tg.material.color.setHex(0xff2a2a); }
+    }
+  }
+  // Bodies waiting at the entrance
+  for (i = 0; i < Math.min(5, F.wait.length); i++){ var wb = Bd[F.wait[i]]; setCar(o, n++, slotX(F.cap - 1) - 1.6 - i * PX, .02, (F.L % 2 ? 0 : LZ / 2), 0, PS.COLORS[wb.c].h, .3); }
+  // Body in the booth
+  var bo = F.booth, mi = 0, gi = 0;
+  if (bo){
+    var bb = Bd[bo.id], u = Math.max(0, Math.min(1, (t - bo.start) / Math.max(.01, bo.until - bo.start))), ft = bo.flush ? PS.FLUSH / (PS.FLUSH + PS.PAINT) : 0;
+    var lz = laneZ(F, bo.lane), mv = Math.min(1, u / .3), px, pz;
+    if (mv < .4){ var a1 = mv / .4; px = slotX(0) + (1.2 - slotX(0)) * a1; pz = lz; }
+    else { var a2 = (mv - .4) / .6; px = 1.2 + (BX - 1.2) * a2; pz = lz * (1 - Math.min(1, a2 * 2.5)); }
+    o.boothCar.visible = true; o.boothCar.position.set(px, .02, pz);
+    var pu = ft > 0 ? Math.max(0, (u - ft) / (1 - ft)) : Math.max(0, (u - .3) / .7);
+    var flushing = bo.flush && u < ft, painting = mv >= 1 && !(bo.flush && u < ft);
+    _c.setHex(0x6c7a8a).lerp(new THREE.Color(PS.COLORS[bb.c].h), Math.min(1, pu * 1.4));
+    o.boothCarMat.color.copy(_c); o.boothCarMat.emissive.copy(_c).multiplyScalar(.25 + pu * .9);
+    o.bce.material.color.setHex(PS.COLORS[bb.c].h).multiplyScalar(1 + pu * 1.6);
+    o.boothLight.color.setHex(flushing ? 0xbfc8d4 : PS.COLORS[bb.c].h); o.boothLight.intensity = flushing ? 3 : (painting ? 4 : 1);
+    o.arms.forEach(function(ar, ai){
+      var sw = painting || flushing ? Math.sin(T * 3.2 + ai * 1.7) : 0;
+      ar.g.rotation.y = sw * .5; ar.up.rotation.x = ar.sd * (.35 + sw * .15); ar.fo.rotation.x = -ar.sd * (.5 + Math.cos(T * 2.6 + ai) * .25 * (painting ? 1 : 0));
+      ar.g.parent.updateMatrixWorld(); ar.tip.getWorldPosition(_v);
+      if (painting){
+        for (var q = 0; q < 9 && mi < o.mists.length; q++){
+          var ph = ((T * 1.4 + q / 9 + ai * .5) % 1), s2 = o.mists[mi++];
+          s2.visible = true; s2.position.set(_v.x + (Math.random() - .5) * .3 + (px - _v.x) * ph * .8, _v.y - ph * .3, _v.z + (pz - _v.z) * ph * .9);
+          s2.scale.setScalar(.25 + ph * .7); s2.material.opacity = .55 * (1 - ph); s2.material.color.setHex(PS.COLORS[bb.c].h);
+        }
+      }
+    });
+    if (bo.start !== o.lastStart){ o.lastStart = bo.start; if (bo.flush){ o.burst = now; o.burstC = bb.c; } }
+    var bu = (now - (o.burst || -9999)) / 1400;
+    if (bu < 1) flushing = true;
+    if (bu < 1){
+      // Color change: gray cleaning mist bursts out (shown for 1.4 s of screen time)
+      var fu = bu;
+      for (var g2 = 0; g2 < o.greys.length; g2++){
+        var phg = ((fu * 1.6 + g2 / o.greys.length) % 1), s3 = o.greys[gi++], an = g2 * 2.39;
+        var up2 = g2 % 4 === 0;
+        s3.visible = phg > .02; s3.position.set(BX + Math.cos(an) * (up2 ? .3 : .5 + phg * 2.2), up2 ? 2.6 + phg * 2.4 : .5 + (g2 % 5) * .35 + phg * 1.0, Math.sin(an) * (up2 ? .3 : .4 + phg * 1.8));
+        s3.scale.setScalar(.9 + phg * 2.6); s3.material.opacity = .9 * (1 - phg) * Math.min(1, fu * 6);
+      }
+    }
+    o.bh.edge.color.setHex(flushing ? (Math.sin(T * 14) > 0 ? 0xe8eef6 : 0x8a96a8) : 0x38e0ff).multiplyScalar(flushing ? 2.6 : 1.6 + (painting ? .8 : 0));
+  } else { o.boothCar.visible = false; o.boothLight.intensity = 0; o.bh.edge.color.setHex(0x38e0ff).multiplyScalar(1.2); }
+  for (; mi < o.mists.length; mi++) o.mists[mi].visible = false;
+  for (; gi < o.greys.length; gi++) o.greys[gi].visible = false;
+  // Finished bodies (lined up from the right, newest first; the last one moves to the area)
+  var seq = F.seq, ns = seq.length;
+  for (i = 0; i < Math.min(OUTN, ns); i++){
+    var id2 = seq[ns - 1 - i], b2 = Bd[id2], op = outPos(F, i), age = t - F.fin[id2];
+    var dd = o.disp['o' + id2];
+    if (!dd){ dd = o.disp['o' + id2] = [BX + 1.6, 0]; }
+    dd[0] += (op[0] - dd[0]) * lerpK; dd[1] += (op[1] - dd[1]) * lerpK;
+    setCar(o, n++, dd[0], .02, dd[1], 0, PS.COLORS[b2.c].h, .95 + (age < 2 ? .8 : 0));
+    if (b2.rush && ti < o.tags.length){ var tg2 = o.tags[ti++]; tg2.visible = true; tg2.position.set(dd[0], .9, dd[1]); tg2.scale.setScalar(.6); tg2.material.color.setHex(F.fin[id2] > b2.due ? 0xff2a2a : 0x2aff8a); }
+  }
+  for (; ti < o.tags.length; ti++) o.tags[ti].visible = false;
+  o.cars.count = n; o.cars.instanceMatrix.needsUpdate = true; if (o.cars.instanceColor) o.cars.instanceColor.needsUpdate = true;
+  // Paint drums (color in use is bright, empty color blinks red) and tank of wasted paint
+  var curC = bo ? Bd[bo.id].c : F.cur;
+  o.drums.forEach(function(d, c){
+    var out = c === blockedC, on = c === curC;
+    d.m.material.emissiveIntensity = out ? (Math.sin(T * 9) > 0 ? 1.2 : .1) : (on ? 1.6 : .35);
+    if (out) d.m.material.emissive.setHex(0xff2030); else d.m.material.emissive.setHex(d.hex);
+    d.hose.material.opacity = on ? .95 : .18;
+    d.m.scale.y = out ? .25 : 1; d.m.position.y = out ? .09 : .35;
+  });
+  var wl = Math.min(1, F.waste / Math.max(60, o.maxW || 1));
+  o.liquid.scale.y = Math.max(.001, wl * 2.1); o.liquid.position.y = wl * 1.05;
+  cyberTick(o, T, dt);
+  var raw = (now - (o.lastRaw || now)) / 1000; o.lastRaw = now;
+  if (!o.lowQ && o.nF !== undefined && o.nF < 200){ o.nF++; if (o.nF > 40 && raw < .25 && !busyCalc){ o.sumDt += raw; o.nS = (o.nS || 0) + 1; } if (o.nS === 90 && o.sumDt / 90 > .05){ o.lowQ = true; o.renderer.setPixelRatio(1); o.renderer.toneMapping = THREE.ACESFilmicToneMapping; } }
+  if (o.lowQ){ o.renderer.setRenderTarget(null); o.renderer.render(o.scene, o.camera); }
+  else {
+    var bw = Math.round(w * pr), bh2 = Math.round(h * pr);
+    if (o.bbw !== bw || o.bbh !== bh2){ o.bloom.size(bw, bh2); o.bbw = bw; o.bbh = bh2; }
+    o.bloom.render(o.scene, o.camera);
+  }
+  overlay(o, w, h);
+}
+function cyberTick(o, T, dt){
+  var now = performance.now();
+  o.flows.forEach(function(f){ f.offset.x -= dt * .55; });
+  var pu = Math.max(0, Math.min(1, (o.pulseUntil - now) / 2200)), c = o.core;
+  if (c.isQ){
+    c.shell.rotation.y += dt * (.4 + pu * 3); c.shell.rotation.x += dt * .15;
+    c.rings.forEach(function(r, i){ r.rotation.z += dt * (.6 + i * .35) * (1 + pu * 4); });
+    c.core.scale.setScalar(1 + Math.sin(T * 3) * .05 + pu * .35);
+    o.beams.material.opacity = .14 + pu * .85 * (.6 + .4 * Math.sin(T * 30));
+  } else { c.panel.quaternion.copy(o.camera.quaternion); o.beams.material.opacity = .06; }
+  var dp = o.dust.geometry.attributes.position.array;
+  for (var i = 1; i < dp.length; i += 3){ dp[i] += dt * .25; if (dp[i] > 9) dp[i] = 0; }
+  o.dust.geometry.attributes.position.needsUpdate = true;
+}
+function pulse3d(){ var o = V.B; if (o) o.pulseUntil = performance.now() + 2200; }
+function scr(o, x, y, z, w, h){ _v.set(x, y, z).project(o.camera); return [(_v.x * .5 + .5) * w, (-_v.y * .5 + .5) * h]; }
+function overlay(o, w, h){
+  var F = o.F, ov = o.ov, pr = Math.min(2, window.devicePixelRatio || 1), t = F.t;
+  if (ov.width !== Math.round(w * pr) || ov.height !== Math.round(h * pr)){ ov.width = Math.round(w * pr); ov.height = Math.round(h * pr); }
+  ov.style.top = o.cv.offsetTop + 'px'; ov.style.height = h + 'px'; ov.style.width = w + 'px';
+  var g = ov.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = 'center';
+  var big = w > 700, S = big ? 1.35 : (w < 520 ? .85 : 1);
+  function tag(x, y, text, bg, fg, sz, bd){
+    g.font = '800 ' + sz + 'px sans-serif'; var tw = g.measureText(text).width + 12, th = sz + 8;
+    x = Math.max(tw / 2 + 2, Math.min(w - tw / 2 - 2, x));
+    g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2, y - th + 4, tw, th, 5); else g.rect(x - tw / 2, y - th + 4, tw, th); g.fill();
+    g.strokeStyle = bd || 'rgba(90,210,255,.85)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = fg; g.fillText(text, x, y);
+  }
+  var Bx = o.box, blockedC = F.out.until > t ? F.out.c : -1;
+  // Queue lane numbers
+  for (var i = 0; i < F.L; i++){
+    var p = scr(o, slotX(F.cap - 1) - .9, .1, laneZ(F, i), w, h);
+    tag(p[0], p[1] + 5, 'Lane ' + (i + 1), 'rgba(8,14,26,.75)', '#9fd8ff', Math.round(11 * S));
+    var l = F.lanes[i];
+    if (l.length && F.B[l[0]].c === blockedC){ var q = scr(o, slotX(0), .9, laneZ(F, i), w, h); tag(q[0], q[1], 'Blocked', 'rgba(170,20,35,.9)', '#fff', Math.round(10 * S)); }
+  }
+  F.lanes.forEach(function(l, li){ l.forEach(function(id, j){ if (F.B[id].rush){ var rp = scr(o, slotX(j), 1.25, laneZ(F, li), w, h); tag(rp[0], rp[1], 'Rush ' + bodyNo(id), 'rgba(200,20,40,.95)', '#fff', Math.round(12 * S), '#ffd0d0'); } }); });
+  // Booth
+  var bp = scr(o, BX, 3.45, 0, w, h), bo = F.booth;
+  if (bo && performance.now() - (o.burst || -9999) < 1400) tag(bp[0], bp[1], 'Color change: cleaning (to ' + CN(o.burstC) + ')', 'rgba(90,98,110,.95)', '#fff', Math.round(13 * S), '#e8eef6');
+  else if (bo) tag(bp[0], bp[1], 'Paint booth: ' + CN(F.B[bo.id].c), 'rgba(8,14,26,.85)', hexCss(F.B[bo.id].c), Math.round(13 * S));
+  else tag(bp[0], bp[1], 'Paint booth', 'rgba(8,14,26,.85)', '#9fd8ff', Math.round(13 * S));
+  // Paint outage
+  if (blockedC >= 0){ var d = o.drums[blockedC], dp = scr(o, d.x, 1.0, d.z, w, h); tag(dp[0], dp[1], CN(blockedC) + ' paint out, ' + Math.ceil(F.out.until - t) + ' min left', 'rgba(200,20,40,.92)', '#fff', Math.round(12 * S)); }
+  else { var dl = scr(o, BX, 1.05, Bx.zMin - 1.7, w, h); tag(dl[0], dl[1], 'Paint (' + F.nC + ' colors)', 'rgba(8,14,26,.7)', '#cfe0ff', Math.round(11 * S)); }
+  // Entrance, finished area, tank
+  if (F.wait.length){ var ep = scr(o, slotX(F.cap - 1) - 2.2, .8, 0, w, h); tag(ep[0], ep[1], 'Waiting at entrance: ' + F.wait.length, 'rgba(150,20,35,.85)', '#fff', Math.round(11 * S)); }
+  var op0 = outPos(F, OUTC - 1), opp = scr(o, (op0[0] + BX) / 2, .1, op0[1] + 2.75, w, h);
+  tag(opp[0], opp[1] + 12, 'Finished (newest →)', 'rgba(10,60,40,.85)', '#bfffe0', Math.round(11 * S));
+  var tp = scr(o, TANKX, 2.5, Bx.zMin - 1.7, w, h);
+  tag(tp[0], tp[1], 'Wasted paint', 'rgba(60,66,78,.9)', '#fff', Math.round(11 * S), '#c8d2e0');
+  // Large meters (top left)
+  var mw = Math.round(200 * S), mh = Math.round(84 * S), mx = 10, my = 10;
+  g.fillStyle = 'rgba(4,10,22,.82)'; g.beginPath(); if (g.roundRect) g.roundRect(mx, my, mw, mh, 8); else g.rect(mx, my, mw, mh); g.fill();
+  g.strokeStyle = o.key === 'B' ? 'rgba(255,154,60,.9)' : 'rgba(143,166,207,.9)'; g.lineWidth = 1.5; g.stroke();
+  g.textAlign = 'left'; g.fillStyle = '#9fb4d8'; g.font = '700 ' + Math.round(11 * S) + 'px sans-serif';
+  g.fillText('Color changes', mx + 10, my + 16 * S); g.fillText('Wasted paint', mx + 10 + mw / 2, my + 16 * S);
+  g.fillStyle = '#fff'; g.font = '800 ' + Math.round(26 * S) + 'px sans-serif';
+  g.fillText(F.changes + '', mx + 10, my + 46 * S); g.fillText(f1(F.waste) + ' L', mx + 10 + mw / 2, my + 46 * S);
+  var mxW = Math.max(60, o.maxW || 60), bwid = mw - 20;
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(mx + 10, my + 58 * S, bwid, 9 * S);
+  g.fillStyle = o.key === 'B' ? '#ff9a3c' : '#9aa6b8'; g.fillRect(mx + 10, my + 58 * S, bwid * Math.min(1, F.waste / mxW), 9 * S);
+  g.fillStyle = '#9fb4d8'; g.font = '600 ' + Math.round(10 * S) + 'px sans-serif'; g.fillText('Painted ' + F.done + '/' + F.B.length, mx + 10, my + 79 * S);
+  g.textAlign = 'center';
+}
+function loop3d(now){
+  var mw = 0; ['A', 'B'].forEach(function(k){ if (st) mw = Math.max(mw, st[k].waste); });
+  ['A', 'B'].forEach(function(k){ var o = V[k]; if (o){ o.maxW = Math.max(o.maxW || 0, (lastCmp ? lastCmp.rule.waste : 0), mw); if (o.visible) render3d(o, now); } });
+  requestAnimationFrame(loop3d);
+}
+function draw(){ if (!st || typeof THREE === 'undefined') return; build3d('A', st.A); build3d('B', st.B); }
+requestAnimationFrame(loop3d);
+
+function kpiHtml(F, other){
+  var la = PS.lateNow(F), lo = PS.lateNow(other);
+  var c1 = F.changes < other.changes ? 'good' : (F.changes > other.changes ? 'bad' : '');
+  var c3 = la < lo ? 'good' : (la > lo ? 'bad' : '');
+  return '<div>Bodies painted<b>' + F.done + '/' + F.B.length + '</b></div><div>Color changes<b class="' + c1 + '">' + F.changes + '</b></div><div>Wasted paint<b class="' + c1 + '">' + f1(F.waste) + ' L</b></div><div>Late bodies<b class="' + c3 + '">' + la + '</b></div>';
+}
+var lastProj = 0;
+function kpis(force){
+  if (!st) return;
+  $('kA').innerHTML = kpiHtml(st.A, st.B); $('kB').innerHTML = kpiHtml(st.B, st.A);
+  $('clock').textContent = hhmm(st.B.t) + ' (' + Math.round(st.B.t) + ' min elapsed)';
+  var nowMs = performance.now();
+  if (lastCmp && (force || (running && nowMs - lastProj > 700))){
+    lastProj = nowMs;
+    var pa = PS.ruleProjection(st.A), pb = PS.evalRank(st.B, st.rank);
+    $('diff').innerHTML = 'Projection to the end: color changes, current method <b>' + pa.changes + '</b> / quantum method <b>' + pb.changes + '</b>; wasted paint <b>' + f1(pa.waste) + ' L</b> / <b>' + f1(pb.waste) + ' L</b>' +
+      (pa.waste > pb.waste ? ' → the quantum method is expected to save <b>' + f1(pa.waste - pb.waste) + ' L</b> of paint' : '') + ' (late bodies ' + pa.late + ' / ' + pb.late + ')';
+  }
+}
+
+// ---- Results table and evaluation points ----
+function showResult(final){
+  if (!lastCmp) return;
+  var c = lastCmp, cfg = st.cfg;
+  $('kpis').innerHTML =
+    '<div class="kpi bad"><div class="k">Current method (arrival order)</div><div class="v">' + c.rule.changes + '<small> color changes, ' + f1(c.rule.waste) + ' L</small></div></div>' +
+    '<div class="kpi warn"><div class="k">Conventional optimization</div><div class="v">' + c.hc.changes + '<small> changes, ' + f1(c.hc.waste) + ' L</small></div></div>' +
+    '<div class="kpi good"><div class="k">Quantum method (simulated)</div><div class="v">' + c.qa.changes + '<small> changes, ' + f1(c.qa.waste) + ' L</small></div></div>' +
+    '<div class="kpi"><div class="k">Re-plans</div><div class="v">' + replans.length + '<small> times</small></div></div>';
+  var avg = replans.reduce(function(a, r){ return a + r.c.qa.ms; }, 0) / replans.length;
+  function row(name, r){ return '<tr><td>' + name + '</td><td class="num">' + r.changes + '</td><td class="num">' + f1(r.waste) + '</td><td class="num">' + r.late + '</td><td class="num">' + r.lateRush + '</td><td class="num">' + fmt(r.c) + '</td><td class="num">' + (r.ms < 1 ? '< 1 ms' : sec(r.ms)) + '</td></tr>'; }
+  $('cmp').innerHTML = '<tr><th>Method</th><th class="num">Color changes</th><th class="num">Wasted paint (L)</th><th class="num">Late bodies</th><th class="num">of which rush</th><th class="num">Yardstick (points)</th><th class="num">Calc. time</th></tr>' +
+    row('Current method (arrival order, small grouping)', c.rule) + row('Conventional optimization (hill climbing)', c.hc) + row('Quantum method (simulated annealing)', c.qa) +
+    (final ? '<tr class="best"><td colspan="7"><b>Actual result of one run:</b> color changes, current method ' + st.A.changes + ' / quantum method ' + st.B.changes + '; wasted paint ' + f1(st.A.waste) + ' L / ' + f1(st.B.waste) + ' L; late bodies ' + PS.lateNow(st.A) + ' / ' + PS.lateNow(st.B) + ' (result of running both lines to the end)</td></tr>' : '');
+  var gainQa = c.hc.c - c.qa.c, v = $('verdict');
+  v.className = 'verdict' + (gainQa <= 0 ? ' warn' : '');
+  v.innerHTML = gainQa > 0
+    ? 'At this point, the quantum method has found a sequence <b>' + fmt(gainQa) + ' points better</b> than conventional optimization (color changes ' + c.hc.changes + '→' + c.qa.changes + ', late bodies ' + c.hc.late + '→' + c.qa.late + '). Compared with the current method, it is expected to save ' + f1(c.rule.waste - c.qa.waste) + ' L of paint.'
+    : 'At this scale and in this situation, the quantum method does not beat conventional optimization. <b>Conventional optimization is enough</b> (both save ' + f1(c.rule.waste - Math.min(c.hc.waste, c.qa.waste)) + ' L of paint compared with the current method). Use the "branch point" section below to check whether a difference appears as bodies, colors and queue lanes increase.';
+  var scale = cfg.n + ' bodies, ' + cfg.nC + ' colors, ' + cfg.L + ' lanes';
+  setEval(1, branch ? (branch.bp ? 'The branch point is around <b>' + branch.bp + ' bodies</b> (' + branch.bpLabel + '). This line (' + scale + ') is ' + (cfg.n >= branch.bp ? 'beyond the branch point = a case for the quantum method' : 'before the branch point = conventional optimization is enough') : 'No branch point up to 240 bodies = conventional optimization is enough') : 'Extra gain on this line (' + scale + '): ' + (gainQa > 0 ? fmt(gainQa) + ' points' : 'none') + '. Use "Find the branch point" to judge by scale');
+  setEval(2, 'Projected color changes: current method ' + c.rule.changes + ' / conventional optimization ' + c.hc.changes + ' / quantum method ' + c.qa.changes + (final ? '. Actual result of one run: ' + st.A.changes + '→' + st.B.changes : ''));
+  setEval(3, 'Actually calculated in this browser on the same fictional line with the same rush order and paint outage (' + replans.length + ' re-plans, quantum method calculation averaging ' + sec(avg) + ')');
+  costTable();
+  setEval(5, 'Build your own version from two weeks of real data for one line, and trial it with the team leader reviewing and approving the draft loading sequence (see 6 below)');
+}
+function costTable(){
+  if (!lastCmp) return;
+  var lit = +$('lit').value || 0, pen = +$('pen').value || 0, days = +$('days').value || 20, perDay = +$('perDay').value || 240;
+  var done = !running && st && allDone(st.A) && allDone(st.B);
+  var aW = done ? st.A.waste : lastCmp.rule.waste, bW = done ? st.B.waste : lastCmp.qa.waste, hW = lastCmp.hc.waste;
+  var aL = done ? PS.lateNow(st.A) : lastCmp.rule.late, bL = done ? PS.lateNow(st.B) : lastCmp.qa.late, hL = lastCmp.hc.late;
+  var k = perDay / st.B.B.length;
+  var mQ = Math.max(0, ((aW - bW) * lit + (aL - bL) * pen) * k * days), mH = Math.max(0, ((aW - hW) * lit + (aL - hL) * pen) * k * days);
+  var rows = [['Conventional optimization (software adoption)', 2500000, 120000, mH], ['Quantum method (quantum cloud / simulated quantum service)', 4000000, 300000, mQ]];
+  $('cost').innerHTML = '<tr><th>Method</th><th class="num">Initial cost (assumed)</th><th class="num">Monthly fee (assumed)</th><th class="num">Benefit / month</th><th class="num">Payback period</th></tr>' +
+    rows.map(function(r){ var net = r[3] - r[2]; return '<tr><td>' + r[0] + '</td><td class="num">¥' + fmt(r[1]) + '</td><td class="num">¥' + fmt(r[2]) + '</td><td class="num">¥' + fmt(r[3]) + '</td><td class="num">' + (net > 0 ? f1(r[1] / net) + ' months' : 'Never pays back') + '</td></tr>'; }).join('');
+  var nq = mQ - 300000;
+  setEval(4, 'Quantum method: benefit ¥' + fmt(mQ) + ' per month (assuming ' + fmt(perDay) + ' bodies per day and ¥' + fmt(lit) + ' per liter of paint) → ' + (nq > 0 ? 'pays back in ' + f1(4000000 / nq) + ' months' : '<span style="color:#c62f3a">does not pay back at this scale</span>'));
+}
+
+// ---- Branch point ----
+var SWEEP = [[30, 4, 3, 5], [60, 6, 4, 6], [90, 8, 5, 6], [120, 10, 6, 6], [180, 12, 8, 7], [240, 14, 10, 7]];
+function branchSweep(){
+  var seeds = [11, 23], pts = [], i = 0, j = 0, acc = null;
+  $('branchMsg').textContent = 'Calculating…';
+  $('branchBtn').disabled = true;
+  return new Promise(function(done){
+    function next(){
+      if (i >= SWEEP.length){ finishSweep(pts); $('branchBtn').disabled = false; done(); return; }
+      var s = SWEEP[i];
+      if (!acc) acc = {n: s[0], nC: s[1], L: s[2], rule: 0, hc: 0, qa: 0};
+      var F = PS.makeLine(s[0], s[1], s[2], s[3], 0.8, seeds[j]);
+      PS.step(F, 20, PS.chooseRule);
+      var id = F.B.length; F.B.push({id: id, c: 1, arrive: F.t, due: F.t + 14, rush: true}); PS.addRush(F, id); PS.paintOut(F, 0);
+      var c = PS.compare(F, 0, seeds[j]);
+      acc.rule += c.rule.c / seeds.length; acc.hc += c.hc.c / seeds.length; acc.qa += c.qa.c / seeds.length;
+      $('branchMsg').textContent = 'Calculating… ' + s[0] + ' bodies, ' + s[1] + ' colors, ' + s[2] + ' queue lanes';
+      j++;
+      if (j >= seeds.length){ pts.push(acc); acc = null; j = 0; i++; }
+      setTimeout(next, 10);
+    }
+    setTimeout(next, 30);
+  });
+}
+function finishSweep(pts){
+  var bp = null, bpLabel = '';
+  pts.forEach(function(p){
+    p.gHc = Math.max(0, p.rule - p.hc); p.gQa = Math.max(0, p.hc - p.qa);
+    p.ratio = p.gHc > 0 ? p.gQa / p.gHc : 0;
+    if (bp === null && p.ratio >= 0.35){ bp = p.n; bpLabel = p.nC + ' colors, ' + p.L + ' queue lanes'; }
+  });
+  branch = {pts: pts, bp: bp, bpLabel: bpLabel};
+  $('branchMsg').innerHTML = bp ? 'Under these conditions, the branch point is around <b>' + bp + ' bodies (' + bpLabel + ')</b>. Lines larger than this start to need the quantum method.'
+                                : 'There is no branch point up to 240 bodies and 14 colors (conventional optimization is enough).';
+  var W = 800, H = 260, Lm = 56, R = 20, T = 20, Bm = 46;
+  var xs = pts.map(function(p){ return p.n; }), maxX = Math.max.apply(null, xs), minX = Math.min.apply(null, xs);
+  var maxY = Math.max.apply(null, pts.map(function(p){ return p.ratio; }).concat([0.5])) * 1.1;
+  var X = function(v){ return Lm + (v - minX) / (maxX - minX) * (W - Lm - R - 20) + 10; };
+  var Y = function(v){ return H - Bm - v / maxY * (H - T - Bm); };
+  var g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+  if (bp){ g += '<rect x="' + X(bp) + '" y="' + T + '" width="' + (W - R - X(bp)) + '" height="' + (H - T - Bm) + '" fill="#fff3e6"/><line x1="' + X(bp) + '" x2="' + X(bp) + '" y1="' + T + '" y2="' + (H - Bm) + '" stroke="#e07a1f" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (X(bp) + 6) + '" y="' + (T + 16) + '" font-size="13" font-weight="700" fill="#e07a1f">Branch point (' + bp + ' bodies)</text>'; }
+  g += '<line x1="' + Lm + '" x2="' + (W - R) + '" y1="' + Y(0.35) + '" y2="' + Y(0.35) + '" stroke="#c62f3a" stroke-dasharray="4 4"/><text x="' + (W - R) + '" y="' + (Y(0.35) - 4) + '" text-anchor="end" font-size="11" fill="#c62f3a">Threshold 35%</text>';
+  g += '<polyline fill="none" stroke="#1f5fbf" stroke-width="3" points="' + pts.map(function(p){ return X(p.n) + ',' + Y(p.ratio); }).join(' ') + '"/>';
+  pts.forEach(function(p){ g += '<circle cx="' + X(p.n) + '" cy="' + Y(p.ratio) + '" r="5" fill="#1f5fbf"/><text x="' + X(p.n) + '" y="' + (H - Bm + 16) + '" text-anchor="middle" font-size="12" fill="#5d6573">' + p.n + ' bodies</text><text x="' + X(p.n) + '" y="' + (H - Bm + 30) + '" text-anchor="middle" font-size="10" fill="#8a93a3">' + p.nC + ' colors, ' + p.L + ' lanes</text><text x="' + X(p.n) + '" y="' + (Y(p.ratio) - 10) + '" text-anchor="middle" font-size="11" fill="#041f4e">' + Math.round(p.ratio * 100) + '%</text>'; });
+  g += '<text x="' + (Lm - 8) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#5d6573">Extra gain</text><text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="12" fill="#5d6573">Number of bodies (colors and queue lanes increase together; one rush body and one paint outage)</text>';
+  $('branchChart').innerHTML = g;
+  if (lastCmp) showResult(!running && st && allDone(st.B));
+}
+
+// ---- Run it for real: loading sequence sheet ----
+var planRows = null;
+function makePlan(){
+  if (!st || !st.rank) return;
+  var L = PS.planList(st.B, st.rank), B = st.B.B;
+  planRows = L.map(function(p, i){ var b = B[p.id]; return {no: i + 1, id: p.id, code: bodyNo(p.id), c: b.c, color: CN(b.c), lane: p.lane + 1, t: p.t, time: hhmm(p.t), due: hhmm(b.due), late: p.fin > b.due, flush: i > 0 && p.flush, rush: b.rush}; });
+  return planRows;
+}
+function renderPlan(){
+  var R = makePlan(); if (!R) return;
+  var ch = R.filter(function(r){ return r.flush; }).length, late = R.filter(function(r){ return r.late; }).length;
+  $('planSum').innerHTML = '<div>Bodies to load <b>' + R.length + '</b></div><div>Color changes <b>' + ch + '</b></div><div>Expected late bodies <b>' + late + '</b></div><div>Created at <b>' + hhmm(st.B.t) + '</b></div>';
+  $('planStrip').innerHTML = R.map(function(r){ return '<i class="' + (r.flush ? 'ch' : '') + (r.rush ? ' r' : '') + '" style="background:' + hexCss(r.c) + '" title="No. ' + r.no + ' ' + r.code + ' ' + r.color + '"></i>'; }).join('');
+  $('planTbl').innerHTML = '<tr><th class="num">Order</th><th>Body no.</th><th>Color</th><th class="num">Queue lane to pull from</th><th class="num">Scheduled time</th><th class="num">Due</th><th>Notes</th></tr>' +
+    R.slice(0, 60).map(function(r){ return '<tr class="' + (r.flush ? 'chg' : '') + '"><td class="num">' + r.no + '</td><td>' + r.code + '</td><td><span class="chip" style="background:' + hexCss(r.c) + '"></span>' + r.color + '</td><td class="num">Lane ' + r.lane + '</td><td class="num">' + r.time + '</td><td class="num">' + r.due + '</td><td>' + (r.flush ? 'Color change (cleaning)' : '') + (r.rush ? ' Rush' : '') + (r.late ? ' <b style="color:#c62f3a">Expected late</b>' : '') + '</td></tr>'; }).join('') +
+    (R.length > 60 ? '<tr><td colspan="7" class="note">(The remaining ' + (R.length - 60) + ' bodies are in the CSV and the printable sheet)</td></tr>' : '');
+}
+function csvText(){
+  var R = planRows || makePlan(); if (!R) return '';
+  var lines = ['Order,Body no.,Color,Queue lane,Scheduled time,Due,Color change,Rush'];
+  R.forEach(function(r){ lines.push([r.no, r.code, r.color, 'Lane ' + r.lane, r.time, r.due, r.flush ? 'Yes' : '', r.rush ? 'Rush' : ''].join(',')); });
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+function downloadCsv(){
+  var txt = csvText(); if (!txt) return;
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'text/csv'}));
+  a.download = 'paint_line_input_order.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  logLine('Process AI', 'w-logi', 'Created the loading sequence CSV (' + planRows.length + ' bodies). It will be passed to line control after the team leader checks it.');
+}
+function printPlan(){
+  var R = planRows || makePlan(); if (!R) return;
+  var cfg = st.cfg;
+  $('sheet').innerHTML = '<h2 style="margin:0 0 4px">Paint line loading sequence sheet (fictional demo)</h2>' +
+    '<div>Created at: ' + hhmm(st.B.t) + '   Scope: ' + R.length + ' bodies (' + cfg.nC + ' colors, ' + cfg.L + ' queue lanes)   Color changes: ' + R.filter(function(r){ return r.flush; }).length + '</div>' +
+    '<div style="margin:6px 0 8px">Team leader check: □ Paint stock checked   □ Rush bodies checked   □ Aligned with upstream/downstream processes    Checked by ______   Time __:__</div>' +
+    '<table><tr><th>Order</th><th>Body no.</th><th>Color</th><th>Queue lane</th><th>Scheduled time</th><th>Due</th><th>Notes</th><th>Done</th></tr>' +
+    R.map(function(r){ return '<tr class="' + (r.flush ? 'chg' : '') + '"><td>' + r.no + '</td><td>' + r.code + '</td><td>' + r.color + '</td><td>Lane ' + r.lane + '</td><td>' + r.time + '</td><td>' + r.due + '</td><td>' + (r.flush ? 'Color change' : '') + (r.rush ? ' Rush' : '') + '</td><td>□</td></tr>'; }).join('') + '</table>' +
+    '<div style="margin-top:6px">Colors are changed at the thick lines (booth cleaning). To change the order, recalculate in cyberspace first and then replace the sheet.</div>';
+  window.print();
+}
+
+// ---- Controls ----
+function doRush(){
+  if (!st) return;
+  var F = st.B, r = PS.rng(seed * 97 + st.rushN * 13 + Math.round(F.t)), c = Math.floor(r() * F.nC);
+  if (F.booth && c === F.B[F.booth.id].c) c = (c + 1 + Math.floor(r() * (F.nC - 1))) % F.nC;
+  var id = F.B.length;
+  F.B.push({id: id, c: c, arrive: F.t, due: Math.round(F.t + 14), rush: true});
+  var la = PS.addRush(st.A, id), lb = PS.addRush(st.B, id); st.rushN++;
+  logLine('Sales', 'w-sys', 'A rush body (' + bodyNo(id) + ', ' + CN(c) + ') has come in. It must be painted within 14 minutes.');
+  logLine('Current method', 'w-rule', 'Since it paints in arrival order, this body goes to the very back.');
+  focus3d(slotX(0) - PX * 1.5, .5, laneZ(st.B, lb), 4800, 13, -.15);
+  replan('Rush body (' + CN(c) + ')');
+  draw(); kpis();
+}
+function doOut(){
+  if (!st) return;
+  var F = st.B, cnt = new Array(F.nC).fill(0);
+  F.lanes.forEach(function(l){ l.forEach(function(id){ cnt[F.B[id].c]++; }); });
+  st.A.lanes.forEach(function(l){ l.forEach(function(id){ cnt[F.B[id].c]++; }); });
+  var c = 0; for (var i = 1; i < F.nC; i++) if (cnt[i] > cnt[c]) c = i;
+  PS.paintOut(st.A, c); PS.paintOut(st.B, c); st.outN++;
+  logLine('Paint AI', 'w-maint', CN(c) + ' paint has run out. About ' + PS.OUT_MIN + ' minutes until refill. ' + CN(c) + ' bodies cannot be painted until then.');
+  logLine('Current method', 'w-rule', 'Queue lanes with a ' + CN(c) + ' body at the head are blocked, and the bodies behind cannot be pulled either.');
+  var d = V.B && V.B.drums[c]; focus3d(d ? (d.x + slotX(1)) / 2 : BX, .6, d ? d.z + 2.4 : 0, 4800, 15, -.25);
+  replan(CN(c) + ' paint outage');
+  draw(); kpis();
+}
+function cfgSize(){ var s = PS.SIZES[$('size').value]; return {n: s[0], nC: s[1], L: s[2], cap: s[3], tight: 1.0}; }
+function resetAll(start){ build(cfgSize(), start); }
+
+function setBig(on){ document.body.classList.toggle('cf-big', !!on); var w = document.querySelector('.app-wrap'); if (w) w.classList.toggle('cf-big', !!on); setTimeout(draw, 50); }
+$('big').onclick = function(){ setBig(true); };
+$('bigClose').onclick = function(){ setBig(false); };
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setBig(false); });
+document.querySelectorAll('.cf-bigbar [data-click]').forEach(function(b){ b.onclick = function(){ $(b.getAttribute('data-click')).click(); }; });
+setInterval(function(){ var c = $('clock'), c2 = $('clock2'); if (c && c2) c2.textContent = c.textContent; var p = $('play'), bp = $('bPlay'); if (p && bp){ bp.textContent = p.textContent.indexOf('Pause') >= 0 ? '⏸ Stop' : '▶ Run'; bp.disabled = p.disabled; } }, 250);
+$('play').onclick = function(){
+  if (st && allDone(st.B) && allDone(st.A)) resetAll();
+  running = !running; $('play').textContent = running ? '⏸ Pause' : '▶ Run the lines';
+};
+$('rush').onclick = doRush;
+$('out').onclick = doOut;
+$('reset').onclick = function(){ resetAll(); };
+$('size').onchange = function(){ resetAll(); };
+$('speed').onchange = function(){ simSpeed = +$('speed').value; };
+$('branchBtn').onclick = branchSweep;
+['lit', 'pen', 'days', 'perDay'].forEach(function(id){ $(id).oninput = costTable; });
+$('mkPlan').onclick = function(){ renderPlan(); logLine('Process AI', 'w-logi', 'Created the loading sequence sheet for the remaining ' + planRows.length + ' bodies from the current state.'); };
+$('dlCsv').onclick = downloadCsv;
+$('prPlan').onclick = printPlan;
+$('own').onclick = function(){
+  var nDay = Math.max(20, Math.min(1000, Math.round(+$('o0').value || 120)));
+  var cfg = {n: Math.min(240, nDay), nC: Math.max(2, Math.min(14, Math.round(+$('o1').value || 10))), L: Math.max(2, Math.min(12, Math.round(+$('o2').value || 6))),
+    cap: Math.max(3, Math.min(10, Math.round(+$('o3').value || 6))), tight: +$('o4').value};
+  build(cfg);
+  $('perDay').value = nDay;
+  logLine('Line Lead AI', 'w-boss', 'Built your own cyber paint line (' + cfg.n + ' bodies' + (nDay > 240 ? ' (the first 240 of ' + nDay + ' per day)' : '') + ', ' + cfg.nC + ' colors, ' + cfg.L + ' queue lanes × ' + cfg.cap + ' bodies).');
+  $('sec-twin').scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+window.addEventListener('resize', draw);
+
+// Guided tour for video (?tour=1)
+window.demoTour = [
+  {say: 'This is a paint line inside a PC. The left uses the current method of painting in arrival order; the right picks the next body with the quantum method.', hl: '', run: function(){ setBig(true); resetAll(true); }},
+  {say: 'On the left the colors are mixed, so every change releases gray mist and throws paint away. The right paints the same colors together.', hl: '', run: function(){}},
+  {say: 'A rush body has come in. The right re-plans which queue lane to pull from so it meets its due time.', hl: '', run: function(){ doRush(); }},
+  {say: 'One paint color has run out. On the left the queue lanes jam; the right recalculates to paint other colors first.', hl: '', run: function(){ setTimeout(doOut, 900); }},
+  {say: 'We line up color changes, wasted paint and late bodies for the current method, conventional optimization and the quantum method.', hl: '#sec-result', run: function(){ setBig(false); }},
+  {say: 'The decided order becomes a loading sequence sheet and CSV, and is released to the real line only after the team leader checks and approves it.', hl: '#sec-physical', run: function(){ renderPlan(); }}
+];
+
+resetAll();
+setEval(5, 'Build your own version from two weeks of real data for one line, and trial it with the team leader reviewing and approving the draft loading sequence (see 6 below)');
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

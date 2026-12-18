@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.6 Factory Encryption "Quantum-Era Readiness" Assessment | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.r{background:var(--red)}.pill.a{background:var(--orange)}.pill.g{background:var(--green)}.pill.k{background:#8a93a6}
+.tw{overflow-x:auto}
+.app-wrap>main,.app-wrap>aside{min-width:0}
+table.t td{vertical-align:top}
+.bar{position:relative;height:14px;background:#eef2fa;border-radius:7px;min-width:140px;margin-top:3px}
+.bar span{position:absolute;left:0;top:0;height:14px;border-radius:7px}
+.bar i{position:absolute;top:-3px;width:2px;height:20px;background:#1d2433}
+.cmp td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:8px 10px 8px 44px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;font-weight:700;line-height:24px}
+.q{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.q button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:13px}
+.q button.on{background:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model app No.6</span>
+  <h1>Factory encryption "quantum-era readiness" assessment (post-quantum cryptography and quantum key distribution)</h1>
+  <span class="tag">Demo running on data from a fictional sample factory</span>
+</header>
+<div class="app-sub">What this app shows: which factory communications should be re-protected, when, and with what. Most factories start with a migration plan to post-quantum cryptography, and consider quantum key distribution only between especially important sites.</div>
+<div class="app-wrap">
+  <main>
+<!-- ▼ 模範アプリ6 導入部分「工場を止めるのは地震だけではない」（K-2811-2・家永 5ac06e166aec）
+     置き場所：<main> の先頭（「1 通信を一覧にする」の前）。common.css の変数を使う。外部ライブラリなし。
+     実在の会社名は出さない（社長指示 12/11）。 -->
+<style>
+#sec-why .why-lead{font-size:15px;margin:0 0 10px}
+#sec-why .why-cases{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+#sec-why .why-case{border-radius:10px;padding:10px 12px;font-size:13.5px}
+#sec-why .why-case .h{display:block;font-weight:800;font-size:14px;margin-bottom:2px}
+#sec-why .why-case.quake{background:#f0f3f8;border-left:5px solid var(--gray)}
+#sec-why .why-case.cyber{background:#fbe8ea;border-left:5px solid var(--red)}
+#sec-why .why-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+#sec-why .why-chain span{background:var(--sky);color:var(--navy);border-radius:16px;padding:4px 10px;font-weight:700}
+#sec-why .why-chain i{font-style:normal;color:var(--gray)}
+#sec-why svg .flow{stroke-dasharray:8 6;animation:whyflow 1.2s linear infinite}
+@keyframes whyflow{to{stroke-dashoffset:-28}}
+@media (max-width:640px){#sec-why .why-cases{grid-template-columns:1fr}}
+</style>
+<section class="card" id="sec-why">
+  <h2><span class="step">0</span>Earthquakes are not the only thing that can stop a factory</h2>
+  <p class="why-lead">When we think of preparing for a "factory that never stops," earthquakes and floods come to mind first. Recently, however, there have been cases in Japan where <b>cyberattacks stopped production</b>.</p>
+  <div class="why-cases">
+    <div class="why-case quake"><span class="h">Natural disasters</span>There are factories whose equipment was damaged by a major earthquake and took months to resume production.</div>
+    <div class="why-case cyber"><span class="h">Cyberattacks</span>At a major Japanese beverage maker, a cyberattack <b>stopped production, order intake and shipping at its factories in Japan</b>.</div>
+  </div>
+  <svg class="chart" id="why-itot" viewBox="0 0 820 300" role="img" aria-label="Diagram showing that when the office network and the factory machine network are connected, an attack can spread all the way to a production stoppage">
+    <defs>
+      <marker id="wa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c62f3a"/></marker>
+    </defs>
+    <!-- 左：事務・受発注のネットワーク（IT） -->
+    <rect x="20" y="30" width="300" height="230" rx="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+    <text x="170" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#041f4e">Office &amp; ordering network</text>
+    <text x="170" y="78" text-anchor="middle" font-size="12" fill="#5d6573">(information systems, IT)</text>
+    <g font-size="14" fill="#041f4e" text-anchor="middle">
+      <rect x="45" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="105" y="121">Email</text>
+      <rect x="175" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="235" y="121">Orders &amp; shipping</text>
+      <rect x="45" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="105" y="176">Supplier contact</text>
+      <rect x="175" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#1f5fbf"/><text x="235" y="176">Cloud</text>
+    </g>
+    <!-- 侵入 -->
+    <g>
+      <circle cx="80" cy="228" r="16" fill="#c62f3a"/><text x="80" y="234" text-anchor="middle" font-size="18" fill="#fff" font-weight="800">!</text>
+      <text x="104" y="233" font-size="13" fill="#c62f3a" font-weight="700">Attacker breaks in</text>
+    </g>
+    <!-- 中央：つなぎ目 -->
+    <rect x="338" y="118" width="144" height="64" rx="10" fill="#fdf0e3" stroke="#e07a1f" stroke-width="2"/>
+    <text x="410" y="145" text-anchor="middle" font-size="14" font-weight="800" fill="#e07a1f">Connection point</text>
+    <text x="410" y="165" text-anchor="middle" font-size="12" fill="#5d6573">Remote maint. / data links</text>
+    <!-- 右：工場の機械のネットワーク（OT） -->
+    <rect x="500" y="30" width="300" height="230" rx="14" fill="#fbe8ea" stroke="#c62f3a" stroke-width="2"/>
+    <text x="650" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#041f4e">Factory machine network</text>
+    <text x="650" y="78" text-anchor="middle" font-size="12" fill="#5d6573">(control systems, OT)</text>
+    <g font-size="14" fill="#041f4e" text-anchor="middle">
+      <rect x="525" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="585" y="121">Production mgmt</text>
+      <rect x="655" y="95" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="715" y="121">Control panels</text>
+      <rect x="525" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="585" y="176">Fill &amp; pack line</text>
+      <rect x="655" y="150" width="120" height="42" rx="8" fill="#fff" stroke="#c62f3a"/><text x="715" y="176">Remote control</text>
+    </g>
+    <rect x="560" y="210" width="180" height="36" rx="18" fill="#c62f3a"/>
+    <text x="650" y="234" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Production stops</text>
+    <!-- 広がる矢印 -->
+    <path class="flow" d="M160,212 C200,200 290,190 322,152" fill="none" stroke="#c62f3a" stroke-width="4"/>
+    <path class="flow" d="M322,150 L336,150" fill="none" stroke="#c62f3a" stroke-width="4" marker-end="url(#wa)"/>
+    <path class="flow" d="M484,150 L520,150" fill="none" stroke="#c62f3a" stroke-width="4" marker-end="url(#wa)"/>
+    <text x="410" y="285" text-anchor="middle" font-size="13" fill="#5d6573">Damage on the office side spreads through the connection point to the factory machines</text>
+  </svg>
+  <div class="verdict warn">When the office network and the factory machines are connected, damage on one side can spread all the way to a <b>production stoppage</b>. What protects that connection point is "encryption."</div>
+  <div class="why-chain"><span>Encryption inventory</span><i>→</i><span>Color-code by protection period</span><i>→</i><span>Migration plan to post-quantum cryptography</span><i>=</i><b style="color:var(--navy)">Preparing for a "factory that never stops"</b></div>
+  <p class="note">Communications stolen today could be decrypted by future quantum computers. As with earthquake preparedness, encryption is something to plan for "before it breaks." Starting from step 1 below, we check this with a fictional factory.</p>
+</section>
+<!-- ▲ ここまで -->
+
+    <section class="card" id="sec-input"><h2><span class="step">1</span>List the communications and set the assumptions</h2>
+      <div class="controls">
+        <label>Years until quantum computers can break today's encryption (assumed)<span><input type="range" id="z" min="5" max="20" value="10"> <b id="zv"></b></span></label>
+        <label>Years needed to replace the encryption (assumed)<span><input type="range" id="y" min="1" max="8" value="3"> <b id="yv"></b></span></label>
+      </div>
+      <p class="note">No one can say for certain when quantum computers will be able to break today's encryption. That is why the number of years can be adjusted as an "assumption."</p>
+    </section>
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Color-code the "steal now, decrypt later" risk</h2>
+      <div class="kpis" id="sum"></div>
+      <div class="tw"><table class="t">
+        <thead><tr><th>Communication</th><th>Current encryption</th><th>Years to protect</th><th>Years to protect + replacement years (vertical line = until broken)</th><th>Rating</th><th>First action</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="verdict" id="verdict"></div>
+      <p class="note">There are attacks that steal and store encrypted communications now and decrypt them later with future quantum computers. <b>Communications where years to protect + replacement years exceed the years until encryption is broken</b> already need preparation (Mosca's theorem). Symmetric-key encryption (AES-256) is considered relatively less affected by quantum computers.</p>
+    </section>
+    <section class="card" id="sec-compare"><h2><span class="step">3</span>Compare the options: post-quantum cryptography and quantum key distribution</h2>
+      <div class="tw"><table class="t cmp">
+        <thead><tr><th></th><th>Post-quantum cryptography (PQC)</th><th>Quantum key distribution (QKD)</th></tr></thead>
+        <tbody>
+          <tr><td>How it works</td><td>New encryption based on mathematics that is hard to solve even for quantum computers. Replaced within existing equipment and software</td><td>Distributes keys using the quantum properties of light and detects eavesdropping. Uses dedicated equipment and fiber-optic lines</td></tr>
+          <tr><td>What is replaced</td><td>Software and equipment settings and updates (older equipment may need to be replaced)</td><td>A full set of dedicated sending and receiving equipment, plus dedicated lines</td></tr>
+          <tr><td>Cost guide</td><td>Small to medium. Easier to keep additional costs down if aligned with equipment renewal</td><td>Large. Equipment, lines and maintenance are needed for each pair of sites</td></tr>
+          <tr><td>Timeline guide</td><td>Several months from inventory to plan; the full migration takes several years</td><td>Individual work for each pair of sites, including arranging lines, installation and verification</td></tr>
+          <tr><td>Reach</td><td>Anywhere: the internet, internal networks, the cloud and more</td><td>Between sites that can be connected by optical fiber. Long distances require relays</td></tr>
+          <tr><td>Best suited for</td><td>Almost all factory communications (suppliers, cloud, remote work connections, equipment signatures)</td><td>Especially important site-to-site links exchanging large volumes of long-term secrets</td></tr>
+          <tr><td>Caveats</td><td>Because it is new, it is common to test it combined with current encryption (hybrid) for the time being</td><td>It only distributes keys; verifying that the other party is genuine (authentication) requires a separate mechanism</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="card" id="sec-judge"><h2><span class="step">4</span>Decision steps (so you are not swayed by sales pitches)</h2>
+      <ol class="steps">
+        <li><b>Inventory</b>: list which communications carry data that must be protected, with which encryption and for how many years (table in step 2).</li>
+        <li><b>Close today's gaps</b>: unencrypted in-factory communications and old remote maintenance entry points are issues that come before quantum. Address them as top priority.</li>
+        <li><b>Migration plan to post-quantum cryptography</b>: starting with the red communications (design drawings, production data to the cloud, equipment signatures), set the order in line with equipment renewal.</li>
+        <li><b>Quantum key distribution only in part</b>: consider it only between especially important sites where dedicated lines can be laid, after comparing costs and benefits.</li>
+      </ol>
+      <div id="qa">
+        <div>Do you exchange design information between sites that must be protected for 10 years or more?</div>
+        <div class="q" data-k="a"><button data-v="1">Yes</button><button data-v="0">No</button></div>
+        <div>Can you lay a dedicated fiber-optic line between those sites (including budget)?</div>
+        <div class="q" data-k="b"><button data-v="1">Yes</button><button data-v="0">No / not sure</button></div>
+        <div>Do you have unencrypted in-factory communications or remote maintenance entry points that have not been updated?</div>
+        <div class="q" data-k="c"><button data-v="1">Yes / not sure</button><button data-v="0">No</button></div>
+      </div>
+      <div class="verdict" id="advice">Answer the 3 questions to see the first step for your factory.</div>
+    </section>
+    <section class="card" id="sec-learn"><h2><span class="step">5</span>Learn and consult</h2>
+      <p style="margin:0">JQCA trains people who can make encryption migration decisions in-house through the "<b>Quantum Cryptography Communication Course (certification exam preparation): Entry Course</b>," the "<b>Advanced Course</b>" and the certification exam. You can also use the "Quantum Technology Adoption Evaluation Service," which neutrally assesses whether adoption is needed at all. Courses and exams are conducted in Japanese.</p>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is quantum really needed?</b><span class="live">The threat comes from quantum computers, but the main countermeasure is post-quantum cryptography, which runs on ordinary software. Quantum equipment (quantum key distribution) is needed only between a very small number of sites.</span></li>
+        <li data-eval="2"><b>② Comparison with the current method</b><span class="live">Compare current encryption, post-quantum cryptography and quantum key distribution side by side by coverage, cost and timeline.</span></li>
+        <li data-eval="3"><b>③ Evidence for claims</b><span class="live">A US standards body published three post-quantum cryptography standards in August 2024. It also proposed deprecating today's public-key cryptography in 2030 and disallowing it in 2035. The arrival date is treated as an assumption.</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">Post-quantum cryptography keeps additional costs down more easily if aligned with equipment renewal, but the full migration takes several years. Quantum key distribution is judged on the total cost of equipment, lines and maintenance.</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">2–4 week inventory → test current encryption combined with post-quantum cryptography on one route, such as production data sent to the cloud → overall plan.</span></li>
+      </ol>
+      <div class="foot">The adoption evaluation service checks from a neutral standpoint whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are from a fictional sample factory. They are unrelated to any real company or product.<br>
+<a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a> | <a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a></footer>
+<script src="common.js"></script>
+<script>
+const R=[
+ {n:"Design drawings (CAD) sent between sites",c:"TLS 1.2, RSA-2048 key exchange",x:15,t:"pk",d:"Long-term secrets. Top priority for a hybrid post-quantum cryptography trial"},
+ {n:"Orders and quotes with suppliers",c:"TLS 1.2, elliptic curve (P-256)",x:7,t:"pk",d:"Add to the migration plan, timed with suppliers"},
+ {n:"Production data sent to the cloud",c:"TLS 1.3, elliptic curve (X25519)",x:10,t:"pk",d:"Ideal single route for a small trial (testing the hybrid method)"},
+ {n:"Remote maintenance by equipment vendors",c:"IPsec VPN, RSA authentication (old equipment)",x:5,t:"pk",d:"First update the entry point and add multi-factor authentication (today's attack entry point)"},
+ {n:"Remote-work connections to the company network",c:"SSL-VPN, RSA-2048",x:3,t:"pk",d:"Switch to PQC-capable products at equipment renewal"},
+ {n:"Equipment firmware signatures",c:"RSA-2048 signatures",x:20,t:"pk",d:"Equipment has a long life. Make updated signature schemes a procurement requirement"},
+ {n:"In-factory control communications",c:"No encryption (plaintext)",x:0,t:"none",d:"An issue that comes before quantum. Top priority: network segmentation and monitoring"},
+ {n:"Production data backups",c:"AES-256 (symmetric key)",x:10,t:"sym",d:"Relatively little impact. Review key management"}
+];
+const $=id=>document.getElementById(id);
+function judge(r,y,z){ if(r.t==="none")return["k","Today's issue"]; if(r.t==="sym")return["g","Low impact"];
+ const s=r.x+y; if(s>z)return["r","Prepare now"]; if(s>z-3)return["a","Add to plan"]; return["g","Can wait"]; }
+function draw(){
+ const z=+$("z").value,y=+$("y").value; $("zv").textContent=z+" yrs"; $("yv").textContent=y+" yrs";
+ const c={r:0,a:0,g:0,k:0}, M=30;
+ $("rows").innerHTML=R.map(r=>{const[j,l]=judge(r,y,z);c[j]++;
+  const col=j==="r"?"var(--red)":j==="a"?"var(--orange)":"var(--green)";
+  const b=r.t==="pk"?`<span class="note">${r.x} + ${y} = ${r.x+y} yrs / broken in ${z} yrs</span><div class="bar"><span style="width:${Math.min(100,(r.x+y)/M*100)}%;background:${col}"></span><i style="left:${z/M*100}%"></i></div>`
+   :`<span class="note">${r.t==="none"?"No encryption = a risk today, before quantum":"Symmetric keys are relatively less affected if the key is long enough"}</span>`;
+  return `<tr><td>${r.n}</td><td>${r.c}</td><td>${r.x?r.x+" yrs":"—"}</td><td>${b}</td><td><span class="pill ${j}">${l}</span></td><td>${r.d}</td></tr>`}).join("");
+ $("sum").innerHTML=`<div class="kpi bad"><div class="k">Prepare now</div><div class="v">${c.r}</div></div><div class="kpi warn"><div class="k">Add to plan</div><div class="v">${c.a}</div></div><div class="kpi good"><div class="k">Low impact / can wait</div><div class="v">${c.g}</div></div><div class="kpi"><div class="k">Issues before quantum</div><div class="v">${c.k}</div></div>`;
+ $("verdict").innerHTML=`Under the assumption "broken in ${z} years, replacement takes ${y} years," <b>${c.r}</b> communication${c.r===1?"":"s"} need${c.r===1?"s":""} preparation now. This can be handled with a migration plan to post-quantum cryptography, not quantum equipment.`;
+ setEval(1, c.r? `Even for the ${c.r} red item${c.r===1?"":"s"}, the main countermeasure is post-quantum cryptography, which runs on ordinary software. Quantum equipment (quantum key distribution) is needed only between a very small number of sites.` : `Under this assumption, no communications are urgent. The main countermeasure is post-quantum cryptography; no quantum equipment is needed.`);
+}
+$("z").oninput=draw; $("y").oninput=draw; draw();
+const A={};
+document.querySelectorAll(".q").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");A[g.dataset.k]=+b.dataset.v;advise();}));
+function advise(){ if(Object.keys(A).length<3)return; const m=[];
+ if(A.c)m.push("First, close off unencrypted in-factory communications and remote maintenance entry points (an issue that comes before quantum).");
+ m.push(A.a?"You have design information to protect for 10+ years, so start a hybrid post-quantum cryptography trial on that communication and create a migration plan.":"Your protection periods are relatively short, so a plan to move to post-quantum cryptography in line with equipment renewal is sufficient.");
+ m.push(A.a&&A.b?"Only between especially important sites, it is worth comparing the cost and benefit of quantum key distribution (use post-quantum cryptography elsewhere).":"There is no need to consider quantum key distribution now. Even if it is pitched to you, prioritize the post-quantum cryptography plan first.");
+ $("advice").innerHTML=m.map((s,i)=>`${i+1}. ${s}`).join("<br>");
+ setEval(5, A.a&&A.b?"Inventory → hybrid post-quantum cryptography trial on the design-drawing route → compare quantum key distribution costs for just one link between important sites.":"2–4 week inventory → hybrid trial on one route, such as production data sent to the cloud → overall plan.");
+}
+function pick(k,v){const b=document.querySelector(`.q[data-k="${k}"] button[data-v="${v}"]`); if(b) b.click();}
+window.demoTour = [
+  {say:'Earthquakes are not the only thing that can stop a factory. At a major Japanese beverage maker, too, a cyberattack stopped factory production.', hl:'#sec-why .why-cases'},
+  {say:'When the office network and the factory machines are connected, damage on one side can spread all the way to a production stoppage. Taking inventory of encryption and migrating to post-quantum cryptography is preparation for a factory that never stops.', hl:'#why-itot'},
+  {say:'We listed eight communications at a fictional factory, along with the encryption they use and the number of years their data must be protected.', hl:'#sec-result'},
+  {say:'Steal now, decrypt later with a quantum computer. If the years to protect plus the years to replace exceed the years until encryption is broken, it turns red.', hl:'#rows'},
+  {say:'Even with an optimistic fifteen years until it is broken, design drawings and equipment signatures remain red.', hl:'#sec-input', run:()=>{ $("z").value=15; draw(); }},
+  {say:'Back to ten years. Unencrypted in-factory communications are a gap to close today, before quantum.', hl:'#rows', run:()=>{ $("z").value=10; draw(); }},
+  {say:'There are two options: post-quantum cryptography, replaced in software, and quantum key distribution, which uses dedicated equipment and lines. They differ greatly in cost and reach.', hl:'#sec-compare'},
+  {say:'Answer three questions to see your first step. Most factories start with a migration plan to post-quantum cryptography.', hl:'#sec-judge', run:()=>{ pick('a',1); pick('b',0); pick('c',1); }},
+  {say:'These are the evaluation points. Quantum equipment is truly needed only in part. We neutrally check decisions so you are not swayed by sales pitches.', hl:'#eval-panel'}
+];
+</script>
+</body>
+</html>

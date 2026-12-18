@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Website Health Check (Non-Destructive, Fixed Fee){% endblock %}
+{% block description %}The Website Health Check of the Japan Generative AI Association (JGAIA). A non-destructive, fixed-fee inspection of the basic security of corporate websites, delivered as a single report.{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/security-diagnosis{% endblock %}
+{% block og_url %}https://www.jgaia.org/en/security-diagnosis{% endblock %}
+
+{% block extra_head %}
+<style>
+    .secdiag .lead {
+        font-size: clamp(1rem, 1.3vw, 1.2rem);
+        line-height: 1.9;
+        color: #333;
+    }
+    .secdiag .section-title {
+        font-size: 1.5rem;
+        color: #041f4e;
+        margin: 2.4em 0 1em;
+        padding-bottom: 0.4em;
+        border-bottom: 2px solid #041f4e;
+    }
+    .secdiag .steps {
+        counter-reset: step;
+        list-style: none;
+        margin: 1.5em 0;
+        padding: 0;
+    }
+    .secdiag .steps li {
+        position: relative;
+        padding: 0.4em 0 1.2em 3em;
+        line-height: 1.8;
+        color: #333;
+    }
+    .secdiag .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0; top: 0.1em;
+        width: 2em; height: 2em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+    .secdiag .price-note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.8em;
+    }
+    .secdiag .promise {
+        background: #f7f8fc;
+        border-left: 4px solid #041f4e;
+        border-radius: 12px;
+        padding: 1.5em 1.8em;
+        margin: 1.2em 0;
+        line-height: 1.9;
+        color: #333;
+    }
+    .secdiag .cta {
+        text-align: center;
+        margin-top: 2.5em;
+    }
+    .secdiag .cta a {
+        display: inline-block;
+        padding: 0.9em 3em;
+        background: #041f4e;
+        color: #fff;
+        border-radius: 2em;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.05rem;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .secdiag .cta a:hover { background: #0a3a8a; transform: translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Website Health Check</h1>
+        <div class="page-hero__sub">Non-destructive, fixed fee — first, find out whether your site is OK</div>
+    </div>
+
+    <div class="page-section secdiag">
+        <div class="panel panel-rounded">
+
+            <p class="lead">
+                "Does our website have at least the minimum security measures in place?" —
+                not many companies can answer that question with confidence. JGAIA's Website Health Check
+                inspects your site from the outside for <strong>common pitfalls</strong> — such as encryption of communications, security headers
+                and basic protections for input forms — <strong>without breaking or stopping</strong> the site,
+                and delivers the results and how to fix them in <strong>a single report</strong>.
+            </p>
+
+            <h2 class="section-title">Three Features</h2>
+            <div class="benefit-grid">
+                <div class="benefit-card">
+                    <h4>Safe and non-destructive</h4>
+                    <p>We do not attack or modify your site. Because the inspection stays within public information and ordinary browsing,
+                    you can request it with confidence even for a site in live operation.</p>
+                </div>
+                <div class="benefit-card">
+                    <h4>Fixed fee, no surprises</h4>
+                    <p>The scope and fee are fixed in advance. There are no "we won't know until we try" additional costs.
+                    The fee is easy to budget for, even for small and medium-sized businesses.</p>
+                </div>
+                <div class="benefit-card">
+                    <h4>One report, easy to share</h4>
+                    <p>Without relying on jargon, the findings, their impact and how to fix them are compiled into a single report.
+                    Whether it is read by management, your web developers or your IT department, everyone can see the next step.</p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Fees</h2>
+            <table class="fee-table">
+                <thead>
+                    <tr><th>Plan</th><th>Scope</th><th>Fee (excl. tax)</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Light Check</td>
+                        <td>Basic check centered on the top page (encryption of communications, key headers, a representative form)</td>
+                        <td>¥50,000</td>
+                    </tr>
+                    <tr>
+                        <td>Standard Check</td>
+                        <td>Inspection of all main pages (including multiple forms, misconfigurations and information exposure)</td>
+                        <td>¥150,000</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="price-note">* The scope is agreed in advance according to the size and structure of the target site. Quotations are free of charge.</p>
+            <p class="price-note">[Cancellation] Cancellation is free before the check begins. Once the check has begun, the full fee is charged. If we are unable to carry out the check for reasons on our side, the full fee will be refunded.</p>
+            <p class="price-note">Seller: ZebraQuantum Inc. (provided and sold under the JGAIA name). For details, please see the <a href="/en/tokutei" style="color:#041f4e;font-weight:600;">Notation Based on the Specified Commercial Transactions Act</a>.</p>
+
+            <h2 class="section-title">How the Check Works</h2>
+            <ol class="steps">
+                <li>Application, and agreement on the target site and scope (free quotation)</li>
+                <li>Non-destructive inspection (your site stays online)</li>
+                <li>Preparation of the report (findings, impact, how to fix them, priority)</li>
+                <li>Delivery and explanation of the report, with consultation on improvements if needed</li>
+            </ol>
+
+            <h2 class="section-title">We Practice What We Offer</h2>
+            <p class="lead">
+                JGAIA applies the same procedure as this check to its own public website
+                and addresses the improvement points it finds.
+                Based on the principle of "check and fix our own first," we help you from the same perspective.
+                (For security reasons, we do not publish the specific findings or attack techniques.)
+            </p>
+
+            <h2 class="section-title">Our Commitments</h2>
+            <div class="promise">
+                • <strong>Non-destructive</strong>: We do not perform any action that involves attacking, modifying or interrupting your service.<br>
+                • <strong>Within authorized scope</strong>: We carry out checks only on sites managed by the client themselves, and only within the agreed scope.<br>
+                • <strong>Confidentiality</strong>: We do not disclose to third parties any information or results obtained through the check.
+            </div>
+
+            <div class="cta">
+                <a href="/en/contact?purpose=Webサイト健全性診断&amp;from=secdiag">Inquire about this check</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

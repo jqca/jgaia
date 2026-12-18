@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Running a One-Person Company with Quantum Annealing | AI Staff Task Assignment Optimization Service{% endblock %}
+{% block description %}When a one-person company delegates work to AI staff, how can it balance limited AI usage quotas, quality and deadlines? In the AI staff system that our representative Hidetaka Takano runs in his one-person company, task assignment is expressed as a combinatorial optimization problem, re-solved every 10 minutes, and has been used for live assignment since November 24, 2026. We offer the same system as an assessment, implementation and monthly operation and maintenance.{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/quantum-annealing-operations{% endblock %}
+{% block og_url %}https://www.jgaia.org/en/quantum-annealing-operations{% endblock %}
+
+{% block extra_head %}
+<style>
+    .qao .lead { font-size: clamp(1rem,1.3vw,1.2rem); line-height:1.9; color:#333; }
+    .qao .section-title { font-size:1.5rem; color:#041f4e; margin:2.4em 0 1em; padding-bottom:0.4em; border-bottom:2px solid #041f4e; }
+    .qao .hero-badge {
+        display:inline-block; margin-top:0.4em; padding:6px 16px; border-radius:999px;
+        background:#eef2fb; color:#123a8c; font-size:0.85rem; font-weight:700;
+    }
+    .qao table.qao-table { width:100%; border-collapse:collapse; margin-top:1em;
+        background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(16,40,90,.07); }
+    .qao .qao-table th, .qao .qao-table td { padding:0.9em 1em; border-bottom:1px solid #e6ecf5; text-align:left; font-size:0.95rem; }
+    .qao .qao-table th { background:#eaf1fc; color:#0b1f4b; font-weight:700; }
+    .qao .qao-num { font-weight:700; color:#c4122f; }
+    .qao .note { font-size:0.85rem; color:#5a6478; margin-top:0.8em; line-height:1.7; }
+    .qao .steps { counter-reset:s; list-style:none; padding:0; margin:1.2em 0 0; }
+    .qao .steps li { counter-increment:s; background:#f7f8fc; border-radius:10px;
+        padding:0.9em 1em 0.9em 3.4em; margin-bottom:0.7em; position:relative; line-height:1.8; color:#333; }
+    .qao .steps li::before { content:counter(s); position:absolute; left:0.8em; top:0.8em;
+        width:1.8em; height:1.8em; border-radius:50%; background:#1f6fd1; color:#fff;
+        text-align:center; line-height:1.8em; font-weight:700; }
+    .qao .status { display:inline-block; padding:2px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .qao .status--done { background:#e3f6ea; color:#16753a; }
+    .qao .status--wip { background:#fff4dd; color:#9a6200; }
+    .qao .cta { text-align:center; margin-top:1.5em; }
+    .qao .cta a { display:inline-block; padding:0.9em 3em; background:#041f4e; color:#fff;
+        border-radius:2em; text-decoration:none; font-weight:700; font-size:1.05rem; transition:background 0.2s, transform 0.1s; }
+    .qao .flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:1em; }
+    .qao .flow .benefit-card { border-top:4px solid #1f6fd1; }
+    .qao .price { display:inline-block; margin-top:0.6em; padding:3px 10px; border-radius:6px; background:#eaf1fc; color:#0b1f4b; font-size:0.85rem; font-weight:700; }
+    .qao .cta a.ghost { background:#fff; color:#041f4e; border:2px solid #041f4e; margin-left:0.6em; }
+    .qao .cta a:hover { background:#0a3a8a; transform:translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <div class="page-hero__sub">Quantum-Inspired Operations for One-Person Companies</div>
+        <h1>Running a One-Person Company with Quantum Annealing</h1>
+        <p style="max-width:760px;margin:1em auto 0;line-height:1.9;opacity:0.95;">
+            When you delegate work to AI staff, the CEO's instructions keep piling up and AI usage quotas quickly run short.<br>
+            Deciding "which task to give to which AI, and when" is a textbook combinatorial optimization problem.<br>
+            In the AI staff system that our representative, Hidetaka Takano, runs in his one-person company, this problem is re-solved every 10 minutes and has been used for live task assignment since November 24, 2026. Each time, a solver based on the ideas of quantum annealing is compared with a classical solver, and the better result is used (which one is chosen varies from run to run, and the chosen solver is recorded every time). We offer the same system as a service.
+        </p>
+        <div style="text-align:center;"><span class="hero-badge">Running every 10 minutes in the AI staff system of Takano's one-person company</span></div>
+    </div>
+
+    <div class="page-section qao">
+        <div class="panel panel-rounded">
+
+            <div class="cta" style="margin-top:0;">
+                <a href="/en/contact?purpose=AI社員の割り振り診断・導入&amp;from=qao">Apply for a free consultation and assessment</a><a href="#offer" class="ghost">See what we offer</a>
+            </div>
+
+            <h2 class="section-title">For One-Person Companies and Small Businesses Using AI Staff</h2>
+            <p class="lead">JGAIA brings this system, which our representative Hidetaka Takano puts into practice in his own one-person company, to businesses facing the same challenges. We resolve situations such as "the AI stops when it hits its usage limit" and "we want to use free AI, but we worry about quality" in the following three stages.</p>
+            <div class="flow">
+                <div class="benefit-card"><h4>1. Assessment</h4><p>We learn about your current work and how you use AI, then calculate and show you which tasks can be delegated to which AI and where the bottlenecks are.</p><span class="price">¥50,000 (excl. tax, fixed)</span></div>
+                <div class="benefit-card"><h4>2. Implementation</h4><p>We build automatic task assignment and measurement of actual usage into your environment.</p><span class="price">From ¥300,000 (excl. tax)</span></div>
+                <div class="benefit-card"><h4>3. Operation and Maintenance</h4><p>Every month, we review the assignment conditions and usage quota settings to match changes in the type and volume of your work.</p><span class="price">From ¥50,000/month (excl. tax)</span></div>
+            </div>
+            <p class="note">The first 30-minute consultation is free. For the assessment, the scope is confirmed first and the fee is fixed, with no additional costs later. The implementation fee is finalized after a quotation based on your workload and environment. Generative AI usage fees under your own contracts are charged separately. Below, we disclose the details of how this is practiced in our representative Hidetaka Takano's one-person company.</p>
+
+            <h2 class="section-title">The Challenges a One-Person Company Faced</h2>
+            <p class="lead">Takano's one-person company is run by the CEO and multiple "AI staff." As the range of work delegated to AI was expanded to keep up with the pace of instructions, the following three problems arose at the same time.</p>
+            <div class="benefit-grid">
+                <div class="benefit-card">
+                    <h4>Usage quota limits</h4>
+                    <p>High-performance generative AI services have weekly usage limits. When the limit was reached, AI work stopped for a certain period.</p>
+                </div>
+                <div class="benefit-card">
+                    <h4>Free AI has its limits too</h4>
+                    <p>Free AI running on your own computer (a local LLM) costs nothing, but its processing capacity is limited, and overusing it slows down responses.</p>
+                </div>
+                <div class="benefit-card">
+                    <h4>Quality cannot be compromised</h4>
+                    <p>The more work is given to cheaper AI, the greater the risk of mix-ups, omissions and fabrications. The quality of deliverables that go to the CEO or outside the company must never drop.</p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Framing It as Combinatorial Optimization</h2>
+            <p class="lead">We formulated the problem as deciding which worker (a high-performance AI, another high-performance AI, or a free local AI) each pending task should go to. From past records, we estimate the likelihood of completion and the time each type of task occupies the computer, and then search for the best overall assignment while respecting the daily usage quota and the number of jobs that can run at the same time.</p>
+            <p class="lead">Combinations that would send a task requiring tools to an AI that is not permitted to use them are excluded from the options from the start. When there is no plan, or the plan is out of date, tasks are assigned by the previous rules.</p>
+
+            <h2 class="section-title">Solving It with Simulated Quantum Annealing</h2>
+            <p class="lead">We solve this problem with <strong>simulated quantum annealing</strong>, which emulates the ideas of quantum annealing on a classical computer, and each time we also compare it with a classical solver and use the better result. Which one is chosen varies from run to run.</p>
+            <p class="note">* At present, calculations run on ordinary computers, not on actual quantum computer hardware. The same problem is formulated so that it can also be solved on real quantum annealing hardware.</p>
+<h2 class="section-title">Operating Status in the AI Staff System of Takano's One-Person Company</h2>
+            <table class="qao-table">
+                <thead><tr><th>Item</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr><td>Formulation of task assignment and solving with simulated quantum annealing</td><td><span class="status status--done">In operation</span></td></tr>
+                    <tr><td>Automatic calculation every 10 minutes, and logging of the number of AI jobs used</td><td><span class="status status--done">In operation</span></td></tr>
+                    <tr><td>Application to actual task assignment</td><td><span class="status status--done">In live use since November 24, 2026</span></td></tr>
+                </tbody>
+            </table>
+            <p class="note">We publish only figures that can be backed by the original records. We do not publish projected figures.</p>
+
+            <h2 class="section-title" id="offer">What We Offer and Fees</h2>
+            <table class="qao-table">
+                <thead><tr><th>Service</th><th>Fee (excl. tax)</th></tr></thead>
+                <tbody>
+                    <tr><td>Initial consultation</td><td class="qao-num">Free</td></tr>
+                    <tr><td>Task assignment assessment</td><td class="qao-num">¥50,000 (fixed)</td></tr>
+                    <tr><td>Implementation support</td><td class="qao-num">From ¥300,000</td></tr>
+                    <tr><td>Operation and maintenance</td><td class="qao-num">From ¥50,000/month</td></tr>
+                    <tr><td>Courses and joint demonstrations</td><td>Quoted on request</td></tr>
+                </tbody>
+            </table>
+            <p class="note">Generative AI usage fees under your own contracts are charged separately.</p>
+            <p class="note">[Cancellation]<br>
+                • Task assignment assessment: Free before work begins. Once work has begun, the full fee is charged.<br>
+                • Implementation support: Free before work begins. Once work has begun, we charge for the work completed up to that point.<br>
+                • Operation and maintenance (monthly): You can cancel at any time. If you notify us by the last day of the previous month, service stops from the following month.<br>
+                • If we become unable to provide the service for reasons on our side, we will refund in full the fees for any portion not yet provided.</p>
+            <p class="note">Seller: ZebraQuantum Inc. (provided and sold under the JGAIA name). For details, please see the <a href="/en/tokutei" style="color:#041f4e;font-weight:600;">Notation Based on the Specified Commercial Transactions Act</a>.</p>
+
+            <h2 class="section-title">Assessment and Implementation Consultations</h2>
+            <p class="lead">At the initial consultation, you will speak directly with the person who designed and runs this system. If you write "your industry, number of people, the AI you use and what you are struggling with" in the message field of the form, we can make the most of the consultation time. We will email you proposed dates within two business days.</p>
+            <div class="cta">
+                <a href="/en/contact?purpose=AI社員の割り振り診断・導入&amp;from=qao">Go to the application and consultation form</a>
+            </div>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

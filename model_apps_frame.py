@@ -12,6 +12,7 @@ from functools import lru_cache
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "model_apps_src")
+SRC_EN = os.path.join(HERE, "model_apps_src_en")   # 英語版（/en の下で、同じ名前があればこちらを使う）
 NAMES = ("01_schedule", "02_inspection", "03_maintenance", "04_inventory", "05_knowhow",
          "06_quantum_crypto_readiness", "07_cyber_factory",
          "08_agv_swarm", "09_robot_arm", "10_part_design", "11_safety_design", "12_delivery_route", "13_paint_sequence", "14_factory_layout", "15_supply_switch", "16_power_peak", "17_maintenance_crew")
@@ -61,9 +62,10 @@ def scope_css(css: str) -> str:
     return "\n".join(out)
 
 
-@lru_cache(maxsize=16)
-def _load(name: str, mtime: float):
-    with open(os.path.join(SRC, name + ".html"), encoding="utf-8") as f:
+@lru_cache(maxsize=40)
+def _load(name: str, mtime: float, lang: str = "ja"):
+    src_dir = SRC_EN if lang == "en" else SRC
+    with open(os.path.join(src_dir, name + ".html"), encoding="utf-8") as f:
         html = f.read()
     with open(os.path.join(SRC, "common.css"), encoding="utf-8") as f:
         common = f.read()
@@ -74,7 +76,8 @@ def _load(name: str, mtime: float):
     body = body.replace('src="three.min.js"', 'src="/static/model-apps/three.min.js"')  # 3D描画（three.js r158・MIT）
     h1 = re.search(r"<h1>(.*?)</h1>", body, re.S)
     return {
-        "title": (title.group(1).split("｜")[0] if title else name),
+        "title": ((title.group(1).split("｜")[0].split(" | ")[0] if lang == "en" else title.group(1).split("｜")[0])
+                  if title else name),
         "h1": h1.group(1) if h1 else "",
         "css": scope_css(common + "\n" + styles),
         "body": body,
@@ -84,5 +87,10 @@ def _load(name: str, mtime: float):
 def demo(name: str):
     if name not in NAMES:
         return None
+    from en_pages import is_en
+    lang = "ja"
     p = os.path.join(SRC, name + ".html")
-    return _load(name, max(os.path.getmtime(p), os.path.getmtime(os.path.join(SRC, "common.css"))))
+    if is_en() and os.path.exists(os.path.join(SRC_EN, name + ".html")):
+        lang = "en"
+        p = os.path.join(SRC_EN, name + ".html")
+    return _load(name, max(os.path.getmtime(p), os.path.getmtime(os.path.join(SRC, "common.css"))), lang)

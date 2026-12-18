@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}About the Association{% endblock %}
+{% block description %}Overview and organizational information of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_title %}About the Association | JGAIA{% endblock %}
+{% block og_description %}Overview and organizational information of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block tw_title %}About the Association | JGAIA{% endblock %}
+{% block tw_description %}Overview and organizational information of the Japan Generative AI Association (JGAIA){% endblock %}
+{% block og_url %}https://www.jgaia.org/en/company-info{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/company-info{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Company Info</h1>
+        <div class="page-hero__sub">About the Association</div>
+    </div>
+
+    <div class="page-section">
+        <div class="panel panel-rounded">
+            <table class="info-table">
+                <tr>
+                    <th>Name</th>
+                    <td>Japan Generative AI Association (JGAIA)<br><small>General Incorporated Association</small></td>
+                </tr>
+                <tr>
+                    <th>Purpose</th>
+                    <td>The Japan Generative AI Association aims to comprehensively promote the adoption, education, talent development, certification and industry collaboration of generative AI technology in Japan, and thereby contribute to a sustainable and prosperous society.</td>
+                </tr>
+                <tr>
+                    <th>Established</th>
+                    <td>June 2024</td>
+                </tr>
+                <tr>
+                    <th>Legal Form</th>
+                    <td>General incorporated association</td>
+                </tr>
+                <tr>
+                    <th>Head Office</th>
+                    <td>Ginza Otake Bizidence 2F, 1-22-11 Ginza,<br>Chuo-ku, Tokyo 104-0061, Japan</td>
+                </tr>
+                <tr>
+                    <th>Representative Director</th>
+                    <td>Hidetaka Takano</td>
+                </tr>
+                <tr>
+                    <th>Members</th>
+                    <td>Consists of corporate members, individual members and academic institution members</td>
+                </tr>
+                <tr>
+                    <th>Fields of Activity</th>
+                    <td>Education and promotion of generative AI technology, certification exams, talent placement, promotion of industry-academia-government collaboration, and international exchange</td>
+                </tr>
+                <tr>
+                    <th>Activities</th>
+                    <td>
+                        <ul style="list-style:disc;padding-left:1.2em;margin:0;">
+                            <li>Planning and administering certification exams</li>
+                            <li>Providing training programs and seminars</li>
+                            <li>Talent matching</li>
+                            <li>Sharing information on the latest technology trends</li>
+                            <li>Joint projects with companies and research institutions</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Funding</th>
+                    {# ⛔ ここに「研修受講料」を戻さないこと（社長ご判断 2026-08-17・A案）。
+                       認定講座の受講料を受け取るのは運営会社（株式会社ZebraQuantum）で、
+                       協会は看板（認定）＝売主ではない。 #}
+                    <td>Membership fees, exam fees and other business income</td>
+                </tr>
+                <tr>
+                    <th>Officers</th>
+                    <td>Representative Director: Hidetaka Takano<br>Director: Ryoga Terazono<br>Secretary General: Yoshi Suenaga</td>
+                </tr>
+                <tr>
+                    <th>Website</th>
+                    <td><a href="https://www.jgaia.org" style="color:#041f4e;font-weight:600;">https://www.jgaia.org</a></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</main>
+{% endblock %}

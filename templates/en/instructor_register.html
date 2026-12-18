@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Instructor Registration | JGAIA{% endblock %}
+{% block description %}Registration form for people who can serve as instructors for the JGAIA/JQCA certified vibe coding courses.{% endblock %}
+
+{% block extra_head %}
+<style>
+.ir-wrap { max-width: 760px; margin:0 auto; padding:24px 16px 70px; }
+.ir-head { background:#0d1b3e; color:#fff; border-radius:10px; padding:22px 24px; }
+.ir-head h1 { font-size:23px; font-weight:800; margin:0 0 8px; }
+.ir-head p { font-size:14px; line-height:1.8; opacity:.9; margin:0; }
+.ir-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px;
+           padding:22px; margin-top:18px; }
+.ir-card h2 { font-size:17px; font-weight:800; color:#0d1b3e; margin:0 0 4px; }
+.ir-card .hint { font-size:13px; color:#64748b; line-height:1.7; margin-bottom:14px; }
+.ir-card label.f { display:block; font-size:14px; font-weight:700; color:#0d1b3e;
+                   margin:14px 0 6px; }
+.ir-card input[type="text"], .ir-card input[type="email"], .ir-card textarea,
+.ir-card input[type="number"] {
+  width:100%; padding:12px 14px; border:1px solid #cbd5e1; border-radius:7px;
+  font-size:16px; font-family:inherit; }
+.ir-card textarea { min-height:90px; resize:vertical; }
+.req { color:#dc2626; font-size:12px; margin-left:4px; }
+.cs { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; }
+/* ⛔ 文字色を必ず指定すること。サイト共通のCSSが白文字を継承させるため、
+   白背景のカード上で「講座名が1文字も見えない」状態になる（2026-08-09 本番で実測。
+   送信ボタンが透明背景＋白文字で消えていたのと同じ型）。 */
+.cs label { display:flex; align-items:flex-start; gap:9px; padding:12px 13px;
+            border:1px solid #e2e8f0; border-radius:7px; font-size:14px;
+            cursor:pointer; background:#fff; color:#0d1b3e; }
+.cs label span { color:#0d1b3e; }
+.cs label:hover { background:#f8fafc; }
+.cs input { width:20px; height:20px; flex:none; margin-top:1px; }
+.cs .cn { display:block; font-weight:700; line-height:1.5; }
+/* 開催時間は講座名とセットで見せる。⛔ 別のカードに分けないこと */
+.cs .ch { display:block; margin-top:3px; font-size:12px; color:#64748b; }
+/* 区分の見出し。⛔ 色を指定すること（共通CSSの白文字を継承して消える） */
+.cgroup { font-size:13px; font-weight:800; color:#0d1b3e; margin:16px 0 8px;
+          padding-bottom:5px; border-bottom:2px solid #e2e8f0; }
+.cgroup:first-of-type { margin-top:4px; }
+.ir-submit { width:100%; background:#0d1b3e; color:#fff; border:none; border-radius:8px;
+             padding:16px; font-size:17px; font-weight:800; cursor:pointer;
+             margin-top:20px; }
+.ir-note { font-size:12px; color:#64748b; line-height:1.8; margin-top:12px; }
+/* ⛔ .ir-card input は width:100% なので、チェックボックスは幅を戻すこと */
+.agree { display:flex; align-items:flex-start; gap:10px; padding:13px 14px;
+         border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;
+         font-size:14px; font-weight:700; color:#0d1b3e; cursor:pointer; }
+.agree input[type="checkbox"] { width:20px; height:20px; flex:none; margin:1px 0 0; }
+.ir-done { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px;
+           padding:26px; text-align:center; }
+.ir-done h2 { color:#065f46; font-size:20px; margin:0 0 10px; }
+.ir-done .link { display:block; margin:16px auto 0; word-break:break-all;
+                 background:#fff; border:1px solid #a7f3d0; border-radius:7px;
+                 padding:14px; font-size:14px; }
+.ir-err { background:#fef2f2; border:1px solid #fecaca; color:#991b1b;
+          border-radius:8px; padding:13px 16px; font-size:14px; margin-top:16px; }
+@media (max-width:560px){ .cs{grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="content">
+<div class="ir-wrap">
+
+{% if done %}
+  <div class="ir-done">
+    <h2>{% if updated %}Your registration has been updated{% else %}Thank you for registering{% endif %}</h2>
+    {# ⛔ 同じアドレスの再登録で新しい行を作らないこと（2026-08-14 社長ご指摘）。
+       更新であることを必ず画面に出す。出さないと「2件登録された」と誤解され、
+       逆に、以前に選んだ講座が今回の選択で置き換わったことにも気づけない。 #}
+    {% if updated %}
+      <p style="line-height:1.9;color:#065f46;background:#f0fdf4;
+                border:1px solid #a7f3d0;border-radius:8px;padding:14px;">
+        A registration already existed for this email address, so
+        <strong>we overwrote that registration instead of adding a new one</strong>.<br>
+        The courses you can teach are now the
+        <strong>{{ rec['対応コース']|length }}</strong> you selected this time
+        (your previous selection is not kept).<br>
+        <span style="font-size:13px;">
+          Dates you have already registered and the link to your personal page remain valid.
+        </span>
+      </p>
+      {% if rec['状態'] == '申請中' and was_verified %}
+        <p style="line-height:1.9;color:#92400e;background:#fffbeb;
+                  border:1px solid #fde68a;border-radius:8px;padding:14px;">
+          Because you added courses you can teach, please wait for the office to review them again.
+          Until the review is complete, the added courses will not be shown to participants.
+        </p>
+      {% endif %}
+    {% endif %}
+    {% if token and mailed %}
+      <p style="line-height:1.9;color:#065f46;">
+        <strong>We have sent a confirmation email to {{ rec['連絡先'] }}.</strong><br>
+        Clicking the link in the email completes the address confirmation
+        and opens a calendar where you choose the "days you can teach."<br>
+        <span style="font-size:13px;">
+          If it does not arrive within a few minutes, please check your spam folder.
+        </span>
+      </p>
+    {% elif token %}
+      {# ⛔ 送れなかったことを黙らないこと。画面のURLだけが受け渡し口になる #}
+      <p style="line-height:1.9;color:#92400e;background:#fffbeb;
+                border:1px solid #fde68a;border-radius:8px;padding:14px;">
+        <strong>Your registration is complete, but we could not send the confirmation email.</strong><br>
+        <strong>Please be sure to save</strong> the link below (it is your personal page).
+        To be safe, we would appreciate it if you could also let us know at info@jgaia.org.
+      </p>
+    {% endif %}
+    <p style="line-height:1.9;color:#065f46;">
+      After reviewing your details, the office will contact you within 2 business days.<br>
+      Until approval, your registered dates will not be shown to participants.
+    </p>
+    {# ⛔ メールを送れたときは、専用URLをこの画面に出さないこと（2026-08-12 社長ご指摘）。
+       出すと、誰もメールを開かずに先へ進めてしまい、アドレスの確認という
+       手続きが意味を失う。実測：本番8件のうち6件がメール未確認のままだった。
+       打ち間違いのアドレスでも「登録できた」で完結し、こちらから連絡が付かない。
+       ⛔ ただし送れなかったときは出す（画面が唯一の受け渡し口になるため）。 #}
+    {# ⛔ was_verified のときは出してよい。アドレスの確認はすでに済んでおり、
+       この画面を出す理由（確認という手続きを飛ばさせない）が当てはまらない。 #}
+    {% if token and (not mailed or was_verified) %}
+      <p style="margin-top:18px;font-weight:700;
+                color:{% if was_verified %}#065f46{% else %}#92400e{% endif %};">
+        {% if was_verified %}
+          Your address has already been confirmed. You can open the schedule page here.<br>
+        {% else %}
+          Because we could not send the email, here is your personal page.<br>
+        {% endif %}
+        <span style="font-weight:400;font-size:13px;">
+          This link is for you only. Please keep it somewhere safe.
+        </span>
+      </p>
+      <a class="link" href="{{ url_for('instructor_schedule', token=token) }}">
+        {{ url_for('instructor_schedule', token=token, _external=True) }}
+      </a>
+    {% endif %}
+  </div>
+{% else %}
+
+  <div class="ir-head">
+    <h1>Instructor Registration</h1>
+    <p>
+      This is the registration form for people who can serve as instructors for the JGAIA/JQCA certified vibe coding courses.<br>
+      <strong>It is fine if you have a main job.</strong> You can choose the days you can teach one at a time from a calendar,
+      and bookings can only be made <strong>{{ lead_days }} or more days before the session</strong>.
+      You can change your availability at any time.
+    </p>
+    <p style="margin-top:8px;">Courses and exams are conducted in Japanese.</p>
+  </div>
+
+  {% if error %}<div class="ir-err">{{ error }}</div>{% endif %}
+
+  <form method="POST" action="{{ url_for('instructor_register') }}">
+
+    <div class="ir-card">
+      <h2>Contact details</h2>
+      <label class="f">Name<span class="req">Required</span></label>
+      <input type="text" name="name" required placeholder="Taro Yamada">
+      <label class="f">Email address<span class="req">Required</span></label>
+      <input type="email" name="email" required placeholder="taro@example.com">
+      <label class="f">Affiliation (optional)</label>
+      <input type="text" name="org" placeholder="XX Co., Ltd. / Freelance">
+    </div>
+
+    <div class="ir-card">
+      <h2>Courses you can teach</h2>
+      {# ⛔ 講座名と開催時間を別のカードに分けないこと。同じ講座の情報が
+         2か所に割れて、選ぶときに開催時間が見えない（2026-08-12 社長ご指摘） #}
+      <div class="hint">
+        You may select more than one. You can add more later.<br>
+        Each course has fixed session hours. Please choose the ones that suit your schedule.
+      </div>
+      {# ⛔ 26講座を1列に並べないこと。掲載ページと同じまとまりで出す #}
+      {% for group, items in groups %}
+        <div class="cgroup">{{ group }}</div>
+        <div class="cs">
+          {% for c in items %}
+            {# ⛔ 講師料を伏せないこと。金額が分からないまま選ばせると、
+               あとから1件ずつ条件交渉することになる（＝発注が人手に戻る） #}
+            <label>
+              <input type="checkbox" name="courses" value="{{ c['code'] }}">
+              <span>
+                <span class="cn">{{ c['code'] }} {{ c['name'] }}</span>
+                <span class="ch">{{ c['hours'] }}
+                  / Instructor fee <strong>¥{{ '{:,}'.format(fees[c['code']]) }}</strong>
+                  <small>(per session, flat rate)</small></span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="ir-card">
+      <h2>Days you can teach</h2>
+      <div class="hint">
+        <strong>We do not ask for this here.</strong> After you register, we will show you your own calendar page.
+        There, you simply <strong>click a date and choose the course you will teach that day</strong>.
+        You can change it at any time (except for days that already have bookings).
+      </div>
+    </div>
+
+    <div class="ir-card">
+      <h2>Background and requests</h2>
+      <label class="f">Background, requests, etc. (optional)</label>
+      <textarea name="note" placeholder="Please describe your background, areas of expertise, and any circumstances that affect your availability to teach"></textarea>
+    </div>
+
+    {# ⛔ 「謝礼はご相談のうえ」に戻さないこと（2026-08-14 社長ご判断）。
+       1件ごとの条件交渉は全部が人手で、講座が売れるほど手が増える。
+       金額を先に示して、ここで同意をいただく形にしてある。 #}
+    <div class="ir-card">
+      <h2>Instructor fees</h2>
+      <div class="hint">
+        {{ fee_terms }}<br>
+        The fee for each course is listed above.
+      </div>
+      <label class="agree">
+        <input type="checkbox" name="fee_agree" value="{{ fee_version }}" required>
+        <span>I agree to the instructor fee terms above<span class="req">Required</span></span>
+      </label>
+    </div>
+
+    <button type="submit" class="ir-submit">Register with these details</button>
+    <div class="ir-note">
+      The information you register will be used only for selecting instructors and running courses.<br>
+      Registering does not confirm the courses or dates you will teach. Actual assignments
+      will be communicated individually once participants apply.
+    </div>
+  </form>
+
+{% endif %}
+</div>
+</main>
+{% endblock %}

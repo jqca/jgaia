@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Subsidy Information (for Corporate Customers){% endblock %}
+{% block description %}With the Tokyo Shigoto Foundation's DX Reskilling Subsidy, three-quarters of the tuition for eligible courses (up to ¥75,000 per person) is covered. This page explains the eligible courses, your actual cost, the application process and the documents we issue.{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Subsidy</h1>
+        <div class="page-hero__sub">Subsidy Information (for Corporate Customers)</div>
+    </div>
+
+    <div class="page-section">
+        <div class="panel panel-rounded">
+            <h2 style="font-size:1.4rem;color:#041f4e;margin:0 0 1em;">
+                Three-quarters of the tuition is subsidized</h2>
+            <p style="line-height:2;color:#1f2430;">
+                Corporate customers who send employees to our courses as training can use
+                <strong>the Tokyo Shigoto Foundation's DX Reskilling Subsidy (<span lang="ja">{{ s['name'] }}</span>)</strong>.
+                The subsidy rate is <strong>three-quarters of the eligible training expenses</strong> (up to
+                ¥{{ '{:,}'.format(cap_person) }} per person per training course),
+                <strong>up to ¥{{ '{:,}'.format(cap_company) }} per company</strong>
+                (you may apply multiple times until the cap is reached).
+            </p>
+            {# ⛔ 「対象です」とだけ書かないこと。自腹での受講は対象外で、
+               そちらの方が申込としては多い。条件を必ず同じ場所に出す #}
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;
+                        padding:16px;margin-top:1em;line-height:1.9;color:#1f2430;">
+                <strong>Please note</strong>: This subsidy applies <strong>when a company sends its employees to training
+                and the company pays the full tuition</strong>.<br>
+                • <strong>The representative of the applying company and sole proprietors themselves are not eligible</strong>
+                (officers are treated as employees only if they are enrolled in employment insurance)<br>
+                • It does not apply if the employee pays the fee personally<br>
+                • The employee's regular place of work must be in Tokyo
+            </div>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.4rem;color:#041f4e;margin:0 0 1em;">Eligible Courses and Your Actual Cost</h2>
+            <div style="overflow-x:auto;">
+            <table class="info-table">
+                <tr>
+                    <th>Course</th><th>Training hours</th><th>Included certification exam</th>
+                    <th>Tuition (tax incl.)</th><th>Subsidy</th><th>Your actual cost</th>
+                </tr>
+                {% for r in eligible %}
+                <tr>
+                    <td>{{ r.code }}　{{ r.name }}</td>
+                    <td>{{ r.hours }} hours</td>
+                    <td>{{ r.exam or '—' }}</td>
+                    <td>¥{{ '{:,}'.format(r.price) }}</td>
+                    <td>▲¥{{ '{:,}'.format(r.grant) }}</td>
+                    <td><strong>¥{{ '{:,}'.format(r.net) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </table>
+            </div>
+            <p style="font-size:.9rem;color:#5b6472;line-height:1.9;margin-top:1em;">
+                Because consumption tax is not covered by the subsidy, the subsidy is calculated by applying the subsidy rate to the tuition excluding tax.<br>
+                {# ⛔ 「受験料 ¥9,800」を別の金額として書かないこと。受講料に含まれる
+                   1本の金額であることが、交付申請（1人1研修単位の経費）の前提。
+                   ⛔ 「受験料も助成されます」と書かないこと。助成されるのは受講料で、
+                      認定試験はその受講料に含まれる修了認定という位置づけ。 #}
+                The certification exam is held as <strong>the course completion assessment</strong>, and
+                <strong>the exam fee is included in the tuition above</strong> (there is no separate charge).
+                Quotations and course guides also state the amount as "tuition (including the certification exam)",
+                per person per training course.<br>
+                {# ⛔ 対象外の講座を黙って一覧から消さないこと。「載っていない＝
+                   まだ検討していない」と読まれ、問い合わせが増える。
+                   ⛔ ただし0件のときに見出しだけ出さないこと（2026-08-17 実害）。
+                      13講座を対象化した結果ここが空になり、「下記の講座は…対象外です：」
+                      の後に何も無い・時間の数字も欠けた文が本番に出ていた。 #}
+                {% if not_eligible %}
+                The following courses are not eligible for this subsidy because
+                <strong>their total training hours are {{ s['max_hours'] }} hours or more</strong>:
+                {% for r in not_eligible %}{{ r.code }} ({{ r.hours }} hours){% if not loop.last %} / {% endif %}{% endfor %}
+                {% else %}
+                Long courses are delivered with <strong>each session as an independent training course</strong>, so
+                <strong>all listed courses are eligible</strong> (you can apply for a grant for each training course).
+                However, courses for children are not eligible, because the participants are not company employees.
+                {% endif %}
+            </p>
+            <p style="font-size:.9rem;color:#5b6472;line-height:1.9;margin-top:0.5em;">Courses and exams are conducted in Japanese.</p>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.4rem;color:#041f4e;margin:0 0 1em;">For Larger Groups (On-Site Training)</h2>
+            {# ⛔ 「1名あたり」で見積らないこと。市場の講師派遣は1回いくらで、
+               1名あたりだと少人数のとき極端に安く、大人数だと割高になる #}
+            <p style="line-height:2;color:#1f2430;">
+                We hold the training in your meeting room or online, exclusively for your employees.
+                <strong>¥{{ '{:,}'.format(corp['day_price']) }} per day (6 hours)</strong>
+                (up to {{ corp['included'] }} people; for more than {{ corp['included'] }} people,
+                ¥{{ '{:,}'.format(corp['extra_person']) }} per additional person).
+            </p>
+            <table class="info-table">
+                <tr><th>1 day, {{ corp['included'] }} people</th><td>¥{{ '{:,}'.format(q1) }}</td></tr>
+                <tr><th>1 day, 20 people</th><td>¥{{ '{:,}'.format(q2) }}</td></tr>
+                <tr><th>3 days, {{ corp['included'] }} people</th><td>¥{{ '{:,}'.format(q3) }}</td></tr>
+            </table>
+            <p style="line-height:2;color:#1f2430;margin-top:1em;">
+                {{ corp['note'] }}<br>
+                In this format (<strong>custom-made training</strong>),
+                <strong>venue costs are also eligible for the subsidy</strong>.
+                We will present a quotation, and the arrangement is finalized once you agree to it.
+                Please contact us at
+                <a href="mailto:info@jgaia.org" style="color:#041f4e;font-weight:600;">info@jgaia.org</a>.
+            </p>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.4rem;color:#041f4e;margin:0 0 1em;">Knowledge and Skills Acquired in Each Course (from a DX Promotion Perspective)</h2>
+            {# ⛔ ここを省かないこと。財団に出す「研修計画」に書く材料で、
+               これが無いと法人は自分で書き起こす羽目になる（申請の障害） #}
+            <p style="line-height:2;color:#1f2430;">
+                In the grant application, the training plan must state that the training is "for acquiring the knowledge and skills
+                needed to promote DX in your company." The following are sample descriptions you can use as they are.
+            </p>
+            <table class="info-table">
+                {% for r in eligible %}
+                <tr><th style="white-space:nowrap;">{{ r.code }}</th>
+                    <td>{{ r.dx }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.4rem;color:#041f4e;margin:0 0 1em;">From Application to Receiving the Subsidy</h2>
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;
+                        padding:16px;margin-bottom:1.5em;line-height:1.9;color:#1f2430;">
+                {# ⛔ この期限を目立たせないと、申し込んでから間に合わないことが分かる #}
+                <strong>Most important</strong>: The grant application must be submitted <strong>at least one month before the training start date</strong>.
+                Allowing time for preparation, please apply <strong>at least {{ s['lead_days'] }} days before the course date</strong>.
+                After that, you can still take the course, but you will not be able to receive the subsidy.
+            </div>
+            <ol style="line-height:2.1;color:#1f2430;padding-left:1.2em;">
+                {# ⛔ 選べない支払方法の注意を出さないこと（2026-08-17）。カードを
+                   提供していない日に「カードは対象外」と書くと読み手を迷わせる。 #}
+                <li>Choose a course date and apply with <strong>payment by invoice</strong>
+                    (the subsidy requires payment by bank transfer from the company's account;
+                    <strong>{% if card_enabled %}payment by credit card or {% endif %}payment by the employee personally is not eligible</strong>)</li>
+                <li>We will send you a <strong>course guide and quotation</strong></li>
+                <li>Your company submits the grant application via <strong>jGrants</strong> (at least one month before the training starts)</li>
+                <li>Grant decision → attend the course (attendance of <strong>at least 80% of the total training hours</strong> is required)</li>
+                <li>We issue a <strong>certificate of attendance</strong></li>
+                <li>Your company submits a performance report → receive the subsidy</li>
+            </ol>
+        </div>
+
+        <div class="panel panel-rounded" style="margin-top:2em;">
+            <h2 style="font-size:1.4rem;color:#041f4e;margin:0 0 1em;">Documents We Issue</h2>
+            <ul style="line-height:2.1;color:#1f2430;padding-left:1.2em;">
+                <li><strong>Certificate of attendance</strong> (Reference Form 2) — certifies attendance of at least 80% of the total training hours</li>
+                <li><strong>Quotation, invoice and receipt</strong> — clearly state the amount per participant per training course</li>
+                <li><strong>Course guide</strong> — each course page can be used as is, as a publicly available course guide</li>
+            </ul>
+            <p style="line-height:2;color:#1f2430;margin-top:1em;">
+                If you have any questions, please contact us at <a href="mailto:info@jgaia.org"
+                style="color:#041f4e;font-weight:600;">info@jgaia.org</a>.
+                For details of the program, please see the <a href="{{ s['url'] }}" target="_blank" rel="noopener"
+                style="color:#041f4e;font-weight:600;">Tokyo Shigoto Foundation's page</a> (in Japanese).
+            </p>
+            <p style="font-size:.85rem;color:#5b6472;line-height:1.8;margin-top:1em;">
+                {# ⛔ ここを短くしないこと（社長ご指摘 2026-08-17）。「審査で決まる」
+                   だけでは、予算の上限・制度改正で受けられない場合に触れていない。
+                   出どころは booking.SUBSIDY_DISCLAIMER の1か所。 #}
+                * {{ subsidy_note_full }}<br>
+                * This subsidy cannot be combined with other subsidies from the national or local governments.<br>
+                * Training from an educational institution in which your company's representative or officers are involved is not eligible.
+            </p>
+        </div>
+    </div>
+</main>
+{% endblock %}

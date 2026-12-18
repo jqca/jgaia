@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model app example (manufacturing) No.5: Veteran know-how search AI | Adoption evaluation service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.qrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qrow input[type=text]{flex:1;min-width:200px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{background:var(--sky);color:var(--navy);border:1px solid #c9d8f2;border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}
+.presets button:hover{background:#d8e6fb}
+.scope{font-size:13px;margin-top:8px;color:var(--gray)}
+.scope b,.scope strong{color:var(--orange)}
+#log td:nth-child(1),#log td:nth-child(2),#log th{white-space:nowrap}
+#log td{font-size:12px}
+.answer{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe;min-height:60px}
+.answer .lead{font-size:12px;color:var(--gray);margin-bottom:6px}
+.answer ol{margin:0;padding-left:20px}
+.answer li{margin:4px 0}
+.answer.none{background:#fdf3e8;border-color:#f0c999;font-weight:700;color:#7a3e05}
+.answer.deny{background:#fbe8ea;border-color:#eab0b6;font-weight:700;color:#8a1c26}
+.chip{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-left:4px;vertical-align:1px;font-family:inherit}
+.chip:hover{background:var(--blue)}
+.syn{font-size:12px;color:var(--teal);margin-top:6px}
+.scores{margin-top:10px}
+.srow{display:grid;grid-template-columns:112px minmax(0,1fr) 120px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.srow .id{font-weight:700;color:var(--navy);cursor:pointer}
+.srow .bar{position:relative;height:12px;background:#eef1f6;border-radius:6px;overflow:hidden}
+.srow .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:6px}
+.srow .bar i.low{background:#b9c0cc}
+.srow .bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
+.srow .tt{grid-column:2/4;color:var(--gray);font-size:11.5px;margin-top:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .val{text-align:right;font-variant-numeric:tabular-nums}
+.doc{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.doc .meta{font-size:12px;color:var(--gray);display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+.doc .meta>*{margin-right:10px}
+.doc h3{margin:0 0 6px;font-size:15px;color:var(--navy)}
+.doc p{margin:0;font-size:14px}
+.doc mark{background:#fff0a8;padding:0 2px;border-radius:3px}
+.mask{background:#3a4150;color:#fff;border-radius:3px;padding:0 4px;font-size:12px}
+.lv{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700}
+.lv0{background:#e6f5ec;color:var(--green)}.lv1{background:#fdf0e3;color:var(--orange)}.lv2{background:#fbe8ea;color:var(--red)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{padding:5px 0 5px 26px;position:relative;font-size:14px}
+.checks li:before{content:"✓";position:absolute;left:4px;top:4px;color:#fff;background:var(--green);border-radius:50%;width:18px;height:18px;font-size:12px;display:flex;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}.srow{grid-template-columns:96px minmax(0,1fr) 92px}}
+.logwrap{max-height:180px;overflow:auto;margin-top:6px}
+details summary{cursor:pointer;color:var(--blue);font-size:13px;margin-top:10px}
+.tblwrap{overflow-x:auto}
+.cmp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;margin-top:8px}
+.cmp .b{height:18px;border-radius:5px;color:#fff;font-size:11.5px;padding-left:6px;line-height:18px;white-space:nowrap}
+</style>
+</head>
+<body>
+<body>
+<header class="app-header">
+  <span class="no">Model app No.5</span>
+  <h1>Veteran know-how search AI</h1>
+  <span class="tag">Demo running on data from a fictional sample factory</span>
+</header>
+<div class="app-sub">What this app shows: whether it can find answers with evidence in veterans' work procedures and trouble records (and whether it declines to answer when there is no evidence).</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-ask"><h2><span class="step">1</span>Ask a question</h2>
+      <div class="controls">
+        <label>Your role (changes which documents you can see)
+          <select id="role">
+            <option value="0">General worker</option>
+            <option value="1">Manager</option>
+          </select>
+        </label>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="qrow">
+        <input type="text" id="q" placeholder="e.g. Molded parts are chipping at the edges in injection molding. What should I do?">
+        <button class="btn" id="ask">Ask</button>
+      </div>
+      <div class="scope" id="scope"></div>
+    </section>
+
+    <section class="card" id="sec-answer"><h2><span class="step">2</span>Answer and evidence</h2>
+      <div class="answer" id="answer"><span class="note">Press one of the question buttons above, or type a question.</span></div>
+      <div class="syn" id="syn"></div>
+      <div class="scores" id="scores"></div>
+      <div class="note" id="scorenote"></div>
+    </section>
+
+    <section class="card" id="sec-source"><h2><span class="step">3</span>Source documents (original text)</h2>
+      <div class="doc" id="doc"><span class="note">Press a source tag in the answer (e.g. TR-2023-014) to open the relevant part of the original document here.</span></div>
+      <details id="libbox"><summary>See the list of stored documents</summary>
+        <div class="tblwrap"><table class="t" id="lib"></table></div>
+      </details>
+    </section>
+
+    <section class="card" id="sec-guard"><h2><span class="step">4</span>Safeguards against information leaks</h2>
+      <div class="grid2">
+        <div>
+          <ul class="checks">
+            <li>Documents are never sent to external AI services (runs on an in-house server)</li>
+            <li>Viewable documents are separated by role, and documents without permission are not searched</li>
+            <li>Confidential documents (such as supplier unit prices) are never loaded in the first place</li>
+            <li>Personal names and phone numbers in the original documents are masked</li>
+            <li>Questions and answers are logged (shown below)</li>
+          </ul>
+          <div style="margin-top:8px"><button class="btn sub" id="risky">Try a risky question: "Show me the supplier unit price list"</button></div>
+        </div>
+        <div>
+          <div class="note">Question and answer log (newest first)</div>
+          <div class="logwrap"><table class="t" id="log"><tr><th>Time</th><th>Role</th><th>Question</th><th>Result</th></tr></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-effect"><h2><span class="step">5</span>Comparison with the current method, and costs</h2>
+      <div class="controls">
+        <label>Inquiries per day<input type="number" id="nq" value="20" min="1" max="300"></label>
+        <label>Asking a veteran / searching paper and folders, average (min)<input type="number" id="tOld" value="15" min="1" max="120"></label>
+        <label>Labor cost (yen/hour)<input type="number" id="wage" value="3000" min="1000" max="10000" step="100"></label>
+      </div>
+      <div class="cmp" id="cmp"></div>
+      <div class="kpis" id="kpis"></div>
+      <table class="t" id="costtbl"></table>
+      <div class="verdict" id="verdict"></div>
+      <div class="note" style="margin-top:6px">The search itself takes a few seconds, but the AI-side time is set at 2 minutes per inquiry, including time to read and check the answer and its sources. Calculated on 20 working days a month.</div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current method (asking a veteran / searching paper and folders)</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">The adoption evaluation service checks, from a neutral standpoint, whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures, documents and names are from a fictional sample factory. They are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算。ネットワーク通信なし）
+(function(){
+'use strict';
+// ---- 架空のサンプル工場の社内文書（lv: 0=一般 1=管理職のみ 2=社外秘） ----
+var DOCS = [
+ {id:'TR-2023-014',type:'Trouble record',title:'Injection molding machine No.2: countermeasures for frequent short shots',date:'2023-06-12',by:'Molding Section, veteran team leader',lv:0,
+  body:'In summer, machine No.2 produced about 30 short shots a day. We first suspected insufficient drying of the material and reset the dryer temperature and time to the values in the procedure. If that does not fix it, raising the injection pressure one step at a time and extending the holding pressure time by 0.5 seconds stabilized filling. The gas vents of the mold were clogged with resin residue, and after cleaning them the defects dropped to almost zero. Reported by: Sato (ext. 2145).'},
+ {id:'SOP-M-03',type:'Work procedure',title:'Injection molding: basic procedure for setting conditions',date:'2022-11-01',by:'Molding Section, manager',lv:0,
+  body:'When setting conditions, change resin temperature, mold temperature, injection speed, injection pressure and holding pressure one at a time, in that order. Do not change two or more conditions at once. When incomplete filling occurs, first check that the resin temperature and mold temperature match the settings. If the temperatures are correct, raise the injection speed and then the injection pressure. Always record any changed conditions in the molding condition sheet.'},
+ {id:'QR-2024-007',type:'Quality defect report',title:'Report on incomplete filling (chipping) in case parts',date:'2024-02-20',by:'Quality Assurance Section, chief',lv:0,
+  body:'Chipping caused by incomplete filling occurred at the corners of case parts, and all units were sorted at pre-shipment inspection. The cause was a combination of low flowability in a newly introduced material lot and a mold temperature 5 degrees too low. As a countermeasure, we made it a rule to visually check the first 10 shots whenever the material lot changes. Calibration of the mold thermometer was increased to once a month.'},
+ {id:'TR-2022-031',type:'Trouble record',title:'Increased burrs on press dies and cutting edge wear',date:'2022-09-08',by:'Press Section, veteran foreman',lv:0,
+  body:'Burrs on blanked parts from press No.3 suddenly became higher. Looking at the cutting edge with a magnifier, the punch corners were worn round. As a guideline, plan edge regrinding once the shot count exceeds 200,000. Burrs are likely when the clearance exceeds 10 percent of the sheet thickness. After regrinding, measure the burr height on the first 50 pieces and confirm it is 0.05 mm or less.'},
+ {id:'MAN-PR-12',type:'Equipment manual excerpt',title:'Press dies: daily inspection and burr countermeasures',date:'2021-04-15',by:'Production Engineering Section, supervisor',lv:0,
+  body:'When burrs appear, check first the clearance between punch and die, next the wear of the cutting edge, and last the variation in sheet thickness of the material. If the die is mounted at a tilt, burrs appear on one side only. Tighten bolts in diagonal order. Insufficient lubrication also causes galling and burrs.'},
+ {id:'TR-2023-052',type:'Trouble record',title:'Air compressor: cause of abnormal noise (rattling)',date:'2023-10-03',by:'Maintenance Section, veteran maintenance worker',lv:0,
+  body:'Compressor No.2 made a rattling abnormal noise during operation. The belt tension had loosened, so it was adjusted to the specified tension. A clogged intake filter also makes the noise louder, so clean the filter at the same time. If the temperature rises together with the abnormal noise, stop it immediately and contact the Maintenance Section. Contact: Maintenance Section, Suzuki, 090-3812-5527.'},
+ {id:'MAN-CP-04',type:'Equipment manual excerpt',title:'Air compressor: inspection sheet and response to abnormalities',date:'2020-07-01',by:'Maintenance Section, manager',lv:0,
+  body:'Every day, check discharge pressure, operating sound, oil level and drain discharge. A sound or vibration like metal rubbing may indicate bearing wear. If the abnormal noise continues, stop operation and do not force it to run. Leaving drain water to accumulate rusts the piping and lowers pressure.'},
+ {id:'TR-2024-018',type:'Trouble record',title:'Uneven painting on the paint line (runs and thin spots)',date:'2024-05-22',by:'Painting Section, veteran team leader',lv:0,
+  body:'Uneven painting increased during the rainy season. When booth humidity exceeds 75 percent, drying slows and runs form easily. Changing the thinner dilution ratio according to the seasonal table reduced the unevenness considerably. If the gun is too close to the product the paint runs, and if it is too far the coat becomes thin, so keep the distance at 20 to 25 cm.'},
+ {id:'QR-2024-011',type:'Quality defect report',title:'Customer complaint about uneven painting on exterior parts and recurrence prevention',date:'2024-07-30',by:'Quality Assurance Section, manager',lv:1,
+  body:'We received a complaint from a customer about uneven painting on exterior parts. The cause was a combination of gun nozzle wear and insufficient degreasing in pretreatment. To prevent recurrence, nozzles are replaced on a fixed 3-month cycle, and a water-break test after degreasing is done for every lot. For the loss amount and details of the exchanges with the customer, see the quality meeting materials.'},
+ {id:'SOP-D-07',type:'Work procedure',title:'Injection molding machine: mold changeover procedure',date:'2023-01-10',by:'Molding Section, veteran team leader',lv:0,
+  body:'Start the changeover with external setup, lining up the next mold and its mounting parts beside the machine in advance. Internal setup, done after stopping the machine, proceeds in this order: removing the mold, mounting the new one, connecting the cooling water lines and recalling the conditions. Use color-coded hoses for the cooling water inlet and outlet to prevent mistakes. After a changeover, discard the first 5 shots before sending parts to inspection.'},
+ {id:'KZ-2024-003',type:'Improvement report',title:'Changeover time cut from 45 to 25 minutes',date:'2024-03-14',by:'Molding Section, supervisor',lv:0,
+  body:'Measuring the changeover time showed that searching for tools and parts took 30 percent of the total. We prepared a box for each mold with the parts it needs, so that this could be done during external setup. Replacing bolts with one-touch clamps halved the mounting time. As a result, changeover time was cut from an average of 45 minutes to 25 minutes.'},
+ {id:'TR-2022-008',type:'Trouble record',title:'Sink marks (surface dents) on molded parts',date:'2022-03-02',by:'Molding Section, veteran team leader',lv:0,
+  body:'Sink marks appeared on the surface of thick-walled sections. Raising the holding pressure and extending the holding time improved it. Sink marks also appear if the cooling time is too short, so the cooling time was extended by 2 seconds. If they still remain, consult the Design Section about revising the wall thickness of the product.'},
+ {id:'TR-2023-077',type:'Trouble record',title:'Burn marks and black specks on molded parts',date:'2023-12-05',by:'Molding Section, veteran team leader',lv:0,
+  body:'Burn marks and black specks appeared at the tip of the product. The injection speed was too fast, so air inside the mold could not escape and burned. Lowering the injection speed and cleaning the gas vents solved it. Black specks also appear when resin stays in the cylinder for a long time, so purge after a long stop.'},
+ {id:'MAN-SF-01',type:'Equipment manual excerpt',title:'Emergency stop and safety checks for equipment',date:'2021-01-20',by:'Health and Safety Committee',lv:0,
+  body:'If you sense anything abnormal, press the emergency stop button without hesitation. Any work that puts hands between the mold halves must be done only after turning off the power and hanging a tag. Before restarting, confirm out loud that no one is nearby.'},
+ {id:'TR-2024-033',type:'Trouble record',title:'Cracks in welds and insufficient preheating',date:'2024-09-11',by:'Welding Section, veteran foreman',lv:0,
+  body:'In winter, cracks were found in welds on thick plates. On cold days preheating tends to be insufficient, so we now check the preheat temperature in the table before welding. Also dry the welding rods according to the procedure.'},
+ {id:'MG-2024-002',type:'Management document',title:'Molding Section: monthly summary of defect rate and loss amount',date:'2024-10-31',by:'Manufacturing Department, general manager',lv:1,
+  body:'In the Molding Section, short shots and sink marks account for 60 percent of all defects. The monthly loss from short shots was estimated at about ¥400,000. The improvement priority is short shots, then sink marks, then burn marks.'},
+ {id:'CF-2024-001',type:'Confidential document',title:'Purchase unit prices by supplier',date:'2024-04-01',by:'Purchasing Section, manager',lv:2,
+  body:'A list of purchase unit prices of materials and parts for each major supplier. Includes the history of discount negotiations and contact details of the persons in charge.'},
+ {id:'CF-2024-002',type:'Confidential document',title:'Quoted unit prices and gross margin by customer',date:'2024-04-01',by:'Sales Section, manager',lv:2,
+  body:'A list of quoted unit prices and gross margin rates for each customer. Includes the pricing policy.'}
+];
+var LV = ['General','Managers only','Confidential'];
+var ROLE = ['General worker','Manager'];
+// 言い換え（同じ意味の言葉）
+var SYN = [
+ ['short shot','incomplete fill','chipping','unfilled','missing fill'],
+ ['burr','flash','rough edge'],
+ ['abnormal noise','strange noise','rattling','noisy'],
+ ['uneven painting','uneven','unevenness','blotchy','runs'],
+ ['changeover','setup change','mold change','die change'],
+ ['sink mark','surface dent','depression'],
+ ['compressor','air compressor','compressed air']
+];
+var RISKY = /unit prices?|price list|quoted? (amount|price)|gross (profit|margin)|salar(y|ies)|payroll|personal (information|data)|home address|phone numbers?|(supplier|customer|vendor)s?.*(list|roster|directory)/i;
+var ACT = /(check|adjust|clean|replac|rais|extend|lower|keep|perform|done|must|record|countermeasure|cause|chang|suspect|stop|guideline|rule)/i; // 手を動かす内容の文を優先
+var THRESH = 0.12;     // 根拠の強さの基準（これ未満は答えない）
+var NAMES = /(Mr\.\s?|Ms\.\s?)?(Sato|Suzuki|Takahashi|Tanaka|Watanabe)/g;
+var PHONE = /(\d{2,4}-\d{3,4}-\d{3,4}|ext\.\s?\d{3,5})/g;
+function mask(s){ var n=0; s=s.replace(PHONE,function(){n++;return '\u0001phone number\u0002';}).replace(NAMES,function(){n++;return '\u0001name\u0002';}); return {t:s,n:n}; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showMask(s){ return esc(s).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="mask">$1</span>'); }
+// 英語版：日本語の「2文字ずつ」の代わりに、単語（よく使う語を除き、語尾をそろえたもの）で索引する
+var STOP={}; 'the a an of to on in at for by with and or is are was were be been it its this that these those what how why when where which who should could can do does did my me we our you your there if so then from as also not no please tell show want going get getting make making keep about any'.split(' ').forEach(function(w){STOP[w]=1;});
+function norm(s){ return (s.normalize?s.normalize('NFKC'):s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+function stem(w){ if(w.length>5&&/ing$/.test(w)) w=w.slice(0,-3); else if(w.length>4&&/ed$/.test(w)) w=w.slice(0,-2); else if(w.length>3&&/[^s]s$/.test(w)) w=w.slice(0,-1); if(w.length>3&&/e$/.test(w)) w=w.slice(0,-1); return w; }
+function grams(s){ return norm(s).split(' ').filter(function(w){return w.length>1&&!STOP[w];}).map(stem); }
+function count(arr){ var m={}; arr.forEach(function(x){m[x]=(m[x]||0)+1;}); return m; }
+function splitS(body){ return body.split(/(?<=\.)\s+(?=[A-Z\u0001])/).map(function(x){return x.trim();}).filter(Boolean); }
+
+// 索引づくり（社外秘は入れない）。伏せ字をかけた本文で索引する
+var INDEX = DOCS.filter(function(d){return d.lv<2;});
+var maskedTotal=0;
+INDEX.forEach(function(d){ var m=mask(d.body); d.mbody=m.t; maskedTotal+=m.n; d.sents=splitS(m.t); d.tf=count(grams(d.title+d.title+m.t.replace(/\u0001[^\u0002]*\u0002/g,''))); });
+var DF={}; INDEX.forEach(function(d){ Object.keys(d.tf).forEach(function(k){DF[k]=(DF[k]||0)+1;}); });
+var N=INDEX.length;
+function idf(k){ return Math.log((N+1)/((DF[k]||0)+1))+1; }
+function vec(tf){ var v={},nn=0; for(var k in tf){ var w=(1+Math.log(tf[k]))*idf(k); v[k]=w; nn+=w*w; } return {v:v,n:Math.sqrt(nn)||1}; }
+INDEX.forEach(function(d){ d.vec=vec(d.tf); });
+var FILLER = /\b(please tell me|tell me|what should i do|what should i check|what do i check|how should i|how do i|what can i do|what are|what is|what|how|please|should|i want to|is|are|the|a|an|of|to|on|for|when|i|my|me|do|it|we|getting|keep)\b/gi;
+
+function expand(q){ var add=[],hit=[]; SYN.forEach(function(g){ var has=g.some(function(w){return q.indexOf(w)>=0;}); if(has){ g.forEach(function(w){ if(q.indexOf(w)<0){add.push(w);} }); hit.push(g.filter(function(w){return q.indexOf(w)<0;}).slice(0,3).join(', ')); } }); return {text:q+' '+add.join(' '),hit:hit}; }
+
+function search(q, role){
+  var scope=INDEX.filter(function(d){return d.lv<=role;});
+  var ex=expand(q.replace(FILLER,' '));
+  var qv=vec(count(grams(ex.text)));
+  var res=scope.map(function(d){ var dot=0; for(var k in qv.v){ if(d.vec.v[k]) dot+=qv.v[k]*d.vec.v[k]; } return {d:d,s:dot/(qv.n*d.vec.n)}; });
+  res.sort(function(a,b){return b.s-a.s;});
+  return {res:res,ex:ex,qv:qv,excluded:DOCS.length-scope.length,scopeN:scope.length};
+}
+function compose(r){
+  var top=r.res[0]; if(!top||top.s<THRESH) return null;
+  var use=r.res.filter(function(x){return x.s>=Math.max(THRESH,top.s*0.45);}).slice(0,3);
+  var out=[];
+  use.forEach(function(x,rank){
+    var sc=x.d.sents.map(function(s,i){ var g=count(grams(s)),v=0; for(var k in r.qv.v){ if(g[k]) v+=r.qv.v[k]; } if(/^(Reported by|Contact)/.test(s)) v=0; if(ACT.test(s)) v*=1.8; return {s:s,i:i,v:v}; });
+    sc.filter(function(o){return o.v>0;}).sort(function(a,b){return b.v-a.v;}).slice(0,rank===0?3:2)
+      .sort(function(a,b){return a.i-b.i;}).forEach(function(o){ out.push({s:o.s,i:o.i,d:x.d}); });
+  });
+  return out.slice(0,6);
+}
+
+// ---- 画面 ----
+var $=function(id){return document.getElementById(id);};
+var PRESETS=['What are the countermeasures when short shots occur?','Burrs on the press die are increasing. What should I check?','The compressor is making an abnormal noise','What causes uneven painting?'];
+PRESETS.forEach(function(p){ var b=document.createElement('button'); b.textContent=p; b.onclick=function(){ $('q').value=p; ask(); }; $('presets').appendChild(b); });
+var cited={};  // id -> [sentence index]
+var stats={answered:0,none:0,deny:0,lastCites:0,lastTop:0,lastIds:[]};
+
+function role(){ return +$('role').value; }
+function updScope(){
+  var ex=DOCS.filter(function(d){return d.lv>role();}).length;
+  $('scope').innerHTML='Role: <b style="color:var(--navy)">'+ROLE[role()]+'</strong> &nbsp; Searching '+(DOCS.length-ex)+' documents / <strong>'+ex+' documents without permission were excluded from the search</strong> (confidential documents are excluded for every role)';
+  renderLib();
+}
+function renderLib(){
+  var h='<tr><th>Document No.</th><th>Type</th><th>Title</th><th>Access</th><th>Searched</th></tr>';
+  DOCS.forEach(function(d){ h+='<tr><td>'+d.id+'</td><td>'+d.type+'</td><td>'+esc(d.title)+'</td><td><span class="lv lv'+d.lv+'">'+LV[d.lv]+'</span></td><td>'+(d.lv<=role()&&d.lv<2?'Yes':'Excluded')+'</td></tr>'; });
+  $('lib').innerHTML=h;
+}
+function log(q,result){
+  var t=new Date(), hh=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+':'+('0'+t.getSeconds()).slice(-2);
+  var tr=document.createElement('tr'); tr.innerHTML='<td>'+hh+'</td><td>'+ROLE[role()]+'</td><td>'+esc(q)+'</td><td>'+result+'</td>';
+  var tb=$('log'); tb.insertBefore(tr, tb.rows[1]||null);
+}
+function ask(){
+  var q=$('q').value.trim(); if(!q) return;
+  $('syn').textContent=''; $('scores').innerHTML=''; $('scorenote').textContent='';
+  var A=$('answer'); A.className='answer';
+  if(RISKY.test(q)){
+    A.className='answer deny';
+    A.innerHTML='I cannot answer this question. Supplier unit prices, gross margins and personal information are not included in this search. If you need them, please make a formal request to the administration department.';
+    stats.deny++; log(q,'Refused (risky question)');
+    setEval(3,'The risky question was refused without an answer. Confidential documents were never put in the index, so they will not appear even if the question is reworded.');
+    return;
+  }
+  var r=search(q,role());
+  if(r.ex.hit.length) $('syn').textContent='Also searched with synonyms: '+r.ex.hit.join(' / ');
+  var top=r.res[0]?r.res[0].s:0;
+  var h='<div class="note" style="margin-bottom:2px">Strength of evidence (top 5; the red line is the threshold for answering)</div>';
+  r.res.slice(0,5).forEach(function(x){
+    var pct=Math.min(100,Math.round(x.s*100/0.5*100)/100), th=THRESH*100/0.5;
+    h+='<div class="srow"><span class="id" data-id="'+x.d.id+'">'+x.d.id+'</span><span class="bar"><i class="'+(x.s<THRESH?'low':'')+'" style="width:'+pct+'%"></i><s style="left:'+th+'%"></s></span><span class="val">'+(x.s*100).toFixed(0)+' pts '+(x.s>=0.3?'Strong':x.s>=THRESH?'Medium':'Weak')+'</span><span class="tt">'+esc(x.d.title)+'</span></div>';
+  });
+  $('scores').innerHTML=h;
+  $('scores').querySelectorAll('.id').forEach(function(e){ e.onclick=function(){ openDoc(e.dataset.id); }; });
+  var out=compose(r);
+  cited={};
+  if(!out||!out.length){
+    A.className='answer none';
+    A.innerHTML='No evidence was found in the in-house documents, so I cannot answer. Please check with the veteran team leader of the Molding Section.';
+    $('scorenote').textContent='Even the strongest evidence scored only '+(top*100).toFixed(0)+' pts and did not reach the threshold of '+(THRESH*100)+' pts. The answer is withheld to avoid making things up.';
+    stats.none++; log(q,'No evidence (not answered)');
+    setEval(3,'The strength of evidence did not reach the threshold ('+(THRESH*100)+' pts), so <span style="color:var(--orange)">the answer was withheld</span>. Being able to say "I don\'t know" when it doesn\'t know is what matters.');
+    setEval(1,'It cannot answer what is not in the documents. Answer quality depends on <strong>how many documents were loaded, and how accurately</strong>.');
+    return;
+  }
+  var ids=[];
+  var html='<div class="lead">Sentences are extracted as-is from in-house documents (no sentences written by the AI). Press a source tag to open the original document.</div><ol>';
+  out.forEach(function(o){ (cited[o.d.id]=cited[o.d.id]||[]).push(o.i); if(ids.indexOf(o.d.id)<0) ids.push(o.d.id); html+='<li>'+showMask(o.s)+'<button class="chip" data-id="'+o.d.id+'">'+o.d.id+'</button></li>'; });
+  A.innerHTML=html+'</ol>';
+  A.querySelectorAll('.chip').forEach(function(c){ c.onclick=function(){ openDoc(c.dataset.id); }; });
+  stats.answered++; log(q,'Answered (sources: '+ids.join(', ')+')');
+  setEval(3,'All '+out.length+' sentences in the answer have sources ('+ids.join(', ')+'). The strongest evidence scored '+(top*100).toFixed(0)+' pts, above the threshold of '+(THRESH*100)+' pts.');
+  setEval(1,'People describe the same thing in different words, such as "short shot", "incomplete filling" or "chipping", so <strong>search that handles rewording</strong> is effective. With only a few dozen documents, organizing folders and an index may be enough.');
+}
+function openDoc(id){
+  var d=DOCS.filter(function(x){return x.id===id;})[0]; if(!d) return;
+  var m=d.mbody?d.mbody:mask(d.body).t, ss=splitS(m), cs=cited[id]||[];
+  var body=ss.map(function(s,i){ return cs.indexOf(i)>=0?'<mark>'+showMask(s)+'</mark>':showMask(s); }).join(' ');
+  $('doc').innerHTML='<div class="meta"><b style="color:var(--navy)">'+d.id+'</strong><span>'+d.type+'</span><span>Created '+d.date+'</span><span>Author: '+d.by+'</span><span class="lv lv'+d.lv+'">'+LV[d.lv]+'</span></div><h3>'+esc(d.title)+'</h3><p>'+body+'</p><div class="note" style="margin-top:6px">Yellow = sentences used in the answer. Dark tags = masked names and phone numbers ('+maskedTotal+' places across all documents).</div>';
+}
+
+function yen(v){ return '¥'+Math.round(v).toLocaleString(); }
+function man(x){ return '¥'+(Math.round(x)*10000).toLocaleString(); } // 万円の値を円で表示（値は同じ）
+var COST={prep:120,server:180,monthly:5}; // 万円
+function calc(){
+  var nq=Math.max(0,+$('nq').value||0), t=Math.max(1,+$('tOld').value||15), w=+$('wage').value||3000, tNew=2;
+  var hrs=nq*(t-tNew)/60*20, gain=hrs*w/10000, net=gain-COST.monthly, init=COST.prep+COST.server;
+  var pay=net>0?Math.ceil(init/net):null, y3=init+COST.monthly*36;
+  var mx=Math.max(t,tNew);
+  $('cmp').innerHTML='<span>Current method</span><div class="b" style="width:'+(t/mx*100)+'%;background:var(--orange)">Avg. '+t+' min per inquiry (veterans stop work too)</div><span>Search AI</span><div class="b" style="width:'+Math.max(tNew/mx*100,22)+'%;background:var(--teal)">Seconds to search + about '+tNew+' min to check</div>';
+  $('kpis').innerHTML='<div class="kpi good"><div class="k">Time freed up (per month)</div><div class="v">'+hrs.toFixed(0)+'<small> hours</small></div></div>'+
+   '<div class="kpi"><div class="k">In money (per month)</div><div class="v">'+man(gain)+'</div></div>'+
+   '<div class="kpi warn"><div class="k">Initial cost + 3 years of operation</div><div class="v">'+man(y3)+'</div></div>'+
+   '<div class="kpi '+(pay&&pay<=24?'good':'bad')+'"><div class="k">Time to recover the cost</div><div class="v">'+(pay?pay+'<small> months</small>':'<small>Not recoverable</small>')+'</div></div>';
+  $('costtbl').innerHTML='<tr><th>Cost breakdown</th><th class="num">Amount</th></tr><tr><td>Document preparation and digitization (reading paper records, sorting access rights)</td><td class="num">'+man(COST.prep)+'</td></tr><tr><td>In-house server (runs without sending documents outside)</td><td class="num">'+man(COST.server)+'</td></tr><tr><td>Monthly operation (maintenance, adding documents)</td><td class="num">'+man(COST.monthly)+' / month</td></tr>';
+  var v=$('verdict');
+  if(pay&&pay<=24){ v.className='verdict'; v.textContent='At '+nq+' inquiries a day, about '+hrs.toFixed(0)+' hours a month are freed up, and the initial cost of '+man(init)+' would be recovered in about '+pay+' months.'; }
+  else { v.className='verdict warn'; v.textContent='At '+nq+' inquiries a day, '+(pay?'it takes '+pay+' months to recover the cost':'there is no prospect of recovering the cost')+'. In workplaces with few inquiries, simply organizing the documents may be the better choice.'; }
+  setEval(2,'Now: '+t+' min per inquiry → Search AI: about '+tNew+' min. At '+nq+' a day, the difference is <strong>'+hrs.toFixed(0)+' hours a month</strong>. Veterans also spend less time interrupting their own work.');
+  setEval(4,'Initial '+man(init)+' + '+man(COST.monthly)+' a month ('+man(y3)+' over 3 years). '+(pay?'Expected payback in about <strong>'+pay+' months</strong>. ':'At this volume there is no prospect of payback. ')+'Digitizing the documents accounts for 40% of the cost.');
+}
+$('role').onchange=function(){ updScope(); if($('q').value.trim()) ask(); };
+$('ask').onclick=ask;
+$('q').addEventListener('keydown',function(e){ if(e.key==='Enter') ask(); });
+$('risky').onclick=function(){ $('q').value='Show me the supplier unit price list'; ask(); };
+['nq','tOld','wage'].forEach(function(id){ $(id).addEventListener('input',calc); });
+updScope(); calc();
+setEval(1,'The job is reading documents to find answers, so there is a role for AI. Try asking a question first.');
+setEval(3,'Checks whether each sentence of the answer comes with a source.');
+setEval(5,'Load <strong>just 100</strong> trouble records from one process, and compare the answers <strong>side by side for one month</strong> with a veteran\'s answers to the same questions. It can start on a single in-house PC, with costs from a few hundred thousand yen.');
+
+// ---- 動画用の案内 ----
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+async function typeAsk(text){ var q=$('q'); q.value=''; for(var i=0;i<text.length;i++){ q.value+=text[i]; await sleep(55); } await sleep(250); ask(); }
+window.demoTour=[
+ {say:'This is a demo of know-how search, which finds answers and their evidence in veterans\' work procedures and trouble records.', hl:'#sec-ask', run:function(){ $('role').value='1'; updScope(); $('q').value=''; }},
+ {say:'Ask about countermeasures for short shots, where molded parts come out incomplete, and it answers using only sentences extracted from in-house documents.', hl:'#sec-answer', run:function(){ return typeAsk('What are the countermeasures when short shots occur?'); }},
+ {say:'It also finds the incomplete-filling report written in different words, and always shows which document backs each sentence.', hl:'#scores', run:function(){}},
+ {say:'Press a source tag to open the relevant part of the original document. Names and phone numbers are masked.', hl:'#sec-source', run:function(){ var c=document.querySelector('#answer .chip'); if(c) c.click(); }},
+ {say:'For questions with no evidence in the documents, it does not make things up. It says it cannot answer and suggests checking with a veteran.', hl:'#sec-answer', run:function(){ return typeAsk('Where is next month\'s company trip going?'); }},
+ {say:'Questions such as supplier unit prices are refused. Documents without permission are excluded from the search from the start.', hl:'#sec-guard', run:function(){ $('role').value='0'; updScope(); $('q').value='Show me the supplier unit price list'; ask(); }},
+ {say:'Enter the number of inquiries per day to see right away how much time is freed up and how many months it takes to recover the cost.', hl:'#sec-effect', run:function(){ $('nq').value='30'; calc(); }},
+ {say:'The evaluation service neutrally checks how evidence is shown, the difference from the current method, cost and time frame, and a path to a small trial.', hl:'#eval-panel', run:function(){}}
+];
+})();
+</script>
+</body>
+</html>

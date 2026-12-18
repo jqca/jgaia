@@ -1,0 +1,802 @@
+{% extends "base.html" %}
+
+{% block title %}Vibe Coding Courses{% endblock %}
+{% block description %}Learn “vibe coding”, building apps just by instructing AI, from ¥{{ '{:,}'.format(prices['GA']) }} for one day. For non-engineers; with the subsidy, effectively less than half price. JGAIA-certified courses.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="Vibe Coding Courses | Japan Generative AI Association (JGAIA)">
+<meta property="og:description" content="App development for an age without writing code. Just instruct the AI, and your idea comes to life.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jgaia.org/en/vibe-coding">
+<link rel="canonical" href="https://www.jgaia.org/en/vibe-coding">
+<script type="application/ld+json">
+[
+  {"@context":"https://schema.org","@type":"Course","name":"GA: Generative AI Basics (1 Day)","description":"Learn when to use ChatGPT, Claude and Gemini, and prompt engineering, in one 6-hour day.","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"49800","priceCurrency":"JPY"}},
+  {"@context":"https://schema.org","@type":"Course","name":"GB: Vibe Coding in Practice (1 Day)","description":"Plan, build and deploy a business app through instructions to AI alone, in one 6-hour day.","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"49800","priceCurrency":"JPY"}},
+  {"@context":"https://schema.org","@type":"Course","name":"GC: AI Business Automation Master (5 Evening Sessions)","description":"Systematically learn AI business automation skills over five Wednesday-evening sessions.","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"68000","priceCurrency":"JPY"}},
+  {"@context":"https://schema.org","@type":"Course","name":"GD: AI Security and Governance","description":"Addressing vulnerabilities in AI-generated code, defending against prompt injection, and drawing up internal guidelines.","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"49800","priceCurrency":"JPY"}},
+  {"@context":"https://schema.org","@type":"Course","name":"GE: AI Creative Design","description":"Learn creative workflows using image, video and audio generation AI in one day.","provider":{"@type":"Organization","name":"Japan Generative AI Association (JGAIA)","url":"https://www.jgaia.org/"},"offers":{"@type":"Offer","price":"49800","priceCurrency":"JPY"}}
+]
+</script>
+{% endblock %}
+
+{% block extra_css %}
+/* ── Vibe Coding LP ── */
+.lp-hero {
+    text-align: center;
+    padding: 2rem 24px 5rem;
+}
+.lp-hero .hero-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .15em;
+    color: rgba(255,255,255,.7);
+    border: 1px solid rgba(255,255,255,.2);
+    padding: 6px 20px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+}
+.lp-hero h1 {
+    font-size: clamp(28px, 4.5vw, 48px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 20px;
+}
+.lp-hero h1 span { color: #64b5f6; }
+.lp-hero .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: rgba(255,255,255,.75);
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0 auto 40px;
+}
+.lp-hero .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0d1b3e;
+    background: #fff;
+    padding: 14px 32px;
+    border-radius: 4px;
+    transition: all .2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    text-decoration: none;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+.btn-outline-lp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,.35);
+    transition: all .2s;
+    text-decoration: none;
+}
+.btn-outline-lp:hover {
+    background: rgba(255,255,255,.1);
+    border-color: rgba(255,255,255,.6);
+}
+
+/* ── LP white body wrapper ── */
+.lp-body {
+    background: #fff;
+    color: #1a1a2e;
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1.7;
+}
+/* ⛔ `.lp-body a` と書かないこと（社長ご指摘 2026-08-17）。要素セレクタが
+   混ざるとクラス1つ（.btn-corp など）より詳細度が高くなり、ボタンに書いた
+   色が黙って捨てられる。実測では「法人研修のご相談」が #1a1a2e on #0d1b3e＝
+   コントラスト比 1.01（ほぼ見えない）、コース詳細ボタン4つも青が消えていた。
+   :where() は詳細度ゼロなので、リセットとしてだけ効きボタンの色に負ける。 */
+.lp-body :where(a) { color: inherit; text-decoration: none; }
+.lp-body img { display: block; max-width: 100%; }
+.lp-body button { cursor: pointer; border: none; background: none; font-family: inherit; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ── Stats ── */
+.stats-bar { background: #f0f4f8; border-bottom: 1px solid #e2e8f0; }
+.stats-inner {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+.stat-item { text-align: center; padding: 0 16px; }
+.stat-item + .stat-item { border-left: 1px solid #d1d9e6; }
+.stat-n { font-size: 40px; font-weight: 900; color: #0d1b3e; line-height: 1; margin-bottom: 6px; }
+.stat-n sup { font-size: 20px; font-weight: 700; }
+.stat-lb { font-size: 12px; color: #4a5568; font-weight: 500; }
+.stat-ds { font-size: 11px; color: #718096; margin-top: 3px; }
+
+/* ── Sections ── */
+.sec { padding: 80px 0; }
+.sec + .sec { border-top: 1px solid #e2e8f0; }
+.sec-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    /* ⛔ #3b82f6 は白地で比3.68＝小さな文字の基準4.5に届かない */
+    color: #1d4ed8;
+    margin-bottom: 12px;
+}
+.sec-title {
+    font-size: clamp(24px,3.5vw,36px);
+    font-weight: 900;
+    color: #0d1b3e;
+    line-height: 1.3;
+    margin-bottom: 16px;
+}
+.sec-desc {
+    font-size: 15px;
+    color: #4a5568;
+    line-height: 1.8;
+    max-width: 600px;
+}
+.sec-header-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: end;
+    margin-bottom: 48px;
+}
+
+/* ── Problems ── */
+.problems-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+.problem-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 28px 20px;
+    transition: all .2s;
+}
+.problem-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 16px rgba(59,130,246,.1);
+    transform: translateY(-2px);
+}
+.problem-num { font-size: 11px; font-weight: 700; letter-spacing: .15em; color: #1d4ed8; margin-bottom: 12px; }
+/* アイコンは Lucide（icons.py）。色は指定せず currentColor を継ぐので、
+   ここで色を決めると中のSVGにそのまま効く */
+.problem-icon { color: #3b82f6; line-height: 0; margin-bottom: 12px; }
+.problem-card h3 { font-size: 15px; font-weight: 700; color: #0d1b3e; margin-bottom: 8px; }
+.problem-card p { font-size: 13px; color: #64748b; line-height: 1.7; }
+
+/* ── Steps ── */
+.steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 48px; }
+.step-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 36px 24px;
+    text-align: center;
+    transition: all .2s;
+}
+.step-card:hover { border-color: #3b82f6; background: #fff; }
+.step-num-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #0d1b3e;
+    color: #fff;
+    font-weight: 900;
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+.step-card h3 { font-size: 16px; font-weight: 700; color: #0d1b3e; margin-bottom: 10px; line-height: 1.4; }
+.step-card p { font-size: 13px; color: #64748b; line-height: 1.7; }
+
+/* ── Courses ── */
+.courses-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; }
+.course-card-lp {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all .2s;
+}
+.course-card-lp:hover { border-color: #3b82f6; box-shadow: 0 4px 20px rgba(59,130,246,.08); }
+.course-head { padding: 24px 28px 0; display: flex; align-items: center; gap: 12px; }
+.course-step-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+.c-a .course-step-tag { background: #1d4ed8; }
+.c-b .course-step-tag { background: #047857; }
+.c-c .course-step-tag { background: #b45309; }
+.c-d .course-step-tag { background: #6d28d9; }
+.course-card-lp h3 { font-size: 18px; font-weight: 700; color: #0d1b3e; }
+.course-body-lp { padding: 16px 28px 28px; }
+.course-meta-lp { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12.5px; color: #64748b; }
+.course-meta-lp span { display: flex; align-items: center; gap: 4px; }
+.course-desc-lp { font-size: 13.5px; color: #4a5568; line-height: 1.7; margin-bottom: 16px; }
+.course-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.price-main { font-size: 28px; font-weight: 900; color: #0d1b3e; letter-spacing: -.02em; }
+.price-sub { font-size: 12px; color: #64748b; }
+/* ⛔ #10b981 は白地で比2.54。緑のまま濃くする（色相は保つ） */
+.price-subsidy { font-size: 12px; color: #047857; font-weight: 600; margin-bottom: 16px; }
+.toggle-btn {
+    font-size: 13px;
+    font-weight: 500;
+    /* ⛔ #3b82f6 に戻さないこと。白地で比3.68＝小さな文字の基準4.5に届かない。
+       2026-08-17 まで詳細度の問題でこの色は効いておらず（濃紺で描かれていた）、
+       詳細度を直した瞬間に薄い青になって前より読みにくくなるところだった。
+       枠線は #3b82f6 のままでよい（コントラストの基準は文字にかかる）。 */
+    color: #1d4ed8;
+    padding: 10px 20px;
+    border-radius: 4px;
+    border: 1px solid #3b82f6;
+    transition: all .15s;
+    width: 100%;
+    background: #fff;
+}
+.toggle-btn:hover { background: #eff6ff; color: #1d4ed8; }
+.curriculum { display: none; margin-top: 16px; }
+.curriculum.open { display: block; }
+.curriculum ul { list-style: none; padding: 0; }
+.curriculum li {
+    font-size: 13px;
+    color: #4a5568;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.curriculum li::before { content: "\2713"; color: #10b981; font-weight: 700; flex-shrink: 0; }
+.apply-wrap { display: none; margin-top: 16px; }
+.apply-wrap.open { display: block; }
+
+/* ── Quiz ── */
+.quiz-wrap {
+    margin-top: 48px;
+    padding: 40px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+.quiz-wrap h3 { font-size: 20px; font-weight: 700; color: #0d1b3e; margin-bottom: 8px; }
+.quiz-wrap > p { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+.quiz-q { margin-bottom: 20px; }
+.quiz-q label { font-size: 14px; font-weight: 600; color: #0d1b3e; display: block; margin-bottom: 10px; }
+.quiz-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.quiz-opt {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all .15s;
+}
+.quiz-opt:hover, .quiz-opt.sel { border-color: #3b82f6; color: #1d4ed8; background: #eff6ff; }
+.quiz-result {
+    display: none;
+    padding: 20px;
+    border-left: 3px solid #3b82f6;
+    background: #eff6ff;
+    border-radius: 0 4px 4px 0;
+    margin-top: 16px;
+}
+.quiz-result.show { display: block; }
+.quiz-result h4 { font-size: 16px; font-weight: 700; color: #1d4ed8; margin-bottom: 6px; }
+.quiz-result p { font-size: 14px; color: #4a5568; line-height: 1.7; }
+
+/* ── Subsidy ── */
+.subsidy-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 28px;
+    font-size: 14px;
+}
+.subsidy-table th, .subsidy-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+.subsidy-table th {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    background: #f8fafc;
+}
+.subsidy-table .hi { color: #10b981; font-weight: 700; }
+
+/* ── Corporate ── */
+.corp-section { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.corp-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+.corp-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px;
+    transition: all .2s;
+}
+.corp-item:hover { border-color: #3b82f6; background: #fff; }
+.corp-item-icon { color: #3b82f6; line-height: 0; margin-bottom: 8px; }
+.corp-item h4 { font-size: 14px; font-weight: 700; color: #0d1b3e; margin-bottom: 4px; }
+.corp-item p { font-size: 12px; color: #64748b; line-height: 1.7; }
+
+/* ── FAQ ── */
+.faq-item { border-bottom: 1px solid #e2e8f0; padding: 18px 0; }
+.faq-q {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0d1b3e;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: color .15s;
+}
+.faq-q:hover { color: #3b82f6; }
+.faq-q::after {
+    content: "+";
+    font-size: 20px;
+    color: #94a3b8;
+    transition: transform .2s;
+    flex-shrink: 0;
+    margin-left: 16px;
+}
+.faq-q.open::after { transform: rotate(45deg); }
+.faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .4s ease;
+    font-size: 13.5px;
+    color: #4a5568;
+    line-height: 1.8;
+}
+.faq-a.open { max-height: 500px; padding-top: 10px; }
+
+/* ── Contact / CTA ── */
+.cta-section { padding: 80px 0; }
+.cta-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+.cta-right { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cta-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 28px;
+    transition: all .2s;
+}
+.cta-item:hover { border-color: #3b82f6; background: #fff; }
+.cta-item-num { font-size: 11px; font-weight: 700; letter-spacing: .15em; color: #3b82f6; margin-bottom: 12px; }
+.cta-item h4 { font-size: 15px; font-weight: 700; color: #0d1b3e; margin-bottom: 6px; }
+.cta-item p { font-size: 12.5px; color: #64748b; line-height: 1.7; }
+
+/* ── Form ── */
+.lp-body .form-group { margin-bottom: 14px; }
+.lp-body .form-group label { display: block; font-size: 12px; font-weight: 600; color: #4a5568; letter-spacing: .03em; margin-bottom: 5px; }
+.lp-body .form-group input,
+.lp-body .form-group select,
+.lp-body .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 14px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    color: #1a1a2e;
+    font-family: inherit;
+    transition: border-color .15s;
+}
+.lp-body .form-group input:focus,
+.lp-body .form-group select:focus,
+.lp-body .form-group textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+.lp-body .form-group textarea { min-height: 100px; resize: vertical; }
+.form-status { font-size: 13px; margin-top: 8px; min-height: 20px; }
+.form-status.ok { color: #10b981; }
+.form-status.err { color: #ef4444; }
+/* ⛔ セレクタから .lp-body を外さないこと。
+   このページには `.lp-body button { background: none }` があり、詳細度が
+   `.btn-submit`（0,1,0）より高い（0,1,1）ため背景が消える。文字は白なので
+   **白背景に白文字＝ボタンが見えない**状態になる。`.btn-submit:hover`
+   （0,2,0）だけが勝つので「カーソルを合わせたときだけ現れる」という
+   分かりにくい症状になっていた（2026-08-06 外注先の報告で判明）。 */
+.lp-body .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: #0d1b3e;
+    padding: 14px 32px;
+    border-radius: 4px;
+    width: 100%;
+    transition: all .15s;
+    border: none;
+    cursor: pointer;
+}
+.lp-body .btn-submit:hover { background: #162d5a; }
+.btn-corp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: #0d1b3e;
+    padding: 14px 32px;
+    border-radius: 4px;
+    transition: all .15s;
+    text-decoration: none;
+}
+.btn-corp:hover { background: #162d5a; }
+
+/* ── Mobile CTA ── */
+.mobile-cta {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(13,27,62,.97);
+    backdrop-filter: blur(10px);
+    padding: 12px 24px;
+    z-index: 100;
+    border-top: 1px solid rgba(255,255,255,.15);
+}
+.mobile-cta a {
+    display: block;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0d1b3e;
+    background: #fff;
+    padding: 14px;
+    border-radius: 4px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+    .sec { padding: 60px 0; }
+    .sec-header-2col, .corp-section { grid-template-columns: 1fr; gap: 24px; }
+    .problems-grid { grid-template-columns: repeat(2,1fr); }
+    .courses-grid { grid-template-columns: 1fr; }
+    .cta-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    .lp-hero { padding: 1rem 24px 3rem; }
+    .lp-hero h1 { font-size: 26px; }
+    .stats-inner { grid-template-columns: repeat(2,1fr); gap: 20px; padding: 28px 24px; }
+    .stat-item + .stat-item { border-left: none; }
+    .stat-item:nth-child(odd) + .stat-item { border-left: 1px solid #d1d9e6; }
+    .problems-grid, .steps-grid { grid-template-columns: 1fr; }
+    .quiz-wrap { padding: 24px 20px; }
+    .cta-right { grid-template-columns: 1fr; }
+    .mobile-cta { display: block; }
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero (on particles background) -->
+<div class="lp-hero">
+    <div class="hero-eyebrow">JGAIA CERTIFIED COURSE</div>
+    <h1>App development for an age<br><span>without writing code.</span></h1>
+    <p class="hero-sub">Just instruct the AI, and your idea comes to life.<br>Build your first app in three hours, starting from zero programming experience.</p>
+    <div class="hero-actions">
+        <a href="#courses" class="btn-primary">Course lineup →</a>
+        <a href="#quiz" class="btn-outline-lp">Find your course</a>
+    </div>
+</div>
+
+<!-- White body sections -->
+<div class="lp-body">
+
+<!-- Stats bar -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-n">40<sup>%</sup></div><div class="stat-lb">Vibe coding</div><div class="stat-ds">Of production software in 2028 — Gartner forecast</div></div>
+    <div class="stat-item"><div class="stat-n">75<sup>%</sup></div><div class="stat-lb">AI tool adoption</div><div class="stat-ds">Among developers in 2028 — Gartner forecast</div></div>
+    <div class="stat-item"><div class="stat-n">790<sup>K</sup></div><div class="stat-lb">IT talent shortage</div><div class="stat-ds">In 2030 — METI estimate</div></div>
+    <div class="stat-item"><div class="stat-n">1/10</div><div class="stat-lb">Development cost</div><div class="stat-ds">Compared with conventional methods — JGAIA results</div></div>
+  </div>
+</div>
+
+<!-- Problems -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-header-2col">
+      <div><div class="sec-label">PROBLEM</div><h2 class="sec-title">Do these challenges<br>sound familiar?</h2></div>
+      <p class="sec-desc">A shortage of engineers, outsourcing costs, security concerns. Vibe coding offers a new answer to the barriers holding back corporate digital transformation.</p>
+    </div>
+    <div class="problems-grid">
+      <div class="problem-card"><div class="problem-num">01</div><div class="problem-icon">{{ icon('receipt-japanese-yen', 30, stroke=1.6) }}</div><h3>Outsourcing costs millions of yen</h3><p>Have you ever wanted a simple internal tool, only to give up after seeing the quote?</p></div>
+      <div class="problem-card"><div class="problem-num">02</div><div class="problem-icon">{{ icon('user-x', 30, stroke=1.6) }}</div><h3>You can’t hire engineers</h3><p>Japan will be short of 790,000 IT workers in 2030. Securing technical staff is getting ever harder for small and medium-sized businesses.</p></div>
+      <div class="problem-card"><div class="problem-num">03</div><div class="problem-icon">{{ icon('book-open', 30, stroke=1.6) }}</div><h3>Information is scattered</h3><p>YouTube, blogs, social media... there are fragments of information, but nowhere to learn systematically.</p></div>
+      <div class="problem-card"><div class="problem-num">04</div><div class="problem-icon">{{ icon('shield-alert', 30, stroke=1.6) }}</div><h3>Security concerns</h3><p>Is code written by AI safe? You need knowledge of governance for internal use and of protecting against vulnerabilities.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- What is Vibe Coding -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-label">WHAT IS VIBE CODING</div>
+    <h2 class="sec-title">What is vibe coding?</h2>
+    <p class="sec-desc">A new style of development proposed by AI researcher Andrej Karpathy in 2025. AI coding agents handle the implementation, while people focus on ideas and design.</p>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num-circle">1</div><h3>Describe what you want<br>in words</h3><p>“Make a customer management app,” “Show sales in a chart” — just give instructions in plain language.</p></div>
+      <div class="step-card"><div class="step-num-circle">2</div><h3>The AI<br>writes the code</h3><p>AI tools such as Cursor and Claude Code automatically generate the app’s code from your instructions.</p></div>
+      <div class="step-card"><div class="step-num-circle">3</div><h3>A working app<br>is ready</h3><p>A working app is finished in a few hours. To make changes, just say “Change this.”</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Courses -->
+<section class="sec" id="courses">
+  <div class="wrap">
+    <div class="sec-header-2col">
+      <div><div class="sec-label">COURSES</div><h2 class="sec-title">Four steps to<br>skills that stick</h2></div>
+      <p class="sec-desc">From “try it first” to “transform your organization.” Whatever your level, your next step is clear.</p>
+    </div>
+    <div class="courses-grid">
+      <!-- GA -->
+      <div class="course-card-lp c-a" id="course-ga">
+        <div class="course-head"><span class="course-step-tag">COURSE GA</span><h3>Generative AI Basics (1 Day)</h3></div>
+        <div class="course-body-lp">
+          <div class="course-meta-lp"><span>{{ icon('clock', 14) }} 1 day (6 hours)</span><span>{{ icon('user-round', 14) }} Beginners, executives and managers</span><span>{{ icon('monitor', 14) }} Online (on-site also available; expenses extra)</span></div>
+          <p class="course-desc-lp">From the differences between ChatGPT, Claude and Gemini and when to use each, to prompt engineering. In six hours, you will be able to use the three major AI tools with confidence.</p>
+          <div class="course-price"><span class="price-main">¥{{ '{:,}'.format(prices['GA']) }}</span><span class="price-sub"> per person (tax incl.)</span></div>
+          <div class="price-subsidy">{{ icon('banknote', 15, stroke=1.8) }} Subsidy-eligible for corporate training — effectively ¥{{ '{:,}'.format(subsidy_net_typical) }}</div>
+          <a href="/en/vibe-coding/course-ga" class="toggle-btn" style="display:block;text-align:center;text-decoration:none">View course details →</a>
+        </div>
+      </div>
+      <!-- GB -->
+      <div class="course-card-lp c-b" id="course-gb">
+        <div class="course-head"><span class="course-step-tag">COURSE GB</span><h3>Vibe Coding in Practice (1 Day)</h3></div>
+        <div class="course-body-lp">
+          <div class="course-meta-lp"><span>{{ icon('clock', 14) }} 1 day (6 hours)</span><span>{{ icon('user-round', 14) }} Anyone who wants to build their own business apps</span><span>{{ icon('monitor', 14) }} Online (on-site also available; expenses extra)</span></div>
+          <p class="course-desc-lp">Plan, build and deploy a business app through instructions to AI alone. Finish a working app in six hours.</p>
+          <div class="course-price"><span class="price-main">¥{{ '{:,}'.format(prices['GB']) }}</span><span class="price-sub"> per person (tax incl.)</span></div>
+          <div class="price-subsidy">{{ icon('banknote', 15, stroke=1.8) }} Subsidy-eligible for corporate training — effectively ¥{{ '{:,}'.format(subsidy_net_typical) }}</div>
+          <a href="/en/vibe-coding/course-gb" class="toggle-btn" style="display:block;text-align:center;text-decoration:none">View course details →</a>
+        </div>
+      </div>
+      <!-- GC -->
+      <div class="course-card-lp c-c" id="course-gc">
+        <div class="course-head"><span class="course-step-tag">COURSE GC</span><h3>AI Business Automation Master (5 Evening Sessions)</h3></div>
+        <div class="course-body-lp">
+          <div class="course-meta-lp"><span>{{ icon('clock', 14) }} 5 sessions (12.5 hours)</span><span>{{ icon('user-round', 14) }} Working professionals learning on the side</span><span>{{ icon('monitor', 14) }} Online (Wed 19:00–21:30)</span></div>
+          <p class="course-desc-lp">Classes every Wednesday evening. Systematically learn AI business automation skills and complete an app that improves your own work during the course.</p>
+          <div class="course-price"><span class="price-main">¥{{ '{:,}'.format(prices['GC']) }}</span><span class="price-sub"> per person (tax incl.)</span></div>
+          {# ⛔ 分割掲載の講座は「1研修あたりいくら」を必ず出すこと。助成の要件2が
+             「受講案内に受講者1人1研修単位の経費が明記されていること」で、
+             時間数だけでは「経費」にならない。文言は booking.unit_price_note() #}
+          {% if unit_notes['GC'] and subsidy_of['GC']['sessions'] %}
+          <div class="price-subsidy" style="color:#4a5568">Per training unit: ¥{{ '{:,}'.format(prices['GC'] // subsidy_of['GC']['sessions']) }} ({{ '%g'|format(subsidy_of['GC']['hours']) }} hours) × {{ subsidy_of['GC']['sessions'] }} units</div>
+          {% endif %}
+          {# ⛔ 対象／対象外を直書きしないこと（2026-08-17 実害）。回ごとに独立した
+             研修として掲載し直して対象になったのに、この行だけ「対象外」のまま
+             本番に出ていた。判定は booking.subsidy_for() が唯一の出どころ。 #}
+          {% if subsidy_of['GC']['eligible'] %}
+          <div class="price-subsidy" style="color:#10b981;font-weight:600">
+            Corporate training: effectively ¥{{ '{:,}'.format(subsidy_of['GC']['net']) }} (subsidy −¥{{ '{:,}'.format(subsidy_of['GC']['grant']) }})</div>
+          {% else %}
+          <div class="price-subsidy" style="color:#64748b">※ {{ subsidy_of['GC']['reason'] }}</div>
+          {% endif %}
+          <a href="/en/vibe-coding/course-gc" class="toggle-btn" style="display:block;text-align:center;text-decoration:none">View course details →</a>
+        </div>
+      </div>
+      <!-- GD -->
+      <div class="course-card-lp c-d" id="course-gd">
+        <div class="course-head"><span class="course-step-tag">COURSE GD</span><h3>AI Security and Governance</h3></div>
+        <div class="course-body-lp">
+          <div class="course-meta-lp"><span>{{ icon('clock', 14) }} 1 day (6 hours)</span><span>{{ icon('user-round', 14) }} Staff responsible for AI usage rules and information security</span><span>{{ icon('monitor', 14) }} Online (on-site also available; expenses extra)</span></div>
+          <p class="course-desc-lp">Learn in practice how to address vulnerabilities in AI-generated code, defend against prompt injection and draw up internal AI guidelines.</p>
+          <div class="course-price"><span class="price-main">¥{{ '{:,}'.format(prices['GD']) }}</span><span class="price-sub"> per person (tax incl.)</span></div>
+          <div class="price-subsidy">{{ icon('banknote', 15, stroke=1.8) }} Subsidy-eligible for corporate training — effectively ¥{{ '{:,}'.format(subsidy_net_typical) }}</div>
+          <a href="/en/vibe-coding/course-gd" class="toggle-btn" style="display:block;text-align:center;text-decoration:none">View course details →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- GE（5つ目のコース） -->
+    <div style="margin-top:24px">
+      <div class="course-card-lp" style="border-color:#8b5cf6" id="course-ge">
+        {# ⛔ #8b5cf6 に戻さないこと。白文字が乗ると比4.23で基準4.5に届かない
+           （他の4つは .c-a〜.c-d 側で濃くしたが、ここだけ直書きで残っていた）。
+           ⛔ 直書きは見落とす。色はクラス側に置くのが本来 #}
+        <div class="course-head"><span class="course-step-tag" style="background:#6d28d9">COURSE GE</span><h3>AI Creative Design</h3></div>
+        <div class="course-body-lp">
+          <div class="course-meta-lp"><span>{{ icon('clock', 14) }} 1 day (6 hours)</span><span>{{ icon('user-round', 14) }} Staff in design, marketing and PR</span><span>{{ icon('monitor', 14) }} Online (on-site also available; expenses extra)</span></div>
+          <p class="course-desc-lp">Learn creative workflows using image generation AI (Midjourney / DALL-E / Stable Diffusion), video generation AI (such as Sora) and voice AI.</p>
+          <div class="course-price"><span class="price-main">¥{{ '{:,}'.format(prices['GE']) }}</span><span class="price-sub"> per person (tax incl.)</span></div>
+          <div class="price-subsidy">{{ icon('banknote', 15, stroke=1.8) }} Subsidy-eligible for corporate training — effectively ¥{{ '{:,}'.format(subsidy_net_typical) }}</div>
+          <a href="/en/vibe-coding/course-ge" class="toggle-btn" style="display:block;text-align:center;text-decoration:none;border-color:#6d28d9;color:#6d28d9">View course details →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 子ども向け・業種特化リンク -->
+    <div style="margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <a href="/en/vibe-coding/kids" style="display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:28px;text-decoration:none;transition:all .2s">
+        <div style="margin-bottom:10px;color:#3b82f6">{{ icon('users-round', 28, stroke=1.6) }}</div>
+        <h3 style="font-size:16px;font-weight:700;color:#0d1b3e;margin-bottom:6px">Courses for children (GK1/GK2/GK3)</h3>
+        <p style="font-size:13px;color:#64748b;line-height:1.7;margin-bottom:12px">For Japanese school grades 3 to 9 (ages 8–14). Parents can join too. A programming experience from ¥9,800.</p>
+        <span style="font-size:13px;font-weight:600;color:#3b82f6">Learn more →</span>
+      </a>
+      <a href="/en/vibe-coding/manufacturing" style="display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:28px;text-decoration:none;transition:all .2s">
+        <div style="margin-bottom:10px;display:flex;gap:10px;color:#3b82f6">{{ icon('factory', 24, stroke=1.6) }}{{ icon('stethoscope', 24, stroke=1.6) }}{{ icon('landmark', 24, stroke=1.6) }}{{ icon('truck', 24, stroke=1.6) }}{{ icon('hard-hat', 24, stroke=1.6) }}</div>
+        <h3 style="font-size:16px;font-weight:700;color:#0d1b3e;margin-bottom:6px">Industry-specific courses (5 industries × 3 levels)</h3>
+        <p style="font-size:13px;color:#64748b;line-height:1.7;margin-bottom:12px">Manufacturing, healthcare, finance, logistics and construction. Solve industry-specific challenges with AI. From ¥{{ '{:,}'.format(prices['GM-A']) }}</p>
+        <span style="font-size:13px;font-weight:600;color:#3b82f6">Learn more →</span>
+      </a>
+    </div>
+
+    <!-- Quiz -->
+    <div class="quiz-wrap" id="quiz">
+      <h3>Find your course</h3>
+      <p>Answer three questions and we will suggest the best course for you.</p>
+      <div class="quiz-q" id="q1"><label>Q1. How much programming experience do you have?</label><div class="quiz-opts"><div class="quiz-opt" onclick="quizAnswer(1,'none',this)">None at all</div><div class="quiz-opt" onclick="quizAnswer(1,'little',this)">A little / learned in a course</div><div class="quiz-opt" onclick="quizAnswer(1,'pro',this)">I use it at work</div></div></div>
+      <div class="quiz-q" id="q2" style="display:none"><label>Q2. What is your main goal?</label><div class="quiz-opts"><div class="quiz-opt" onclick="quizAnswer(2,'try',this)">I want to try it first</div><div class="quiz-opt" onclick="quizAnswer(2,'work',this)">I want to use it at work</div><div class="quiz-opt" onclick="quizAnswer(2,'team',this)">I want to introduce it to my team or organization</div></div></div>
+      <div class="quiz-q" id="q3" style="display:none"><label>Q3. How interested are you in security and governance?</label><div class="quiz-opts"><div class="quiz-opt" onclick="quizAnswer(3,'low',this)">I haven’t thought about it yet</div><div class="quiz-opt" onclick="quizAnswer(3,'high',this)">I think it’s important / it’s my responsibility</div></div></div>
+      <div class="quiz-result" id="quiz-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Subsidy -->
+<section class="sec" id="subsidy">
+  <div class="wrap">
+    <div class="sec-label">SUBSIDY</div>
+    <h2 class="sec-title">With the subsidy,<br>effectively less than half price</h2>
+    <p class="sec-desc">With the Tokyo Shigoto Foundation’s DX Reskilling Subsidy (<span lang="ja">東京しごと財団「DXリスキリング助成金」</span>), <strong>three quarters</strong> of the course fee is covered.</p>
+    {# ⛔ 助成後の金額を直書きしないこと。値は booking.subsidy_for() が唯一の
+       出どころ（旧「実質¥24,800」＝廃止した事業外スキルアップ助成金の値が
+       4ファイルに散っていた。2026-08-15 実害） #}
+    <table class="subsidy-table">
+      <thead><tr><th>Course</th><th>Fee</th><th>Subsidy (3/4)</th><th>Your actual cost</th></tr></thead>
+      <tbody>
+        <tr><td>GA: Generative AI Basics (6h)</td><td>¥{{ '{:,}'.format(prices['GA']) }}</td><td>−¥{{ '{:,}'.format(subsidy_of['GA']['grant']) }}</td><td class="hi">Effectively ¥{{ '{:,}'.format(subsidy_of['GA']['net']) }}</td></tr>
+        <tr><td>GB: Vibe Coding in Practice (6h)</td><td>¥{{ '{:,}'.format(prices['GB']) }}</td><td>−¥{{ '{:,}'.format(subsidy_of['GB']['grant']) }}</td><td class="hi">Effectively ¥{{ '{:,}'.format(subsidy_of['GB']['net']) }}</td></tr>
+        <tr><td>GD: AI Security (6h)</td><td>¥{{ '{:,}'.format(prices['GD']) }}</td><td>−¥{{ '{:,}'.format(subsidy_of['GD']['grant']) }}</td><td class="hi">Effectively ¥{{ '{:,}'.format(subsidy_of['GD']['net']) }}</td></tr>
+        <tr><td>GE: AI Creative Design (6h)</td><td>¥{{ '{:,}'.format(prices['GE']) }}</td><td>−¥{{ '{:,}'.format(subsidy_of['GE']['grant']) }}</td><td class="hi">Effectively ¥{{ '{:,}'.format(subsidy_of['GE']['net']) }}</td></tr>
+        {# ⛔ ここも直書きしないこと。GC は 2026-08-17 に「1研修6.25時間 × 全2研修」
+           として掲載し直して対象になった。時間の表記も subsidy_for から出す。 #}
+        <tr><td>GC: AI Business Automation Master ({{ '%g'|format(subsidy_of['GC']['hours']) }}h per training unit × {{ subsidy_of['GC']['sessions'] }} units)</td><td>¥{{ '{:,}'.format(prices['GC']) }}</td>
+          {% if subsidy_of['GC']['eligible'] %}
+          <td>−¥{{ '{:,}'.format(subsidy_of['GC']['grant']) }}</td><td class="hi">Effectively ¥{{ '{:,}'.format(subsidy_of['GC']['net']) }}</td>
+          {% else %}
+          <td colspan="2" style="color:#64748b">{{ subsidy_of['GC']['reason'] }}</td>
+          {% endif %}
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top:20px;font-size:13px;color:#718096;line-height:1.8">* Tokyo Shigoto Foundation DX Reskilling Subsidy, FY2026. It covers <strong>employees</strong> of companies in Tokyo; <strong>company representatives and sole proprietors themselves are not eligible</strong>.<br>* The company must pay the full fee, and the training must take place during working hours as part of employees’ duties.<br>* Subsidy cap: ¥{{ '{:,}'.format(subsidy_cap_person) }} per person per training unit (up to ¥{{ '{:,}'.format(subsidy_cap_company) }} per company). An advance application through jGrants is required at least one month before the training starts.<br>* {{ subsidy_note_full }}<br>* <a href="/en/subsidy" style="color:#10b981;font-weight:600;">How to apply and the documents we issue →</a></p>
+  </div>
+</section>
+
+<!-- Corporate -->
+<section class="sec">
+  <div class="wrap">
+    <div class="corp-section">
+      <div>
+        <div class="sec-label">CORPORATE</div>
+        <h2 class="sec-title">Customized<br>corporate training</h2>
+        <p class="sec-desc" style="margin-bottom:28px">We customize course content to your industry, challenges and existing systems. Exercises are replaced with your own work so participants can apply what they learn right after the training.</p>
+        <a href="#inquiry-section" class="btn-corp">Discuss corporate training →</a>
+      </div>
+      <div class="corp-grid">
+        <div class="corp-item"><div class="corp-item-icon">{{ icon('factory', 26, stroke=1.6) }}</div><h4>Manufacturing</h4><p>Automating production management and quality inspection</p></div>
+        <div class="corp-item"><div class="corp-item-icon">{{ icon('landmark', 26, stroke=1.6) }}</div><h4>Finance</h4><p>Risk analysis and report automation</p></div>
+        <div class="corp-item"><div class="corp-item-icon">{{ icon('stethoscope', 26, stroke=1.6) }}</div><h4>Healthcare</h4><p>Data management and booking systems</p></div>
+        <div class="corp-item"><div class="corp-item-icon">{{ icon('hard-hat', 26, stroke=1.6) }}</div><h4>Construction</h4><p>More efficient site management and safety reporting</p></div>
+        <div class="corp-item"><div class="corp-item-icon">{{ icon('truck', 26, stroke=1.6) }}</div><h4>Logistics</h4><p>Delivery optimization and inventory management</p></div>
+        <div class="corp-item"><div class="corp-item-icon">{{ icon('building-2', 26, stroke=1.6) }}</div><h4>Local government</h4><p>Resident services and digital front desks</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-label">FAQ</div>
+    <h2 class="sec-title">Frequently asked questions</h2>
+    <div style="margin-top:32px">
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is it okay if I have no programming experience?</div><div class="faq-a">Yes. Course GA (Generative AI Basics) is designed for complete beginners. Basic computer skills (typing and using a browser) are enough.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Which course should I start with?</div><div class="faq-a">Beginners should start with Course GA (Generative AI Basics). If you want to build your own business apps, you can start with Course GB (Vibe Coding in Practice). You can also use “Find your course” above.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I take the courses online?</div><div class="faq-a">Yes. All courses are held online (live and interactive) by default. Courses GA, GB, GD and GE can also be held at a venue (venue, equipment, and the instructor’s travel and accommodation costs are not included in the fee and are quoted separately). Course GC (AI Business Automation Master) is online only (Wednesday evenings).</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Which AI tools are used?</div><div class="faq-a">We mainly use Cursor (an AI code editor), along with generative AI such as Claude and ChatGPT as appropriate. You will gain skills that work across tools without depending on any particular vendor.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is it hard to apply for the subsidy?</div><div class="faq-a">Applications to the Tokyo Shigoto Foundation are made through jGrants (online application). JGAIA supports you from preparing the required documents to submitting the application. An advance application is required at least one month before the course.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is there support after the course?</div><div class="faq-a">We provide an online community (Slack) for graduates. Use it to ask instructors questions, exchange information with other participants and share news about the latest tools.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is a certificate issued?</div><div class="faq-a">Yes. A JGAIA-certified certificate of completion is issued on completing each course. For corporate training, we also provide a list of participants and certificates of attendance.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do JQCA and JGAIA courses differ?</div><div class="faq-a">JQCA (Japan Quantum Computing Association) courses specialize in “AI × quantum computing.” JGAIA courses contain no quantum elements and specialize in generative AI for business professionals in general. If you want to start with generative AI, we recommend JGAIA.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact + CTA -->
+<div class="cta-section" id="inquiry-section" style="border-top:1px solid #e2e8f0">
+  <div class="wrap">
+    <div class="cta-inner">
+      <div>
+        <div class="sec-label">CONTACT</div>
+        {# ⛔ このフォームが「お申し込み」を名乗らないこと（2026-08-17 社長ご指摘）。
+           ここはメールを送るだけで**予約台帳には入らない**＝席も押さえられず、
+           講師も割り当たらず、請求書も受講証明書も出ない。申し込んだつもりの方を
+           ここで受けてしまうのがいちばん重い事故。お申し込みは各コースの詳細
+           ページ（開催日を選ぶ画面）へ送る。 #}
+        <h2 class="sec-title" style="margin-bottom:12px">Inquiries and<br>consultation</h2>
+        <p style="font-size:15px;color:#4a5568;line-height:1.8;margin-bottom:28px">
+          To apply, choose a date via <a href="#courses" style="color:#1d4ed8;text-decoration:underline;font-weight:700">“View course details”</a> for each course (this form does not reserve a seat).<br>
+          For questions or to discuss corporate training, please feel free to use this form. We will reply within two business days. Courses and exams are conducted in Japanese.</p>
+        <form id="main-form" onsubmit="return submitForm(event, this)">
+          <div class="form-group"><label>Name *</label><input type="text" name="name" required></div>
+          <div class="form-group"><label>Email address *</label><input type="email" name="email" required></div>
+          <div class="form-group"><label>Company name (for companies)</label><input type="text" name="company"></div>
+          <div class="form-group"><label>Course of interest</label><select name="course"><option value="">Please select</option><option value="GA: 生成AI入門1日（¥{{ '{:,}'.format(prices['GA']) }}）">GA: Generative AI Basics, 1 day (¥{{ '{:,}'.format(prices['GA']) }})</option><option value="GB: バイブコーディング実践1日（¥{{ '{:,}'.format(prices['GB']) }}）">GB: Vibe Coding in Practice, 1 day (¥{{ '{:,}'.format(prices['GB']) }})</option><option value="GC: AI業務自動化マスター 全5回夜間（¥{{ '{:,}'.format(prices['GC']) }}）">GC: AI Business Automation Master, 5 evening sessions (¥{{ '{:,}'.format(prices['GC']) }})</option><option value="GD: AIセキュリティ・ガバナンス（¥{{ '{:,}'.format(prices['GD']) }}）">GD: AI Security and Governance (¥{{ '{:,}'.format(prices['GD']) }})</option><option value="GE: AIクリエイティブデザイン（¥{{ '{:,}'.format(prices['GE']) }}）">GE: AI Creative Design (¥{{ '{:,}'.format(prices['GE']) }})</option><option value="子ども向けコース（GK1/GK2/GK3）">Courses for children (GK1/GK2/GK3)</option><option value="業種特化型コース">Industry-specific courses</option><option value="法人カスタマイズ研修">Customized corporate training</option></select></div>
+          <div class="form-group"><label>Your message</label><textarea name="message" placeholder="Please write your questions or requests"></textarea></div>
+          <button type="submit" class="btn-submit">Send →</button>
+          <div class="form-status" id="form-status"></div>
+        </form>
+      </div>
+      <div class="cta-right">
+        <div class="cta-item"><div class="cta-item-num">01</div><h4>From ¥{{ '{:,}'.format(prices['GA']) }}</h4><p>Gain job-ready skills in a 6-hour, one-day intensive course (certification exam fee included)</p></div>
+        <div class="cta-item"><div class="cta-item-num">02</div><h4>Less than half price with the subsidy</h4><p>With the Tokyo Shigoto Foundation subsidy, corporate training costs effectively ¥{{ '{:,}'.format(subsidy_net_typical) }}</p></div>
+        <div class="cta-item"><div class="cta-item-num">03</div><h4>JGAIA-certified certificate</h4><p>A certificate is issued on completing each course</p></div>
+        <div class="cta-item"><div class="cta-item-num">04</div><h4>Corporate customization</h4><p>Training designed around your industry and challenges</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.lp-body -->
+
+<!-- Mobile CTA -->
+{# ⛔ 下端のボタンから「お申し込み」を名乗って問い合わせ欄へ送らないこと。
+   申し込みたい方はコース一覧（→詳細→開催日）へ送る #}
+<div class="mobile-cta"><a href="#courses">From ¥{{ '{:,}'.format(prices['GA']) }} — view courses and apply →</a></div>
+{% include "_cancel_note.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleCurriculum(btn){var c=btn.nextElementSibling;c.classList.toggle('open');btn.textContent=c.classList.contains('open')?'Close curriculum ×':'View curriculum →'}
+// ⛔ ここにあった toggleApply（カード内に「申し込む →」の欄を開く関数）は2026-08-17 に削除した。どこからも呼ばれておらず、押しても席は押さえられない（/api/inquiry にメールを送るだけ）＝申し込んだつもりの方を受けてしまう。お申し込みは各コース詳細の「開催日を見て申し込む」から。⛔ 復活させないこと。
+async function submitForm(e,form){e.preventDefault();var st=form.querySelector('.form-status'),btn=form.querySelector('button[type="submit"]'),d=Object.fromEntries(new FormData(form));btn.disabled=true;btn.textContent='Sending...';st.className='form-status';st.textContent='';try{var r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});var j=await r.json();if(r.ok){st.className='form-status ok';st.textContent='Sent. We will contact you within two business days.';form.reset()}else throw new Error(j.error||'An error occurred')}catch(err){st.className='form-status err';st.textContent=err.message}btn.disabled=false;btn.textContent=form.querySelector('[name="course"][type="hidden"]')?'Apply →':'Send →';return false}
+function toggleFaq(el){el.classList.toggle('open');el.nextElementSibling.classList.toggle('open')}
+var qs={};
+function quizAnswer(q,v,el){qs['q'+q]=v;el.parentElement.querySelectorAll('.quiz-opt').forEach(function(o){o.classList.remove('sel')});el.classList.add('sel');if(q===1)document.getElementById('q2').style.display='';if(q===2)document.getElementById('q3').style.display='';if(q===3)showQuizResult()}
+var SUBSIDY_NET='{{ '{:,}'.format(subsidy_net_typical) }}';
+/* ⛔ 受講料をこの下の文面に直書きしないこと。金額を動かした日に、診断結果の
+   吹き出しだけが古い額を出し続ける（2026-08-17 に実際に残っていた）。 */
+var PRICE_GA='{{ '{:,}'.format(prices['GA']) }}';
+function showQuizResult(){var rec,desc;if(qs.q2==='team'){rec='Course GC: AI Business Automation Master';desc='If you are looking to improve how your organization works, this master course, which teaches AI business automation systematically over five evening sessions, is the best fit.'}else if(qs.q3==='high'){rec='Course GD: AI Security and Governance';desc='For those with a strong interest in security and governance. You will go as far as drawing up internal guidelines.'}else if(qs.q1==='none'||qs.q2==='try'){rec='Course GA: Generative AI Basics (1 Day)';desc='Start by learning to use the three major AI tools in one 6-hour day. ¥'+PRICE_GA+' (certification exam fee included); for corporate training, effectively ¥'+SUBSIDY_NET+' with the subsidy.'}else{rec='Course GB: Vibe Coding in Practice (1 Day)';desc='For those with some experience. In one 6-hour day, take a business app from planning to building to deployment.'}var el=document.getElementById('quiz-result');el.innerHTML='<h4>Recommended: '+rec+'</h4><p>'+desc+'</p>';el.classList.add('show')}
+var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='none';io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.problem-card,.step-card,.course-card-lp,.corp-item,.cta-item,.faq-item').forEach(function(el,i){el.style.cssText+='opacity:0;transform:translateY(20px);transition:opacity .5s '+i*.05+'s ease,transform .5s '+i*.05+'s ease;';io.observe(el)});
+</script>
+{% endblock %}

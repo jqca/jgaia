@@ -1,0 +1,737 @@
+{% extends "base.html" %}
+{% block title %}GPU / Computing Environment Guide{% endblock %}
+{% block description %}An introduction, by use case, to the best GPU products for generative AI development and training. From individual learning to data centers, JGAIA helps you choose the right computing environment.{% endblock %}
+
+{% block extra_css %}
+/* ── GPU Guide ── */
+.gpu-intro {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: #333;
+    margin-bottom: 2em;
+}
+.gpu-category {
+    margin-top: 3em;
+}
+.gpu-category-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #041f4e;
+    margin-bottom: 0.3em;
+}
+.gpu-category-title .cat-icon {
+    font-size: 1.6em;
+    line-height: 1;
+}
+.gpu-category-sub {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 1.5em;
+    padding-bottom: 1em;
+    border-bottom: 2px solid #e0e0e0;
+}
+.gpu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5em;
+}
+.gpu-card {
+    background: #f7f8fc;
+    border-radius: 16px;
+    padding: 1.8em;
+    border: 1px solid #e8eaf0;
+    transition: box-shadow 0.2s, transform 0.15s;
+    display: flex;
+    flex-direction: column;
+}
+.gpu-card:hover {
+    box-shadow: 0 8px 28px rgba(4, 31, 78, 0.1);
+    transform: translateY(-2px);
+}
+.gpu-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.8em;
+}
+.gpu-card-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #041f4e;
+    line-height: 1.3;
+}
+.gpu-card-badge {
+    display: inline-block;
+    padding: 0.2em 0.7em;
+    border-radius: 2em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 0.5em;
+}
+.badge-popular {
+    background: #ef4444;
+    color: #fff;
+}
+.badge-pro {
+    background: #041f4e;
+    color: #fff;
+}
+.badge-new {
+    background: #059669;
+    color: #fff;
+}
+.badge-value {
+    background: #d97706;
+    color: #fff;
+}
+.gpu-card-maker {
+    font-size: 0.82rem;
+    color: #888;
+    margin-bottom: 1em;
+    font-weight: 500;
+}
+.gpu-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6em;
+    margin-bottom: 1.2em;
+}
+.gpu-spec-item {
+    background: #fff;
+    border-radius: 10px;
+    padding: 0.6em 0.8em;
+    text-align: center;
+}
+.gpu-spec-label {
+    font-size: 0.7rem;
+    color: #888;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.gpu-spec-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #041f4e;
+    margin-top: 0.15em;
+}
+.gpu-usecase {
+    font-size: 0.88rem;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 1.2em;
+    flex: 1;
+}
+.gpu-price {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #041f4e;
+    margin-bottom: 1em;
+}
+.gpu-price small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #888;
+}
+.gpu-cta {
+    display: block;
+    width: 100%;
+    padding: 0.7em;
+    background: #041f4e;
+    color: #fff;
+    border: none;
+    border-radius: 2em;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.gpu-cta:hover {
+    background: #0a3a8a;
+}
+
+/* Cloud section */
+.cloud-banner {
+    background: linear-gradient(135deg, #041f4e 0%, #0a3a8a 100%);
+    border-radius: 16px;
+    padding: 2.5em;
+    color: #fff;
+    margin-top: 3em;
+    display: flex;
+    gap: 2em;
+    align-items: center;
+}
+.cloud-banner-content { flex: 1; }
+.cloud-banner-content h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 0.5em;
+    color: #fff;
+}
+.cloud-banner-content p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    opacity: 0.9;
+    margin-bottom: 1em;
+}
+.cloud-features {
+    display: flex;
+    gap: 1.5em;
+    flex-wrap: wrap;
+    margin-bottom: 1.5em;
+}
+.cloud-feature {
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+.cloud-cta {
+    display: inline-block;
+    padding: 0.8em 2.5em;
+    background: #fff;
+    color: #041f4e;
+    border-radius: 2em;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: opacity 0.2s;
+}
+.cloud-cta:hover { opacity: 0.9; }
+
+/* Bottom CTA */
+.gpu-bottom-cta {
+    text-align: center;
+    margin-top: 3em;
+    padding: 3em 2em;
+    background: #f0f2f7;
+    border-radius: 16px;
+}
+.gpu-bottom-cta h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #041f4e;
+    margin-bottom: 0.5em;
+}
+.gpu-bottom-cta p {
+    font-size: 0.95rem;
+    color: #555;
+    margin-bottom: 1.5em;
+    line-height: 1.7;
+}
+
+/* Note */
+.gpu-note {
+    margin-top: 2em;
+    font-size: 0.82rem;
+    color: #888;
+    line-height: 1.7;
+}
+
+@media screen and (max-width: 1200px) {
+    .gpu-grid { grid-template-columns: 1fr; }
+    .gpu-specs { grid-template-columns: 1fr 1fr; }
+    .cloud-banner { flex-direction: column; }
+    .cloud-features { flex-direction: column; gap: 0.5em; }
+}
+{% endblock %}
+
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>GPU / Computing Guide</h1>
+        <div class="page-hero__sub">A guide to GPUs and computing environments</div>
+    </div>
+
+    <div class="page-section" style="max-width: 1100px;">
+        <div class="panel panel-rounded">
+
+            <p class="gpu-intro">
+                For generative AI development and training, choosing a GPU that fits your use case is essential.<br>
+                JGAIA proposes the best computing environment for participants in our Vibe Coding courses and for our members.<br>
+                From GPUs for individual learning to data center products, we can refer you to suppliers according to your needs.
+            </p>
+
+            <!-- ===== 個人・学習者向け ===== -->
+            <div class="gpu-category">
+                <div class="gpu-category-title">
+                    <span class="cat-icon">{{ icon('laptop', 26, stroke=1.6) }}</span>
+                    GPUs for Individuals and Learners
+                </div>
+                <p class="gpu-category-sub">For vibe coding, image generation and local LLM inference. Also ideal as your first GPU.</p>
+
+                <div class="gpu-grid">
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">GeForce RTX 5070 Ti</div>
+                            <span class="gpu-card-badge badge-popular">Popular</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">16 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">CUDA Cores</div>
+                                <div class="gpu-spec-value">8,960</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">TDP</div>
+                                <div class="gpu-spec-value">300W</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Generation</div>
+                                <div class="gpu-spec-value">5th gen</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">With 16GB of VRAM, it comfortably handles Stable Diffusion, LoRA fine-tuning and inference of 13B models. The most balanced card for beginners through intermediate users.</p>
+                        <div class="gpu-price">&#165;170,000 ~ &#165;230,000 <small>(tax incl., reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">GeForce RTX 5090</div>
+                            <span class="gpu-card-badge badge-new">Top of the line</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">32 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP16</div>
+                                <div class="gpu-spec-value">209.5 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">CUDA Cores</div>
+                                <div class="gpu-spec-value">21,760</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">TDP</div>
+                                <div class="gpu-spec-value">575W</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">With 32GB of VRAM, it can even run local inference of 70B-parameter models (quantized versions). The most powerful consumer card for AI development.</p>
+                        <div class="gpu-price">&#165;550,000 ~ &#165;750,000 <small>(tax incl., reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">GeForce RTX 5080</div>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">16 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP16</div>
+                                <div class="gpu-spec-value">112.6 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">CUDA Cores</div>
+                                <div class="gpu-spec-value">10,752</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">TDP</div>
+                                <div class="gpu-spec-value">360W</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">16GB of VRAM plus high compute performance. An upper-midrange card, ideal if you need more performance than the 5070 Ti but not a 5090.</p>
+                        <div class="gpu-price">&#165;220,000 ~ &#165;350,000 <small>(tax incl., reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">GeForce RTX 5070</div>
+                            <span class="gpu-card-badge badge-value">Best value</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">12 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP16</div>
+                                <div class="gpu-spec-value">61.7 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">CUDA Cores</div>
+                                <div class="gpu-spec-value">6,144</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">TDP</div>
+                                <div class="gpu-spec-value">250W</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">With 12GB of VRAM, it is ideal for entry-level use and inference of small models. Equipped with 5th-generation Tensor Cores and supports FP4. The most affordable Blackwell-generation GPU.</p>
+                        <div class="gpu-price">&#165;100,000 ~ &#165;150,000 <small>(tax incl., reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">Radeon RX 9070 XT</div>
+                        </div>
+                        <div class="gpu-card-maker">AMD / RDNA 4</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">16 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">AI performance</div>
+                                <div class="gpu-spec-value">1,557 TOPS</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Stream Proc.</div>
+                                <div class="gpu-spec-value">4,096</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Supports</div>
+                                <div class="gpu-spec-value">ROCm</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">AMD's first card with dedicated AI tensor cores. Its 16GB of VRAM is larger than the RTX 5070's. For cost-conscious users with a ROCm-enabled PyTorch environment.</p>
+                        <div class="gpu-price">&#165;90,000 ~ &#165;130,000 <small>(tax incl., reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===== プロフェッショナル・企業向け ===== -->
+            <div class="gpu-category">
+                <div class="gpu-category-title">
+                    <span class="cat-icon">{{ icon('building', 26, stroke=1.6) }}</span>
+                    GPUs for Professionals and Enterprises
+                </div>
+                <p class="gpu-category-sub">For workstation use, with ISV certification and ECC support. For corporate AI development teams.</p>
+
+                <div class="gpu-grid">
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">RTX PRO 6000<br>Blackwell</div>
+                            <span class="gpu-card-badge badge-new">2026 pick</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell / Workstation</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">96 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP32</div>
+                                <div class="gpu-spec-value">125 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Tensor Cores</div>
+                                <div class="gpu-spec-value">752</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">1,792 GB/s</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">With 96GB of GDDR7, it is the only workstation GPU that can fit a full 70B model on a single card. The prime choice for enterprise AI development. ECC support and ISV certification.</p>
+                        <div class="gpu-price">$13,250 ~ <small>(approx. ¥2,000,000+, reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">RTX 6000 Ada</div>
+                            <span class="gpu-card-badge badge-pro">Proven track record</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Ada Lovelace / Workstation</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">48 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">960 GB/s</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Tensor Cores</div>
+                                <div class="gpu-spec-value">568</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Generation</div>
+                                <div class="gpu-spec-value">4th gen</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">A 48GB VRAM model with stable supply. Ample capacity for inference and fine-tuning of large models. Widely deployed.</p>
+                        <div class="gpu-price">$7,350 ~ <small>(approx. ¥1,100,000+, reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">RTX 5000 Ada</div>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Ada Lovelace / Workstation</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">32 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Generation</div>
+                                <div class="gpu-spec-value">4th gen</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">ECC</div>
+                                <div class="gpu-spec-value">Yes</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">ISV certified</div>
+                                <div class="gpu-spec-value">Yes</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">An entry-level workstation GPU with 32GB of VRAM. For companies that need ISV certification for business use while keeping costs down.</p>
+                        <div class="gpu-price">$4,000 ~ <small>(approx. ¥600,000+, reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===== データセンター向け ===== -->
+            <div class="gpu-category">
+                <div class="gpu-category-title">
+                    <span class="cat-icon">{{ icon('monitor', 26, stroke=1.6) }}</span>
+                    GPUs for Data Centers and Servers
+                </div>
+                <p class="gpu-category-sub">For building large-scale training and inference infrastructure. We can also work with the data center business of Chodai Co., Ltd.'s Quantum Promotion Department.</p>
+
+                <div class="gpu-grid">
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">NVIDIA B200</div>
+                            <span class="gpu-card-badge badge-new">Latest</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell / Data center</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">192 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP8</div>
+                                <div class="gpu-spec-value">4,500 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP16/BF16</div>
+                                <div class="gpu-spec-value">2,250 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">8,000 GB/s</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">The latest data-center-grade GPU of the Blackwell generation. 2.2x the training performance of the H100, and FP8 support doubles inference efficiency. The prime choice for next-generation AI infrastructure.</p>
+                        <div class="gpu-price">$30,000 ~ $50,000 <small>(reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">NVIDIA H200</div>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Hopper / Data center</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">141 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP16</div>
+                                <div class="gpu-spec-value">1,979 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">4,800 GB/s</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">HBM3e</div>
+                                <div class="gpu-spec-value">Yes</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">A memory-enhanced version of the H100. 141GB of HBM3e gives it outstanding memory capacity for inference of large models. Stable supply.</p>
+                        <div class="gpu-price">$30,000 ~ $40,000 <small>(reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">NVIDIA H100 SXM5</div>
+                            <span class="gpu-card-badge badge-pro">Standard</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Hopper / Data center</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">80 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">FP16</div>
+                                <div class="gpu-spec-value">1,979 TF</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">3,350 GB/s</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">HBM3</div>
+                                <div class="gpu-spec-value">Yes</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">The standard for AI data centers, with an extensive deployment record and stable supply. Cloud use is also affordable at $2–4/hr. For companies that want to build their infrastructure on the H100 first.</p>
+                        <div class="gpu-price">$25,000 ~ $40,000 <small>(reference price)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">NVIDIA GB200 NVL72</div>
+                            <span class="gpu-card-badge badge-new">Hyperscale</span>
+                        </div>
+                        <div class="gpu-card-maker">NVIDIA / Blackwell + Grace / Rack-scale</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Configuration</div>
+                                <div class="gpu-spec-value">72×B200</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">GPU performance</div>
+                                <div class="gpu-spec-value">2,500 TF/GPU</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">NVLink</div>
+                                <div class="gpu-spec-value">1.8 TB/s/GPU</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">CPU</div>
+                                <div class="gpu-spec-value">36×Grace</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">A rack-scale system connecting 72 B200 GPUs with fifth-generation NVLink. For training trillion-parameter models. Please also consult us about support for data center construction.</p>
+                        <div class="gpu-price">Per rack <small>(individual quotation)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">AMD MI300X</div>
+                            <span class="gpu-card-badge badge-value">Top-class VRAM</span>
+                        </div>
+                        <div class="gpu-card-maker">AMD / CDNA 3 / Data center</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">192 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">5,300 GB/s</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">TDP</div>
+                                <div class="gpu-spec-value">750W</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Cloud</div>
+                                <div class="gpu-spec-value">$0.95~/hr</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">192GB of HBM3, 2.4x the memory of the H100 (80GB). Large LLMs can be loaded entirely into GPU memory. Cloud prices from as low as $0.95/hr.</p>
+                        <div class="gpu-price">Individual quotation <small>(cloud: $0.95~/hr)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                    <div class="gpu-card">
+                        <div class="gpu-card-header">
+                            <div class="gpu-card-name">AMD MI325X</div>
+                            <span class="gpu-card-badge badge-new">256GB</span>
+                        </div>
+                        <div class="gpu-card-maker">AMD / CDNA 3 / Data center</div>
+                        <div class="gpu-specs">
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">VRAM</div>
+                                <div class="gpu-spec-value">256 GB</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Bandwidth</div>
+                                <div class="gpu-spec-value">6,000 GB/s</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">vs MI300X</div>
+                                <div class="gpu-spec-value">+33% memory</div>
+                            </div>
+                            <div class="gpu-spec-item">
+                                <div class="gpu-spec-label">Cloud</div>
+                                <div class="gpu-spec-value">$2.00~/hr</div>
+                            </div>
+                        </div>
+                        <p class="gpu-usecase">256GB of HBM3e is among the largest VRAM capacities currently available. 33% more memory and 13% more bandwidth than the MI300X. For inference infrastructure for very large models.</p>
+                        <div class="gpu-price">Individual quotation <small>(cloud: $2.00~/hr)</small></div>
+                        <a href="/en/contact" class="gpu-cta">Inquiries and Quotations</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===== MiraiCloudia GPUクラウド ===== -->
+            <div class="cloud-banner">
+                <div class="cloud-banner-content">
+                    <h3>MiraiCloudia GPU Cloud</h3>
+                    <p>
+                        Ideal for testing before purchasing GPUs, or for short-term projects.<br>
+                        It can also be used for trial operation before an on-premises deployment.
+                    </p>
+                    <div class="cloud-features">
+                        <span class="cloud-feature">{{ icon('check', 13) }} No initial cost</span>
+                        <span class="cloud-feature">{{ icon('check', 13) }} Flexible monthly plans</span>
+                        <span class="cloud-feature">{{ icon('check', 13) }} Technical support included</span>
+                    </div>
+                    <a href="/en/contact" class="cloud-cta">Inquire about GPU Cloud</a>
+                </div>
+            </div>
+
+            <!-- ===== お問い合わせCTA ===== -->
+            <div class="gpu-bottom-cta">
+                <h3>We Propose the Best GPU Environment for You</h3>
+                <p>
+                    "I don't know which GPU to choose." "I'd like advice on a configuration that fits my budget."<br>
+                    Please feel free to contact us. We will propose the best configuration for your use case and budget.
+                </p>
+                <a href="/en/contact" class="gpu-cta" style="display: inline-block; width: auto; padding: 0.8em 3em;">Contact Us</a>
+            </div>
+
+            <p class="gpu-note">
+                * Prices shown are reference prices as of June 2026 and may change due to exchange rate fluctuations and stock availability.<br>
+                * JGAIA is not a sales agent; we refer you to suppliers through our partner companies.<br>
+                * For deployment of data center products, we can also advise on the design and construction of the installation environment.
+            </p>
+
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model App Example (Manufacturing) No.1 Production Schedule Optimization | Adoption Evaluation Service</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="common.css">
+<style>
+.val{font-weight:800;color:var(--navy);font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.tabs button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+.scroll{overflow-x:auto}
+@media (max-width:980px){.app-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.scroll table.t{min-width:640px}#gantt-wrap svg{min-width:640px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--gray);margin:4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+tr.best td{background:#f0faf4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.controls input[type=range]{width:100%}.controls label{width:100%}}
+.big{font-size:20px;font-weight:800;color:var(--navy)}
+.trial{background:var(--sky);border-radius:10px;padding:12px 14px}
+.trial ol{margin:6px 0 0 1.2em;padding:0}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <span class="no">Model app No.1</span>
+  <h1>Production schedule optimization (assigning and sequencing orders)</h1>
+  <span class="tag">Demo running on data from a fictional sample factory</span>
+</header>
+<div class="app-sub">What this app shows: as the number of orders grows, how delivery delays and costs change with the current method, conventional optimization and a quantum approach, and at what point the quantum approach becomes "worth trying."</div>
+<div class="app-wrap">
+  <main>
+    <section class="card" id="sec-input"><h2><span class="step">1</span>Set the conditions</h2>
+      <div class="controls">
+        <label><span>Number of orders (1 week): <span class="val" id="nv">20</span></span>
+          <input type="range" id="n" min="8" max="60" step="1" value="20"></label>
+        <label><span>Number of machines: <span class="val" id="mv">4</span></span>
+          <input type="range" id="m" min="2" max="6" step="1" value="4"></label>
+        <button class="btn" id="run">Calculate with the 3 methods</button>
+        <button class="btn sub" id="reseed">Try another sample factory</button>
+      </div>
+      <p class="note" id="factory-note"></p>
+    </section>
+
+    <section class="card" id="sec-result"><h2><span class="step">2</span>Compare the results</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="tabs" id="tabs">
+        <button data-k="edd">Current method (by due date)</button>
+        <button data-k="ls">Conventional optimization</button>
+        <button data-k="qa" class="on">Quantum approach (simulated)</button>
+      </div>
+      <div class="legend"><span><i style="background:#1f5fbf"></i>Orders on time</span><span><i style="background:#c62f3a"></i>Late orders</span><span><i style="background:#eef1f6;border:1px solid #ccd"></i>1 day = 16 hours (2 shifts)</span></div>
+      <div id="gantt-wrap" class="scroll"><svg class="chart" id="gantt" viewBox="0 0 800 220"></svg></div>
+      <div class="scroll" id="cmp-wrap"><table class="t" id="cmp"></table></div>
+      <p class="note">Computation times are actually measured in this computer's browser. The quantum approach "simulates the quantum annealing method on a PC" and does not use a real quantum computer. The cost per run is an assumed value (fees for cloud quantum annealing and quantum-inspired services vary greatly by contract type).</p>
+      <div class="verdict" id="verdict">…</div>
+    </section>
+
+    <section class="card" id="sec-cost"><h2><span class="step">3</span>Total cost and time to pay back</h2>
+      <div class="controls">
+        <label>Loss per hour of delay (yen)<input type="number" id="pen" value="5000" step="1000" min="0"></label>
+        <label>Re-planning runs (per month)<input type="number" id="runs" value="22" step="1" min="1"></label>
+      </div>
+      <div class="scroll"><table class="t" id="cost" style="margin-top:10px"></table></div>
+      <p class="note">Benefit = (delay hours with the current method − delay hours with that method) × loss per hour × 4.3 weeks. Initial costs, monthly fees and labor costs are all fictional assumptions.</p>
+    </section>
+
+    <section class="card" id="sec-trial"><h2><span class="step">4</span>A path to a small trial</h2>
+      <div class="trial" id="trial"></div>
+    </section>
+  </main>
+  <aside class="eval">
+    <div class="card" id="eval-panel">
+      <h2>Evaluation points</h2>
+      <ol>
+        <li data-eval="1"><b>① Is AI (quantum) really needed?</b><span class="live">…</span></li>
+        <li data-eval="2"><b>② Comparison with the current and conventional methods</b><span class="live">…</span></li>
+        <li data-eval="3"><b>③ Evidence for claims</b><span class="live">…</span></li>
+        <li data-eval="4"><b>④ Total cost and time until benefits appear</b><span class="live">…</span></li>
+        <li data-eval="5"><b>⑤ A path to a small trial</b><span class="live">…</span></li>
+      </ol>
+      <div class="foot">The adoption evaluation service checks from a neutral standpoint whether a proposal meets these five points.</div>
+    </div>
+  </aside>
+</div>
+<footer class="app-footer">All figures are from a fictional sample factory. They are unrelated to any real company or product.<br>
+<a href="https://www.jgaia.org/en/ai-evaluation">Generative AI Adoption Evaluation Service (JGAIA)</a> | <a href="https://www.jqca.org/quantum-evaluation">Quantum Technology Adoption Evaluation Service (JQCA)</a></footer>
+<script src="common.js"></script>
+<script>
+// アプリ本体（外部ライブラリなし・ブラウザだけで計算）
+(function(){
+const $ = id => document.getElementById(id);
+const fmt = x => Math.round(x).toLocaleString('en-US');
+const f1 = x => (Math.round(x*10)/10).toLocaleString('en-US');
+const MN = ['A','B','C','D','E','F'];
+const DAY = 16; // 2交代で1日16時間稼働
+let seed = 7, state = null, view = 'qa';
+
+function rng(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ---- 架空の工場データ ----
+function makeFactory(n, m, sd){
+  const r = rng(sd*1000 + n*7 + m);
+  const speed = []; for(let i=0;i<m;i++) speed.push(0.7 + r()*0.9);
+  const jobs = [];
+  let load = 0;
+  for(let j=0;j<n;j++){
+    const base = 2 + Math.floor(r()*8); // 2〜9時間
+    let el = []; for(let i=0;i<m;i++) if(r()<0.6) el.push(i);
+    if(el.length===0) el.push(Math.floor(r()*m));
+    const p = speed.map(s => Math.max(1, Math.round(base*s*2)/2));
+    jobs.push({id:j, base, el, p});
+    load += base;
+  }
+  const L = load / m;
+  jobs.forEach(J => { J.d = Math.round((0.08 + r()*0.8) * L + J.base); });
+  return {n, m, jobs, speed};
+}
+
+// ---- 評価：機械ごとの並び（配列の配列）から遅れと終了時刻を出す ----
+function evaluate(F, seqs){
+  let tard=0, late=0, mk=0; const bars=[];
+  seqs.forEach((q,i)=>{ let t=0; q.forEach(j=>{ const J=F.jobs[j]; const s=t; t+=J.p[i]; const lt=Math.max(0,t-J.d); tard+=lt; if(lt>0) late++; bars.push({i,j,s,e:t,late:lt>0}); }); mk=Math.max(mk,t); });
+  return {tard, late, mk, bars};
+}
+const cost = (F,seqs) => { const e=evaluate(F,seqs); return e.tard + e.mk*0.001; };
+
+// (a) 今のやり方：納期の早い順に、空きが早い機械へ
+function solveEDD(F){
+  const order = F.jobs.map(J=>J.id).sort((a,b)=>F.jobs[a].d-F.jobs[b].d);
+  const free = new Array(F.m).fill(0), seqs = Array.from({length:F.m},()=>[]);
+  order.forEach(j=>{ const J=F.jobs[j]; let best=J.el[0]; J.el.forEach(i=>{ if(free[i]<free[best]) best=i; }); seqs[best].push(j); free[best]+=J.p[best]; });
+  return seqs;
+}
+
+// (b) 従来の最適化手法：入れ替えを繰り返す局所探索（直前に動かした注文はしばらく動かさない＝タブー）
+function solveLS(F, init){
+  const r = rng(seed*31+F.n);
+  let cur = init.map(q=>q.slice()), cc = cost(F,cur);
+  let best = cur.map(q=>q.slice()), bc = cc;
+  const tabu = new Map(); const iters = 3000 + F.n*250;
+  for(let it=0; it<iters; it++){
+    let cand=null, candC=Infinity, mj=-1;
+    for(let k=0;k<6;k++){
+      const t = cur.map(q=>q.slice());
+      let moved;
+      if(r()<0.5){ // 1件を別の機械・位置へ
+        const i=Math.floor(r()*F.m); if(!t[i].length) continue;
+        const pos=Math.floor(r()*t[i].length); const j=t[i][pos]; const J=F.jobs[j];
+        const i2=J.el[Math.floor(r()*J.el.length)]; t[i].splice(pos,1);
+        t[i2].splice(Math.floor(r()*(t[i2].length+1)),0,j); moved=j;
+      } else { // 同じ機械の中で隣どうし入れ替え
+        const i=Math.floor(r()*F.m); if(t[i].length<2) continue;
+        const pos=Math.floor(r()*(t[i].length-1)); const a=t[i][pos]; t[i][pos]=t[i][pos+1]; t[i][pos+1]=a; moved=a;
+      }
+      if((tabu.get(moved)||-1) > it) continue;
+      const c = cost(F,t); if(c<candC){ cand=t; candC=c; mj=moved; }
+    }
+    if(!cand) continue;
+    if(candC <= cc || r()<0.02){ cur=cand; cc=candC; tabu.set(mj, it+5); }
+    if(cc < bc){ best=cur.map(q=>q.slice()); bc=cc; }
+  }
+  return best;
+}
+
+// (c) 量子方式：QUBO（0か1の変数 x[注文,機械,順番枠]）に直し、アニーリングで解く（パソコン上の模擬）
+// エネルギー＝Σ 重み×終了時刻（急ぐ注文ほど重い）＋ 制約違反の罰則。
+// 「1注文に1枠」「1枠に1注文」「使えない機械に置かない」の制約は、守ったまま入れ替える操作で満たす。
+function solveQA(F){
+  // 量子アニーリングと同じく、何回か解いて（読み出して）一番よい答えを使う
+  let best=null; for(let rd=0; rd<5; rd++){ const q=solveQA1(F, rd); const e=evaluate(F,q.seqs).tard; if(!best||e<best.e) best={...q,e}; }
+  return best;
+}
+function solveQA1(F, rd){
+  const r = rng(seed*97+F.n*3+F.m+rd*7919);
+  const S = Math.ceil(F.n/F.m)+2; // 機械ごとの順番枠
+  const w = F.jobs.map(J=>100/Math.pow(Math.max(J.d - J.base*0.5, 1),1.5));
+  const slot = Array.from({length:F.m},()=>new Array(S).fill(-1));
+  const where = [];
+  // 初期：ランダムに置く（使える機械の空き枠）
+  F.jobs.forEach(J=>{ let ok=false; for(let tr=0;tr<200&&!ok;tr++){ const i=J.el[Math.floor(r()*J.el.length)], k=Math.floor(r()*S); if(slot[i][k]<0){ slot[i][k]=J.id; where[J.id]=[i,k]; ok=true; } } if(!ok){ for(const i of J.el){ const k=slot[i].indexOf(-1); if(k>=0){ slot[i][k]=J.id; where[J.id]=[i,k]; ok=true; break; } } } if(!ok){ const i=J.el[0]; slot[i].push(J.id); where[J.id]=[i,slot[i].length-1]; } });
+  const eM = i => { let t=0,e=0; for(const j of slot[i]) if(j>=0){ t+=F.jobs[j].p[i]; e+=w[j]*t; } return e; };
+  let E = 0; const em=[]; for(let i=0;i<F.m;i++){ em[i]=eM(i); E+=em[i]; }
+  const iters = 30000 + F.n*1500;
+  let T0 = 0; { let s=0; for(let k=0;k<50;k++) s+= Math.abs(w[Math.floor(r()*F.n)]*8); T0 = s/50*F.n/F.m; }
+  const T1 = T0*0.0005;
+  for(let it=0; it<iters; it++){
+    const T = T0*Math.pow(T1/T0, it/iters);
+    const j = Math.floor(r()*F.n), J=F.jobs[j], [i1,k1]=where[j];
+    const i2 = J.el[Math.floor(r()*J.el.length)], k2 = Math.floor(r()*slot[i2].length);
+    if(i1===i2 && k1===k2) continue;
+    const o = slot[i2][k2];
+    if(o>=0 && !F.jobs[o].el.includes(i1)) continue;
+    slot[i1][k1]=o; slot[i2][k2]=j;
+    const n1=eM(i1), n2 = i2===i1? n1 : eM(i2);
+    const dE = (i1===i2) ? n1-em[i1] : (n1+n2-em[i1]-em[i2]);
+    if(dE<=0 || r()<Math.exp(-dE/T)){ em[i1]=n1; em[i2]=n2; E+=dE; where[j]=[i2,k2]; if(o>=0) where[o]=[i1,k1]; }
+    else { slot[i1][k1]=j; slot[i2][k2]=o; }
+  }
+  const seqs = slot.map(q=>q.filter(j=>j>=0));
+  const V = F.n*F.m*S;
+  return {seqs, V, S};
+}
+
+const QCOST = 3000; // 量子クラウド1回あたり（仮定）
+function solveAll(){
+  const n=+$('n').value, m=+$('m').value;
+  const F = makeFactory(n,m,seed);
+  let t=performance.now(); const eddS=solveEDD(F); const tE=performance.now()-t;
+  t=performance.now(); const lsS=solveLS(F,eddS); const tL=performance.now()-t;
+  t=performance.now(); const q=solveQA(F); const tQ=performance.now()-t;
+  state = {F, res:{
+    edd:{name:'Current method (manual due-date rule)', ...evaluate(F,eddS), ms:tE, yen:0, yenTxt:'¥0 (manual, paper and Excel)'},
+    ls:{name:'Conventional optimization (repeated swaps)', ...evaluate(F,lsS), ms:tL, yen:0, yenTxt:'Almost ¥0 (existing PC)'},
+    qa:{name:'Quantum approach (simulated QUBO + annealing)', ...evaluate(F,q.seqs), ms:tQ, yen:QCOST, yenTxt:'Approx. ¥3,000 (assumed cloud use)'}
+  }, V:q.V, S:q.S};
+  render();
+}
+
+function gantt(){
+  const {F,res} = state, R = res[view];
+  const rowH = 34, top = 24, left = 58, W = 800, right = 10;
+  const H = top + F.m*rowH + 22;
+  const mk = Math.max(res.edd.mk, res.ls.mk, res.qa.mk);
+  const sx = x => left + x/mk*(W-left-right);
+  let s = '';
+  for(let d=DAY; d<mk; d+=DAY){ s+=`<line x1="${sx(d)}" y1="${top-4}" x2="${sx(d)}" y2="${top+F.m*rowH}" stroke="#ccd3df" stroke-dasharray="3 3"/><text x="${sx(d)}" y="${top-8}" font-size="11" fill="#5d6573" text-anchor="middle">Day ${d/DAY}</text>`; }
+  for(let i=0;i<F.m;i++){ const y=top+i*rowH; s+=`<rect x="${left}" y="${y+3}" width="${W-left-right}" height="${rowH-6}" fill="${i%2?'#f7f9fc':'#eef1f6'}"/><text x="${left-8}" y="${y+rowH/2+4}" font-size="13" fill="#041f4e" text-anchor="end" font-weight="700">Machine ${MN[i]}</text>`; }
+  R.bars.forEach(b=>{ const x=sx(b.s), w=Math.max(1,sx(b.e)-sx(b.s)-1), y=top+b.i*rowH+6;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${rowH-12}" rx="3" fill="${b.late?'#c62f3a':'#1f5fbf'}"><title>Order ${b.j+1}: ${f1(b.s)}–${f1(b.e)} h (due ${F.jobs[b.j].d} h)</title></rect>`;
+    if(w>22) s+=`<text x="${x+w/2}" y="${y+(rowH-12)/2+4}" font-size="10.5" fill="#fff" text-anchor="middle">${b.j+1}</text>`; });
+  s+=`<text x="${left}" y="${H-4}" font-size="11" fill="#5d6573">0 h</text><text x="${W-right}" y="${H-4}" font-size="11" fill="#5d6573" text-anchor="end">${fmt(mk)} h</text>`;
+  const g=$('gantt'); g.setAttribute('viewBox',`0 0 ${W} ${H}`); g.innerHTML=s;
+}
+
+function verdictInfo(){
+  const {F,res} = state;
+  const a=res.edd.tard, b=res.ls.tard, c=res.qa.tard;
+  const gap = a>0 ? (a-b)/a : 0;
+  const qVsL = b>0 ? (c-b)/b : (c>0?1:0);
+  const qTxt = c < b*0.97 ? `This time the quantum approach had ${fmt((b-c)/Math.max(b,1)*100)}% less delay than the conventional method, but one result alone does not prove an advantage` :
+               c <= b*1.05 ? 'This time the quantum approach and the conventional method gave almost the same result' :
+               `This time the conventional method had ${fmt((c-b))} fewer hours of delay, so no advantage for the quantum approach could be confirmed`;
+  let level, head;
+  if(F.n<=15 || a<1){ level=0; head=`At this scale of ${F.n} orders, the current method or conventional methods are enough. There is no reason to use the quantum approach.`; }
+  else if(F.n<40 || gap<0.15){ level=1; head=`With ${F.n} orders, the conventional method reduces delays by ${fmt(gap*100)}%. Introduce the conventional method first; the quantum approach is not needed yet.`; }
+  else { level=2; head=`At ${F.n} orders, the gap between the current method and optimization widens to ${fmt(gap*100)}%, and manual revision becomes difficult. For sites with even more constraints or strict limits on computation time, this is "a rough point where the quantum approach becomes worth trying."`; }
+  return {level, head, qTxt, gap};
+}
+
+function render(){
+  const {F,res} = state;
+  $('nv').textContent=F.n; $('mv').textContent=F.m;
+  const tot = F.jobs.reduce((s,J)=>s+J.base,0);
+  $('factory-note').textContent = `Fictional sample factory: ${F.n} orders (total processing time ${fmt(tot)} h) / ${F.m} machines (each machine has a different speed, and each order can only use certain machines) / one operator per machine, 2 shifts running 16 hours a day.`;
+  const best = Math.min(res.edd.tard,res.ls.tard,res.qa.tard);
+  const cls = x => x===best ? 'good' : (x>best*1.5+1 ? 'bad':'warn');
+  $('kpis').innerHTML = ['edd','ls','qa'].map(k=>`<div class="kpi ${cls(res[k].tard)}"><div class="k">Total delay: ${['current method','conventional optimization','quantum approach (simulated)'][['edd','ls','qa'].indexOf(k)]}</div><div class="v">${fmt(res[k].tard)}<small> h</small></div></div>`).join('');
+  $('cmp').innerHTML = `<tr><th>Method</th><th class="num">Total delay</th><th class="num">Late orders</th><th class="num">All finished at</th><th class="num">Computation time (measured)</th><th class="num">Cost per run</th></tr>` +
+    ['edd','ls','qa'].map(k=>{ const R=res[k]; return `<tr class="${R.tard===best?'best':''}"><td>${R.name}</td><td class="num">${fmt(R.tard)} h</td><td class="num">${R.late}</td><td class="num">${fmt(R.mk)} h</td><td class="num">${R.ms<1?'under 1 ms':fmt(R.ms)+' ms'}</td><td class="num">${R.yenTxt}</td></tr>`; }).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.k===view));
+  gantt();
+  const V = verdictInfo();
+  const vd=$('verdict'); vd.className = 'verdict' + (V.level===2?' warn':''); vd.innerHTML = `${V.head}<br><span style="font-weight:500">${V.qTxt}.</span>`;
+  costs(V);
+  setEval(1, ['Not needed at this scale<br>(current or conventional methods are enough)','Not needed yet<br>(introduce the conventional method first)','Rough point where it becomes "worth trying"<br>(advantage not yet confirmed)'][V.level]);
+  setEval(2, `Total delay: current method ${fmt(res.edd.tard)} h → conventional ${fmt(res.ls.tard)} h (${fmt(V.gap*100)}% less) / quantum approach ${fmt(res.qa.tard)} h`);
+  setEval(3, `The quantum approach was measured as a simulation on a PC (${fmt(res.qa.ms)} ms). The delay formula was approximated and converted to a QUBO (${fmt(state.V)} binary variables)`);
+}
+
+function costs(V){
+  const {res} = state; const pen=+$('pen').value||0, runs=+$('runs').value||1;
+  const plans = {
+    ls:{name:'Conventional optimization', init:1200000, mon:20000, use:0, labor:40000},
+    qa:{name:'Quantum approach', init:2500000, mon:40000, use:QCOST*runs, labor:40000}
+  };
+  let rows = `<tr><th>Method</th><th class="num">Initial cost</th><th class="num">Monthly (maintenance)</th><th class="num">Computing fees / month</th><th class="num">Labor / month</th><th class="num">Benefit / month</th><th class="num">Payback</th></tr>`;
+  const pay = {};
+  for(const k of ['ls','qa']){ const P=plans[k];
+    const gain = Math.max(0,res.edd.tard-res[k].tard)*pen*4.3;
+    const net = gain - P.mon - P.use - P.labor;
+    const months = net>0 ? Math.ceil(P.init/net) : null; pay[k]=months;
+    const first = P.init + (P.mon+P.use+P.labor)*12;
+    rows += `<tr><td>${P.name}<div class="note">First-year total approx. ¥${fmt(Math.round(first/10000)*10000)}</div></td><td class="num">¥${fmt(P.init)}</td><td class="num">¥${fmt(P.mon)}</td><td class="num">¥${fmt(P.use)}</td><td class="num">¥${fmt(P.labor)}</td><td class="num">¥${fmt(gain)}</td><td class="num"><span class="big" style="font-size:16px">${months?months+(months===1?' month':' months'):'No payback'}</span></td></tr>`;
+  }
+  $('cost').innerHTML = rows;
+  const tx = k => pay[k] ? `approx. ${pay[k]} month${pay[k]===1?'':'s'}` : 'no payback';
+  setEval(4, `Conventional: payback in ${tx('ls')} / quantum approach: ${tx('qa')} (assuming ¥2,500,000 initial + ¥${fmt(Math.round(QCOST*runs/10000)*10000)} per month in fees)`);
+  const trialQ = V.level===2;
+  $('trial').innerHTML = `<b>Recommended: compare side by side with the current method using 2 weeks of real data from 1 line</b>
+   <ol><li>Narrow the scope to 1 line and collect 2 weeks of real data on orders, due dates and machines (about 1 week)</li>
+   <li>Put the current method's plan and the conventional optimization plan side by side under the same conditions and compare delay hours</li>
+   ${trialQ?'<li>Only if the gap is large and computation time is limited, try the quantum approach about 20 times in the cloud and compare</li>':'<li>At this scale, there is no need to try the quantum approach (first check whether the conventional method is enough)</li>'}
+   <li>Once the benefit is confirmed, decide whether to expand to more lines</li></ol>
+   <p style="margin:8px 0 0">Estimated cost: <span class="big">${trialQ?'approx. ¥360,000':'approx. ¥300,000'}</span> (data preparation ¥100,000 + computation and comparison ¥150,000 + report ¥50,000${trialQ?' + quantum cloud use 20 runs × ¥3,000 = ¥60,000':''}; assumed) / Duration: about 1 month</p>`;
+  setEval(5, `Compare side by side with the current method using 2 weeks of real data from 1 line (approx. ¥${trialQ?'360,000':'300,000'}, about 1 month)`);
+}
+
+let tmr=null;
+function schedule(){ $('nv').textContent=$('n').value; $('mv').textContent=$('m').value; clearTimeout(tmr); tmr=setTimeout(solveAll,250); }
+$('n').addEventListener('input',schedule); $('m').addEventListener('input',schedule);
+$('run').addEventListener('click',solveAll);
+$('reseed').addEventListener('click',()=>{ seed++; solveAll(); });
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; view=b.dataset.k; render(); });
+['pen','runs'].forEach(id=>$(id).addEventListener('input',()=>{ if(state) costs(verdictInfo()); }));
+window.__setSize = (n,m)=>{ $('n').value=n; $('m').value=m; solveAll(); };
+window.__setView = k=>{ view=k; render(); };
+solveAll();
+})();
+
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+window.demoTour = [
+  {say:'This app compares methods of production schedule optimization, deciding which machine each order goes to and in what order, at a fictional factory.', hl:'#sec-input', run:()=>{ window.__setSize(20,4); }},
+  {say:'First, a small scale of eight orders. The difference between methods is only a few hours, showing there is no reason to use the quantum approach.', hl:'#sec-result', run:async()=>{ window.__setSize(8,3); await wait(50); }},
+  {say:'The Gantt chart shows the sequence of work on each machine. Orders that miss their due date are shown in red.', hl:'#gantt-wrap', run:()=>{ window.__setView('edd'); }},
+  {say:'When orders increase to sixty, delays with the current method grow, and the gap with conventional optimization widens significantly.', hl:'#kpis', run:async()=>{ window.__setSize(60,5); await wait(50); }},
+  {say:'The quantum approach is a simulation on a PC. Along with delay hours, computation time and cost per run are also compared honestly side by side.', hl:'#cmp-wrap', run:()=>{ window.__setView('qa'); }},
+  {say:'Enter the loss per hour of delay, and the total cost and the number of months to pay back are calculated.', hl:'#sec-cost', run:()=>{}},
+  {say:'Rather than a full rollout right away, we recommend comparing side by side with the current method using two weeks of real data from one line.', hl:'#sec-trial', run:()=>{}},
+  {say:'The adoption evaluation service neutrally checks five points, including whether quantum is really needed, the evidence, cost and timeline, and a path to a small trial.', hl:'#eval-panel', run:()=>{}}
+];
+</script>
+</body>
+</html>
