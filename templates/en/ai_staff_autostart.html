@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+{# English version of templates/ai_staff_autostart.html (2026-12-19 代表理事「英語版も作ってよ」)。
+   ⛔ 日本語版を直したら、ここも同じに直す。⛔ 決めていないこと（保管場所・費用・正式版の時期）は決めていないと書く。
+   ⛔ フォームの value は日本語のまま（問い合わせの台帳で「AI社員の自動立ち上げ」として拾うため）。 #}
+
+{% block title %}AI Staff Auto-Setup (Pilot from March 2027){% endblock %}
+{% block description %}Connect your email and calendar to an empty workspace, and a case ledger builds itself, AI staff are set up to handle the cases, and they start working. A service under development by the Japan Generative AI Association (JGAIA). Pilot starts March 2027.{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="AI Staff Auto-Setup | JGAIA Japan Generative AI Association">
+<meta property="og:description" content="Just connect, and a ledger and AI staff appear and get to work. Pilot starts March 2027.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jgaia.org/en/ai-staff">
+<link rel="canonical" href="https://www.jgaia.org/en/ai-staff">
+{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+<style>
+.as-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; }
+.as-step { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px 20px 18px; }
+.as-step .num { display:inline-block; width:30px; height:30px; line-height:30px; text-align:center; border-radius:50%;
+  background:#1e3a5f; color:#fff; font-weight:700; margin-bottom:8px; }
+.as-step h3 { font-size:17px; margin:2px 0 6px; color:#1e3a5f; }
+.as-step p { font-size:14.5px; line-height:1.75; color:#334155; margin:0; }
+.as-plan { width:100%; border-collapse:collapse; font-size:15px; }
+.as-plan th, .as-plan td { border:1px solid #e2e8f0; padding:12px 14px; text-align:left; vertical-align:top; line-height:1.7; }
+.as-plan th { background:#1e3a5f; color:#fff; font-weight:600; }
+.as-plan td:first-child { white-space:nowrap; font-weight:700; color:#1e3a5f; }
+.as-links { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:18px; }
+.as-note { font-size:13.5px; color:#64748b; margin-top:10px; line-height:1.7; }
+.as-mock { background:#0f172a; border-radius:14px; padding:18px; color:#e2e8f0; box-shadow:0 10px 30px rgba(15,23,42,.18); }
+.as-mock .bar { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#94a3b8; margin-bottom:12px; }
+.as-mock .tag { background:#f59e0b; color:#111827; font-weight:700; border-radius:6px; padding:2px 8px; font-size:12px; }
+.as-mock table { width:100%; border-collapse:collapse; font-size:14px; }
+.as-mock th, .as-mock td { padding:9px 10px; border-bottom:1px solid #1e293b; text-align:left; }
+.as-mock th { color:#94a3b8; font-weight:600; font-size:12.5px; }
+.as-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+.as-ok { background:#22c55e; } .as-wait { background:#f59e0b; } .as-stop { background:#ef4444; }
+.as-mock .ask { margin-top:12px; background:#1e293b; border-radius:8px; padding:10px 12px; font-size:13.5px; }
+.as-flow { list-style:none; padding:0; margin:0; }
+.as-flow li { position:relative; padding:12px 14px 12px 40px; border-left:3px solid #1e3a5f; margin-left:30px; line-height:1.75; font-size:15px; }
+.as-flow li b { position:absolute; left:-30px; top:11px; background:#1e3a5f; color:#fff; border-radius:6px; padding:2px 6px; font-size:12.5px; min-width:46px; text-align:center; }
+.as-flow li .who { color:#2563eb; font-weight:700; margin-right:6px; }
+@media (max-width:640px){ .as-plan td:first-child { white-space:normal; } .as-mock { overflow-x:auto; } .as-mock table { min-width:560px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">A JGAIA service in development | Pilot starts March 2027</div>
+    <h1>Connect an <em>empty workspace</em>,<br>get a department of AI staff</h1>
+    <p class="hero-sub">
+        Connect your email, calendar and chat, and a case ledger builds itself.<br>
+        The AI staff the cases need are proposed, and once you approve, they start working.
+    </p>
+    <div class="hero-actions">
+        <a href="#inquiry" class="sc-btn-primary">Apply for the pilot →</a>
+        <a href="#how" class="sc-btn-outline">See how it works</a>
+    </div>
+</section>
+</main>
+
+<div class="sc-body">
+
+<section class="sc-section" id="pain">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CHALLENGES</div>
+            <h2>The hardest part of adopting AI</h2>
+            <p>It is not the price of the tools. It is building the system in the first place.</p>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('clipboard-list', 30, stroke=1.6) }}</div>
+                <h3>Hard to decide what to delegate</h3>
+                <p>Just deciding which work to hand to AI can take weeks.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('wrench', 30, stroke=1.6) }}</div>
+                <h3>Building it from scratch</h3>
+                <p>Setting up ledgers, roles and connections in-house needs specialists or outside help.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('monitor', 30, stroke=1.6) }}</div>
+                <h3>You can't see if it's working</h3>
+                <p>You can't tell whether the AI you brought in is actually working, or has stopped.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="how">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">HOW IT WORKS</div>
+            <h2>Six functions</h2>
+            <p>AI staff handle drafting, checking and organizing. People focus on decisions and approvals.</p>
+        </div>
+        <div class="as-steps">
+            <div class="as-step"><span class="num">1</span><h3>Connect and take in</h3>
+                <p>Connect your email, calendar, chat and file storage to the empty workspace one by one. From then on, data keeps flowing in.</p></div>
+            <div class="as-step"><span class="num">2</span><h3>A ledger builds itself</h3>
+                <p>It reads cases, counterparts and due dates from the incoming data, and shapes a ledger that fits your organization.</p></div>
+            <div class="as-step"><span class="num">3</span><h3>Cases are registered automatically</h3>
+                <p>Each new email, appointment or request is added to the matching case in the ledger, or opened as a new case if none exists.</p></div>
+            <div class="as-step"><span class="num">4</span><h3>AI staff are proposed and added</h3>
+                <p>It works out the roles the cases need (intake, drafting, checking, scheduling and so on) and proposes the missing ones. When your administrator approves, that AI staff member joins. People can change or remove roles later.</p></div>
+            <div class="as-step"><span class="num">5</span><h3>They work by their roles</h3>
+                <p>Each AI staff member works through its cases in order of due date. Who gets what is decided by combinatorial optimization, looking at due dates and uneven workloads.</p></div>
+            <div class="as-step"><span class="num">6</span><h3>Watch the monitor, instruct by voice or text</h3>
+                <p>See each AI staff member's activity, stops and overdue items at a glance on the monitor. If something is wrong, just speak or type an instruction.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section" id="monitor">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">MONITOR</div>
+            <h2>A sample of the monitor</h2>
+            <p>A sample of the screen under development (the numbers are made up).</p>
+        </div>
+        <div class="as-mock" role="img" aria-label="Sample of the AI staff monitor screen">
+            <div class="bar"><span>AI staff department | Today, 9:30</span><span class="tag">Sample</span></div>
+            <table>
+                <tr><th>AI staff</th><th>Status</th><th>Cases</th><th>Overdue</th><th>Awaiting approval</th></tr>
+                <tr><td>Intake</td><td><span class="as-dot as-ok"></span>Working</td><td>12</td><td>0</td><td>0</td></tr>
+                <tr><td>Drafting</td><td><span class="as-dot as-wait"></span>Approvals waiting</td><td>8</td><td>0</td><td>3</td></tr>
+                <tr><td>Scheduling</td><td><span class="as-dot as-stop"></span>Stopped (calendar disconnected)</td><td>15</td><td>1</td><td>0</td></tr>
+            </table>
+            <div class="ask">Alert: "Scheduling has stopped. Please reconnect the calendar."　/　Instruction example: <em>"Draft the materials for tomorrow's meeting first."</em></div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="day">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">A DAY</div>
+            <h2>A day with AI staff (example)</h2>
+            <p>People only step in to approve and decide.</p>
+        </div>
+        <ol class="as-flow">
+            <li><b>8:00</b><span class="who">AI staff</span>Read the emails that came in overnight and add them to cases in the ledger. Open new requests as new cases.</li>
+            <li><b>8:30</b><span class="who">You</span>Open the monitor and check for stops and overdue items (a few minutes).</li>
+            <li><b>9:00</b><span class="who">AI staff</span>Draft replies and materials and line them up under "awaiting approval".</li>
+            <li><b>9:15</b><span class="who">You</span>Read the drafts, edit and approve. Only what you approve is sent.</li>
+            <li><b>Daytime</b><span class="who">You</span>Speak or type instructions as things come up ("move this to next week", etc.).</li>
+            <li><b>17:00</b><span class="who">AI staff</span>Report the cases that moved today and the ones due tomorrow.</li>
+        </ol>
+    </div>
+</section>
+
+<section class="sc-section" id="data">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">DATA</div>
+            <h2>Data and confidentiality</h2>
+            <p>We make the handling clear, so it can be explained even in work bound by confidentiality.</p>
+        </div>
+        <table class="as-plan">
+            <tr><th>Item</th><th>Handling</th></tr>
+            <tr><td>What is read</td><td>Only what you permit. Scope can be narrowed by sender, recipient, folder and calendar.</td></tr>
+            <tr><td>Separation</td><td>Data is kept separate per organization and is not visible to other organizations' AI staff.</td></tr>
+            <tr><td>AI training</td><td>We only use AI that is provided on terms that do not use your data for training.</td></tr>
+            <tr><td>Activity log</td><td>We record what each AI staff member read and produced, and who approved it, and pilot organizations can view the log.</td></tr>
+            <tr><td>Sensitive information</td><td>A setting will let you exclude emails containing My Number (national ID), health or medical information from what is read.</td></tr>
+            <tr><td>When you stop</td><td>We export the ledger for you, then delete the data we hold.</td></tr>
+            <tr><td>Storage location and certification</td><td>Where data is stored (country and provider) and third-party security certification have not been decided yet. We will set them out in writing before the pilot starts.</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="connect">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CONNECT</div>
+            <h2>What it connects to</h2>
+        </div>
+        <table class="as-plan">
+            <tr><th>When</th><th>Connections (planned)</th></tr>
+            <tr><td>Minimum version (Jan 2027)</td><td>Email (Gmail) and calendar (Google Calendar)</td></tr>
+            <tr><td>Second version (Feb 2027)</td><td>Microsoft 365 (Outlook mail and calendar), chat (Teams, Slack), file storage (Google Drive)</td></tr>
+            <tr><td>After the pilot</td><td>LINE, accounting software, booking sites, industry-specific systems and others will be considered in order of demand from the pilot.</td></tr>
+            <tr><td>Not covered</td><td>The content of phone calls and faxes cannot be read (call notes or fax images sent by email can be read as email).</td></tr>
+        </table>
+        <p class="as-note">The ledger can be exported as CSV. Please tell us which systems you use when you apply.</p>
+    </div>
+</section>
+
+<section class="sc-section" id="safety">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">SAFETY</div>
+            <h2>You delegate, people decide</h2>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('shield-check', 30, stroke=1.6) }}</div>
+                <h3>Sending and paying need approval</h3>
+                <p>Anything sent outside, any movement of money, and any decision always goes through a person's approval. AI staff never send on their own.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('lock', 30, stroke=1.6) }}</div>
+                <h3>Reads only what you permit</h3>
+                <p>Your administrator grants the connections, and only the permitted scope is read. Data is kept separate per organization.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('triangle-alert', 30, stroke=1.6) }}</div>
+                <h3>Stops are never hidden</h3>
+                <p>A broken connection, a stopped AI staff member or an overdue case is always shown on the monitor and notified.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="trial">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">TRIAL</div>
+            <h2>Pilot terms</h2>
+            <p>We will start a pilot with two or three organizations in March 2027.</p>
+        </div>
+        <table class="as-plan">
+            <tr><th>Item</th><th>Details</th></tr>
+            <tr><td>Who</td><td>Companies, associations, professional offices, one-person companies and sole proprietors, of any size. A single department can join.</td></tr>
+            <tr><td>Period</td><td>From March 2027. The length will be agreed with each organization.</td></tr>
+            <tr><td>What we ask</td><td>Name one person to grant the connections; measure your working time before adoption together with us; join a short weekly review.</td></tr>
+            <tr><td>Selection</td><td>In order of application, keeping a spread of industries and systems. Those not selected will be invited first to the next round.</td></tr>
+            <tr><td>Cost</td><td>Whether the pilot has a fee, and the regular price, have not been decided. We will set them out in writing at the briefing, and start only once you agree. Taking a course is not a requirement.</td></tr>
+            <tr><td>Results</td><td>The change in working time will be published on this page without naming organizations.</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section" id="plan">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">ROADMAP</div>
+            <h2>Roadmap</h2>
+            <p>The service is in development. The pilot with participating organizations starts in March 2027.</p>
+        </div>
+        <table class="as-plan">
+            <tr><th>When</th><th>What</th></tr>
+            <tr><td>January 2027</td><td>Minimum version: connect email and calendar, and a ledger and three AI staff roles (intake, drafting, scheduling) start up and can be seen on the monitor</td></tr>
+            <tr><td>February 2027</td><td>Second version: connect chat and file storage / roles added automatically / instructions by voice and text</td></tr>
+            <tr><td>March 2027</td><td>Pilot: two or three participating organizations use it, and we measure the change in working time together</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="who">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">FOR</div>
+            <h2>Who it's for</h2>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('building', 30, stroke=1.6) }}</div>
+                <h3>SMEs, professional offices, sole proprietors</h3>
+                <p>Start just by connecting, without an IT department.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('graduation-cap', 30, stroke=1.6) }}</div>
+                <h3>Companies trained in AI staff</h3>
+                <p>Put the AI staff you learned about to real work in your own company.</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('users-round', 30, stroke=1.6) }}</div>
+                <h3>Associations, training companies, schools</h3>
+                <p>Run members and learners with a small team.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section" id="learn">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">LEARN</div>
+            <h2>Learn to use it in our courses</h2>
+            <p>How to set AI staff roles, delegate and oversee them is taught in JGAIA courses. Courses are not required for the pilot, but taking one helps you get the most out of it sooner.</p>
+        </div>
+        <div class="as-links">
+            <a href="/en/solo-ceo/series" class="sc-btn-primary">Department series (scheduling, secretary, accounting, sales, R&amp;D) →</a>
+            <a href="/en/solo-ceo" class="sc-btn-outline">AI Management Course for One-Person Companies →</a>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="org">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">ABOUT</div>
+            <h2>Provider and contact</h2>
+        </div>
+        <table class="as-plan">
+            <tr><th>Item</th><th>Details</th></tr>
+            <tr><td>Developer and provider</td><td>Japan Generative AI Association (JGAIA), a general incorporated association. JGAIA develops the service itself and is the contracting party for the pilot.</td></tr>
+            <tr><td>Contact</td><td>The form on this page, or info@jgaia.org (we reply within two business days)</td></tr>
+            <tr><td>Briefings</td><td>Individual briefings online. We will arrange a date after you apply. Briefings are held in Japanese; please let us know if you need English.</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section" id="faq">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">FAQ</div>
+            <h2>Frequently asked questions</h2>
+        </div>
+        <div class="sc-faq-list">
+            <details class="sc-faq-item">
+                <summary>Can I use it now?</summary>
+                <div class="faq-answer">It is in development. We will build a minimum version in January 2027 and a second version in February, and start the pilot with participating organizations in March. You can apply for the pilot with the form below.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>How much does it cost?</summary>
+                <div class="faq-answer">The regular price will be set based on the pilot results and announced in spring 2027. Whether the pilot has a fee will also be set out in writing at the briefing, and we start only once you agree.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Which systems can it connect to?</summary>
+                <div class="faq-answer">The minimum version starts with Gmail and Google Calendar, and the second version is planned to add Microsoft 365, Teams, Slack and Google Drive. See "What it connects to" for details. The content of phone calls and faxes cannot be read.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Will AI staff send emails on their own?</summary>
+                <div class="faq-answer">No. Anything sent outside, any movement of money and any decision always goes through a person's approval. AI staff handle drafting, checking and organizing.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Will office staff no longer be needed?</summary>
+                <div class="faq-answer">No. AI staff take on drafting, checking and organizing; decisions, approvals and relationships with customers stay with people. The aim is to free up time for work only people can do.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>What if it reads a case wrongly?</summary>
+                <div class="faq-answer">AI staff only add to the ledger; sending, paying and deciding all go through a person's approval. People can correct the ledger, and corrections are used to improve later reading.</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>Do I need technical knowledge?</summary>
+                <div class="faq-answer">No. Connecting will follow on-screen guidance. Tips for delegating well are taught in JGAIA courses.</div>
+            </details>
+        </div>
+    </div>
+</section>
+
+</div><!-- /.sc-body -->
+
+<section class="sc-cta-section" id="inquiry">
+    <h2>Apply for the pilot / Ask us</h2>
+    <p>We are looking for companies and organizations to join the March 2027 pilot.<br>You are welcome even if you just want to hear more. We never make sales calls.</p>
+
+    <div class="sc-form-wrap" id="inquiryForm">
+        <form id="soloInquiryForm" onsubmit="return submitSoloInquiry(event)">
+            <label for="fi-name">Name <span style="color:#f87171;">*</span></label>
+            <input type="text" id="fi-name" name="name" placeholder="Taro Yamada" required>
+
+            <label for="fi-email">Email <span style="color:#f87171;">*</span></label>
+            <input type="email" id="fi-email" name="email" placeholder="taro@example.com" required>
+
+            <label for="fi-course">Purpose</label>
+            <select id="fi-course" name="course">
+                <option value="AI社員の自動立ち上げ（英語版）：試行に参加したい">I want to join the March 2027 pilot</option>
+                <option value="AI社員の自動立ち上げ（英語版）：説明を聞きたい">I'd like a briefing first</option>
+                <option value="AI社員の自動立ち上げ（英語版）：講座とあわせて相談したい">I'd like to discuss it together with a course</option>
+            </select>
+
+            <label for="fi-company">Company / organization (optional)</label>
+            <input type="text" id="fi-company" name="company" placeholder="Example Co., Ltd.">
+
+            <label for="fi-message">Systems you use / questions (optional)</label>
+            <textarea id="fi-message" name="message" rows="4"
+                      placeholder="e.g. Email: Gmail, calendar: Google Calendar, chat: Teams. About 10 people."></textarea>
+
+            <button type="submit" class="sc-submit" id="submitBtn">Apply / Ask</button>
+            <div class="form-note">We will reply within two business days. We never make sales calls.</div>
+        </form>
+    </div>
+
+    <div class="sc-form-success" id="inquirySuccess" style="display:none;">
+        <div class="check-icon">{{ icon('circle-check', 48, stroke=1.5) }}</div>
+        <h3>Thank you, we have received your application</h3>
+        <p>We will contact you within two business days.</p>
+        <p style="margin-top:18px;">
+            <a href="#inquiry" id="askAgain" style="color:#93c5fd;text-decoration:underline;cursor:pointer;">Send another inquiry</a>
+        </p>
+    </div>
+</section>
+
+<div class="sc-sticky-cta">
+    <a href="#inquiry">Apply for the pilot →</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function submitSoloInquiry(e) {
+    e.preventDefault();
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    var data = {
+        name: document.getElementById('fi-name').value.trim(),
+        email: document.getElementById('fi-email').value.trim(),
+        course: document.getElementById('fi-course').value,
+        company: (document.getElementById('fi-company') || {}).value || '',
+        message: (document.getElementById('fi-message') || {}).value || '',
+    };
+    data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;
+    fetch('/api/solo-inquiry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(function(r) {
+        return r.json().catch(function() { return {}; }).then(function(j) {
+            if (!r.ok || j.ok !== true) { throw new Error(j.message || 'failed'); }
+            return j;
+        });
+    })
+    .then(function(j) {
+        document.getElementById('inquiryForm').style.display = 'none';
+        var box = document.getElementById('inquirySuccess');
+        box.style.display = 'block';
+        var noteText = null;
+        if (j.mail_sent === false) {
+            noteText = '* No automatic confirmation email was sent. If urgent, please contact info@jgaia.org.';
+        } else if (j.mail_sent === 'deferred') {
+            noteText = '* A confirmation email will arrive within a few minutes. If it does not, please contact info@jgaia.org.';
+        }
+        if (noteText) {
+            var note = document.createElement('p');
+            note.style.cssText = 'margin-top:12px;font-size:14px;line-height:1.7;opacity:.85;';
+            note.textContent = noteText;
+            box.appendChild(note);
+        }
+    })
+    .catch(function(e) {
+        btn.disabled = false;
+        btn.textContent = 'Apply / Ask';
+        alert((e && e.message ? e.message : 'Sending failed.') + '\nPlease contact info@jgaia.org directly.');
+    });
+    return false;
+}
+(function () {
+    function resetInquiryForm() {
+        var form = document.getElementById('inquiryForm');
+        var box = document.getElementById('inquirySuccess');
+        if (!form || !box) { return; }
+        if (box.style.display === 'none' || box.style.display === '') { return; }
+        box.style.display = 'none';
+        Array.prototype.slice.call(box.querySelectorAll('p')).forEach(function (p) {
+            if (p.textContent.indexOf('*') === 0) { p.remove(); }
+        });
+        form.style.display = '';
+        var el = document.getElementById('soloInquiryForm');
+        if (el && el.reset) { el.reset(); }
+        var btn = document.getElementById('submitBtn');
+        if (btn) { btn.disabled = false; btn.textContent = 'Apply / Ask'; }
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[href="#inquiry"], #askAgain') : null;
+        if (a) { resetInquiryForm(); }
+    });
+})();
+</script>
+{% endblock %}

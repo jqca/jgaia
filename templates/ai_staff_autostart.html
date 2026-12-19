@@ -3,7 +3,10 @@
    型：solo_ceo.html と同じ（紺のヒーロー＋白い本文＋base.html のヘッダー・フッター）。社内ルール277番。
    ⛔ 開発中のサービス。できていないことを「できる」と書かない（最小版 2027年1月・試行 2027年3月）。
    ⛔ 料金は決めていないので書かない。⛔ 量子は「比べて良い方を採る」とだけ書く（言い過ぎの監査 457番）。
-   ⛔ 問い合わせは /api/solo-inquiry に「AI社員の自動立ち上げ：…」の関心で入る。 #}
+   ⛔ 問い合わせは /api/solo-inquiry に「AI社員の自動立ち上げ：…」の関心で入る。
+   12/19 夕 100人の声を受けて7点を直した（データと守秘・試行の条件・つながるもの・画面の見本と1日の流れ・人の役割の書き方・運営と窓口・量子を本文から外す）。
+   ⛔ まだ決めていないこと（保管場所・費用・正式版の時期）は「決めていない」と書く。決めたふりをしない。
+   ⛔ 英語版は templates/en/ai_staff_autostart.html。日本語を直したら英語も直す。 #}
 
 {% block title %}AI社員の自動立ち上げ（2027年3月 試行開始）{% endblock %}
 {% block description %}空の箱にメールや予定表をつなぐだけで、台帳が立ち上がり、案件を処理するAI社員が自動で生まれて動き出す。日本生成AI協会（JGAIA）が開発するサービスです。2027年3月に試行を始めます。{% endblock %}
@@ -30,7 +33,21 @@
 .as-plan th { background:#1e3a5f; color:#fff; font-weight:600; }
 .as-plan td:first-child { white-space:nowrap; font-weight:700; color:#1e3a5f; }
 .as-links { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:18px; }
-@media (max-width:640px){ .as-plan td:first-child { white-space:normal; } }
+.as-note { font-size:13.5px; color:#64748b; margin-top:10px; line-height:1.7; }
+.as-mock { background:#0f172a; border-radius:14px; padding:18px; color:#e2e8f0; box-shadow:0 10px 30px rgba(15,23,42,.18); }
+.as-mock .bar { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#94a3b8; margin-bottom:12px; }
+.as-mock .tag { background:#f59e0b; color:#111827; font-weight:700; border-radius:6px; padding:2px 8px; font-size:12px; }
+.as-mock table { width:100%; border-collapse:collapse; font-size:14px; }
+.as-mock th, .as-mock td { padding:9px 10px; border-bottom:1px solid #1e293b; text-align:left; }
+.as-mock th { color:#94a3b8; font-weight:600; font-size:12.5px; }
+.as-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+.as-ok { background:#22c55e; } .as-wait { background:#f59e0b; } .as-stop { background:#ef4444; }
+.as-mock .ask { margin-top:12px; background:#1e293b; border-radius:8px; padding:10px 12px; font-size:13.5px; }
+.as-flow { list-style:none; padding:0; margin:0; }
+.as-flow li { position:relative; padding:12px 14px 12px 40px; border-left:3px solid #1e3a5f; margin-left:30px; line-height:1.75; font-size:15px; }
+.as-flow li b { position:absolute; left:-30px; top:11px; background:#1e3a5f; color:#fff; border-radius:6px; padding:2px 6px; font-size:12.5px; min-width:46px; text-align:center; }
+.as-flow li .who { color:#2563eb; font-weight:700; margin-right:6px; }
+@media (max-width:640px){ .as-plan td:first-child { white-space:normal; } .as-mock { overflow-x:auto; } .as-mock table { min-width:560px; } }
 </style>
 {% endblock %}
 
@@ -41,7 +58,7 @@
     <h1><em>空の箱</em>につなぐだけで、<br>AI社員の部署ができる</h1>
     <p class="hero-sub">
         メール・予定表・チャットをつなぐと、台帳が立ち上がり、<br>
-        案件を処理するAI社員が自動で生まれて、自分で動き出します。
+        案件に要るAI社員が提案され、認めると自分で動き出します。
     </p>
     <div class="hero-actions">
         <a href="#inquiry" class="sc-btn-primary">試行への参加を申し込む →</a>
@@ -84,7 +101,7 @@
         <div class="sc-section-head">
             <div class="sec-eyebrow">HOW IT WORKS</div>
             <h2>6つの働き</h2>
-            <p>人がするのは、つなぐことと、見守ること、困ったときの指示だけです。</p>
+            <p>AI社員は下書き・照合・整理を受け持ち、人は判断と承認に集中します。</p>
         </div>
         <div class="as-steps">
             <div class="as-step"><span class="num">1</span><h3>つなぐ・取り込む</h3>
@@ -93,13 +110,88 @@
                 <p>流れ込んだデータから「案件」「相手」「期日」を読み取り、組織に合った台帳の形を自動で組みます。</p></div>
             <div class="as-step"><span class="num">3</span><h3>案件が自動で登録される</h3>
                 <p>新しいメール・予定・依頼が来るたびに、台帳の該当する案件に足します。無ければ新しい案件として立てます。</p></div>
-            <div class="as-step"><span class="num">4</span><h3>AI社員が自動で生まれる</h3>
-                <p>案件の処理に要る役割（受付・下書き・照合・工程管理など）を台帳から割り出し、足りない役割のAI社員をその場で生みます。</p></div>
+            <div class="as-step"><span class="num">4</span><h3>AI社員が提案され、加わる</h3>
+                <p>案件の処理に要る役割（受付・下書き・照合・工程管理など）を台帳から割り出し、足りない役割を提案します。担当者が認めると、そのAI社員が加わります。役割は人があとから変えたり、減らしたりできます。</p></div>
             <div class="as-step"><span class="num">5</span><h3>役割に沿って自分で動く</h3>
-                <p>各AI社員は持ち場の案件を、期日の近い順に進めます。仕事の割り振りは組合せ最適化で決めます（量子アニーリングと従来の解き方を毎回比べ、良い方を採ります）。</p></div>
+                <p>各AI社員は持ち場の案件を、期日の近い順に進めます。誰に何を割り振るかは、期日と負荷の偏りを見て組合せ最適化で決めます。</p></div>
             <div class="as-step"><span class="num">6</span><h3>モニターで見て、声か文字で指示</h3>
                 <p>AI社員ごとの稼働・止まり・期日超えを、管理モニターで一目で確かめられます。問題があれば、話しかけるか書くだけで指示できます。</p></div>
         </div>
+    </div>
+</section>
+
+<section class="sc-section" id="monitor">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">MONITOR</div>
+            <h2>管理モニターの見本</h2>
+            <p>開発中の画面の見本です（数字は架空のものです）。</p>
+        </div>
+        <div class="as-mock" role="img" aria-label="管理モニターの画面の見本">
+            <div class="bar"><span>AI社員の部署　｜　今日 9:30 現在</span><span class="tag">見本</span></div>
+            <table>
+                <tr><th>AI社員</th><th>状態</th><th>持ち場の案件</th><th>期日超え</th><th>人の承認待ち</th></tr>
+                <tr><td>受付</td><td><span class="as-dot as-ok"></span>稼働中</td><td>12件</td><td>0件</td><td>0件</td></tr>
+                <tr><td>下書き</td><td><span class="as-dot as-wait"></span>承認待ちあり</td><td>8件</td><td>0件</td><td>3件</td></tr>
+                <tr><td>工程管理</td><td><span class="as-dot as-stop"></span>止まり（予定表のつなぎが切れた）</td><td>15件</td><td>1件</td><td>0件</td></tr>
+            </table>
+            <div class="ask">お知らせ：「工程管理が止まっています。予定表をつなぎ直してください」　／　指示の例：<em>「明日の打合せの資料の下書きを先にやって」</em></div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="day">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">A DAY</div>
+            <h2>1日の流れ（例）</h2>
+            <p>人が手を動かすのは、承認と判断のところだけです。</p>
+        </div>
+        <ol class="as-flow">
+            <li><b>8:00</b><span class="who">AI社員</span>夜のうちに届いたメールを読み、台帳の案件に足す。新しい依頼は案件として立てる。</li>
+            <li><b>8:30</b><span class="who">人</span>モニターを開き、止まり・期日超えが無いかを見る（数分）。</li>
+            <li><b>9:00</b><span class="who">AI社員</span>返信と資料の下書きを作り、「承認待ち」に並べる。</li>
+            <li><b>9:15</b><span class="who">人</span>下書きを読み、直して承認する。承認したものだけが送られる。</li>
+            <li><b>日中</b><span class="who">人</span>気づいたことを話しかけるか書いて指示する（「この件は来週に回して」など）。</li>
+            <li><b>17:00</b><span class="who">AI社員</span>今日進んだ案件と、明日が期日の案件をまとめて知らせる。</li>
+        </ol>
+    </div>
+</section>
+
+<section class="sc-section" id="data">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">DATA</div>
+            <h2>データと守秘</h2>
+            <p>守秘義務のあるお仕事でも説明できるよう、扱い方をはっきりさせます。</p>
+        </div>
+        <table class="as-plan">
+            <tr><th>項目</th><th>扱い</th></tr>
+            <tr><td>読む範囲</td><td>許可した範囲だけを読みます。範囲は差出人・宛先・フォルダ・予定表ごとに絞れる作りにします。</td></tr>
+            <tr><td>組織ごとの分離</td><td>データは組織ごとに分けて扱い、ほかの組織のAI社員からは見えません。</td></tr>
+            <tr><td>AIの学習</td><td>お預かりしたデータをAIの学習に使わない条件で提供されているAIだけを使います。</td></tr>
+            <tr><td>作業の記録</td><td>AI社員がいつ何を読み、何を作り、誰が承認したかを記録し、参加組織さまも見られるようにします。</td></tr>
+            <tr><td>特に慎重な情報</td><td>マイナンバー・健康・病歴などが含まれるメールを、読む範囲から外す設定を用意します。</td></tr>
+            <tr><td>やめたとき</td><td>台帳を書き出してお渡ししたうえで、お預かりしたデータを消します。</td></tr>
+            <tr><td>保管場所・認証</td><td>データの保管場所（国・事業者）と、セキュリティの第三者認証の扱いは、まだ決めていません。試行を始める前に書面でお示しします。</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="connect">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CONNECT</div>
+            <h2>つながるもの</h2>
+        </div>
+        <table class="as-plan">
+            <tr><th>時期</th><th>つながるもの（予定）</th></tr>
+            <tr><td>最小版（2027年1月）</td><td>メール（Gmail）・予定表（Googleカレンダー）</td></tr>
+            <tr><td>第2版（2027年2月）</td><td>Microsoft 365（Outlookのメール・予定表）・チャット（Teams・Slack）・ファイル置き場（Googleドライブ）</td></tr>
+            <tr><td>試行のあと</td><td>LINE・会計ソフト・予約サイト・業界の専用システムなどは、試行でご要望の多い順に検討します。</td></tr>
+            <tr><td>対象外</td><td>電話・FAXの中身は読めません（電話のメモやFAXの画像をメールで送れば、メールとして読めます）。</td></tr>
+        </table>
+        <p class="as-note">台帳はCSVで書き出せるようにします。お使いのシステムは、お申し込みの際にお知らせください。</p>
     </div>
 </section>
 
@@ -129,23 +221,42 @@
     </div>
 </section>
 
-<section class="sc-section sc-alt" id="plan">
+<section class="sc-section sc-alt" id="trial">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">TRIAL</div>
+            <h2>試行の条件</h2>
+            <p>2027年3月に、2〜3の組織さまと試行を始めます。</p>
+        </div>
+        <table class="as-plan">
+            <tr><th>項目</th><th>中身</th></tr>
+            <tr><td>対象</td><td>企業・団体・士業の事務所・一人会社・個人事業主。規模は問いません。部署単位での参加もできます。</td></tr>
+            <tr><td>期間</td><td>2027年3月から。長さは参加組織さまと相談して決めます。</td></tr>
+            <tr><td>お願いすること</td><td>つなぐ許可を出す担当者を1人決めていただくこと。導入前の仕事の時間を一緒に測ること。週に1回、短い振り返りにお付き合いいただくこと。</td></tr>
+            <tr><td>選び方</td><td>お申し込みの順に、業種と使っているシステムが偏らないように選びます。選ばれなかった方には、次の機会を優先してご案内します。</td></tr>
+            <tr><td>費用</td><td>試行の費用の有無と正式な料金は、まだ決めていません。説明の場で書面でお示しし、ご納得いただいてから始めます。講座の受講は条件ではありません。</td></tr>
+            <tr><td>結果</td><td>導入前後の時間の変化は、組織の名前を伏せてこのページでお知らせします。</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section" id="plan">
     <div class="sc-wrap">
         <div class="sc-section-head">
             <div class="sec-eyebrow">ROADMAP</div>
             <h2>これからの予定</h2>
-            <p>いまは開発中です。2027年3月に、参加企業さまと試行を始めます。</p>
+            <p>いまは開発中です。2027年3月に、参加組織さまと試行を始めます。</p>
         </div>
         <table class="as-plan">
             <tr><th>時期</th><th>中身</th></tr>
             <tr><td>2027年1月</td><td>最小版：メールと予定表をつなぐと、台帳と3つの役割（受付・下書き・工程管理）のAI社員が立ち上がり、モニターで見られる</td></tr>
             <tr><td>2027年2月</td><td>第2版：チャット・ファイル置き場をつなぐ／役割の自動追加／声と文字での指示</td></tr>
-            <tr><td>2027年3月</td><td>試行：参加企業さま2〜3社で使っていただき、導入前後の時間の変化を一緒に測ります</td></tr>
+            <tr><td>2027年3月</td><td>試行：参加組織さま2〜3で使っていただき、導入前後の時間の変化を一緒に測ります</td></tr>
         </table>
     </div>
 </section>
 
-<section class="sc-section" id="who">
+<section class="sc-section sc-alt" id="who">
     <div class="sc-wrap">
         <div class="sc-section-head">
             <div class="sec-eyebrow">FOR</div>
@@ -154,7 +265,7 @@
         <div class="sc-pain-grid">
             <div class="sc-pain-card">
                 <div class="pain-icon">{{ icon('building', 30, stroke=1.6) }}</div>
-                <h3>中小企業・士業の事務所</h3>
+                <h3>中小企業・士業の事務所・個人事業</h3>
                 <p>情報システムの担当がいなくても、つなぐだけで始めたい。</p>
             </div>
             <div class="sc-pain-card">
@@ -164,24 +275,39 @@
             </div>
             <div class="sc-pain-card">
                 <div class="pain-icon">{{ icon('users-round', 30, stroke=1.6) }}</div>
-                <h3>団体・研修会社</h3>
+                <h3>団体・研修会社・学校</h3>
                 <p>会員や受講者の運営を、少ない人数で回したい。</p>
             </div>
         </div>
     </div>
 </section>
 
-<section class="sc-section sc-alt" id="learn">
+<section class="sc-section" id="learn">
     <div class="sc-wrap">
         <div class="sc-section-head">
             <div class="sec-eyebrow">LEARN</div>
             <h2>使いこなし方は、講座で学べます</h2>
-            <p>AI社員の持ち場の決め方・任せ方・見守り方は、JGAIAの講座で学べます。サービスの試行と合わせてご受講ください。</p>
+            <p>AI社員の持ち場の決め方・任せ方・見守り方は、JGAIAの講座で学べます。講座の受講は試行の条件ではありませんが、あわせて受けると使いこなしが早くなります。</p>
         </div>
         <div class="as-links">
             <a href="/solo-ceo/series" class="sc-btn-primary">部門別編（工程管理・秘書・経理・営業・研究開発）→</a>
             <a href="/solo-ceo" class="sc-btn-outline">一人会社AI経営講座 →</a>
         </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="org">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">ABOUT</div>
+            <h2>運営と窓口</h2>
+        </div>
+        <table class="as-plan">
+            <tr><th>項目</th><th>中身</th></tr>
+            <tr><td>開発・提供</td><td>一般社団法人日本生成AI協会（JGAIA）。協会が自ら開発し、試行の契約の相手も協会です。</td></tr>
+            <tr><td>窓口</td><td>このページのフォーム、または info@jgaia.org（2営業日以内にお返事します）</td></tr>
+            <tr><td>説明会</td><td>オンラインで個別にご説明します。日程はお申し込みのあとにご相談します。</td></tr>
+        </table>
     </div>
 </section>
 
@@ -194,19 +320,27 @@
         <div class="sc-faq-list">
             <details class="sc-faq-item">
                 <summary>いま使えますか？</summary>
-                <div class="faq-answer">いまは開発中です。2027年1月に最小版、2月に第2版を作り、3月に参加企業さまとの試行を始めます。試行への参加は、下のフォームから受け付けています。</div>
+                <div class="faq-answer">いまは開発中です。2027年1月に最小版、2月に第2版を作り、3月に参加組織さまとの試行を始めます。試行への参加は、下のフォームから受け付けています。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>料金はいくらですか？</summary>
-                <div class="faq-answer">試行の結果をふまえて決め、2027年春にお知らせします。試行への参加の条件は、お申し込みのあとに個別にご案内します。</div>
+                <div class="faq-answer">正式な料金は、試行の結果をふまえて決め、2027年春にお知らせします。試行の費用の有無も、説明の場で書面でお示しし、ご納得いただいてから始めます。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>どんなシステムとつなげられますか？</summary>
-                <div class="faq-answer">最小版はメールと予定表から始めます。第2版でチャットとファイル置き場に広げます。お使いのシステムは、お申し込みの際にお知らせください。</div>
+                <div class="faq-answer">最小版はGmailとGoogleカレンダーから始め、第2版でMicrosoft 365・Teams・Slack・Googleドライブに広げる予定です。くわしくは「つながるもの」をご覧ください。電話・FAXの中身は読めません。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>AI社員が勝手にメールを送ったりしませんか？</summary>
                 <div class="faq-answer">しません。社外への送付・お金の動き・判断は、必ず人の承認を通す作りです。AI社員は下書き・照合・整理までを受け持ちます。</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>AI社員が入ると、事務の人はいらなくなりますか？</summary>
+                <div class="faq-answer">いいえ。AI社員が受け持つのは下書き・照合・整理で、判断・承認・お客様とのお付き合いは人が持ちます。空いた時間を、人にしかできない仕事に回すための仕組みです。</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>案件の読み取りを間違えたらどうなりますか？</summary>
+                <div class="faq-answer">AI社員は台帳に足すだけで、送る・払う・決めるは人の承認を通ります。読み取りの違いは台帳の上で人が直せ、直した内容は次からの読み取りに生かします。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>専門の知識がなくても使えますか？</summary>
@@ -220,7 +354,7 @@
 
 <section class="sc-cta-section" id="inquiry">
     <h2>試行への参加・ご相談</h2>
-    <p>2027年3月の試行に参加いただける企業さまを募集しています。<br>説明を聞いてみたい、という段階でもお気軽にどうぞ。営業電話は一切いたしません。</p>
+    <p>2027年3月の試行に参加いただける企業・団体さまを募集しています。<br>説明を聞いてみたい、という段階でもお気軽にどうぞ。営業電話は一切いたしません。</p>
 
     <div class="sc-form-wrap" id="inquiryForm">
         <form id="soloInquiryForm" onsubmit="return submitSoloInquiry(event)">
