@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {# JGAIA「AI社員の自動立ち上げ」サービス紹介（2026-12-19 代表理事「サービス紹介ページを作り、JGAIAサイトに公開して」）
    型：solo_ceo.html と同じ（紺のヒーロー＋白い本文＋base.html のヘッダー・フッター）。社内ルール277番。
-   ⛔ 開発中のサービス。できていないことを「できる」と書かない（最小版 2027年1月・試行 2027年3月）。
+   12/19 夜 社長「今すぐサービスインしろ。料金は個別相談」→ 試行（2027年3月）をやめ、今日から受付・担当が付き添って立ち上げる形にした。
+   ⛔ つなぐだけで全部が自動、はまだできていない。「担当が付き添う」を消さない。できていないことを「できる」と書かない。
    ⛔ 料金は決めていないので書かない。⛔ 量子は「比べて良い方を採る」とだけ書く（言い過ぎの監査 457番）。
    ⛔ 問い合わせは /api/solo-inquiry に「AI社員の自動立ち上げ：…」の関心で入る。
    12/19 夕 100人の声を受けて7点を直した（データと守秘・試行の条件・つながるもの・画面の見本と1日の流れ・人の役割の書き方・運営と窓口・量子を本文から外す）。
@@ -9,12 +10,12 @@
    ⛔ まだ決めていないこと（正式な料金・認証を取るかどうか・正式版の時期）は「決めていない」と書く。決めたふりをしない。
    ⛔ 英語版は templates/en/ai_staff_autostart.html。日本語を直したら英語も直す。 #}
 
-{% block title %}AI社員の自動立ち上げ（2027年3月 試行開始）{% endblock %}
-{% block description %}空の箱にメールや予定表をつなぐだけで、台帳が立ち上がり、案件を処理するAI社員が自動で生まれて動き出す。日本生成AI協会（JGAIA）が開発するサービスです。2027年3月に試行を始めます。{% endblock %}
+{% block title %}AI社員の自動立ち上げ（受付中）{% endblock %}
+{% block description %}空の箱にメールや予定表をつなぐだけで、台帳が立ち上がり、案件を処理するAI社員が自動で生まれて動き出す。日本生成AI協会（JGAIA）のサービスです。担当が付き添って立ち上げます。料金は個別にご相談ください。{% endblock %}
 
 {% block extra_head %}
 <meta property="og:title" content="AI社員の自動立ち上げ | JGAIA 日本生成AI協会">
-<meta property="og:description" content="つなぐだけで、台帳とAI社員が生まれ、自分で動き出す。2027年3月 試行開始。">
+<meta property="og:description" content="つなぐだけで、台帳とAI社員が生まれ、自分で動き出す。お申し込み受付中。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.jgaia.org/ai-staff">
 <link rel="canonical" href="https://www.jgaia.org/ai-staff">
@@ -55,14 +56,15 @@
 {% block content %}
 <main>
 <section class="sc-hero">
-    <div class="hero-eyebrow">JGAIA 開発中のサービス｜2027年3月 試行開始</div>
+    <div class="hero-eyebrow">JGAIA のサービス｜お申し込み受付中</div>
     <h1><em>空の箱</em>につなぐだけで、<br>AI社員の部署ができる</h1>
     <p class="hero-sub">
         メール・予定表・チャットをつなぐと、台帳が立ち上がり、<br>
-        案件に要るAI社員が提案され、認めると自分で動き出します。
+        案件に要るAI社員が提案され、認めると自分で動き出します。<br>
+        立ち上げは、JGAIAの担当が付き添います。
     </p>
     <div class="hero-actions">
-        <a href="#inquiry" class="sc-btn-primary">試行への参加を申し込む →</a>
+        <a href="#inquiry" class="sc-btn-primary">申し込む・相談する →</a>
         <a href="#how" class="sc-btn-outline">しくみを見る</a>
     </div>
 </section>
@@ -126,7 +128,7 @@
         <div class="sc-section-head">
             <div class="sec-eyebrow">MONITOR</div>
             <h2>管理モニターの見本</h2>
-            <p>開発中の画面の見本です（数字は架空のものです）。</p>
+            <p>画面の見本です（数字は架空のものです）。</p>
         </div>
         <div class="as-mock" role="img" aria-label="管理モニターの画面の見本">
             <div class="bar"><span>AI社員の部署　｜　今日 9:30 現在</span><span class="tag">見本</span></div>
@@ -171,11 +173,11 @@
             <tr><td>読む範囲</td><td>許可した範囲だけを読みます。範囲は差出人・宛先・フォルダ・予定表ごとに絞れる作りにします。</td></tr>
             <tr><td>組織ごとの分離</td><td>データは組織ごとに分けて扱い、ほかの組織のAI社員からは見えません。</td></tr>
             <tr><td>AIの学習</td><td>お預かりしたデータをAIの学習に使わない条件で提供されているAIだけを使います。</td></tr>
-            <tr><td>作業の記録</td><td>AI社員がいつ何を読み、何を作り、誰が承認したかを記録し、参加組織さまも見られるようにします。</td></tr>
+            <tr><td>作業の記録</td><td>AI社員がいつ何を読み、何を作り、誰が承認したかを記録し、ご利用の組織さまも見られるようにします。</td></tr>
             <tr><td>特に慎重な情報</td><td>マイナンバー・健康・病歴などが含まれるメールを、読む範囲から外す設定を用意します。</td></tr>
             <tr><td>やめたとき</td><td>台帳を書き出してお渡ししたうえで、お預かりしたデータを消します。</td></tr>
-            <tr><td>保管場所</td><td>データは国内の事業者の、国内のデータセンターに置きます。事業者の名前は、試行を始める前に書面でお示しします。</td></tr>
-            <tr><td>第三者認証</td><td>試行の時点では、ISMS・Pマークなどの第三者認証は取っていません。正式版までに取るかどうかを決め、このページでお知らせします。</td></tr>
+            <tr><td>保管場所</td><td>データは国内の事業者の、国内のデータセンターに置きます。事業者の名前は、ご契約の前に書面でお示しします。</td></tr>
+            <tr><td>第三者認証</td><td>いまは、ISMS・Pマークなどの第三者認証は取っていません。取るかどうかを決めたら、このページでお知らせします。</td></tr>
         </table>
     </div>
 </section>
@@ -187,10 +189,10 @@
             <h2>つながるもの</h2>
         </div>
         <table class="as-plan">
-            <tr><th>時期</th><th>つながるもの（予定）</th></tr>
-            <tr><td>最小版（2027年1月）</td><td>メール（Gmail）・予定表（Googleカレンダー）</td></tr>
-            <tr><td>第2版（2027年2月）</td><td>Microsoft 365（Outlookのメール・予定表）・チャット（Teams・Slack）・ファイル置き場（Googleドライブ）</td></tr>
-            <tr><td>試行のあと</td><td>LINE・会計ソフト・予約サイト・業界の専用システムなどは、試行でご要望の多い順に検討します。</td></tr>
+            <tr><th>種類</th><th>中身</th></tr>
+            <tr><td>決め方</td><td>お使いのシステムを伺い、つなぐものをご相談のうえ決めます。</td></tr>
+            <tr><td>JGAIAの自社運用</td><td>JGAIAが自社で動かしている仕組みでは、メール・予定表・Teams・LINE・Discordをつないでいます。</td></tr>
+            <tr><td>ご相談ください</td><td>Microsoft 365・Slack・会計ソフト・予約サイト・業界の専用システムなど</td></tr>
             <tr><td>対象外</td><td>電話・FAXの中身は読めません（電話のメモやFAXの画像をメールで送れば、メールとして読めます）。</td></tr>
         </table>
         <p class="as-note">台帳はCSVで書き出せるようにします。お使いのシステムは、お申し込みの際にお知らせください。</p>
@@ -223,21 +225,24 @@
     </div>
 </section>
 
-<section class="sc-section sc-alt" id="trial">
+<section class="sc-section sc-alt" id="start">
     <div class="sc-wrap">
         <div class="sc-section-head">
-            <div class="sec-eyebrow">TRIAL</div>
-            <h2>試行の条件</h2>
-            <p>2027年3月に、2〜3の組織さまと試行を始めます。</p>
+            <div class="sec-eyebrow">START</div>
+            <h2>お申し込みから立ち上げまで</h2>
+            <p>今日からお申し込みを受け付けています。JGAIAの担当が、つなぎ込みから立ち上げまで付き添います。</p>
         </div>
-        <table class="as-plan">
+        <ol class="as-flow">
+            <li><b>1</b><span class="who">ご相談</span>オンラインで、いまのお仕事とお使いのシステムを伺います（ご相談は無料です）。</li>
+            <li><b>2</b><span class="who">決める</span>つなぐ範囲（読むメール・予定表など）と、最初に置くAI社員の役割を一緒に決めます。</li>
+            <li><b>3</b><span class="who">立ち上げ</span>JGAIAの担当がつなぎ込み、台帳とAI社員を立ち上げ、管理モニターをお渡しします。</li>
+            <li><b>4</b><span class="who">見直し</span>動かしながら役割と台帳を見直し、導入前後の仕事の時間の変化を一緒に測ります。</li>
+        </ol>
+        <table class="as-plan" style="margin-top:22px;">
             <tr><th>項目</th><th>中身</th></tr>
-            <tr><td>対象</td><td>企業・団体・士業の事務所・一人会社・個人事業主。規模は問いません。部署単位での参加もできます。</td></tr>
-            <tr><td>期間</td><td>2027年3月から。長さは参加組織さまと相談して決めます。</td></tr>
-            <tr><td>お願いすること</td><td>つなぐ許可を出す担当者を1人決めていただくこと。導入前の仕事の時間を一緒に測ること。週に1回、短い振り返りにお付き合いいただくこと。</td></tr>
-            <tr><td>選び方</td><td>お申し込みの順に、業種と使っているシステムが偏らないように選びます。選ばれなかった方には、次の機会を優先してご案内します。</td></tr>
-            <tr><td>費用</td><td>試行は無料です。正式な料金は試行の結果をふまえて決め、2027年春にお知らせします。試行のあと正式版に移るかどうかは、料金をご覧になってから決めていただけます。講座の受講は条件ではありません。</td></tr>
-            <tr><td>結果</td><td>導入前後の時間の変化は、組織の名前を伏せてこのページでお知らせします。</td></tr>
+            <tr><td>対象</td><td>企業・団体・士業の事務所・一人会社・個人事業主。規模は問いません。部署単位でも始められます。</td></tr>
+            <tr><td>料金</td><td>組織の規模・つなぐもの・AI社員の役割の数によって変わるため、個別にご相談のうえお見積りします。ご相談は無料です。</td></tr>
+            <tr><td>講座</td><td>講座の受講はお申し込みの条件ではありません。</td></tr>
         </table>
     </div>
 </section>
@@ -245,15 +250,15 @@
 <section class="sc-section" id="plan">
     <div class="sc-wrap">
         <div class="sc-section-head">
-            <div class="sec-eyebrow">ROADMAP</div>
-            <h2>これからの予定</h2>
-            <p>いまは開発中です。2027年3月に、参加組織さまと試行を始めます。</p>
+            <div class="sec-eyebrow">NEXT</div>
+            <h2>これから広げること</h2>
+            <p>いまは担当が付き添って立ち上げています。使っていただきながら、自動でできる範囲を順に広げます。</p>
         </div>
         <table class="as-plan">
-            <tr><th>時期</th><th>中身</th></tr>
-            <tr><td>2027年1月</td><td>最小版：メールと予定表をつなぐと、台帳と3つの役割（受付・下書き・工程管理）のAI社員が立ち上がり、モニターで見られる</td></tr>
-            <tr><td>2027年2月</td><td>第2版：チャット・ファイル置き場をつなぐ／役割の自動追加／声と文字での指示</td></tr>
-            <tr><td>2027年3月</td><td>試行：参加組織さま2〜3で使っていただき、導入前後の時間の変化を一緒に測ります</td></tr>
+            <tr><th>広げること</th><th>中身</th></tr>
+            <tr><td>つなぎ込みの自動化</td><td>担当が付き添っているつなぎ込みを、画面の案内だけで済むようにします。</td></tr>
+            <tr><td>役割の自動の提案</td><td>台帳の案件から、足りない役割を自動で提案する範囲を広げます。</td></tr>
+            <tr><td>つなぎ先</td><td>会計ソフト・予約サイト・業界の専用システムなど、ご要望の多いものから増やします。</td></tr>
         </table>
     </div>
 </section>
@@ -289,7 +294,7 @@
         <div class="sc-section-head">
             <div class="sec-eyebrow">LEARN</div>
             <h2>使いこなし方は、講座で学べます</h2>
-            <p>AI社員の持ち場の決め方・任せ方・見守り方は、JGAIAの講座で学べます。講座の受講は試行の条件ではありませんが、あわせて受けると使いこなしが早くなります。</p>
+            <p>AI社員の持ち場の決め方・任せ方・見守り方は、JGAIAの講座で学べます。講座の受講はお申し込みの条件ではありませんが、あわせて受けると使いこなしが早くなります。</p>
         </div>
         <div class="as-links">
             <a href="/solo-ceo/series" class="sc-btn-primary">部門別編（工程管理・秘書・経理・営業・研究開発）→</a>
@@ -306,7 +311,7 @@
         </div>
         <table class="as-plan">
             <tr><th>項目</th><th>中身</th></tr>
-            <tr><td>開発・提供</td><td>一般社団法人日本生成AI協会（JGAIA）。協会が自ら開発し、試行の契約の相手も協会です。</td></tr>
+            <tr><td>開発・提供</td><td>一般社団法人日本生成AI協会（JGAIA）。協会が自ら開発し、ご契約の相手も協会です。</td></tr>
             <tr><td>窓口</td><td>このページのフォーム、または info@jgaia.org（2営業日以内にお返事します）</td></tr>
             <tr><td>説明会</td><td>オンラインで個別にご説明します。日程はお申し込みのあとにご相談します。</td></tr>
         </table>
@@ -322,11 +327,11 @@
         <div class="sc-faq-list">
             <details class="sc-faq-item">
                 <summary>いま使えますか？</summary>
-                <div class="faq-answer">いまは開発中です。2027年1月に最小版、2月に第2版を作り、3月に参加組織さまとの試行を始めます。試行への参加は、下のフォームから受け付けています。</div>
+                <div class="faq-answer">はい。今日からお申し込みを受け付けています。JGAIAの担当が、つなぎ込みから立ち上げまで付き添います。下のフォームからご相談ください。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>料金はいくらですか？</summary>
-                <div class="faq-answer">試行（2027年3月から・2〜3の組織さま）は無料です。正式な料金は、試行の結果をふまえて決め、2027年春にお知らせします。</div>
+                <div class="faq-answer">組織の規模・つなぐもの・AI社員の役割の数によって変わるため、個別にご相談のうえお見積りします。ご相談は無料です。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>どんなシステムとつなげられますか？</summary>
@@ -334,7 +339,7 @@
             </details>
             <details class="sc-faq-item">
                 <summary>データはどこに置かれますか？</summary>
-                <div class="faq-answer">国内の事業者の、国内のデータセンターに置きます。試行の時点ではISMS・Pマークなどの第三者認証は取っていません。くわしくは「データと守秘」をご覧ください。</div>
+                <div class="faq-answer">国内の事業者の、国内のデータセンターに置きます。いまはISMS・Pマークなどの第三者認証は取っていません。くわしくは「データと守秘」をご覧ください。</div>
             </details>
             <details class="sc-faq-item">
                 <summary>AI社員が勝手にメールを送ったりしませんか？</summary>
@@ -359,8 +364,8 @@
 </div><!-- /.sc-body -->
 
 <section class="sc-cta-section" id="inquiry">
-    <h2>試行への参加・ご相談</h2>
-    <p>2027年3月の試行（無料）に参加いただける企業・団体さまを募集しています。<br>説明を聞いてみたい、という段階でもお気軽にどうぞ。営業電話は一切いたしません。</p>
+    <h2>お申し込み・ご相談</h2>
+    <p>今日からお申し込みを受け付けています。料金は個別にご相談ください（ご相談は無料です）。<br>説明を聞いてみたい、という段階でもお気軽にどうぞ。営業電話は一切いたしません。</p>
 
     <div class="sc-form-wrap" id="inquiryForm">
         <form id="soloInquiryForm" onsubmit="return submitSoloInquiry(event)">
@@ -372,7 +377,7 @@
 
             <label for="fi-course">ご用件</label>
             <select id="fi-course" name="course">
-                <option value="AI社員の自動立ち上げ：試行に参加したい">2027年3月の試行に参加したい</option>
+                <option value="AI社員の自動立ち上げ：申し込みたい">申し込みたい（見積りがほしい）</option>
                 <option value="AI社員の自動立ち上げ：説明を聞きたい">まずは説明を聞きたい</option>
                 <option value="AI社員の自動立ち上げ：講座とあわせて相談したい">講座とあわせて相談したい</option>
             </select>
@@ -400,7 +405,7 @@
 </section>
 
 <div class="sc-sticky-cta">
-    <a href="#inquiry">試行に申し込む →</a>
+    <a href="#inquiry">申し込む・相談する →</a>
 </div>
 {% endblock %}
 
