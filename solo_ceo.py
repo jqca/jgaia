@@ -900,6 +900,11 @@ def register_solo_ceo_routes(app):
             plans=SECRETARY_PLANS, set_price=SECRETARY_SET_PRICE,
             others=[s for s in SERIES if s["id"] != sequel_id])
 
+    @app.route("/ai-staff")
+    def ai_staff_autostart():
+        """AI社員の自動立ち上げ（開発中・2027年3月 試行開始）の紹介。問い合わせは /api/solo-inquiry へ。"""
+        return render_template("ai_staff_autostart.html")
+
     @app.route("/solo-ceo/course-<course_id>")
     def solo_ceo_course(course_id):
         course = COURSES.get(course_id)

@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{# JGAIA「AI社員の自動立ち上げ」サービス紹介（2026-12-19 代表理事「サービス紹介ページを作り、JGAIAサイトに公開して」）
+   型：solo_ceo.html と同じ（紺のヒーロー＋白い本文＋base.html のヘッダー・フッター）。社内ルール277番。
+   ⛔ 開発中のサービス。できていないことを「できる」と書かない（最小版 2027年1月・試行 2027年3月）。
+   ⛔ 料金は決めていないので書かない。⛔ 量子は「比べて良い方を採る」とだけ書く（言い過ぎの監査 457番）。
+   ⛔ 問い合わせは /api/solo-inquiry に「AI社員の自動立ち上げ：…」の関心で入る。 #}
+
+{% block title %}AI社員の自動立ち上げ（2027年3月 試行開始）{% endblock %}
+{% block description %}空の箱にメールや予定表をつなぐだけで、台帳が立ち上がり、案件を処理するAI社員が自動で生まれて動き出す。日本生成AI協会（JGAIA）が開発するサービスです。2027年3月に試行を始めます。{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="AI社員の自動立ち上げ | JGAIA 日本生成AI協会">
+<meta property="og:description" content="つなぐだけで、台帳とAI社員が生まれ、自分で動き出す。2027年3月 試行開始。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jgaia.org/ai-staff">
+<link rel="canonical" href="https://www.jgaia.org/ai-staff">
+{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+<style>
+.as-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; }
+.as-step { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px 20px 18px; }
+.as-step .num { display:inline-block; width:30px; height:30px; line-height:30px; text-align:center; border-radius:50%;
+  background:#1e3a5f; color:#fff; font-weight:700; margin-bottom:8px; }
+.as-step h3 { font-size:17px; margin:2px 0 6px; color:#1e3a5f; }
+.as-step p { font-size:14.5px; line-height:1.75; color:#334155; margin:0; }
+.as-plan { width:100%; border-collapse:collapse; font-size:15px; }
+.as-plan th, .as-plan td { border:1px solid #e2e8f0; padding:12px 14px; text-align:left; vertical-align:top; line-height:1.7; }
+.as-plan th { background:#1e3a5f; color:#fff; font-weight:600; }
+.as-plan td:first-child { white-space:nowrap; font-weight:700; color:#1e3a5f; }
+.as-links { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:18px; }
+@media (max-width:640px){ .as-plan td:first-child { white-space:normal; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+<section class="sc-hero">
+    <div class="hero-eyebrow">JGAIA 開発中のサービス｜2027年3月 試行開始</div>
+    <h1><em>空の箱</em>につなぐだけで、<br>AI社員の部署ができる</h1>
+    <p class="hero-sub">
+        メール・予定表・チャットをつなぐと、台帳が立ち上がり、<br>
+        案件を処理するAI社員が自動で生まれて、自分で動き出します。
+    </p>
+    <div class="hero-actions">
+        <a href="#inquiry" class="sc-btn-primary">試行への参加を申し込む →</a>
+        <a href="#how" class="sc-btn-outline">しくみを見る</a>
+    </div>
+</section>
+</main>
+
+<div class="sc-body">
+
+<section class="sc-section" id="pain">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">CHALLENGES</div>
+            <h2>AI導入で、いちばん重いところ</h2>
+            <p>重いのはツールの料金ではなく、最初の「仕組みづくり」です。</p>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('clipboard-list', 30, stroke=1.6) }}</div>
+                <h3>何を任せるか洗い出せない</h3>
+                <p>どの仕事をAIに任せるかを決めるだけで、何週間もかかってしまう。</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('wrench', 30, stroke=1.6) }}</div>
+                <h3>仕組みを一から作る手間</h3>
+                <p>台帳・役割・つなぎを自社で組むには、専門の人か外部の支援が要る。</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('monitor', 30, stroke=1.6) }}</div>
+                <h3>動いているかが見えない</h3>
+                <p>入れたAIが本当に働いているのか、止まっていないのかが分からない。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="how">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">HOW IT WORKS</div>
+            <h2>6つの働き</h2>
+            <p>人がするのは、つなぐことと、見守ること、困ったときの指示だけです。</p>
+        </div>
+        <div class="as-steps">
+            <div class="as-step"><span class="num">1</span><h3>つなぐ・取り込む</h3>
+                <p>空の箱に、メール・予定表・チャット・ファイル置き場を順につなぎます。つないだところから、データが流れ込み続けます。</p></div>
+            <div class="as-step"><span class="num">2</span><h3>台帳が自動で立ち上がる</h3>
+                <p>流れ込んだデータから「案件」「相手」「期日」を読み取り、組織に合った台帳の形を自動で組みます。</p></div>
+            <div class="as-step"><span class="num">3</span><h3>案件が自動で登録される</h3>
+                <p>新しいメール・予定・依頼が来るたびに、台帳の該当する案件に足します。無ければ新しい案件として立てます。</p></div>
+            <div class="as-step"><span class="num">4</span><h3>AI社員が自動で生まれる</h3>
+                <p>案件の処理に要る役割（受付・下書き・照合・工程管理など）を台帳から割り出し、足りない役割のAI社員をその場で生みます。</p></div>
+            <div class="as-step"><span class="num">5</span><h3>役割に沿って自分で動く</h3>
+                <p>各AI社員は持ち場の案件を、期日の近い順に進めます。仕事の割り振りは組合せ最適化で決めます（量子アニーリングと従来の解き方を毎回比べ、良い方を採ります）。</p></div>
+            <div class="as-step"><span class="num">6</span><h3>モニターで見て、声か文字で指示</h3>
+                <p>AI社員ごとの稼働・止まり・期日超えを、管理モニターで一目で確かめられます。問題があれば、話しかけるか書くだけで指示できます。</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section" id="safety">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">SAFETY</div>
+            <h2>任せても、決めるのは人</h2>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('shield-check', 30, stroke=1.6) }}</div>
+                <h3>送る・払うは人の承認</h3>
+                <p>社外への送付・お金の動き・判断は、必ず人の承認を通します。AI社員が勝手に送ることはありません。</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('lock', 30, stroke=1.6) }}</div>
+                <h3>許可した範囲だけを読む</h3>
+                <p>つなぐ許可は組織の担当者が出し、許可された範囲だけを読みます。データは組織ごとに分けて扱います。</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('triangle-alert', 30, stroke=1.6) }}</div>
+                <h3>止まりを隠さない</h3>
+                <p>つなぎが切れた・AI社員が止まった・期日を越えた、はモニターと通知で必ずお知らせします。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="plan">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">ROADMAP</div>
+            <h2>これからの予定</h2>
+            <p>いまは開発中です。2027年3月に、参加企業さまと試行を始めます。</p>
+        </div>
+        <table class="as-plan">
+            <tr><th>時期</th><th>中身</th></tr>
+            <tr><td>2027年1月</td><td>最小版：メールと予定表をつなぐと、台帳と3つの役割（受付・下書き・工程管理）のAI社員が立ち上がり、モニターで見られる</td></tr>
+            <tr><td>2027年2月</td><td>第2版：チャット・ファイル置き場をつなぐ／役割の自動追加／声と文字での指示</td></tr>
+            <tr><td>2027年3月</td><td>試行：参加企業さま2〜3社で使っていただき、導入前後の時間の変化を一緒に測ります</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="sc-section" id="who">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">FOR</div>
+            <h2>こんな組織に</h2>
+        </div>
+        <div class="sc-pain-grid">
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('building', 30, stroke=1.6) }}</div>
+                <h3>中小企業・士業の事務所</h3>
+                <p>情報システムの担当がいなくても、つなぐだけで始めたい。</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('graduation-cap', 30, stroke=1.6) }}</div>
+                <h3>AI社員の研修を受けた企業</h3>
+                <p>学んだAI社員を、研修のあと自社で実際に動かしたい。</p>
+            </div>
+            <div class="sc-pain-card">
+                <div class="pain-icon">{{ icon('users-round', 30, stroke=1.6) }}</div>
+                <h3>団体・研修会社</h3>
+                <p>会員や受講者の運営を、少ない人数で回したい。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section sc-alt" id="learn">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">LEARN</div>
+            <h2>使いこなし方は、講座で学べます</h2>
+            <p>AI社員の持ち場の決め方・任せ方・見守り方は、JGAIAの講座で学べます。サービスの試行と合わせてご受講ください。</p>
+        </div>
+        <div class="as-links">
+            <a href="/solo-ceo/series" class="sc-btn-primary">部門別編（工程管理・秘書・経理・営業・研究開発）→</a>
+            <a href="/solo-ceo" class="sc-btn-outline">一人会社AI経営講座 →</a>
+        </div>
+    </div>
+</section>
+
+<section class="sc-section" id="faq">
+    <div class="sc-wrap">
+        <div class="sc-section-head">
+            <div class="sec-eyebrow">FAQ</div>
+            <h2>よくある質問</h2>
+        </div>
+        <div class="sc-faq-list">
+            <details class="sc-faq-item">
+                <summary>いま使えますか？</summary>
+                <div class="faq-answer">いまは開発中です。2027年1月に最小版、2月に第2版を作り、3月に参加企業さまとの試行を始めます。試行への参加は、下のフォームから受け付けています。</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>料金はいくらですか？</summary>
+                <div class="faq-answer">試行の結果をふまえて決め、2027年春にお知らせします。試行への参加の条件は、お申し込みのあとに個別にご案内します。</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>どんなシステムとつなげられますか？</summary>
+                <div class="faq-answer">最小版はメールと予定表から始めます。第2版でチャットとファイル置き場に広げます。お使いのシステムは、お申し込みの際にお知らせください。</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>AI社員が勝手にメールを送ったりしませんか？</summary>
+                <div class="faq-answer">しません。社外への送付・お金の動き・判断は、必ず人の承認を通す作りです。AI社員は下書き・照合・整理までを受け持ちます。</div>
+            </details>
+            <details class="sc-faq-item">
+                <summary>専門の知識がなくても使えますか？</summary>
+                <div class="faq-answer">はい。つなぐ操作は画面の案内に沿って進められる形にします。任せ方のコツは、JGAIAの講座で学べます。</div>
+            </details>
+        </div>
+    </div>
+</section>
+
+</div><!-- /.sc-body -->
+
+<section class="sc-cta-section" id="inquiry">
+    <h2>試行への参加・ご相談</h2>
+    <p>2027年3月の試行に参加いただける企業さまを募集しています。<br>説明を聞いてみたい、という段階でもお気軽にどうぞ。営業電話は一切いたしません。</p>
+
+    <div class="sc-form-wrap" id="inquiryForm">
+        <form id="soloInquiryForm" onsubmit="return submitSoloInquiry(event)">
+            <label for="fi-name">お名前 <span style="color:#f87171;">*</span></label>
+            <input type="text" id="fi-name" name="name" placeholder="山田 太郎" required>
+
+            <label for="fi-email">メールアドレス <span style="color:#f87171;">*</span></label>
+            <input type="email" id="fi-email" name="email" placeholder="taro@example.com" required>
+
+            <label for="fi-course">ご用件</label>
+            <select id="fi-course" name="course">
+                <option value="AI社員の自動立ち上げ：試行に参加したい">2027年3月の試行に参加したい</option>
+                <option value="AI社員の自動立ち上げ：説明を聞きたい">まずは説明を聞きたい</option>
+                <option value="AI社員の自動立ち上げ：講座とあわせて相談したい">講座とあわせて相談したい</option>
+            </select>
+
+            <label for="fi-company">会社名・団体名（任意）</label>
+            <input type="text" id="fi-company" name="company" placeholder="株式会社○○">
+
+            <label for="fi-message">お使いのシステム・ご質問（任意）</label>
+            <textarea id="fi-message" name="message" rows="4"
+                      placeholder="例：メールはGmail、予定表はGoogleカレンダー、チャットはTeams。人数は10名ほど。"></textarea>
+
+            <button type="submit" class="sc-submit" id="submitBtn">申し込む・相談する</button>
+            <div class="form-note">2営業日以内にご連絡いたします。営業電話は一切いたしません。</div>
+        </form>
+    </div>
+
+    <div class="sc-form-success" id="inquirySuccess" style="display:none;">
+        <div class="check-icon">{{ icon('circle-check', 48, stroke=1.5) }}</div>
+        <h3>お申し込みを受け付けました</h3>
+        <p>2営業日以内に担当者よりご連絡いたします。</p>
+        <p style="margin-top:18px;">
+            <a href="#inquiry" id="askAgain" style="color:#93c5fd;text-decoration:underline;cursor:pointer;">続けて相談する（もう一度入力する）</a>
+        </p>
+    </div>
+</section>
+
+<div class="sc-sticky-cta">
+    <a href="#inquiry">試行に申し込む →</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function submitSoloInquiry(e) {
+    e.preventDefault();
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '送信中…';
+    var data = {
+        name: document.getElementById('fi-name').value.trim(),
+        email: document.getElementById('fi-email').value.trim(),
+        course: document.getElementById('fi-course').value,
+        company: (document.getElementById('fi-company') || {}).value || '',
+        message: (document.getElementById('fi-message') || {}).value || '',
+    };
+    data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;
+    fetch('/api/solo-inquiry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(function(r) {
+        return r.json().catch(function() { return {}; }).then(function(j) {
+            if (!r.ok || j.ok !== true) { throw new Error(j.message || 'failed'); }
+            return j;
+        });
+    })
+    .then(function(j) {
+        document.getElementById('inquiryForm').style.display = 'none';
+        var box = document.getElementById('inquirySuccess');
+        box.style.display = 'block';
+        var noteText = null;
+        if (j.mail_sent === false) {
+            noteText = '※自動の確認メールはお送りしておりません。お急ぎの場合は info@jgaia.org までご連絡ください。';
+        } else if (j.mail_sent === 'deferred') {
+            noteText = '※確認メールを数分以内にお送りします。届かない場合は info@jgaia.org までご連絡ください。';
+        }
+        if (noteText) {
+            var note = document.createElement('p');
+            note.style.cssText = 'margin-top:12px;font-size:14px;line-height:1.7;opacity:.85;';
+            note.textContent = noteText;
+            box.appendChild(note);
+        }
+    })
+    .catch(function(e) {
+        btn.disabled = false;
+        btn.textContent = '申し込む・相談する';
+        alert((e && e.message ? e.message : '送信に失敗しました。') + '\nお手数ですが info@jgaia.org まで直接ご連絡ください。');
+    });
+    return false;
+}
+(function () {
+    function resetInquiryForm() {
+        var form = document.getElementById('inquiryForm');
+        var box = document.getElementById('inquirySuccess');
+        if (!form || !box) { return; }
+        if (box.style.display === 'none' || box.style.display === '') { return; }
+        box.style.display = 'none';
+        Array.prototype.slice.call(box.querySelectorAll('p')).forEach(function (p) {
+            if (p.textContent.indexOf('※') === 0) { p.remove(); }
+        });
+        form.style.display = '';
+        var el = document.getElementById('soloInquiryForm');
+        if (el && el.reset) { el.reset(); }
+        var btn = document.getElementById('submitBtn');
+        if (btn) { btn.disabled = false; btn.textContent = '申し込む・相談する'; }
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[href="#inquiry"], #askAgain') : null;
+        if (a) { resetInquiryForm(); }
+    });
+})();
+</script>
+{% endblock %}
