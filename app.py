@@ -135,7 +135,7 @@ def join_us():
 
 # ご用件（2026-11-27 社長「作って」＝AI経営のご相談・登壇のご依頼の受付をここにまとめる。
 # ⛔ 社外に出す受付の住所は www.jgaia.org。railway.app の住所を案内しない）
-CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', '生成AI 導入評価サービス', 'Webサイト健全性診断', 'AI社員の割り振り診断・導入', 'その他のお問い合わせ')
+CONTACT_PURPOSES = ('AI経営のご相談', '登壇・講演のご依頼', '生成AI 導入評価サービス', 'Webサイト健全性診断', 'AI社員の割り振り診断・導入', 'AIデータセンター計画', 'その他のお問い合わせ')
 
 
 def _lead_from(v):
@@ -282,6 +282,12 @@ def quantum_annealing_operations():
 @app.route("/gpu-guide")
 def gpu_guide():
     return render_template("gpu_guide.html")
+
+
+@app.route("/dc-planning")
+def dc_planning():
+    """AIデータセンター計画（開発中・先行相談受付中）。2026-12-22 社長「jgaiaにサービス紹介ページ公開して」。英語版は後日。"""
+    return render_template("dc_planning.html")
 
 
 @app.route("/glossary")

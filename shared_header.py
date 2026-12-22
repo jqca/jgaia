@@ -178,6 +178,7 @@ def get_header_html():
                         <a href="/ai-evaluation"><strong>Services</strong><span>評価・診断</span></a>
                         <ul class="dropdown-menu">
                             <li><a href="/ai-evaluation">生成AI 導入評価サービス</a></li>
+                            <li><a href="/dc-planning">AIデータセンター計画</a></li>
                             <li><a href="/security-diagnosis">Webサイト健全性診断</a></li>
                             <li><a href="/kids/robot-kit">声で動かすロボットキット（子ども向け）</a></li>
                         </ul>

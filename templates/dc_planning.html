@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{# JGAIA「AIデータセンター計画」サービス紹介（2026-12-22 社長 20:36「企画書を作って直ちに作って、jgaiaにサービス紹介ページ公開して。」）
+   本文は倉田から受け取った dc_planning_body.html をそのまま（クラスは dcp- で始まる）。図は static/img/dc-planning/。
+   ⛔ 「開発中・先行相談を受付中」「建築士の設計に代わるものではない」「設計・工事監理・確認申請は行わない」を消さない。言い切りを強めない。
+   ⛔ 料金は書かない（決まっていない）。⛔ 候補地の町名・座標・変電所の名前、打ち合わせの相手の名前を出さない。図を元の（消す前の）図に差し替えない。
+   ⛔ 英語版は日本語版が出てから（en_pages.SKIP_PREFIXES で /en には出さない）。 #}
+{% block title %}AIデータセンター計画（開発中・先行相談受付中）{% endblock %}
+{% block description %}候補地を選ぶと、敷地の条件、建物の大きさ、図面の案、完成予想図、法令の照合までを続けて作るAI。開発中・先行相談を受付中。{% endblock %}
+{% block og_title %}AIデータセンター計画（開発中・先行相談受付中） | JGAIA{% endblock %}
+{% block og_description %}候補地を選ぶと、敷地の条件、建物の大きさ、図面の案、完成予想図、法令の照合までを続けて作るAI。開発中・先行相談を受付中。{% endblock %}
+{% block og_url %}https://www.jgaia.org/dc-planning{% endblock %}
+{% block og_image %}https://www.jgaia.org/static/img/dc-planning/dc-perspective.jpg{% endblock %}
+{% block tw_title %}AIデータセンター計画（開発中・先行相談受付中） | JGAIA{% endblock %}
+{% block tw_description %}候補地を選ぶと、敷地の条件、建物の大きさ、図面の案、完成予想図、法令の照合までを続けて作るAI。開発中・先行相談を受付中。{% endblock %}
+{% block tw_image %}https://www.jgaia.org/static/img/dc-planning/dc-perspective.jpg{% endblock %}
+{% block canonical %}https://www.jgaia.org/dc-planning{% endblock %}
+{% block content %}
+<main class="content">
+<!-- JGAIA /dc-planning 本文。ヘッダー・フッターは既存の共通の型を使う。クラス名はすべて dcp- で始まる -->
+<style>
+.dcp{color:#1b2333;line-height:1.85;font-size:16px;background:#fff}
+.dcp *{box-sizing:border-box}
+.dcp-hero{background:linear-gradient(135deg,#00102f 0%,#001f52 55%,#004a8f 100%);color:#fff;text-align:center;padding:150px 24px 72px}
+.dcp-badge{display:inline-block;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 22px;font-size:13px;font-weight:700;letter-spacing:.08em}
+.dcp-hero h1{font-size:clamp(28px,4.6vw,48px);line-height:1.4;margin:28px 0 18px;color:#fff;font-weight:800}
+.dcp-hero h1 em{font-style:normal;display:inline-block;color:#8ec5ff}
+.dcp-hero p{color:#d5dfef;max-width:720px;margin:0 auto 30px}
+.dcp-btn{display:inline-block;padding:14px 30px;border-radius:6px;font-weight:700;text-decoration:none;margin:6px}
+.dcp-btn.w{background:#fff;color:#001f52}.dcp-btn.l{border:1px solid rgba(255,255,255,.6);color:#fff}.dcp-btn.b{background:#0b4ea2;color:#fff}
+.dcp-sec{padding:72px 24px}.dcp-sec.g{background:#f4f7fc}
+.dcp-in{max-width:1040px;margin:0 auto}
+.dcp-sec h2{font-size:clamp(22px,3vw,32px);text-align:center;margin:0 0 12px;color:#0a1c3d;font-weight:800;line-height:1.5}
+.dcp-lead{text-align:center;color:#55617a;max-width:760px;margin:0 auto 36px}
+.dcp-fig{margin:0}.dcp-fig img{width:100%;height:auto;display:block;border:1px solid #dbe3ef;border-radius:8px;background:#fff}
+.dcp-fig figcaption{font-size:14px;color:#55617a;margin-top:8px}
+.dcp-two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.dcp-steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.dcp-steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid #dbe3ef}
+.dcp-steps li:before{content:counter(s);width:40px;height:40px;border-radius:50%;background:#0b4ea2;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dcp-steps b{display:block;font-size:18px;color:#0a1c3d}
+.dcp-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.dcp-nums div{border-top:3px solid #0b4ea2;padding-top:12px}.dcp-nums b{display:block;font-size:26px;color:#0a1c3d;line-height:1.3}.dcp-nums span{font-size:14px;color:#55617a}
+.dcp table{width:100%;border-collapse:collapse;background:#fff}.dcp th,.dcp td{border:1px solid #dbe3ef;padding:14px 16px;text-align:left;vertical-align:top}.dcp th{background:#eaf1fb;color:#0a1c3d;width:26%}
+.dcp-note{border:2px solid #d98a1f;background:#fff8ec;border-radius:8px;padding:20px 24px;margin-top:30px}
+.dcp-faq dt{font-weight:700;color:#0a1c3d;margin-top:22px}.dcp-faq dd{margin:6px 0 0}
+.dcp-cta{background:#00163f;color:#fff;text-align:center;padding:64px 24px}.dcp-cta h2{color:#fff;margin:0 0 12px;font-size:28px}.dcp-cta p{color:#d5dfef}
+.dcp-src{font-size:13px;color:#55617a;margin-top:28px}
+@media(max-width:720px){.dcp-two{grid-template-columns:1fr}.dcp-nums{grid-template-columns:1fr 1fr}.dcp-hero{padding-top:120px}.dcp-sec{padding:52px 18px}.dcp th,.dcp td{display:block;width:100%;border-bottom:0}.dcp tr:last-child td{border-bottom:1px solid #dbe3ef}}
+</style>
+<div class="dcp">
+<section class="dcp-hero">
+ <span class="dcp-badge">JGAIA のサービス｜開発中・先行相談を受付中</span>
+ <h1>候補地を選ぶと、<br><em>データセンターの計画図</em><span style="display:inline-block">まで描けるAI</span></h1>
+ <p>土地の条件を調べ、建物の大きさを決め、図面の案と完成予想図を作り、法令と照らし合わせる。計画の最初の検討を、ひと続きで行います。</p>
+ <a class="dcp-btn w" href="/contact?purpose=AIデータセンター計画&from=dcplan">先行相談を申し込む</a><a class="dcp-btn l" href="#dcp-sample">試作の図を見る</a>
+</section>
+<section class="dcp-sec"><div class="dcp-in">
+ <h2>最初の検討に、時間がかかっていませんか</h2>
+ <p class="dcp-lead">用途地域、災害の想定、法令、建物の大きさ。候補地を比べるだけでも、調べる先はいくつにも分かれます。このサービスは、その最初の見立てを1か所にまとめます。</p>
+ <ol class="dcp-steps">
+  <li><div><b>候補地を絞る</b>用途地域、農地、保安林、自然公園、土砂災害などの公開データで、データセンターに向かない区画を外します。</div></li>
+  <li><div><b>敷地の条件を並べる</b>建ぺい率と容積率、浸水の想定、住宅地や学校・病院までの距離、変電所の位置を一覧にします。</div></li>
+  <li><div><b>建物の大きさを決める</b>サーバーなどが使う電力を選ぶと、ラックの数、延べ面積、階数の目安を計算します。</div></li>
+  <li><div><b>図面の案と完成予想図を作る</b>配置図、間取り図、外観の図、断面図、壁の詳細図、完成予想図を自動で描きます。</div></li>
+  <li><div><b>法令と照らし合わせる</b>数字で判断できる項目は「○」、人が確かめる項目は「要確認」と分けて示します。</div></li>
+ </ol>
+</div></section>
+<section class="dcp-sec g" id="dcp-sample"><div class="dcp-in">
+ <h2>試作が描いた、2MWのデータセンター</h2>
+ <p class="dcp-lead">仮の敷地に、IT機器の電力が2MWの建物を計画した例です。下の図はすべて、同じ条件から試作のプログラムが作りました。</p>
+ <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-perspective.jpg" alt="試作が作った完成予想図。2階建てのデータセンターを上空から見た図" width="1600" height="706"><figcaption>完成予想図（上空から）</figcaption></figure>
+ <div class="dcp-nums"><div><b>250台</b><span>ラックの数（1台8kWと仮定）</span></div><div><b>約4,420㎡</b><span>延べ面積の目安</span></div><div><b>地上2階</b><span>階数</span></div><div><b>15法令・36条</b><span>照合した法令</span></div></div>
+ <div class="dcp-two" style="margin-top:34px">
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-siteplan.jpg" alt="配置図の案" width="1070" height="840" loading="lazy"><figcaption>配置図（敷地の中の置き方）</figcaption></figure>
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-floorplan.jpg" alt="1階の間取り図の案" width="1400" height="847" loading="lazy"><figcaption>間取り図（1階）</figcaption></figure>
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-elevation.jpg" alt="外観の図の案" width="1357" height="395" loading="lazy"><figcaption>外観の図</figcaption></figure>
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-section.jpg" alt="断面図の案" width="1230" height="287" loading="lazy"><figcaption>断面図（縦に切った図）</figcaption></figure>
+ </div>
+ <div class="dcp-note"><strong>計画の最初の検討に使う、目安の図です。</strong><br>建築士の設計に代わるものではありません。JGAIAは、建築物の設計、工事監理、確認申請を行いません。これらは建築士事務所が行います。図面の正確さは、建築士の設計と比べてこれから確かめます。</div>
+</div></section>
+<section class="dcp-sec"><div class="dcp-in">
+ <h2>先行相談でできること</h2>
+ <p class="dcp-lead">いまは開発中です。使う方のご意見を伺いながら仕上げるため、先行相談を受け付けています。</p>
+ <table>
+  <tr><th>こんな方に</th><td>データセンター用の土地を探している事業者、土地の使い道を考えている所有者・不動産会社、誘致を考えている自治体</td></tr>
+  <tr><th>ご相談の内容</th><td>オンラインで試作の画面をお見せし、いまの検討の進め方と、足りない機能を伺います。</td></tr>
+  <tr><th>費用</th><td>ご相談は無料です。サービスの料金は、正式な提供の前にお知らせします。</td></tr>
+  <tr><th>まだできないこと</th><td>電力の空き容量の確認、地盤の調査、土地の所有者との交渉、工事費の見積りは含みません。電力は電力会社への確認が必要です。</td></tr>
+ </table>
+ <dl class="dcp-faq">
+  <dt>この図面で工事や確認申請ができますか</dt><dd>できません。建築士事務所による設計が必要です。</dd>
+  <dt>どこの土地でも使えますか</dt><dd>公開データの有無によって、調べられる内容が変わります。先行相談で、ご希望の地域を伺って確かめます。</dd>
+  <dt>データセンター以外の建物にも使えますか</dt><dd>いまの試作はデータセンター専用です。ほかの建物をお考えの場合も、ご要望としてお聞かせください。</dd>
+ </dl>
+ <p class="dcp-src">データの出典：国土数値情報（国土交通省）、3D都市モデル PLATEAU（国土交通省）、国土地理院ベクトルタイル、e-Gov法令検索（デジタル庁）、OpenStreetMap contributors。これらを加工してJGAIAが作成。町のデータの整備は、日本量子コンピューティング協会（JQCA）の<a href="https://www.jqca.org/quantum-classical-compare">量子と古典の解き比べ</a>によります。図は2026年12月の試作によるもので、特定の計画を示すものではありません。</p>
+</div></section>
+<section class="dcp-cta"><h2>試作の画面を、オンラインでお見せします</h2><p>検討中の地域や規模が決まっていなくても、ご相談いただけます。</p><a class="dcp-btn w" href="/contact?purpose=AIデータセンター計画&from=dcplan">先行相談を申し込む</a></section>
+</div>
+
+</main>
+{% endblock %}
