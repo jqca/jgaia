@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}生成AI用語集（50語）{% endblock %}
+{% block description %}生成AI・大規模言語モデル・RAG・プロンプトなど、生成AIを学ぶときによく出てくる50語を、読み方・英語・ひとことの意味・よくある誤解つきで分かりやすく説明します。日本生成AI協会（JGAIA）の用語集です。{% endblock %}
+{% block og_title %}生成AI用語集（50語） | JGAIA{% endblock %}
+{% block og_description %}生成AIを学ぶときによく出てくる50語を、読み方・英語・よくある誤解つきで分かりやすく説明します。{% endblock %}
+{% block og_url %}https://www.jgaia.org/glossary{% endblock %}
+{% block tw_title %}生成AI用語集（50語） | JGAIA{% endblock %}
+{% block tw_description %}生成AIを学ぶときによく出てくる50語を、読み方・英語・よくある誤解つきで分かりやすく説明します。{% endblock %}
+{% block canonical %}https://www.jgaia.org/glossary{% endblock %}
+{% block extra_head %}{{ gl_ld }}{% endblock %}
+{% block extra_css %}{{ gl_css }}{% endblock %}
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>Generative AI Glossary</h1>
+        <div class="page-hero__sub">生成AI用語集</div>
+    </div>
+    <div class="page-section" style="max-width: 1100px;">
+        <div class="panel panel-rounded">
+{{ gl_body }}
+        </div>
+    </div>
+</main>
+{% endblock %}

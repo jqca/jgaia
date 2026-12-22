@@ -284,6 +284,22 @@ def gpu_guide():
     return render_template("gpu_guide.html")
 
 
+@app.route("/glossary")
+def glossary_page():
+    """生成AI用語集（50語）。文は glossary_data/glossary_jgaia_ai.json の1か所。英語版は後日（en_pages で /en に出さない）。"""
+    import glossary
+    from markupsafe import Markup
+    terms = glossary.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "glossary_data", "glossary_jgaia_ai.json"))
+    css, body, ld = glossary.render(
+        terms, "https://www.jgaia.org", "/glossary", "生成AI用語集",
+        "生成AIを学ぶときによく出てくることばを、中学生にも分かる言葉で説明しています。"
+        "上の欄で探すか、分類や50音から選んでください。1語ごとにリンクできます。",
+        '量子コンピュータのことばは、日本量子コンピューティング協会（JQCA）の'
+        '<a href="https://www.jqca.org/glossary">量子用語集</a>をご覧ください。',
+        accent="#041f4e")
+    return render_template("glossary.html", gl_css=Markup(css), gl_body=Markup(body), gl_ld=Markup(ld), en_path="/en")
+
+
 @app.context_processor
 def _cancel_globals():
     """講座のキャンセル規定を、講座ページから1か所（booking.CANCEL_POLICY）で引く。"""

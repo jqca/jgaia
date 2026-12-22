@@ -168,6 +168,7 @@ def get_header_html():
                         <ul class="dropdown-menu">
                             <li><a href="/course">資格・認定講座</a></li>
                             <li><a href="/vibe-coding">バイブコーディング講座</a></li>
+                            <li><a href="/glossary">生成AI用語集</a></li>
                         </ul>
                     </li>
                     <li class="nav-menu-list__item"><a href="/gpu-guide"><strong>GPU Guide</strong><span>GPU・計算環境</span></a></li>
@@ -199,6 +200,7 @@ def get_header_html():
             <li class="mobile-nav-item mobile-subitem"><a href="/team-members">協会メンバー紹介 <span>Member Introductions</span></a></li>
             <li class="mobile-nav-item"><a href="/course">資格／試験講座 <span>Qualifications</span></a></li>
             <li class="mobile-nav-item mobile-subitem"><a href="/vibe-coding">バイブコーディング講座 <span>Vibe Coding</span></a></li>
+            <li class="mobile-nav-item mobile-subitem"><a href="/glossary">生成AI用語集 <span>Glossary</span></a></li>
             <li class="mobile-nav-item"><a href="/gpu-guide">GPU・計算環境 <span>GPU Guide</span></a></li>
             <li class="mobile-nav-item"><a href="/member">協会員一覧 <span>Association Members</span></a></li>
             <li class="mobile-nav-item"><a href="/join-us">協会員募集 <span>JoinUs</span></a></li>
