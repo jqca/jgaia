@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}バイブコーディング講座{% endblock %}
 {% block description %}AIに指示するだけでアプリが作れる「バイブコーディング」を1日¥{{ '{:,}'.format(prices['GA']) }}から。非エンジニア向け・助成金で実質半額以下。JGAIA認定講座。{% endblock %}
@@ -757,7 +758,7 @@
         <form id="main-form" onsubmit="return submitForm(event, this)">
           <div class="form-group"><label>お名前 *</label><input type="text" name="name" required></div>
           <div class="form-group"><label>メールアドレス *</label><input type="email" name="email" required></div>
-          <div class="form-group"><label>会社名（法人の方）</label><input type="text" name="company"></div>
+          <div class="form-group">{{ applicant_fields(payment='when_course', lang='ja', company_id='ak-company') }}</div>
           <div class="form-group"><label>ご興味のあるコース</label><select name="course"><option value="">選択してください</option><option>GA: 生成AI入門1日（¥{{ '{:,}'.format(prices['GA']) }}）</option><option>GB: バイブコーディング実践1日（¥{{ '{:,}'.format(prices['GB']) }}）</option><option>GC: AI業務自動化マスター 全5回夜間（¥{{ '{:,}'.format(prices['GC']) }}）</option><option>GD: AIセキュリティ・ガバナンス（¥{{ '{:,}'.format(prices['GD']) }}）</option><option>GE: AIクリエイティブデザイン（¥{{ '{:,}'.format(prices['GE']) }}）</option><option>子ども向けコース（GK1/GK2/GK3）</option><option>業種特化型コース</option><option>法人カスタマイズ研修</option></select></div>
           <div class="form-group"><label>お問い合わせ内容</label><textarea name="message" placeholder="ご質問やご要望をお書きください"></textarea></div>
           <button type="submit" class="btn-submit">送信する →</button>

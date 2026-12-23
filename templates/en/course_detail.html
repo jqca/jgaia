@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}{{ c.title }} | JGAIA Vibe Coding Courses{% endblock %}
 {% block description %}{{ c.subtitle }}. Course fee: ¥{{ c.price }}{{ c.price_unit }}{{ c.price_suffix }}. For: {{ c.target }}.{% endblock %}
@@ -592,9 +593,8 @@
           <label class="c-form-label">Email address<span class="req">*</span></label>
           <input class="c-form-input" type="email" name="email" placeholder="taro@example.com" required>
         </div>
-        <div class="c-form-group">
-          <label class="c-form-label">Company / organization</label>
-          <input class="c-form-input" type="text" name="company" placeholder="Example Co., Ltd.">
+        <div class="c-form-group full">
+          {{ applicant_fields(payment='always', lang='en', company_id='ak-company') }}
         </div>
         <div class="c-form-group">
           <label class="c-form-label">Phone number</label>
@@ -638,11 +638,12 @@ document.getElementById('inquiry-form').addEventListener('submit', async functio
       msg.style.display = 'block';
       this.reset();
     } else {
-      throw new Error('Sending failed');
+      const t = res.status === 400 ? (await res.text()) : '';
+      throw new Error(t || 'Sending failed');
     }
   } catch (err) {
     msg.className = 'msg-err';
-    msg.textContent = 'Sending failed. Please contact us directly at info@jgaia.org.';
+    msg.textContent = (err && err.message && err.message !== 'Sending failed') ? err.message : 'Sending failed. Please contact us directly at info@jgaia.org.';
     msg.style.display = 'block';
   } finally {
     btn.disabled = false;

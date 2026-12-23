@@ -2238,7 +2238,7 @@ def booked_days_for_instructor(instructor_id):
 
 def add_booking(course_code, day, name, email, company, people, message,
                 pending=False, sessions=None, pay='invoice', verify=False,
-                delivery=None):
+                delivery=None, applicant=None):
     """申込を1件受ける。戻り値: (申込, 割り当てた講師 or None)
 
     pending=True … カード決済の画面へ送る前に席を押さえる（状態＝お支払い待ち）。
@@ -2305,6 +2305,13 @@ def add_booking(course_code, day, name, email, company, people, message,
         '確認鍵': secrets.token_urlsafe(24) if (verify and not pending) else '',
         '申込日時': now_jst().strftime('%Y-%m-%d %H:%M'),
     }
+    # お申し込みの区分（2026-12-23）。applicant は applicant_kind.parse の結果。
+    # ⛔ 省略時（こども向け講座＝保護者の申込）は「個人」として残す
+    import applicant_kind
+    kind = applicant or applicant_kind.individual()
+    rec.update({'申込区分': kind['label'], '申込区分キー': kind['key'],
+                '請求書の宛名': applicant_kind.bill_to_out(kind, name),
+                '部署・役職': kind.get('department', '')})
     rows.append(rec)
     _save('bookings.json', rows)
 
@@ -2535,7 +2542,9 @@ def invoice_data(booking_id):
         '請求書番号': invoice_number(rec),
         '発行日': issued.isoformat(),
         '支払期日': due.isoformat(),
-        '請求先': rec.get('会社名') or rec.get('氏名'),
+        # 法人・団体は申込で書いていただいた請求書の宛名（2026-12-23）
+        '請求先': ((rec.get('請求書の宛名') if rec.get('申込区分キー') == 'corporate' else '')
+                   or rec.get('会社名') or rec.get('氏名')),
         '請求先担当者': rec.get('氏名'),
         '請求先メール': rec.get('連絡先'),
         '品名': name,

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 {# English version of templates/ai_staff_autostart.html (2026-12-19 代表理事「英語版も作ってよ」)。
    ⛔ 日本語版を直したら、ここも同じに直す。12/19 社長決定：試行は無料／国内の事業者・国内のデータセンター／認証は未取得。
    ⛔ 決めていないこと（正式な料金・認証を取るかどうか・正式版の時期）は決めていないと書く。
@@ -402,8 +403,7 @@
                 <option value="AI社員の自動立ち上げ（英語版）：講座とあわせて相談したい">I'd like to discuss it together with a course</option>
             </select>
 
-            <label for="fi-company">Company / organization (optional)</label>
-            <input type="text" id="fi-company" name="company" placeholder="Example Co., Ltd.">
+            {{ applicant_fields(payment='never', lang='en', company_id='fi-company') }}
 
             <label for="fi-message">Systems you use / questions (optional)</label>
             <textarea id="fi-message" name="message" rows="4"
@@ -436,11 +436,13 @@ function submitSoloInquiry(e) {
     var btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = 'Sending…';
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
     var data = {
         name: document.getElementById('fi-name').value.trim(),
         email: document.getElementById('fi-email').value.trim(),
         course: document.getElementById('fi-course').value,
-        company: (document.getElementById('fi-company') || {}).value || '',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
         message: (document.getElementById('fi-message') || {}).value || '',
     };
     data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;

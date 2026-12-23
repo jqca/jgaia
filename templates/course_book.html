@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 {% block title %}{{ c['code'] }} {{ c['name'] }} のお申し込み | JGAIA{% endblock %}
 {% block description %}{{ c['name'] }}（{{ c['code'] }}）の開催日を選んでお申し込みいただけます。{% endblock %}
 
@@ -191,8 +192,10 @@
     <input type="text" id="bk-name" placeholder="山田 太郎">
     <label class="f">メールアドレス<span class="req">必須</span></label>
     <input type="email" id="bk-email" placeholder="taro@example.com">
-    <label class="f">会社名・屋号（任意）</label>
-    <input type="text" id="bk-company" placeholder="株式会社○○ / 個人事業主">
+    {# お申し込みの区分（2026-12-23）。こども向け（GK）は保護者の申込＝いつも個人なので聞かない #}
+    {% if not c['code'].startswith('GK') %}
+    {{ applicant_fields(payment='always', lang='ja', company_id='bk-company') }}
+    {% endif %}
     <label class="f">受講人数</label>
     <select id="bk-people">
       {% for n in range(1, 11) %}<option value="{{ n }}">{{ n }}名</option>{% endfor %}
@@ -353,9 +356,21 @@
       err.textContent = 'お名前とメールアドレスをご入力ください。';
       err.style.display = 'block'; return;
     }
+    // お申し込みの区分（2026-12-23・必須）。⛔ こども向け（GK）は欄が無い＝サーバーが個人で受ける
+    var akw = document.querySelector('.ak-wrap');
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
+    if (akw && !akv.applicant_type) {
+      err.textContent = 'お申し込みの区分（個人／法人・団体）をお選びください。';
+      err.style.display = 'block'; return;
+    }
+    if (akw && akv.applicant_type === 'corporate' && (!akv.company || !akv.bill_to)) {
+      err.textContent = '会社名・団体名と請求書の宛名をご入力ください。';
+      err.style.display = 'block'; return;
+    }
     var data = {
       course: COURSE, day: picked, name: name, email: email,
-      company: document.getElementById('bk-company').value.trim(),
+      applicant_type: akv.applicant_type || '', company: akv.company || '',
+      bill_to: akv.bill_to || '', department: akv.department || '',
       people: document.getElementById('bk-people').value,
       // 分割掲載の講座だけ出る欄。⛔ 無いときは送らない（サーバーは省略＝全部）
       sessions: (document.getElementById('bk-sessions') || {}).value,

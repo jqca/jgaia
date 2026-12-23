@@ -74,7 +74,7 @@ class AiSecretaryPageTest(unittest.TestCase):
         before = len(read_inquiries())
         payload = {
             'name': '試験 太郎', 'email': 'secretary-test@example.com',
-            'course': '部門別編 秘書編 申込: 1日版（個人で受講）', 'company': '',
+            'course': '部門別編 秘書編 申込: 1日版（個人）', 'company': '', 'applicant_type': 'individual',
             'message': '【希望日】第1 2027-01-20\n【人数】1名\n【受講方法】オンライン\n'
                        '【お見積りの目安】部門別編 秘書編（1日版）× 1名 = ¥79,800（税込）',
             antispam.HONEYPOT_FIELD: '',

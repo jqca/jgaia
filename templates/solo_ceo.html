@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}一人会社AI経営講座{% endblock %}
 {% block description %}AIチームで一人会社を経営する方法を学ぶ。秘書・経理・営業・開発をAIで構築し、経営を仕組み化する実践講座。JGAIA認定。{% endblock %}
@@ -285,8 +286,7 @@
                 <option value="まだ決めていない">まだ決めていない</option>
             </select>
 
-            <label for="fi-company">会社名・屋号（任意）</label>
-            <input type="text" id="fi-company" name="company" placeholder="株式会社○○ / 個人事業主">
+            {{ applicant_fields(payment='when_course', lang='ja', company_id='fi-company') }}
 
             <label for="fi-message">ご質問・ご相談（任意）</label>
             <textarea id="fi-message" name="message" rows="4"
@@ -338,11 +338,13 @@ function submitSoloInquiry(e) {
     var btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = '送信中…';
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
     var data = {
         name: document.getElementById('fi-name').value.trim(),
         email: document.getElementById('fi-email').value.trim(),
         course: document.getElementById('fi-course').value,
-        company: (document.getElementById('fi-company') || {}).value || '',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
         message: (document.getElementById('fi-message') || {}).value || '',
     };
     // 蜜壺と発行時刻を載せる。これが無いとサーバー側で弾かれる。

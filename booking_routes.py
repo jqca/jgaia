@@ -457,10 +457,18 @@ def register_booking_routes(app):
         if not want_card and pay not in ('invoice', 'bank'):
             pay = 'invoice'
 
+        # お申し込みの区分（2026-12-23・必須）。こども向け（GK）は保護者の申込＝いつも個人
+        import applicant_kind
+        if str(data.get('course') or '').startswith('GK'):
+            kind = applicant_kind.individual()
+        else:
+            kind, kind_err = applicant_kind.parse(data)
+            if kind_err:
+                return {'error': kind_err}, 400
         try:
             rec, inst = booking.add_booking(
                 data.get('course'), data.get('day'), name, email,
-                (data.get('company') or '').strip(),
+                kind['company'],
                 data.get('people') or 1, (data.get('message') or '').strip(),
                 pending=want_card, pay=pay,
                 # ⛔ いきなり確定させないこと（社長ご指摘 2026-08-17）。
@@ -472,7 +480,8 @@ def register_booking_routes(app):
                 #    1〜全研修数に必ず収める（金額の出どころを1か所にする）
                 sessions=data.get('sessions'),
                 # 開催形式の希望（2026-12-05）。⛔ 値の検査は booking 側の1か所
-                delivery=data.get('delivery'))
+                delivery=data.get('delivery'),
+                applicant=kind)
         except ValueError as e:
             return {'error': str(e)}, 400
         except Exception:
@@ -894,6 +903,8 @@ def _send_verify_mail(app, rec):
         f"　コース: {rec['コース']} {rec['コース名']}\n"
         f"　開催日: {日程}\n"
         f"　人数: {rec['人数']}名\n"
+        f"　お申し込みの区分: {rec.get('申込区分') or ''}\n"
+        f"　請求書の宛名: {rec.get('請求書の宛名') or ''}\n"
         + (f"　研修数: 全{rec['全研修数']}研修のうち {rec['研修数']}研修\n"
            if int(rec.get('全研修数') or 1) > 1 else '')
         + f"　受講料: {rec['受講料_円']:,}円（税込）\n"
@@ -951,6 +962,8 @@ def _notify_booking(app, rec, inst):
             f"お名前: {rec['氏名']}",
             f"メール: {rec['連絡先']}",
             f"会社名: {rec['会社名']}" if rec['会社名'] else '',
+            f"申込区分: {rec.get('申込区分') or '（未記録）'}",
+            f"請求書の宛名: {rec.get('請求書の宛名') or ''}",
             f"人数: {rec['人数']}名",
             f"開催形式: {booking.booking_delivery_label(rec)}",
             # ⛔ 分割掲載の講座は「全何研修のうち何研修」を必ず出すこと。
@@ -963,7 +976,8 @@ def _notify_booking(app, rec, inst):
             f"ご要望: {rec['ご要望']}" if rec['ご要望'] else '',
         ])
         resend.Emails.send(notify_payload(
-            f"【受講申込】{rec['コース']} {rec['希望日']} {rec['氏名']}様",
+            f"【受講申込】{rec['コース']} {rec['希望日']} "
+            f"{'法人・団体' if rec.get('申込区分キー') == 'corporate' else '個人'} / {rec['氏名']}様",
             reply_to=rec['連絡先'], text=body))
 
         # 受講者へ
@@ -976,6 +990,8 @@ def _notify_booking(app, rec, inst):
             f"■ 開催時間: {booking.schedule_note(rec['コース'])}\n"
             f"■ 開催形式: {booking.booking_delivery_label(rec)}\n"
             f"■ 人数: {rec['人数']}名\n"
+            f"■ お申し込みの区分: {rec.get('申込区分') or ''}\n"
+            f"■ 請求書の宛名: {rec.get('請求書の宛名') or ''}\n"
             # ⛔ 何研修ぶんのお申し込みかを書かずに金額だけ出さないこと
             + (f"■ 研修数: 全{rec['全研修数']}研修のうち {rec['研修数']}研修"
                f"（1研修 {booking.unit_price_of(rec['コース']):,}円）\n"

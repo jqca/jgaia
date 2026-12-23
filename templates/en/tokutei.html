@@ -75,7 +75,10 @@
                 <tr>
                     <th>Payment period</th>
                     <td>{% if card_enabled %}Credit card: payment is made at the time of application.<br>
-                        {% endif %}Invoice and bank transfer: please transfer the payment within 30 days of the invoice date.</td>
+                        {% endif %}{# 講座の銀行振込（2026-12-23・日本語版と同じ）。⛔ 年会費・診断・ロボットキットの欄は別 #}
+                        Bank transfer:<br>
+                        Individual customers: please transfer the payment by the due date stated on the invoice (before the course date). We will send you the access details and course materials after we confirm your payment.<br>
+                        Corporate / organization customers: invoices are closed at the end of each month; please transfer the payment by the last day of the following month.</td>
                 </tr>
                 <tr>
                     <th>Time of service</th>

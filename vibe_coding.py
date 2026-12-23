@@ -45,13 +45,21 @@ def register_vibe_coding_routes(app):
         if spam:
             return {"ok": True}
 
+        # お申し込みの区分（2026-12-23・必須）。⛔ 区分の無い申込を保存しない
+        import applicant_kind
+        kind, kind_err = applicant_kind.parse(data, data.get("page_lang") or "ja")
+        if kind_err:
+            return {"error": kind_err}, 400
+        company = kind["company"]
+
         # ⛔ メールより先に保存する（枠切れ・障害で問い合わせを失わない）
         if name and email:
             try:
                 from inquiry_store import save_inquiry
                 save_inquiry('vibe-coding', {'name': name, 'email': email,
                                              'company': company, 'course': course,
-                                             'message': message})
+                                             'message': message,
+                                             **applicant_kind.record(kind, name)})
             except Exception:
                 app.logger.exception('[inquiry] 保存に失敗しました')
 
@@ -73,10 +81,12 @@ def register_vibe_coding_routes(app):
                 f"お問い合わせ内容:\n{message}" if message else None,
             ]
             body_text = "\n".join(line for line in body_lines if line)
+            pay = str(data.get("applicant_pay") or "") == "1"   # 画面に出したときだけ
+            body_text += "\n" + applicant_kind.mail_block(kind, name, payment=pay)
 
             from mail_targets import notify_payload
             resend.Emails.send(notify_payload(
-                f"【JGAIA講座】お問い合わせ: {name}様",
+                f"【JGAIA講座】お問い合わせ: {applicant_kind.subject_tag(kind)} / {name}様",
                 reply_to=email, text=body_text))
 
             resend.Emails.send({
@@ -87,7 +97,8 @@ def register_vibe_coding_routes(app):
                     f"{name} 様\n\n"
                     "一般社団法人日本生成AI協会（JGAIA）のバイブコーディング講座に"
                     "ご関心をお寄せいただきありがとうございます。\n\n"
-                    "担当者より2営業日以内にご連絡いたします。\n\n"
+                    "担当者より2営業日以内にご連絡いたします。\n"
+                    + applicant_kind.mail_block(kind, name, payment=pay) + "\n"
                     "---\n"
                     "一般社団法人日本生成AI協会（JGAIA）\n"
                     "〒104-0061 東京都中央区銀座1-22-11 銀座大竹ビジデンス2階\n"

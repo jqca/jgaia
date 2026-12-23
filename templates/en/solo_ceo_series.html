@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}AI Management Course for One-Person Companies: Department Series{% endblock %}
 {% block description %}The Department Series of the AI Management Course for One-Person Companies. In the Process Management, Secretary, Accounting, Sales and R&D parts, we cover each department in detail and help you place one AI employee at a time in your company. Applications open. JGAIA certified.{% endblock %}
@@ -234,12 +235,6 @@
             </div>
             <div class="sr-err" id="partsErr">Please choose at least one part.</div>
 
-            <label>Type of enrollment</label>
-            <div class="sr-radio">
-                <label><input type="radio" name="style" value="個人で受講" checked> As an individual</label>
-                <label><input type="radio" name="style" value="法人研修として"> As corporate training</label>
-            </div>
-
             <label for="fi-people">Number of participants</label>
             <input type="number" id="fi-people" name="people" min="1" max="100" value="1">
 
@@ -260,8 +255,7 @@
 
             <div class="sr-total" id="srTotal" aria-live="polite"></div>
 
-            <label for="fi-company">Company or trade name (optional)</label>
-            <input type="text" id="fi-company" name="company" placeholder="Example Inc. / Sole proprietor">
+            {{ applicant_fields(payment='always', lang='en', company_id='fi-company') }}
 
             <label for="fi-message">Questions or requests (optional)</label>
             <textarea id="fi-message" name="message" rows="4"
@@ -365,7 +359,7 @@ function submitSeriesInquiry(e) {
     var err = document.getElementById('partsErr');
     if (!parts.length) { err.style.display = 'block'; return false; }
     err.style.display = 'none';
-    var styleEl = document.querySelector('input[name="style"]:checked');
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
     var dates = ['fi-d1', 'fi-d2', 'fi-d3'].map(function (id) {
         return document.getElementById(id).value;
     }).filter(function (v) { return v; });
@@ -385,8 +379,9 @@ function submitSeriesInquiry(e) {
     var data = {
         name: document.getElementById('fi-name').value.trim(),
         email: document.getElementById('fi-email').value.trim(),
-        course: '部門別編 申込: ' + parts.join('・') + '（' + (styleEl ? styleEl.value : '個人で受講') + '）',
-        company: document.getElementById('fi-company').value || '',
+        course: '部門別編 申込: ' + parts.join('・') + '（' + (akv.applicant_type === 'corporate' ? '法人・団体' : '個人') + '）',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
         message: head + (memo ? '\n\n' + memo : ''),
     };
     data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;

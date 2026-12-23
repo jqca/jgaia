@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}{{ c.title }} | JGAIA バイブコーディング講座{% endblock %}
 {% block description %}{{ c.subtitle }}。受講料¥{{ c.price }}{{ c.price_unit }}{{ c.price_suffix }}。{{ c.target }}向け。{% endblock %}
@@ -590,9 +591,8 @@
           <label class="c-form-label">メールアドレス<span class="req">*</span></label>
           <input class="c-form-input" type="email" name="email" placeholder="taro@example.com" required>
         </div>
-        <div class="c-form-group">
-          <label class="c-form-label">会社名・団体名</label>
-          <input class="c-form-input" type="text" name="company" placeholder="株式会社〇〇">
+        <div class="c-form-group full">
+          {{ applicant_fields(payment='always', lang='ja', company_id='ak-company') }}
         </div>
         <div class="c-form-group">
           <label class="c-form-label">電話番号</label>
@@ -636,11 +636,12 @@ document.getElementById('inquiry-form').addEventListener('submit', async functio
       msg.style.display = 'block';
       this.reset();
     } else {
-      throw new Error('送信に失敗しました');
+      const t = res.status === 400 ? (await res.text()) : '';
+      throw new Error(t || '送信に失敗しました');
     }
   } catch (err) {
     msg.className = 'msg-err';
-    msg.textContent = '送信に失敗しました。お手数ですが info@jgaia.org まで直接ご連絡ください。';
+    msg.textContent = (err && err.message && err.message !== '送信に失敗しました') ? err.message : '送信に失敗しました。お手数ですが info@jgaia.org まで直接ご連絡ください。';
     msg.style.display = 'block';
   } finally {
     btn.disabled = false;

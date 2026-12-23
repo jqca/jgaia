@@ -194,7 +194,7 @@ class Test申込フォームと確定メール(_Base):
 
     def _payload(self, **kw):
         d = {'course': 'GA', 'day': self.day, 'name': '古井 太郎',
-             'email': 'f@example.com', 'company': '', 'people': 1,
+             'email': 'f@example.com', 'company': '', 'people': 1, 'applicant_type': 'individual',
              'message': '', 'pay': 'bank',
              antispam.HONEYPOT_FIELD: '',
              'ts': antispam.issue_token(now=time.time() - 6)}

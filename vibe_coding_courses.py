@@ -305,12 +305,20 @@ def register_vibe_coding_course_routes(app):
             return redirect(url_for('thank_you')) if 'thank_you' in app.view_functions \
                 else Response('お申し込みを受け付けました。', mimetype='text/plain')
 
+        # お申し込みの区分（2026-12-23・必須）。⛔ 区分の無い申込を保存しない
+        import applicant_kind
+        kind, kind_err = applicant_kind.parse(data, data.get("page_lang") or "ja")
+        if kind_err:
+            return Response(kind_err, status=400, mimetype='text/plain; charset=utf-8')
+        company = kind["company"]
+
         # メールより先に保存する。ここまで来た申込は、この先で何が起きても失わない。
         # 2026-07-30まで、メール送信が唯一の記録手段で、送れなければ痕跡ごと消えていた。
         try:
             save_inquiry('course', {
                 'course': course, 'name': name, 'email': email,
                 'company': company, 'phone': phone, 'message': message,
+                **applicant_kind.record(kind, name),
             })
         except Exception as e:
             app.logger.error('問い合わせの保存に失敗: %s', e)
@@ -336,18 +344,20 @@ def register_vibe_coding_course_routes(app):
                     f"メール: {email}\n"
                     f"会社名: {company}\n"
                     f"電話: {phone}\n\n"
-                    f"メッセージ:\n{message}"
+                    f"メッセージ:\n{message}\n"
+                    + applicant_kind.mail_block(kind, name)
                 )
                 from mail_targets import notify_payload
                 resend.Emails.send(notify_payload(
-                    f"【JGAIA講座問い合わせ】{course} - {company or name}",
+                    f"【JGAIA講座問い合わせ】{course} - {applicant_kind.subject_tag(kind)} / {name}",
                     reply_to=email, text=body))
 
                 auto_body = (
                     f"{name} 様\n\n"
                     f"お問い合わせありがとうございます。\n"
                     f"以下の内容で受け付けました。\n\n"
-                    f"コース: {course}\n\n"
+                    f"コース: {course}\n"
+                    + applicant_kind.mail_block(kind, name) + "\n"
                     f"担当者より2営業日以内にご連絡いたします。\n\n"
                     f"一般社団法人日本生成AI協会（JGAIA）"
                 )
@@ -360,7 +370,8 @@ def register_vibe_coding_course_routes(app):
                         f"Dear {name},\n\n"
                         f"Thank you for your inquiry.\n"
                         f"We have received it with the following details.\n\n"
-                        f"Course: {course}\n\n"
+                        f"Course: {course}\n"
+                        + applicant_kind.mail_block(kind, name, lang="en") + "\n"
                         f"A member of our staff will contact you within two business days.\n"
                         f"Please note that our courses and exams are conducted in Japanese.\n\n"
                         f"Japan Generative AI Association (JGAIA)"

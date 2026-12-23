@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}{{ c.code }}: {{ c.title }} | Solo-Company AI Management Course{% endblock %}
 {% block description %}{{ c.subtitle }}. JGAIA-certified Solo-Company AI Management Course.{% endblock %}
@@ -503,8 +504,7 @@
             <label for="fi-email">Email address <span style="color:#f87171;">*</span></label>
             <input type="email" id="fi-email" name="email" placeholder="taro@example.com" required>
 
-            <label for="fi-company">Company / business name (optional)</label>
-            <input type="text" id="fi-company" name="company" placeholder="Example Inc. / Sole proprietor">
+            {{ applicant_fields(payment='when_course', lang='en', company_id='fi-company') }}
 
             <label for="fi-message">Questions or requests (optional)</label>
             <textarea id="fi-message" name="message" placeholder="Let us know anything you would like to ask"></textarea>
@@ -539,11 +539,13 @@ function submitCourseInquiry(e) {
     var btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = 'Sending…';
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
     var data = {
         name: document.getElementById('fi-name').value.trim(),
         email: document.getElementById('fi-email').value.trim(),
         course: document.getElementById('fi-course').value,
-        company: (document.getElementById('fi-company') || {}).value || '',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
         message: document.getElementById('fi-message').value.trim()
     };
     // 蜜壺と発行時刻を載せる。これが無いとサーバー側で弾かれる。

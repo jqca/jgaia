@@ -697,6 +697,13 @@ for _ind in INDUSTRIES.values():
 # ─────────────────────────────────────────────────────────────
 #  HTML テンプレート（共通）
 # ─────────────────────────────────────────────────────────────
+def _applicant_html(lang):
+    """お申し込みの区分の欄（templates/_applicant_kind.html と同じもの・2026-12-23）。"""
+    from flask import get_template_attribute
+    return str(get_template_attribute('_applicant_kind.html', 'applicant_fields')(
+        payment='always', lang=lang, company_id='fi-company'))
+
+
 def _render_industry_page(ind):
     c = ind
     accent = c["accent"]
@@ -1249,10 +1256,7 @@ def _render_industry_page(ind):
           <label>メールアドレス<span>*</span></label>
           <input type="email" id="fi-email" placeholder="yamada@company.com" required>
         </div>
-        <div class="form-group">
-          <label>会社名・所属</label>
-          <input type="text" id="fi-company" placeholder="株式会社〇〇">
-        </div>
+        {_applicant_html('ja')}
         <div class="form-group">
           <label>電話番号</label>
           <input type="tel" id="fi-phone" placeholder="03-0000-0000">
@@ -1353,6 +1357,8 @@ async function submitInquiry(){{
     msg.textContent='お名前・メールアドレス・コースは必須です。';
     return;
   }}
+  var fm=document.getElementById('inquiry-form');
+  if(fm.reportValidity&&!fm.reportValidity()){{return;}}
   var btn=document.getElementById('fi-btn');
   btn.disabled=true;btn.textContent='送信中...';
   try{{
@@ -1362,7 +1368,10 @@ async function submitInquiry(){{
       body:JSON.stringify({{
         name:name,
         email:email,
-        company:document.getElementById('fi-company').value,
+        applicant_type:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).applicant_type||'',
+        company:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).company||'',
+        bill_to:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).bill_to||'',
+        department:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).department||'',
         phone:document.getElementById('fi-phone').value,
         course:course,
         count:document.getElementById('fi-count').value,
@@ -1380,7 +1389,7 @@ async function submitInquiry(){{
     }}
   }}catch(e){{
     msg.style.color='#f87171';
-    msg.textContent='送信エラーが発生しました。info@jgaia.org へ直接ご連絡ください。';
+    msg.textContent=(e&&e.message&&e.message!=='error'&&e.message.indexOf('fetch')<0)?e.message:'送信エラーが発生しました。info@jgaia.org へ直接ご連絡ください。';
     btn.disabled=false;btn.textContent='送信する';
   }}
 }}
@@ -1420,7 +1429,11 @@ def _send_industry_inquiry(data):
         "construction": "建設",
     }
     ind_name = industry_names.get(data.get("industry", ""), "業界特化型")
-    subject = f"【{ind_name}バイブコーディング講座】お問い合わせ：{data.get('name', '')}様"
+    import applicant_kind
+    kind = data.get('_kind') or applicant_kind.individual()
+    kind_block = applicant_kind.mail_block(kind, data.get('name', ''))
+    subject = (f"【{ind_name}バイブコーディング講座】お問い合わせ：{applicant_kind.subject_tag(kind)} / "
+               f"{data.get('name', '')}様")
     body_staff = f"""
 {ind_name}特化型バイブコーディング講座にお問い合わせがありました。
 
@@ -1431,7 +1444,7 @@ def _send_industry_inquiry(data):
 ■ 希望コース: {data.get('course', '')}
 ■ 受講人数: {data.get('count', '')}
 ■ ご質問: {data.get('message', '')}
-"""
+{kind_block}"""
     body_user = f"""
 {data.get('name', '')} 様
 
@@ -1440,7 +1453,7 @@ def _send_industry_inquiry(data):
 
 ■ ご希望コース: {data.get('course', '')}
 ■ 受講人数: {data.get('count', '')}
-
+{kind_block}
 一般社団法人日本生成AI協会（JGAIA）
 メール: info@jgaia.org
 Web: https://www.jgaia.org
@@ -1518,6 +1531,12 @@ def register_vibe_coding_industry_routes(app):
             return jsonify({"ok": True})
         if not data.get("name") or not data.get("email") or not data.get("course"):
             return jsonify({"ok": False, "error": "required fields missing"}), 400
+        # お申し込みの区分（2026-12-23・必須）。⛔ 区分の無い申込を保存しない
+        import applicant_kind
+        kind, kind_err = applicant_kind.parse(data, 'en' if _from_en_page(data) else 'ja')
+        if kind_err:
+            return jsonify({"ok": False, "error": kind_err}), 400
+        data = {**data, 'company': kind['company'], '_kind': kind}
 
         # ⛔ メールより先に保存する（枠切れ・障害で問い合わせを失わない）
         try:
@@ -1526,7 +1545,8 @@ def register_vibe_coding_industry_routes(app):
                 'name': data.get('name'), 'email': data.get('email'),
                 'company': data.get('company'), 'phone': data.get('phone'),
                 'industry': data.get('industry'), 'course': data.get('course'),
-                'count': data.get('count'), 'message': data.get('message')})
+                'count': data.get('count'), 'message': data.get('message'),
+                **applicant_kind.record(kind, data.get('name') or '')})
         except Exception:
             app.logger.exception('[industry-inquiry] 保存に失敗しました')
 

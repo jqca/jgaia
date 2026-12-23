@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 {# JGAIA「AI社員の自動立ち上げ」サービス紹介（2026-12-19 代表理事「サービス紹介ページを作り、JGAIAサイトに公開して」）
    型：solo_ceo.html と同じ（紺のヒーロー＋白い本文＋base.html のヘッダー・フッター）。社内ルール277番。
    12/19 夜 社長「はい、目安を載せる」→ 料金の目安「月3万円（税込）から」。
@@ -409,8 +410,7 @@
                 <option value="AI社員の自動立ち上げ：講座とあわせて相談したい">講座とあわせて相談したい</option>
             </select>
 
-            <label for="fi-company">会社名・団体名（任意）</label>
-            <input type="text" id="fi-company" name="company" placeholder="株式会社○○">
+            {{ applicant_fields(payment='never', lang='ja', company_id='fi-company') }}
 
             <label for="fi-message">お使いのシステム・ご質問（任意）</label>
             <textarea id="fi-message" name="message" rows="4"
@@ -443,11 +443,13 @@ function submitSoloInquiry(e) {
     var btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = '送信中…';
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
     var data = {
         name: document.getElementById('fi-name').value.trim(),
         email: document.getElementById('fi-email').value.trim(),
         course: document.getElementById('fi-course').value,
-        company: (document.getElementById('fi-company') || {}).value || '',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
         message: (document.getElementById('fi-message') || {}).value || '',
     };
     data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;

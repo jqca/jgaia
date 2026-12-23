@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
 
 {% block title %}一人会社AI経営講座 部門別編{% endblock %}
 {% block description %}一人会社AI経営講座の部門別編。工程管理編・秘書編・経理編・営業編・研究開発編で、部門ごとの詳細を語り、AI社員を1人ずつ自社に置いていく講座シリーズ。申込受付中。JGAIA認定。{% endblock %}
@@ -233,12 +234,6 @@
             </div>
             <div class="sr-err" id="partsErr">受講したい編を1つ以上選んでください。</div>
 
-            <label>受講の形</label>
-            <div class="sr-radio">
-                <label><input type="radio" name="style" value="個人で受講" checked> 個人で受講</label>
-                <label><input type="radio" name="style" value="法人研修として"> 法人研修として</label>
-            </div>
-
             <label for="fi-people">人数</label>
             <input type="number" id="fi-people" name="people" min="1" max="100" value="1">
 
@@ -259,8 +254,7 @@
 
             <div class="sr-total" id="srTotal" aria-live="polite"></div>
 
-            <label for="fi-company">会社名・屋号（任意）</label>
-            <input type="text" id="fi-company" name="company" placeholder="株式会社○○ / 個人事業主">
+            {{ applicant_fields(payment='always', lang='ja', company_id='fi-company') }}
 
             <label for="fi-message">ご質問・ご要望（任意）</label>
             <textarea id="fi-message" name="message" rows="4"
@@ -353,7 +347,7 @@ function submitSeriesInquiry(e) {
     var err = document.getElementById('partsErr');
     if (!parts.length) { err.style.display = 'block'; return false; }
     err.style.display = 'none';
-    var styleEl = document.querySelector('input[name="style"]:checked');
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
     var dates = ['fi-d1', 'fi-d2', 'fi-d3'].map(function (id) {
         return document.getElementById(id).value;
     }).filter(function (v) { return v; });
@@ -372,8 +366,9 @@ function submitSeriesInquiry(e) {
     var data = {
         name: document.getElementById('fi-name').value.trim(),
         email: document.getElementById('fi-email').value.trim(),
-        course: '部門別編 申込: ' + parts.join('・') + '（' + (styleEl ? styleEl.value : '個人で受講') + '）',
-        company: document.getElementById('fi-company').value || '',
+        course: '部門別編 申込: ' + parts.join('・') + '（' + (akv.applicant_type === 'corporate' ? '法人・団体' : '個人') + '）',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
         message: head + (memo ? '\n\n' + memo : ''),
     };
     data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;

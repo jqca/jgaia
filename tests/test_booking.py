@@ -622,7 +622,7 @@ class Test申込のAPI(unittest.TestCase):
 
     def _payload(self, **kw):
         d = {'course': 'SP-A', 'day': _far_day(), 'name': '鈴木 花子',
-             'email': 's@example.com', 'company': '', 'people': 2, 'message': '',
+             'email': 's@example.com', 'company': '', 'people': 2, 'message': '', 'applicant_type': 'individual',
              antispam.HONEYPOT_FIELD: '',
              'ts': antispam.issue_token(now=__import__('time').time() - 6)}
         d.update(kw)
@@ -1908,7 +1908,7 @@ class Testカード決済(unittest.TestCase):
         antispam._RECENT.clear()
         r = self.c.post('/api/book', json={
             'course': 'SP-A', 'day': _far_day(), 'name': '鈴木',
-            'email': 's@example.com', 'people': 1, 'pay': 'card',
+            'email': 's@example.com', 'people': 1, 'pay': 'card', 'applicant_type': 'individual',
             antispam.HONEYPOT_FIELD: '',
             'ts': antispam.issue_token(now=time.time() - 6)})
         j = r.get_json()
@@ -3971,7 +3971,7 @@ class Test研修ごとに申し込める(unittest.TestCase):
         app.logger.disabled = True
         r = app.test_client().post('/api/book', json={
             'course': 'GM-B', 'day': self.day, 'name': '鈴木 花子',
-            'email': 's@example.com', 'company': '株式会社A', 'people': 1,
+            'email': 's@example.com', 'company': '株式会社A', 'people': 1, 'applicant_type': 'corporate', 'bill_to': '株式会社A 御中',
             'message': '', 'sessions': '1', 'pay': 'invoice',
             antispam.HONEYPOT_FIELD: '',
             'ts': antispam.issue_token(now=_t.time() - 6)})
@@ -4343,7 +4343,7 @@ class Testメールアドレスの確認(unittest.TestCase):
 
     def _payload(self, **kw):
         d = {'course': 'SP-A', 'day': self.day, 'name': '鈴木 花子',
-             'email': 's@example.com', 'company': '', 'people': 1, 'message': '',
+             'email': 's@example.com', 'company': '', 'people': 1, 'message': '', 'applicant_type': 'individual',
              'pay': 'invoice',
              antispam.HONEYPOT_FIELD: '',
              'ts': antispam.issue_token(now=time.time() - 6)}

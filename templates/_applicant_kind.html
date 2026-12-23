@@ -1,0 +1,91 @@
+{#- お申し込みの区分（個人／法人・団体）の欄。2026-12-23 全フォーム共通（中身の正は applicant_kind.py）。
+    使い方: {% from "_applicant_kind.html" import applicant_fields %}
+            {{ applicant_fields(payment='always', lang='ja', company_id='fi-company') }}
+      payment = 'always'      … 申込のフォーム（区分を選ぶと支払い条件を出す）
+                'when_course' … 「無料で相談」系。見出しは「ご利用の区分」、講座を選んだときだけ支払い条件を出す
+                'never'       … 区分だけ（/ai-staff）
+    ⛔ ラジオを最初から選んだ状態にしないこと（社長 12/23：判別できるように＝本人に選んでもらう）。
+    ⛔ 会社名の欄は、この中の1つだけにする（フォームに別の会社名欄を残すと2つ送られる）。
+    送られる名前: applicant_type（individual／corporate）・company・bill_to・department・applicant_pay（支払い条件を出したら1）
+    手で値を集めるフォームは window.jgaiaApplicant(form) の戻り値を送る値に足す。 -#}
+{% macro applicant_fields(payment='always', lang='ja', company_id='fi-company', company_placeholder=None) -%}
+{%- set en = (lang == 'en') -%}
+{%- set consult = (payment == 'when_course') -%}
+<div class="ak-wrap" data-ak-payment="{{ payment }}">
+  <input type="hidden" name="applicant_pay" value="0">
+  <div class="ak-q">{% if en %}{{ 'Who will use the service?' if consult else 'How are you applying?' }} <span class="ak-req">Required</span>{% else %}{{ 'ご利用の区分' if consult else 'お申し込みの区分' }} <span class="ak-req">必須</span>{% endif %}</div>
+  <div class="ak-grid">
+    <label class="ak-chip"><input type="radio" name="applicant_type" value="individual" required> <span>{{ 'Individual (you pay the fee yourself)' if en else '個人（ご本人がお支払い）' }}</span></label>
+    <label class="ak-chip"><input type="radio" name="applicant_type" value="corporate" required> <span>{{ 'Company / organization (your company or organization pays)' if en else '法人・団体（会社・団体がお支払い）' }}</span></label>
+  </div>
+  {%- if payment != 'never' %}
+  <p class="ak-pay" data-ak-for="individual" hidden>{{ 'Please pay the course fee before the course date. We will send you the access details after we confirm your payment.' if en else '受講料は、受講日の前までにお支払いください。ご入金の確認後に接続先をお送りします。' }}</p>
+  <p class="ak-pay" data-ak-for="corporate" hidden>{{ 'Payment terms: invoices are closed at the end of each month and payable by the end of the following month.' if en else 'お支払いは、月末締め・翌月末払いです。' }}</p>
+  {%- endif %}
+  <div class="ak-corp" hidden>
+    <label class="ak-label" for="{{ company_id }}">{{ 'Company / organization name' if en else '会社名・団体名' }} <span class="ak-req">{{ 'Required' if en else '必須' }}</span></label>
+    <input class="ak-input" type="text" id="{{ company_id }}" name="company" maxlength="100" autocomplete="organization" required disabled placeholder="{{ company_placeholder or ('Example Inc.' if en else '株式会社〇〇') }}">
+    <label class="ak-label" for="{{ company_id }}-bill">{{ 'Name on the invoice' if en else '請求書の宛名' }} <span class="ak-req">{{ 'Required' if en else '必須' }}</span></label>
+    <input class="ak-input" type="text" id="{{ company_id }}-bill" name="bill_to" maxlength="100" required disabled placeholder="{{ 'e.g. Example Inc., Accounting Dept.' if en else '例：株式会社〇〇 経理部 御中' }}">
+    <label class="ak-label" for="{{ company_id }}-dept">{{ 'Department / title' if en else '部署・役職' }} <span class="ak-opt">{{ 'Optional' if en else '任意' }}</span></label>
+    <input class="ak-input" type="text" id="{{ company_id }}-dept" name="department" maxlength="100" disabled>
+  </div>
+</div>
+<style>
+.ak-wrap{margin:4px 0 16px;text-align:left;}
+.ak-q{font-weight:700;margin:0 0 8px;font-size:.95rem;}
+.ak-req{color:#dc2626;font-size:.8rem;margin-left:4px;font-weight:700;}
+.ak-opt{color:#6b7280;font-size:.8rem;margin-left:4px;font-weight:500;}
+.ak-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:8px;}
+.ak-chip{display:flex !important;align-items:center;gap:10px;border:1.5px solid #cbd5e1;border-radius:9px;padding:12px 14px;margin:0 !important;cursor:pointer;background:#fff;color:#1a1a2e !important;font-weight:700;font-size:.95rem;line-height:1.5;}
+.ak-chip input[type=radio]{-webkit-appearance:auto;appearance:auto;accent-color:#4f46e5;width:16px;height:16px;flex:0 0 auto;margin:0;}
+.ak-chip:has(input:checked){border-color:#4f46e5;background:#eef2ff;}
+.ak-pay{background:#ecfeff;border:1px solid #67e8f9;border-left:4px solid #0e7490;border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:.9rem;line-height:1.7;color:#164e63;font-weight:600;}
+.ak-pay[hidden],.ak-corp[hidden]{display:none !important;}
+.ak-label{display:block;font-weight:700;margin:10px 0 6px;font-size:.9rem;}
+.ak-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff;color:#111827;}
+</style>
+<script>
+(function () {
+  // 講座の申込ではない選択肢（applicant_kind._NOT_APPLY_RE と同じ語）
+  var NOT_APPLY = /まだ|未定|法人研修|導入支援|相談|カスタマイズ|undecided|not sure|custom|consult/i;
+  function sync(w) {
+    var form = w.closest('form') || document;
+    var k = w.querySelector('input[name="applicant_type"]:checked');
+    var corp = !!k && k.value === 'corporate';
+    var box = w.querySelector('.ak-corp');
+    box.hidden = !corp;
+    box.querySelectorAll('input').forEach(function (i) { i.disabled = !corp; });
+    var mode = w.getAttribute('data-ak-payment');
+    var show = !!k;
+    if (mode === 'when_course') {
+      var c = form.querySelector('[name="course"]');
+      var v = c ? (c.value || '') : '';
+      show = show && !!v && !NOT_APPLY.test(v);
+    }
+    w.querySelectorAll('.ak-pay').forEach(function (p) {
+      p.hidden = !(show && k && p.getAttribute('data-ak-for') === k.value);
+    });
+    // 支払い条件を画面に出したときだけ、受付メールにも書く（画面とメールを食い違わせない）
+    var hp = w.querySelector('input[name="applicant_pay"]');
+    if (hp) hp.value = (show && mode !== 'never') ? '1' : '0';
+  }
+  window.jgaiaApplicant = function (form) {
+    var w = (form || document).querySelector('.ak-wrap');
+    if (!w) return {};
+    var k = w.querySelector('input[name="applicant_type"]:checked');
+    var hp = w.querySelector('input[name="applicant_pay"]');
+    var out = {applicant_type: k ? k.value : '', applicant_pay: hp ? hp.value : '0'};
+    if (k && k.value === 'corporate') {
+      w.querySelectorAll('.ak-corp input').forEach(function (i) { out[i.name] = i.value.trim(); });
+    } else { out.company = ''; out.bill_to = ''; out.department = ''; }
+    return out;
+  };
+  window.jgaiaApplicantSync = function () { document.querySelectorAll('.ak-wrap').forEach(sync); };
+  document.addEventListener('change', window.jgaiaApplicantSync);
+  document.addEventListener('reset', function () { setTimeout(window.jgaiaApplicantSync, 0); }, true);
+  if (document.readyState !== 'loading') window.jgaiaApplicantSync();
+  else document.addEventListener('DOMContentLoaded', window.jgaiaApplicantSync);
+})();
+</script>
+{%- endmacro %}

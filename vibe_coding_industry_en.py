@@ -598,6 +598,13 @@ def count_label_en(value):
 # ─────────────────────────────────────────────────────────────
 #  ページの HTML（日本語版 _render_industry_page と同じ組み方・文だけ英語）
 # ─────────────────────────────────────────────────────────────
+def _applicant_html_en():
+    """お申し込みの区分の欄（英語・templates/_applicant_kind.html と同じもの・2026-12-23）。"""
+    from flask import get_template_attribute
+    return str(get_template_attribute('_applicant_kind.html', 'applicant_fields')(
+        payment='always', lang='en', company_id='fi-company'))
+
+
 def render_industry_page_en(slug):
     import booking as _booking
     from icons import icon as _icon
@@ -1098,10 +1105,7 @@ def render_industry_page_en(slug):
           <label>Email address<span>*</span></label>
           <input type="email" id="fi-email" placeholder="yamada@company.com" required>
         </div>
-        <div class="form-group">
-          <label>Company / organization</label>
-          <input type="text" id="fi-company" placeholder="Example Co., Ltd.">
-        </div>
+        {_applicant_html_en()}
         <div class="form-group">
           <label>Phone number</label>
           <input type="tel" id="fi-phone" placeholder="03-0000-0000">
@@ -1197,6 +1201,8 @@ async function submitInquiry(){{
     msg.textContent='Name, email address and course are required.';
     return;
   }}
+  var fm=document.getElementById('inquiry-form');
+  if(fm.reportValidity&&!fm.reportValidity()){{return;}}
   var btn=document.getElementById('fi-btn');
   btn.disabled=true;btn.textContent='Sending...';
   try{{
@@ -1206,7 +1212,10 @@ async function submitInquiry(){{
       body:JSON.stringify({{
         name:name,
         email:email,
-        company:document.getElementById('fi-company').value,
+        applicant_type:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).applicant_type||'',
+        company:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).company||'',
+        bill_to:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).bill_to||'',
+        department:(window.jgaiaApplicant?window.jgaiaApplicant(document.getElementById('inquiry-form')):{{}}).department||'',
         phone:document.getElementById('fi-phone').value,
         course:course,
         count:document.getElementById('fi-count').value,
@@ -1241,6 +1250,12 @@ async function submitInquiry(){{
 # ─────────────────────────────────────────────────────────────
 #  申込者本人への自動返信（英語ページから来たとき）
 # ─────────────────────────────────────────────────────────────
+def _kind_en(data):
+    import applicant_kind
+    return applicant_kind.mail_block(data.get('_kind') or applicant_kind.individual(),
+                                     data.get('name', ''), lang='en')
+
+
 def auto_reply_en(data):
     """戻り値: (件名, 本文)。社内通知は日本語のまま（呼び出し側）。"""
     industry = data.get("industry", "")
@@ -1256,7 +1271,7 @@ We will review your inquiry and normally reply within 2 business days.
 
 ■ Course of interest: {course}
 ■ Number of participants: {count}
-
+{_kind_en(data)}
 Japan Generative AI Association (JGAIA)
 Email: info@jgaia.org
 Web: https://www.jgaia.org/en

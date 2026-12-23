@@ -1007,6 +1007,16 @@ def register_solo_ceo_routes(app):
         if not name or not email:
             return {"error": "name and email are required"}, 400
 
+        # お申し込みの区分（2026-12-23・必須）。⛔ 区分の無い申込を保存しない
+        #   支払い条件は、画面に出したとき（applicant_pay=1）だけメールにも書く
+        #   ＝「無料で相談」は講座を選んだときだけ・/ai-staff は書かない
+        import applicant_kind
+        kind, kind_err = applicant_kind.parse(data, "en" if _from_en_page() else "ja")
+        if kind_err:
+            return {"error": "applicant_type", "message": kind_err}, 400
+        company = kind["company"]
+        pay = str(data.get("applicant_pay") or "") == "1"
+
         # 1) まず保存する。メールより先。
         #    メール送信が唯一の記録手段だと、鍵が無い・送信に失敗しただけで
         #    申込が痕跡ごと消え、何件失ったのかも数えられない（2026-07-30に実際に発生）。
@@ -1017,6 +1027,7 @@ def register_solo_ceo_routes(app):
                 "course": course,
                 "company": company,
                 "message": message,
+                **applicant_kind.record(kind, name),
             })
         except Exception:
             app.logger.exception("[solo-inquiry] 保存に失敗＝受付を成立させない")
@@ -1039,13 +1050,15 @@ def register_solo_ceo_routes(app):
             f"ご質問・ご相談:\n{message}" if message else None,
         ]
         body_text = "\n".join(line for line in body_lines if line)
-        notify_subject = f"【JGAIA AI経営講座】お問い合わせ: {name}様"
+        body_text += "\n" + applicant_kind.mail_block(kind, name, payment=pay)
+        notify_subject = f"【JGAIA AI経営講座】お問い合わせ: {applicant_kind.subject_tag(kind)} / {name}様"
         reply_subject = "【JGAIA】一人会社AI経営講座 お問い合わせありがとうございます"
         reply_body = (
             f"{name} 様\n\n"
             "一般社団法人日本生成AI協会（JGAIA）の一人会社AI経営講座に"
             "ご関心をお寄せいただきありがとうございます。\n\n"
-            "担当者より2営業日以内にご連絡いたします。\n\n"
+            "担当者より2営業日以内にご連絡いたします。\n"
+            + applicant_kind.mail_block(kind, name, payment=pay) + "\n"
             "---\n"
             "一般社団法人日本生成AI協会（JGAIA）\n"
             "〒104-0061 東京都中央区銀座1-22-11 銀座大竹ビジデンス2階\n"
@@ -1056,7 +1069,8 @@ def register_solo_ceo_routes(app):
         if _from_en_page():
             import solo_ceo_en as en
             reply_subject = en.REPLY_SUBJECT
-            reply_body = en.reply_body(name)
+            reply_body = en.reply_body(name).replace(
+                "\n---\n", applicant_kind.mail_block(kind, name, payment=pay, lang="en") + "\n---\n", 1)
 
         # ⛔ ここからSMTPで送ろうとしないこと。Railwayは外向きSMTPを遮断しており
         #    （2026-08-06実測: さくら587/465ともTimeout）、必ず失敗するうえに

@@ -46,12 +46,16 @@ def register_vibe_coding_kids_routes(app):
         if not all([parent_name, child_age, email, course]):
             return jsonify({'success': False, 'error': 'missing fields'})
 
+        import applicant_kind
+        kind_block = applicant_kind.mail_block(applicant_kind.individual(), parent_name)
         # ⛔ メールより先に保存する（枠切れ・障害で問い合わせを失わない）
         try:
             from inquiry_store import save_inquiry
+            # 保護者の申込＝いつも「個人」（2026-12-23・質問は足さない）
             save_inquiry('kids', {'name': parent_name, 'email': email,
                                   'child_age': child_age, 'phone': phone,
-                                  'course': course, 'message': message})
+                                  'course': course, 'message': message,
+                                  **applicant_kind.record(applicant_kind.individual(), parent_name)})
         except Exception:
             app.logger.exception('[kids-inquiry] 保存に失敗しました')
 
@@ -70,10 +74,10 @@ def register_vibe_coding_kids_routes(app):
 電話: {phone or '未入力'}
 希望コース: {course}
 メッセージ: {message or 'なし'}
-"""
+{kind_block}"""
             from mail_targets import notify_payload
             resend.Emails.send(notify_payload(
-                f"【キッズ講座】お問い合わせ: {parent_name}様",
+                f"【キッズ講座】お問い合わせ: 個人 / {parent_name}様",
                 reply_to=email, text=admin_body))
 
             confirm_body = f"""{parent_name} 様
@@ -86,7 +90,7 @@ def register_vibe_coding_kids_routes(app):
 お子さまの年齢: {child_age}
 希望コース: {course}
 ━━━━━━━━━━━━━━━━━━━━
-
+{kind_block}
 担当者より2営業日以内にご連絡いたします。
 ご質問は info@jgaia.org までお気軽にどうぞ。
 
