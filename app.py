@@ -300,8 +300,14 @@ def glossary_page():
         terms, "https://www.jgaia.org", "/glossary", "生成AI用語集",
         "生成AIを学ぶときによく出てくることばを、中学生にも分かる言葉で説明しています。"
         "上の欄で探すか、分類や50音から選んでください。1語ごとにリンクできます。",
-        '量子コンピュータのことばは、日本量子コンピューティング協会（JQCA）の'
-        '<a href="https://www.jqca.org/glossary">量子用語集</a>をご覧ください。',
+        '<p style="margin:0 0 .6em;font-weight:700">ことばの意味が分かったら、検定で力を確かめてみませんか。</p>'
+        '<p style="margin:0 0 .6em">当協会では「生成AIジェネラリスト検定」と「生成AIエンジニア認定」を'
+        'ご用意しています。<a href="/course">講座・資格の一覧を見る &rarr;</a></p>'
+        '<p style="margin:0 0 1em">動画講座の視聴から受験まで、オンラインの学習サイト'
+        '<a href="https://www.qai-zen.com/?utm_source=jgaia_org&amp;utm_medium=referral&amp;utm_campaign=glossary">QAI-Zen</a>'
+        'で完結します。</p>'
+        '<p style="margin:0">量子コンピュータのことばは、日本量子コンピューティング協会（JQCA）の'
+        '<a href="https://www.jqca.org/glossary">量子用語集</a>をご覧ください。</p>',
         accent="#041f4e")
     return render_template("glossary.html", gl_css=Markup(css), gl_body=Markup(body), gl_ld=Markup(ld), en_path="/en")
 
