@@ -519,6 +519,10 @@ def healthz():
 from en_pages import register_en_routes  # noqa: E402
 register_en_routes(app)
 
+# サービス紹介PDF「資料をダウンロード」の入口（2026-12-24 社長のご指示・社内ルール608番）
+import service_pdfs  # noqa: E402
+service_pdfs.register(app)
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     app.run(host="0.0.0.0", port=port, debug=os.environ.get("FLASK_DEBUG") == "1")
