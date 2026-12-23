@@ -32,6 +32,7 @@ PAGES = {
     "/solo-ceo/series/accounting": ("jgaia-solo-ceo-accounting", "一人会社AI経営講座 部門別編 経理編"),
     "/solo-ceo/series/research": ("jgaia-solo-ceo-research", "一人会社AI経営講座 部門別編 研究開発編"),
     "/solo-ceo/series/process": ("jgaia-solo-ceo-process", "一人会社AI経営講座 部門別編 工程管理編"),
+    "/solo-ceo/landlord": ("jgaia-solo-ceo-landlord", "一人会社AI経営講座 業種別 大家さん編"),
     "/security-diagnosis": ("jgaia-security-diagnosis", "Webサイト健全性診断"),
     "/kids/robot-kit": ("jgaia-robot-kit", "声で動かすロボットキット"),
 }
