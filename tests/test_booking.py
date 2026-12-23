@@ -3592,10 +3592,11 @@ class Test請求書と入金(unittest.TestCase):
         want = (date.fromisoformat(first)
                 - timedelta(days=booking.TRANSFER_DUE_DAYS)).isoformat()
         self.assertEqual(bank['支払期日'], want)
-        # 後払いは発行日から30日
+        # 後払い（法人・団体）は月末締め・翌月末日（2026-12-23 特商法の表記に合わせた）
         self.assertEqual(inv['支払期日'],
-                         (booking.today_jst()
-                          + timedelta(days=booking.INVOICE_DUE_DAYS)).isoformat())
+                         booking.month_end_next(booking.today_jst()).isoformat())
+        self.assertEqual(booking.month_end_next(date(2026, 12, 23)), date(2027, 1, 31))
+        self.assertEqual(booking.month_end_next(date(2028, 1, 15)), date(2028, 2, 29))
 
     def test_知らない支払方法は請求書払いに寄せる(self):
         # ⛔ 画面から来た値をそのまま入れない

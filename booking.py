@@ -924,7 +924,16 @@ PAY_METHODS = {
 # 前払いの入金期限（開催日の何日前まで）。⛔ この日を過ぎても自動では消さない
 TRANSFER_DUE_DAYS = 7
 # 後払いの支払期日（請求書の発行日から何日）
+# ⛔ 2026-12-23 から講座の請求書には使わない（特商法の表記＝法人・団体は「月末締め、翌月末日まで」）。
+#    残しているのは、ほかの呼び出しが名前で参照していても壊れないため。
 INVOICE_DUE_DAYS = 30
+
+
+def month_end_next(d):
+    """月末締め・翌月末払いの期日＝d の属する月の翌月の末日（2026-12-23 特商法の表記に合わせる）。"""
+    y, m = (d.year + (d.month // 12), d.month % 12 + 1)          # 翌月
+    ny, nm = (y + (m // 12), m % 12 + 1)                          # 翌々月の1日の前日＝翌月末
+    return date(ny, nm, 1) - timedelta(days=1)
 
 
 def pay_label(method):
@@ -2537,7 +2546,7 @@ def invoice_data(booking_id):
         due = (date.fromisoformat(first) - timedelta(days=TRANSFER_DUE_DAYS))
         due = max(due, issued)          # ⛔ 過去の日を期日にしない
     else:
-        due = issued + timedelta(days=INVOICE_DUE_DAYS)
+        due = month_end_next(issued)    # 法人・団体＝月末締め・翌月末日（特商法の表記と同じ）
     return {
         '請求書番号': invoice_number(rec),
         '発行日': issued.isoformat(),
