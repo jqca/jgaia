@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{# English version of templates/dc_planning.html（2026-12-23 社長「/dc-planning の英語版を作って公開する」）。
+   ⛔ 日本語版と同じ決まり：「開発中」「建築士の設計に代わるものではない」「設計・工事監理・確認申請は行わない」を英語でも消さない。
+   ⛔ 料金を書かない。⛔ 候補地の町名・座標・変電所の名前・打ち合わせの相手の名前を出さない。
+   ⛔ 問い合わせの purpose は日本語のまま（app.CONTACT_PURPOSES と照合する）。 #}
+{% block title %}AI Data Center Planning (in development, early consultations open){% endblock %}
+{% block description %}Choose a candidate site, and the AI works through site conditions, building size, draft drawings, a rendering and a check against laws and regulations in one flow. In development; early consultations open.{% endblock %}
+{% block og_title %}AI Data Center Planning (in development, early consultations open) | JGAIA{% endblock %}
+{% block og_description %}Choose a candidate site, and the AI works through site conditions, building size, draft drawings, a rendering and a check against laws and regulations in one flow. In development; early consultations open.{% endblock %}
+{% block og_url %}https://www.jgaia.org/en/dc-planning{% endblock %}
+{% block og_image %}https://www.jgaia.org/static/img/dc-planning/dc-perspective.jpg{% endblock %}
+{% block tw_title %}AI Data Center Planning (in development, early consultations open) | JGAIA{% endblock %}
+{% block tw_description %}Choose a candidate site, and the AI works through site conditions, building size, draft drawings, a rendering and a check against laws and regulations in one flow. In development; early consultations open.{% endblock %}
+{% block tw_image %}https://www.jgaia.org/static/img/dc-planning/dc-perspective.jpg{% endblock %}
+{% block canonical %}https://www.jgaia.org/en/dc-planning{% endblock %}
+{% block content %}
+<main>
+<style>
+.dcp{color:#1b2333;line-height:1.85;font-size:16px;background:#fff}
+.dcp *{box-sizing:border-box}
+.dcp-hero{background:linear-gradient(135deg,#00102f 0%,#001f52 55%,#004a8f 100%);color:#fff;text-align:center;padding:150px 24px 72px}
+.dcp-badge{display:inline-block;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 22px;font-size:13px;font-weight:700;letter-spacing:.08em}
+.dcp-hero h1{font-size:clamp(28px,4.6vw,48px);line-height:1.4;margin:28px 0 18px;color:#fff;font-weight:800}
+.dcp-hero h1 em{font-style:normal;display:inline-block;color:#8ec5ff}
+.dcp-hero p{color:#d5dfef;max-width:720px;margin:0 auto 30px}
+.dcp-btn{display:inline-block;padding:14px 30px;border-radius:6px;font-weight:700;text-decoration:none;margin:6px}
+.dcp-btn.w{background:#fff;color:#001f52}.dcp-btn.l{border:1px solid rgba(255,255,255,.6);color:#fff}.dcp-btn.b{background:#0b4ea2;color:#fff}
+.dcp-sec{padding:72px 24px}.dcp-sec.g{background:#f4f7fc}
+.dcp-in{max-width:1040px;margin:0 auto}
+.dcp-sec h2{font-size:clamp(22px,3vw,32px);text-align:center;margin:0 0 12px;color:#0a1c3d;font-weight:800;line-height:1.5}
+.dcp-lead{text-align:center;color:#55617a;max-width:760px;margin:0 auto 36px}
+.dcp-fig{margin:0}.dcp-fig img{width:100%;height:auto;display:block;border:1px solid #dbe3ef;border-radius:8px;background:#fff}
+.dcp-fig figcaption{font-size:14px;color:#55617a;margin-top:8px}
+.dcp-two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.dcp-steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.dcp-steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid #dbe3ef}
+.dcp-steps li:before{content:counter(s);width:40px;height:40px;border-radius:50%;background:#0b4ea2;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dcp-steps b{display:block;font-size:18px;color:#0a1c3d}
+.dcp-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.dcp-nums div{border-top:3px solid #0b4ea2;padding-top:12px}.dcp-nums b{display:block;font-size:26px;color:#0a1c3d;line-height:1.3}.dcp-nums span{font-size:14px;color:#55617a}
+.dcp table{width:100%;border-collapse:collapse;background:#fff}.dcp th,.dcp td{border:1px solid #dbe3ef;padding:14px 16px;text-align:left;vertical-align:top}.dcp th{background:#eaf1fb;color:#0a1c3d;width:26%}
+.dcp-note{border:2px solid #d98a1f;background:#fff8ec;border-radius:8px;padding:20px 24px;margin-top:30px}
+.dcp-faq dt{font-weight:700;color:#0a1c3d;margin-top:22px}.dcp-faq dd{margin:6px 0 0}
+.dcp-cta{background:#00163f;color:#fff;text-align:center;padding:64px 24px}.dcp-cta h2{color:#fff;margin:0 0 12px;font-size:28px}.dcp-cta p{color:#d5dfef}
+.dcp-src{font-size:13px;color:#55617a;margin-top:28px}
+@media(max-width:720px){.dcp-two{grid-template-columns:1fr}.dcp-nums{grid-template-columns:1fr 1fr}.dcp-hero{padding-top:120px}.dcp-sec{padding:52px 18px}.dcp th,.dcp td{display:block;width:100%;border-bottom:0}.dcp tr:last-child td{border-bottom:1px solid #dbe3ef}}
+</style>
+<div class="dcp">
+<section class="dcp-hero">
+ <span class="dcp-badge">A JGAIA service | In development &middot; early consultations open</span>
+ <h1>Choose a candidate site, and the AI<br>draws it all the way to <em>a data center plan</em></h1>
+ <p>It researches the land, sizes the building, drafts the drawings and a rendering, and checks the plan against laws and regulations &mdash; the first round of planning, in one continuous flow.</p>
+ <a class="dcp-btn w" href="/en/contact?purpose=AIデータセンター計画&from=dcplan">Request an early consultation</a><a class="dcp-btn l" href="#dcp-sample">See the prototype drawings</a>
+</section>
+<section class="dcp-sec"><div class="dcp-in">
+ <h2>Is the first round of planning taking too long?</h2>
+ <p class="dcp-lead">Zoning, disaster risk, regulations, building size &mdash; just comparing candidate sites means checking many different sources. This service brings that first assessment together in one place.</p>
+ <ol class="dcp-steps">
+  <li><div><b>Narrow down candidate sites</b>Using public data on zoning, farmland, protected forests, natural parks and landslide risk, it rules out plots unsuitable for a data center.</div></li>
+  <li><div><b>List the site conditions</b>It tabulates the building coverage and floor area ratios, expected flooding, distances to residential areas, schools and hospitals, and the location of nearby substations.</div></li>
+  <li><div><b>Size the building</b>Choose the power for servers and other IT equipment, and it estimates the number of racks, total floor area and number of floors.</div></li>
+  <li><div><b>Draft the drawings and a rendering</b>It automatically draws a site plan, floor plan, elevation, section, wall detail and a rendering of the finished building.</div></li>
+  <li><div><b>Check against laws and regulations</b>Items that can be judged by numbers are marked &ldquo;OK&rdquo;; items that need a person to confirm are marked &ldquo;to be confirmed&rdquo;.</div></li>
+ </ol>
+</div></section>
+<section class="dcp-sec g" id="dcp-sample"><div class="dcp-in">
+ <h2>A 2 MW data center drawn by the prototype</h2>
+ <p class="dcp-lead">An example plan for a building with 2 MW of IT power on a hypothetical site. All of the drawings below were produced by the prototype program from the same conditions.</p>
+ <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-perspective.jpg" alt="Rendering produced by the prototype: a two-story data center seen from above" width="1600" height="706"><figcaption>Rendering (aerial view)</figcaption></figure>
+ <div class="dcp-nums"><div><b>250 racks</b><span>Number of racks (assuming 8 kW per rack)</span></div><div><b>approx. 4,420 m&sup2;</b><span>Estimated total floor area</span></div><div><b>2 stories</b><span>Above ground</span></div><div><b>15 laws, 36 articles</b><span>Checked against</span></div></div>
+ <div class="dcp-two" style="margin-top:34px">
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-siteplan.jpg" alt="Draft site plan" width="1070" height="840" loading="lazy"><figcaption>Site plan (placement on the site)</figcaption></figure>
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-floorplan.jpg" alt="Draft first-floor plan" width="1400" height="847" loading="lazy"><figcaption>Floor plan (1st floor)</figcaption></figure>
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-elevation.jpg" alt="Draft elevation" width="1357" height="395" loading="lazy"><figcaption>Elevation</figcaption></figure>
+  <figure class="dcp-fig"><img src="/static/img/dc-planning/dc-section.jpg" alt="Draft section" width="1230" height="287" loading="lazy"><figcaption>Section (vertical cut)</figcaption></figure>
+ </div>
+ <div class="dcp-note"><strong>These are indicative drawings for the first round of planning.</strong><br>They are not a substitute for design by a licensed architect. JGAIA does not perform building design, construction supervision or building permit applications; these are carried out by licensed architectural firms. We have yet to verify the accuracy of the drawings against designs by licensed architects.</div>
+</div></section>
+<section class="dcp-sec"><div class="dcp-in">
+ <h2>What an early consultation covers</h2>
+ <p class="dcp-lead">The service is currently in development. To finish it with input from the people who will use it, we are accepting early consultations.</p>
+ <table>
+  <tr><th>Who it is for</th><td>Businesses looking for land for a data center, landowners and real estate companies considering how to use their land, and local governments considering attracting data centers</td></tr>
+  <tr><th>What we do</th><td>We show you the prototype online and ask how you currently carry out your planning and which features are missing.</td></tr>
+  <tr><th>Cost</th><td>Consultations are free of charge. Service fees will be announced before the official launch.</td></tr>
+  <tr><th>Not yet covered</th><td>Checking available grid capacity, ground surveys, negotiations with landowners and construction cost estimates are not included. Power availability must be confirmed with the electric utility.</td></tr>
+ </table>
+ <dl class="dcp-faq">
+  <dt>Can these drawings be used for construction or a building permit application?</dt><dd>No. Design by a licensed architectural firm is required.</dd>
+  <dt>Can it be used for any site?</dt><dd>What can be researched depends on the public data available. In an early consultation, we will ask about the area you have in mind and check.</dd>
+  <dt>Can it be used for buildings other than data centers?</dt><dd>The current prototype is for data centers only. If you have another type of building in mind, please let us know as a request.</dd>
+ </dl>
+ <p class="dcp-src">Data sources: National Land Numerical Information (Ministry of Land, Infrastructure, Transport and Tourism), PLATEAU 3D city models (Ministry of Land, Infrastructure, Transport and Tourism), GSI vector tiles (Geospatial Information Authority of Japan), e-Gov Law Search (Digital Agency), and OpenStreetMap contributors. Processed and compiled by JGAIA. The town data was prepared through the Japan Quantum Computing Association (JQCA)&rsquo;s <a href="https://www.jqca.org/quantum-classical-compare">quantum vs. classical comparison</a>. The drawings come from a prototype made in December 2026 and do not represent any specific project.</p>
+</div></section>
+<section class="dcp-cta"><h2>We&rsquo;ll show you the prototype online</h2><p>You can consult us even if the area or scale you are considering has not been decided yet.</p><a class="dcp-btn w" href="/en/contact?purpose=AIデータセンター計画&from=dcplan">Request an early consultation</a></section>
+</div>
+
+</main>
+{% endblock %}

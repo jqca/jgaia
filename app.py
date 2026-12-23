@@ -286,7 +286,7 @@ def gpu_guide():
 
 @app.route("/dc-planning")
 def dc_planning():
-    """AIデータセンター計画（開発中・先行相談受付中）。2026-12-22 社長「jgaiaにサービス紹介ページ公開して」。英語版は後日。"""
+    """AIデータセンター計画（開発中・先行相談受付中）。2026-12-22 社長「jgaiaにサービス紹介ページ公開して」。英語版は templates/en/dc_planning.html（2026-12-24）。"""
     return render_template("dc_planning.html")
 
 

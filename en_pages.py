@@ -78,7 +78,7 @@ def _translate(value, depth=0):
 # 英語版を作らないURL（処理専用・社内用・本人宛ての個別URL）
 SKIP_PREFIXES = ("/api", "/static", "/admin", "/en", "/healthz", "/book", "/instructor/schedule",
                  "/instructor/verify", "/yt/", "/sitemap.xml", "/robots.txt", "/llms.txt", "/stripe",
-                 "/webhook", "/glossary", "/dc-planning", "/faq")
+                 "/webhook", "/glossary", "/faq")
 
 # 12/18 未明に作った要約ページの旧URL → 全訳したページへ
 OLD_SUMMARY_PAGES = {
