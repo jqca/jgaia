@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}よくあるご質問{% endblock %}
+{% block description %}日本生成AI協会（JGAIA）のバイブコーディング講座・キッズ講座・声で動かすロボットキットについて、よくあるご質問と答えを1ページにまとめました。{% endblock %}
+{% block og_title %}よくあるご質問 | JGAIA{% endblock %}
+{% block og_description %}JGAIAの講座・キットについてのよくあるご質問と答えをまとめました。{% endblock %}
+{% block og_url %}https://www.jgaia.org/faq{% endblock %}
+{% block tw_title %}よくあるご質問 | JGAIA{% endblock %}
+{% block tw_description %}JGAIAの講座・キットについてのよくあるご質問と答えをまとめました。{% endblock %}
+{% block canonical %}https://www.jgaia.org/faq{% endblock %}
+{% block extra_head %}{{ fq_ld }}{% endblock %}
+{% block extra_css %}{{ fq_css }}{% endblock %}
+{% block content %}
+<main class="content">
+    <div class="page-hero">
+        <h1>FAQ</h1>
+        <div class="page-hero__sub">よくあるご質問</div>
+    </div>
+    <div class="page-section" style="max-width: 1100px;">
+        <div class="panel panel-rounded">
+{{ fq_body }}
+        </div>
+    </div>
+</main>
+{% endblock %}

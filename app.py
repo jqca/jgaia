@@ -290,6 +290,21 @@ def dc_planning():
     return render_template("dc_planning.html")
 
 
+@app.route("/faq")
+def faq_page():
+    """よくあるご質問のまとめ（各ページで公開中の問いと答えをそのまま集めたもの）。文は faq_data/faq_jgaia.json の1か所。
+    2026-12-24 社長「はい」（相談962cdb8b7e6e）で公開。英語版は無い（en_pages で /en に出さない）。"""
+    import faq
+    sections = faq.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "faq_data", "faq_jgaia.json"))
+    css, body, ld = faq.render(
+        sections, "https://www.jgaia.org", "/faq", "よくあるご質問",
+        "日本生成AI協会（JGAIA）の講座・キットについて、各ページに載せている「よくあるご質問」をこの1ページにまとめました。"
+        "ことばで探すか、講座の名前から開いてください。",
+        'ここにないご質問は、<a href="/contact">お問い合わせ</a>からお寄せください。'
+        '用語の意味は<a href="/glossary">生成AI用語集</a>もご覧ください。')
+    return render_template("faq.html", fq_css=Markup(css), fq_body=Markup(body), fq_ld=Markup(ld), en_path="/en")
+
+
 @app.route("/glossary")
 def glossary_page():
     """生成AI用語集（50語）。文は glossary_data/glossary_jgaia_ai.json の1か所。英語版は後日（en_pages で /en に出さない）。"""
