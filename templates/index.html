@@ -355,8 +355,11 @@
             text-decoration: underline;
             font-weight: bold;
         }
+        /* 2026-12-24 見た目の直し：スマホ・PCとも背景の紺（粒子の背景）の上に乗り、濃紺の文字が読めなかった。
+           文字はそのまま、白い台紙を敷いて読めるようにする。 */
+        .site-lede { background: #fff; border-radius: 12px; padding: 1.4em 1.5em; position: relative; z-index: 1; }
         @media screen and (max-width: 600px) {
-            .site-lede { margin-bottom: 2.5em; }
+            .site-lede { margin: 0 1em 2.5em; padding: 1.2em 1.1em; }
         }
 {% endblock %}
 

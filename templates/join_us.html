@@ -2,6 +2,15 @@
 {% block title %}協会員募集{% endblock %}
 {% block description %}一般社団法人日本生成AI協会（JGAIA）の協会員募集・入会案内{% endblock %}
 
+{% block extra_head %}
+<style>
+    /* 2026-12-24 見た目の直し：スマホで会費の表が窮屈で「1,000,000円」が2行に割れていた（金額・文言は不変） */
+    @media screen and (max-width: 600px) {
+        .fee-table th, .fee-table td { padding: 0.7em 0.55em; font-size: 0.85rem; }
+        .fee-table td:last-child { white-space: nowrap; }
+    }
+</style>
+{% endblock %}
 {% block content %}
 <main class="content">
     <div class="page-hero">

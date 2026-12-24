@@ -8,6 +8,15 @@
 {% block og_url %}https://www.jgaia.org/en/join-us{% endblock %}
 {% block canonical %}https://www.jgaia.org/en/join-us{% endblock %}
 
+{% block extra_head %}
+<style>
+    /* 2026-12-24 見た目の直し：スマホで会費の表が窮屈で「1,000,000円」が2行に割れていた（金額・文言は不変） */
+    @media screen and (max-width: 600px) {
+        .fee-table th, .fee-table td { padding: 0.6em 0.45em; font-size: 0.8rem; overflow-wrap: anywhere; }
+        .fee-table td:last-child { white-space: nowrap; }
+    }
+</style>
+{% endblock %}
 {% block content %}
 <main class="content">
     <div class="page-hero">
