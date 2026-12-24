@@ -290,6 +290,14 @@ def dc_planning():
     return render_template("dc_planning.html")
 
 
+@app.route("/ai-staff-org-course")
+def ai_staff_org_course():
+    """AI社員を「組織」として回す 実践講座のご案内（AI社長室の導入支援 続編モジュール）。
+    主催JGAIA・販売ZebraQuantum。2026-12-24 社長「公開して。」（倉田経由）＝12/29 9:00公開予定。
+    """
+    return render_template("ai_staff_org_course.html")
+
+
 @app.route("/faq")
 def faq_page():
     """よくあるご質問のまとめ（各ページで公開中の問いと答えをそのまま集めたもの）。文は faq_data/faq_jgaia.json の1か所。
