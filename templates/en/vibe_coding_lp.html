@@ -497,7 +497,22 @@
     .problems-grid, .steps-grid { grid-template-columns: 1fr; }
     .quiz-wrap { padding: 24px 20px; }
     .cta-right { grid-template-columns: 1fr; }
-    .mobile-cta { display: block; }
+    .mobile-cta { display: block; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+    .mobile-cta a { padding: 11px; }
+    /* 2026-12-24 layout-only fix: keep the last lines clear of the bottom bar */
+    .lp-body { padding-bottom: 72px; }
+    .vc-links { grid-template-columns: 1fr !important; }
+    .subsidy-table thead { display: none; }
+    .subsidy-table, .subsidy-table tbody, .subsidy-table tr { display: block; width: 100%; }
+    .subsidy-table tr { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; background: #fff; }
+    .subsidy-table td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px; }
+    .subsidy-table td:last-child { border-bottom: none; }
+    .subsidy-table td:first-child { display: block; font-weight: 700; color: #0d1b3e; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .subsidy-table td:nth-child(2)::before { content: "Fee"; color: #64748b; font-size: 12px; }
+    .subsidy-table td:nth-child(3)::before { content: "Subsidy (3/4)"; color: #64748b; font-size: 12px; }
+    .subsidy-table td:nth-child(4)::before { content: "Your actual cost"; color: #64748b; font-size: 12px; font-weight: 400; }
+    .subsidy-table td.na { display: block; }
+    .subsidy-table td.na::before { content: none; }
 }
 {% endblock %}
 
@@ -642,7 +657,7 @@
     </div>
 
     <!-- 子ども向け・業種特化リンク -->
-    <div style="margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="vc-links" style="margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
       <a href="/en/vibe-coding/kids" style="display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:28px;text-decoration:none;transition:all .2s">
         <div style="margin-bottom:10px;color:#3b82f6">{{ icon('users-round', 28, stroke=1.6) }}</div>
         <h3 style="font-size:16px;font-weight:700;color:#0d1b3e;margin-bottom:6px">Courses for children (GK1/GK2/GK3)</h3>
@@ -691,7 +706,7 @@
           {% if subsidy_of['GC']['eligible'] %}
           <td>−¥{{ '{:,}'.format(subsidy_of['GC']['grant']) }}</td><td class="hi">Effectively ¥{{ '{:,}'.format(subsidy_of['GC']['net']) }}</td>
           {% else %}
-          <td colspan="2" style="color:#64748b">{{ subsidy_of['GC']['reason'] }}</td>
+          <td colspan="2" class="na" style="color:#64748b">{{ subsidy_of['GC']['reason'] }}</td>
           {% endif %}
         </tr>
       </tbody>
