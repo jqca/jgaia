@@ -9,6 +9,8 @@
         .fee-table th, .fee-table td { padding: 0.7em 0.55em; font-size: 0.85rem; }
         .fee-table td:last-child { white-space: nowrap; }
     }
+    /* 2026-12-30 見た目の直し：スマホ390pxで種別の「正会員A（法人）」が3行に折れていた→「正会員A」「（法人）」の2行に収める。金額は1行のまま（金額・文言は不変） */
+    .fee-type-part { display: inline-block; white-space: nowrap; }
 </style>
 {% endblock %}
 {% block content %}
@@ -80,12 +82,12 @@
                         <td>1,000,000円</td>
                     </tr>
                     <tr>
-                        <td><strong>正会員A（法人）</strong></td>
+                        <td><strong><span class="fee-type-part">正会員A</span><span class="fee-type-part">（法人）</span></strong></td>
                         <td>法人（従業員300名以上）</td>
                         <td>500,000円</td>
                     </tr>
                     <tr>
-                        <td><strong>正会員B（法人）</strong></td>
+                        <td><strong><span class="fee-type-part">正会員B</span><span class="fee-type-part">（法人）</span></strong></td>
                         <td>法人（従業員300名未満）</td>
                         <td>200,000円</td>
                     </tr>

@@ -15,6 +15,9 @@
         .fee-table th, .fee-table td { padding: 0.6em 0.45em; font-size: 0.8rem; overflow-wrap: anywhere; }
         .fee-table td:last-child { white-space: nowrap; }
     }
+    /* 2026-12-30 見た目の直し：スマホ390pxで種別の「Regular Member A (Corporate)」が3行に折れていた→「Regular Member A」「(Corporate)」の2行に収める。金額は1行のまま（金額・文言は不変） */
+    .fee-type-part { display: inline-block; white-space: nowrap; }
+    @media screen and (max-width: 600px) { table.fee-table th, table.fee-table td { font-size: 0.8rem; padding: 0.6em 0.45em; } }
 </style>
 {% endblock %}
 {% block content %}
@@ -86,12 +89,12 @@
                         <td>¥1,000,000</td>
                     </tr>
                     <tr>
-                        <td><strong>Regular Member A (Corporate)</strong></td>
+                        <td><strong><span class="fee-type-part">Regular Member A</span> <span class="fee-type-part">(Corporate)</span></strong></td>
                         <td>Corporations (300 or more employees)</td>
                         <td>¥500,000</td>
                     </tr>
                     <tr>
-                        <td><strong>Regular Member B (Corporate)</strong></td>
+                        <td><strong><span class="fee-type-part">Regular Member B</span> <span class="fee-type-part">(Corporate)</span></strong></td>
                         <td>Corporations (fewer than 300 employees)</td>
                         <td>¥200,000</td>
                     </tr>
