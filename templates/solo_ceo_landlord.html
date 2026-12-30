@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% from "_applicant_kind.html" import applicant_fields %}
+{# 業種別：大家さん編（2026-12-24 社長ご指示）。中身は solo_ceo.py の LANDLORD_* の1か所。
+   ⛔ 値段・開催形式・キャンセル規定を手打ちしない。⛔「大宮でAIが管理している実績」を書かない。 #}
+
+{% block title %}一人会社AI経営講座 大家さん編{% endblock %}
+{% block description %}離れた賃貸物件の大家の仕事を、AI社員に持たせる1日6時間の講座。入居者の連絡、家賃の確認、修理の手配、契約の期日を、架空のアパート8戸で組み上げます。1名{{ '{:,}'.format(price) }}円（税込）。JGAIA認定。{% endblock %}
+{% block og_title %}一人会社AI経営講座 大家さん編 | JGAIA 日本生成AI協会{% endblock %}
+{% block og_description %}離れていても、大家の仕事が回る。入居者の連絡・家賃の確認・修理の手配・契約の期日をAI社員に持たせる6時間の講座です。{% endblock %}
+{% block og_url %}https://www.jgaia.org/solo-ceo/landlord{% endblock %}
+{% block tw_title %}一人会社AI経営講座 大家さん編 | JGAIA 日本生成AI協会{% endblock %}
+{% block tw_description %}離れていても、大家の仕事が回る。入居者の連絡・家賃の確認・修理の手配・契約の期日をAI社員に持たせる6時間の講座です。{% endblock %}
+{% block canonical %}https://www.jgaia.org/solo-ceo/landlord{% endblock %}
+
+{% block extra_css %}
+{% include "_solo_ceo_css.html" %}
+/* ── 大家さん編（.ld の中だけに効かせる） ── */
+.ld { --night:#0c2a35; --lamp:#ffd35c; --coral:#e4502e; --ink:#12242b; --soft:#4a5f67; --line:#d5dee1; color: var(--ink); }
+.ld-hero { background: var(--night); color: #fff; padding: 40px 0 0; overflow: hidden; }
+.ld-w { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.ld-hero .ld-w { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap: 36px; align-items: end; }
+.ld-hero .ld-t { padding-bottom: 56px; align-self: center; }
+.ld-hero small { font-size: 14px; color: #b9d3db; display: block; margin-bottom: 14px; }
+.ld-hero h1 { font-size: clamp(30px, 4.7vw, 50px); font-weight: 900; line-height: 1.35; color: #fff; margin: 0; text-wrap: balance; }
+.ld-hero p { color: #d9e7eb; margin-top: 20px; line-height: 1.85; }
+.ld-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 22px; font-size: 15px; font-weight: 700; }
+.ld-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.ld-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 6px; font-weight: 700; text-decoration: none; background: var(--coral); color: #fff !important; }
+.ld-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.5); }
+.ld-hero svg { display: block; width: 100%; height: auto; }
+.ld span.n { display: inline-block; }
+.ld section.ld-sec { padding: 72px 0; background: #fff; }
+.ld h2 { font-size: clamp(26px, 4.4vw, 40px); font-weight: 900; line-height: 1.35; margin: 0; color: var(--ink); text-wrap: balance; }
+.ld h3 { font-size: 19px; font-weight: 900; line-height: 1.4; margin: 0; }
+.ld .ld-lead { color: var(--soft); max-width: 44em; margin-top: 14px; line-height: 1.85; }
+.ld-duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 34px; }
+.ld-duo > div { padding: 32px; }
+.ld-duo .ai { background: #e3f0f4; }
+.ld-duo .me { background: var(--night); color: #fff; }
+.ld-duo .me h3 { color: #fff; }
+.ld-duo ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.ld-duo li { padding: 9px 0; border-top: 1px solid rgba(0,0,0,.13); line-height: 1.7; }
+.ld-duo .me li { border-color: rgba(255,255,255,.2); }
+.ld-hand { background: var(--lamp); padding: 20px 32px; line-height: 1.8; }
+.ld-tl { margin: 36px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.ld-tl li { display: grid; grid-template-columns: 124px minmax(0,1fr) minmax(0,1fr); gap: 8px 28px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.ld-tl time { font-weight: 900; font-size: 19px; line-height: 1.4; }
+.ld-tl time i { display: block; font-size: 14px; font-weight: 400; font-style: normal; color: var(--soft); }
+.ld-tl p { margin: 6px 0 0; line-height: 1.8; }
+.ld-tl .x { background: #f1f6f7; padding: 12px 16px; font-size: 15px; align-self: start; line-height: 1.75; }
+.ld-tl .x b { color: #b33a1c; }
+.ld-tl .rest { background: #f1f6f7; padding: 12px 16px; display: block; grid-column: 2 / -1; }
+.ld section.ld-take { background: var(--lamp); color: #2b2100; }
+.ld-take ol { margin: 32px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 24px; }
+.ld-take li { border-top: 4px solid #2b2100; padding-top: 14px; }
+.ld-take h3 { font-size: 17px; }
+.ld-take p { font-size: 15px; margin-top: 6px; line-height: 1.75; }
+.ld-pr { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 48px; align-items: start; }
+.ld-yen { font-size: clamp(44px, 8vw, 72px); font-weight: 900; line-height: 1.1; margin-top: 18px; }
+.ld-yen small { font-size: 17px; display: inline-block; }
+.ld-dl { margin: 0; border-top: 2px solid var(--ink); }
+.ld-dl div { display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); line-height: 1.75; }
+.ld-dl dt { font-weight: 700; }
+.ld-dl dd { margin: 0; }
+.ld section.ld-faq { background: #e3f0f4; }
+.ld-qs { margin-top: 26px; border-top: 2px solid var(--ink); }
+.ld-qs details { border-bottom: 1px solid #a9c4cc; }
+.ld-qs summary { cursor: pointer; font-weight: 700; padding: 17px 32px 17px 0; min-height: 44px; }
+.ld-qs details p { padding: 0 0 20px; max-width: 46em; line-height: 1.85; margin: 0; }
+.ld a:focus-visible, .ld summary:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+.ld-plan { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 6px 0 14px; }
+.ld-plan label { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 500; cursor: pointer; }
+.sc-form-wrap .ld-plan input { width: auto !important; margin: 0 !important; }
+.sr-dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc-form-wrap .sr-dates input { margin-bottom: 6px !important; color-scheme: dark; min-width: 0; width: 100% !important; box-sizing: border-box; }
+.sr-hint { font-size: 12px; opacity: .75; margin: 0 0 14px; line-height: 1.6; }
+.sr-total { background: rgba(255,255,255,.08); border-radius: 10px; padding: 12px 14px; margin: 4px 0 16px; font-size: 14px; line-height: 1.7; }
+.sr-total b { font-size: 18px; }
+@media (max-width: 900px) { .ld-take ol { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 800px) {
+    .ld-hero { padding-top: 28px; }
+    .ld-hero .ld-w { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .ld-hero .ld-t { padding-bottom: 16px; }
+    .ld-pr { grid-template-columns: minmax(0,1fr); gap: 28px; }
+    .sr-dates { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+    .ld-tl li { grid-template-columns: minmax(0,1fr); }
+    .ld-tl time i { display: inline; margin-left: 10px; }
+    .ld-tl .rest { grid-column: auto; }
+}
+@media (max-width: 700px) { .ld-duo { grid-template-columns: minmax(0,1fr); } .ld-duo > div, .ld-hand { padding: 24px 20px; } }
+@media (max-width: 520px) { .ld-take ol { grid-template-columns: minmax(0,1fr); gap: 18px; } }
+@media (prefers-reduced-motion: reduce) { .ld *, .ld *::before, .ld *::after { animation: none !important; transition: none !important; } }
+{% endblock %}
+
+{% block content %}
+<main>
+<div class="ld">
+<header class="ld-hero"><div class="ld-w"><div class="ld-t">
+<small>JGAIA 一人会社AI経営講座　業種別</small>
+<h1><span class="n">離れていても、</span><span class="n">大家の仕事が回る。</span></h1>
+<p>大家さん編は、入居者の連絡、家賃の確認、修理の手配、契約の期日をAI社員に持たせる講座です。架空のアパートを題材に、6時間で自分の物件用の仕組みを組み上げます。</p>
+<div class="ld-facts"><span>1日6時間</span><span>オンライン</span><span>定員{{ capacity }}名</span></div>
+<div class="ld-btns">
+<a class="ld-btn" href="#inquiry">希望日を伝えて申し込む →</a>
+<a class="ld-btn ghost" href="#day">講座の1日を見る</a>
+</div>
+</div>
+<svg viewBox="0 0 560 560" role="img" aria-label="夜の4階建てアパートの断面図。各部屋に、入居者の連絡、家賃の確認、修理の手配、契約の期日の場面が描かれている">
+<circle cx="478" cy="74" r="30" fill="#ffe9a8"/><circle cx="466" cy="66" r="28" fill="#0c2a35"/>
+<g fill="#fff"><circle cx="60" cy="60" r="2"/><circle cx="130" cy="28" r="1.6"/><circle cx="238" cy="50" r="2"/><circle cx="350" cy="26" r="1.6"/><circle cx="410" cy="110" r="2"/><circle cx="30" cy="150" r="1.6"/><circle cx="530" cy="170" r="2"/></g>
+<path d="M0 560V420h52v-46h48v70h30v116zM560 560V392h-46v-34h-44v80h-24v122z" fill="#123b49"/>
+<rect x="96" y="92" width="370" height="468" fill="#e9eef0"/><path d="M84 92h394v-16H84z" fill="#c8d3d7"/><rect x="380" y="46" width="52" height="30" fill="#c8d3d7"/>
+<g stroke="#9fb0b6" stroke-width="7"><path d="M96 204h370M96 318h370M96 432h370"/></g><path d="M281 92v468" stroke="#9fb0b6" stroke-width="7"/>
+<!-- 4F left: calling tenant -->
+<rect x="104" y="98" width="173" height="102" fill="#ffd35c"/><rect x="116" y="112" width="40" height="44" fill="#0c2a35"/><path d="M136 112v44M116 134h40" stroke="#ffd35c" stroke-width="3"/>
+<circle cx="204" cy="140" r="14" fill="#f2b48a"/><path d="M190 138q2-20 18-16 12 2 10 16-8-8-28 0z" fill="#3a2417"/><path d="M182 200v-26q0-18 22-18t22 18v26z" fill="#e4502e"/><path d="M222 170l8-26" stroke="#f2b48a" stroke-width="8" stroke-linecap="round"/><rect x="224" y="126" width="10" height="20" rx="2" fill="#0c2a35"/>
+<g stroke="#e4502e" stroke-width="3" fill="none" stroke-linecap="round"><path d="M242 128q6 8 0 16M250 122q11 14 0 28"/></g>
+<!-- 4F right: moonlit sleeping -->
+<rect x="285" y="98" width="175" height="102" fill="#1b4c5d"/><rect x="306" y="164" width="124" height="24" rx="4" fill="#dfe8eb"/><rect x="306" y="152" width="36" height="16" rx="6" fill="#fff"/><circle cx="330" cy="152" r="12" fill="#f2b48a"/><path d="M342 188v-14q0-14 20-14h54q14 0 14 14v14z" fill="#7fb4c4"/><path d="M302 188v12M434 188v12" stroke="#dfe8eb" stroke-width="5"/>
+<!-- 3F left: rent ledger -->
+<rect x="104" y="210" width="173" height="102" fill="#fff"/><g><rect x="124" y="224" width="132" height="76" rx="4" fill="#0c2a35"/><g fill="#7fb4c4"><rect x="134" y="235" width="58" height="8"/><rect x="134" y="251" width="66" height="8"/><rect x="134" y="267" width="52" height="8"/><rect x="134" y="283" width="62" height="8"/></g><g stroke="#ffd35c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M222 238l5 5 10-10M222 254l5 5 10-10M222 286l5 5 10-10"/></g><circle cx="230" cy="271" r="6" fill="#e4502e"/></g>
+<!-- 3F right: leak -->
+<rect x="285" y="210" width="175" height="102" fill="#cfe3e9"/><path d="M285 222h90v34" fill="none" stroke="#6d838b" stroke-width="9"/><path d="M375 262q-9 14 0 18 9-4 0-18zM375 284q-7 11 0 14 7-3 0-14z" fill="#1f86a5"/><path d="M344 312q32-14 62 0z" fill="#1f86a5"/><path d="M414 258l22-22m-6-6a13 13 0 1 0 14 14l-9-1-4-4z" stroke="#e4502e" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<!-- 2F left: repair person -->
+<rect x="104" y="324" width="173" height="102" fill="#ffd35c"/><circle cx="178" cy="358" r="13" fill="#f2b48a"/><path d="M162 355q0-17 16-17t16 17z" fill="#1f86a5"/><path d="M156 353h42" stroke="#1f86a5" stroke-width="4"/><path d="M156 426v-32q0-20 22-20t22 20v32z" fill="#1f6f88"/><path d="M198 392l24 10" stroke="#f2b48a" stroke-width="8" stroke-linecap="round"/><rect x="214" y="402" width="42" height="24" rx="3" fill="#e4502e"/><path d="M226 402v-8h18v8" fill="none" stroke="#e4502e" stroke-width="5"/>
+<!-- 2F right: calendar -->
+<rect x="285" y="324" width="175" height="102" fill="#fff"/><rect x="322" y="338" width="100" height="76" rx="4" fill="#fff" stroke="#0c2a35" stroke-width="4"/><path d="M322 342q0-4 4-4h92q4 0 4 4v14H322z" fill="#e4502e"/><g fill="#c8d3d7"><rect x="334" y="366" width="14" height="12"/><rect x="354" y="366" width="14" height="12"/><rect x="374" y="366" width="14" height="12"/><rect x="394" y="366" width="14" height="12"/><rect x="334" y="386" width="14" height="12"/><rect x="354" y="386" width="14" height="12"/><rect x="394" y="386" width="14" height="12"/></g><rect x="372" y="384" width="18" height="16" fill="#ffd35c" stroke="#0c2a35" stroke-width="3"/>
+<!-- 1F -->
+<rect x="104" y="438" width="173" height="122" fill="#1b4c5d"/><rect x="154" y="462" width="72" height="98" fill="#e4502e"/><rect x="164" y="472" width="52" height="38" fill="#ffd35c"/><circle cx="215" cy="524" r="4" fill="#fff"/>
+<rect x="285" y="438" width="175" height="122" fill="#ffd35c"/><path d="M302 560v-46h66v46zM312 514v-20q0-8 8-8h30q8 0 8 8v20" fill="#0c2a35"/><path d="M412 560v-44" stroke="#3a2417" stroke-width="6"/><circle cx="412" cy="502" r="22" fill="#2d7a5c"/>
+</svg></div></header>
+</div>
+</main>
+
+<div class="sc-body ld">
+
+<section class="ld-sec"><div class="ld-w"><h2>AI社員が持つ仕事と、<span class="n">大家が決めること</span></h2>
+<p class="ld-lead">AIは建物に駆けつけられず、間違えることもあります。最初に受け持ちを分けておくから、任せられます。</p>
+<div class="ld-duo"><div class="ai"><h3>AI社員が持つ</h3><ul>{% for t in ai %}<li>{{ t }}</li>{% endfor %}</ul></div>
+<div class="me"><h3>大家が決める</h3><ul>{% for t in owner %}<li>{{ t }}</li>{% endfor %}</ul></div></div>
+<div class="ld-hand"><b>人が動く仕事：</b>水漏れ、鍵、掃除、立ち会い。頼む相手を先に決め、AI社員が連絡と写真での確認を受け持ちます。</div></div></section>
+
+<section class="ld-sec" id="day"><div class="ld-w"><h2>架空のアパート8戸を、<span class="n">6時間で動かす</span></h2>
+<p class="ld-lead">講座は10:00〜17:00（昼休憩1時間）。どの回も、手を動かす演習つきです。題材の物件と入居者は、すべて架空です。</p>
+<ol class="ld-tl">
+{% for r in day %}{% if r.title %}<li><time>{{ r.time }}<i>{{ r.min }}分</i></time><div><h3>{{ r.title }}</h3><p>{{ r.body }}</p></div><div class="x"><b>演習</b>　{{ r.work }}</div></li>
+{% else %}<li><time>{{ r.time }}</time><span class="rest">昼休憩（1時間）</span></li>
+{% endif %}{% endfor %}
+</ol></div></section>
+
+<section class="ld-sec ld-take"><div class="ld-w"><h2>翌日から使う5つを持ち帰る</h2><ol>
+{% for t, d in takeaways %}<li><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}
+</ol></div></section>
+
+<section class="ld-sec" id="price"><div class="ld-w ld-pr"><div><h2>受講料</h2><p class="ld-yen">¥{{ '{:,}'.format(price) }}<small>{{ price_unit }}{{ price_suffix }}</small></p>
+<p class="ld-lead">1日版も夜間版も同じ金額です。日程が決まりましたら、請求書をお送りします。</p>
+<div class="ld-btns"><a class="ld-btn" href="#inquiry">希望日を伝えて申し込む →</a></div></div>
+<dl class="ld-dl"><div><dt>向いている方</dt><dd>遠くに賃貸物件がある方、自分で管理している方、親から物件を引き継いだ方、管理会社の報告を自分でも読み解きたい方</dd></div>
+<div><dt>形式</dt><dd>{{ fmt }}。{% for p in plans %}{{ p.label }}（{{ p.time }}）{% if not loop.last %}と、{% endif %}{% endfor %}</dd></div>
+<div><dt>持ち物</dt><dd>ノートPC、スマホ、生成AI（有料版を推奨）</dd></div>
+<div><dt>開催日</dt><dd>2週間以上先のご希望日をもとに調整（いちばん早い開催は{{ earliest[5:7]|int }}月{{ earliest[8:10]|int }}日）</dd></div>
+<div><dt>キャンセル</dt><dd>{{ course_cancel_policy }}</dd></div></dl></div></section>
+
+<section class="ld-sec ld-faq"><div class="ld-w"><h2>よくあるご質問</h2><div class="ld-qs">
+{% for q, a in faq %}<details{% if loop.index <= 2 %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>
+{% endfor %}</div>
+<p style="margin-top:28px;"><a href="/solo-ceo/series" style="color:#1f6f88;font-weight:700;">部門別編（工程管理・秘書・経理・営業・研究開発）を見る →</a></p>
+</div></section>
+
+</div><!-- /.sc-body -->
+
+<section class="sc-cta-section" id="inquiry">
+    <h2>お申し込み</h2>
+    <p>ご希望の日を教えてください。<br>2営業日以内に開催日をご連絡します。営業電話は一切いたしません。</p>
+
+    <div class="sc-form-wrap" id="inquiryForm">
+        <form id="soloInquiryForm" onsubmit="return submitLandlordInquiry(event)">
+            <label for="fi-name">お名前 <span style="color:#f87171;">*</span></label>
+            <input type="text" id="fi-name" name="name" placeholder="山田 太郎" required>
+
+            <label for="fi-email">メールアドレス <span style="color:#f87171;">*</span></label>
+            <input type="email" id="fi-email" name="email" placeholder="taro@example.com" required>
+
+            <label>受講する講座</label>
+            <div class="ld-plan" id="fi-course"><label><input type="checkbox" checked disabled> {{ course_name }}（¥{{ '{:,}'.format(price) }}）</label></div>
+
+            <label>受講の形 <span style="color:#f87171;">*</span></label>
+            <div class="ld-plan" id="fi-plan">
+                {% for p in plans %}
+                <label><input type="radio" name="plan" value="{{ p.label }}"{% if loop.first %} checked{% endif %}> {{ p.label }}（{{ p.time }}）</label>
+                {% endfor %}
+            </div>
+
+            <label for="fi-people">人数</label>
+            <input type="number" id="fi-people" name="people" min="1" max="100" value="1">
+
+            <label>ご希望の日 <span style="color:#f87171;">*</span>（第1希望は必須・第2/第3は任意）</label>
+            <div class="sr-dates">
+                <input type="date" id="fi-d1" aria-label="第1希望日" required>
+                <input type="date" id="fi-d2" aria-label="第2希望日">
+                <input type="date" id="fi-d3" aria-label="第3希望日">
+            </div>
+            <div class="sr-hint" id="fi-date-hint">2週間以上先の日でお選びください（いちばん早い開催は{{ earliest[5:7]|int }}月{{ earliest[8:10]|int }}日です）。夜間版は、第1回の日をお選びください。</div>
+
+            <label for="fi-attend">受講方法</label>
+            <select id="fi-attend">
+                <option value="オンライン">オンライン</option>
+                <option value="会場（諸経費別途）">会場（諸経費別途）</option>
+            </select>
+
+            <div class="sr-total" id="srTotal" aria-live="polite"></div>
+
+            {{ applicant_fields(payment='always', lang='ja', company_id='fi-company') }}
+
+            <label for="fi-message">ご質問・ご要望（任意）</label>
+            <textarea id="fi-message" name="message" rows="4"
+                      placeholder="お持ちの物件の戸数や場所、いま困っていること、曜日や時間帯のご都合などをご記入ください"></textarea>
+
+            <button type="submit" class="sc-submit" id="submitBtn">この内容で申し込む</button>
+            <div class="form-note">開催日が決まってから請求書（銀行振込）をお送りします。</div>
+        </form>
+    </div>
+
+    <div class="sc-form-success" id="inquirySuccess" style="display:none;">
+        <div class="check-icon">{{ icon('circle-check', 48, stroke=1.5) }}</div>
+        <h3>お申し込みを受け付けました</h3>
+        <p>ご希望の日をもとに調整し、2営業日以内に開催日をご連絡します。</p>
+        <p style="margin-top:18px;">
+            <a href="#inquiry" id="askAgain" style="color:#93c5fd;text-decoration:underline;cursor:pointer;">
+               続けて申し込む（もう一度入力する）</a>
+        </p>
+    </div>
+</section>
+
+<div class="sc-sticky-cta">
+    <a href="#inquiry">希望日を伝えて申し込む →</a>
+</div>
+{% include "_cancel_note.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 受講料はサーバーの LANDLORD_PRICE から受け取る（ここに手打ちしない）
+var LD_PRICE = {{ price }};
+var LD_EARLIEST = {{ earliest | tojson }};
+
+function ldPeople() {
+    var v = parseInt(document.getElementById('fi-people').value, 10);
+    return (isNaN(v) || v < 1) ? 1 : v;
+}
+function ldPlan() {
+    var el = document.querySelector('#fi-plan input[name="plan"]:checked');
+    return el ? el.value : '';
+}
+function yen(n) { return '¥' + n.toLocaleString('ja-JP'); }
+function ldTotalText() { return ldPeople() + '名 = ' + yen(LD_PRICE * ldPeople()) + '（税込）'; }
+function renderTotal() {
+    var box = document.getElementById('srTotal');
+    box.innerHTML = '';
+    var a = document.createElement('div'); a.textContent = 'お見積りの目安';
+    var b = document.createElement('b'); b.textContent = ldTotalText();
+    box.appendChild(a); box.appendChild(b);
+}
+
+// 希望日の下限＝「2週間以上先」と「いちばん早い開催日」の遅い方
+function ldMinDate() {
+    var d = new Date(); d.setDate(d.getDate() + 14);
+    var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+        + '-' + String(d.getDate()).padStart(2, '0');
+    return iso > LD_EARLIEST ? iso : LD_EARLIEST;
+}
+(function () {
+    var min = ldMinDate();
+    ['fi-d1', 'fi-d2', 'fi-d3'].forEach(function (id) { document.getElementById(id).min = min; });
+    document.getElementById('fi-people').addEventListener('input', renderTotal);
+    renderTotal();
+})();
+
+function submitLandlordInquiry(e) {
+    e.preventDefault();
+    var min = ldMinDate();
+    var dates = ['fi-d1', 'fi-d2', 'fi-d3'].map(function (id) {
+        return document.getElementById(id).value;
+    }).filter(function (v) { return v; });
+    // 下限より前の日は送らせない（手入力・古いブラウザで min が効かないとき）
+    for (var i = 0; i < dates.length; i++) {
+        if (dates[i] < min) {
+            alert('ご希望の日は ' + min.replace(/-/g, '/') + ' 以降でお選びください。');
+            return false;
+        }
+    }
+    var akv = window.jgaiaApplicant ? window.jgaiaApplicant(document) : {};
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '送信中…';
+    var head = [
+        '【希望日】' + dates.map(function (v, i) { return '第' + (i + 1) + ' ' + v; }).join(' ／ '),
+        '【受講の形】' + ldPlan(),
+        '【人数】' + ldPeople() + '名',
+        '【受講方法】' + document.getElementById('fi-attend').value,
+        '【お見積りの目安】' + ldTotalText(),
+    ].join('\n');
+    var memo = (document.getElementById('fi-message').value || '').trim();
+    var data = {
+        name: document.getElementById('fi-name').value.trim(),
+        email: document.getElementById('fi-email').value.trim(),
+        course: '{{ course_name }} 申込: ' + ldPlan() + '（' + (akv.applicant_type === 'corporate' ? '法人・団体' : '個人') + '）',
+        company: akv.company || '', bill_to: akv.bill_to || '', department: akv.department || '',
+        applicant_type: akv.applicant_type || '', applicant_pay: akv.applicant_pay || '0',
+        message: head + (memo ? '\n\n' + memo : ''),
+    };
+    data = window.jgaiaAntispam ? window.jgaiaAntispam(data) : data;
+    fetch('/api/solo-inquiry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok || j.ok !== true) { throw new Error(j.message || 'failed'); }
+            return j;
+        });
+    })
+    .then(function (j) {
+        document.getElementById('inquiryForm').style.display = 'none';
+        var box = document.getElementById('inquirySuccess');
+        box.style.display = 'block';
+        var noteText = null;
+        if (j.mail_sent === false) {
+            noteText = '※自動の確認メールはお送りしておりません。お急ぎの場合は info@jgaia.org までご連絡ください。';
+        } else if (j.mail_sent === 'deferred') {
+            noteText = '※確認メールを数分以内にお送りします。届かない場合は info@jgaia.org までご連絡ください。';
+        }
+        if (noteText) {
+            var note = document.createElement('p');
+            note.style.cssText = 'margin-top:12px;font-size:14px;line-height:1.7;opacity:.85;';
+            note.textContent = noteText;
+            box.appendChild(note);
+        }
+    })
+    .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'この内容で申し込む';
+        alert('送信に失敗しました。\nお手数ですが info@jgaia.org まで直接ご連絡ください。');
+    });
+    return false;
+}
+
+// 送信後に「申し込む」を押したら入力欄を出し直す（二度目の申込をできるようにする）
+document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href="#inquiry"], #askAgain') : null;
+    if (!a) { return; }
+    var box = document.getElementById('inquirySuccess');
+    if (!box || box.style.display === 'none' || box.style.display === '') { return; }
+    box.style.display = 'none';
+    Array.prototype.slice.call(box.querySelectorAll('p')).forEach(function (p) {
+        if (p.textContent.indexOf('※') === 0) { p.remove(); }
+    });
+    document.getElementById('inquiryForm').style.display = '';
+    document.getElementById('soloInquiryForm').reset();
+    renderTotal();
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = false; btn.textContent = 'この内容で申し込む';
+});
+</script>
+{% endblock %}

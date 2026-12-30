@@ -66,7 +66,7 @@
 .sr-price-item b { display: block; font-size: 28px; color: #0f172a; margin: 4px 0; }
 .sr-price-item small { font-size: 12px; }
 .sr-dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sc-form-wrap .sr-dates input { margin-bottom: 6px !important; color-scheme: dark; }
+.sc-form-wrap .sr-dates input { margin-bottom: 6px !important; color-scheme: dark; min-width: 0; }
 .sr-hint { font-size: 12px; opacity: .75; margin: 0 0 14px; line-height: 1.6; }
 .sr-total { background: rgba(255,255,255,.08); border-radius: 10px; padding: 12px 14px; margin: 4px 0 16px; font-size: 14px; line-height: 1.7; display: none; }
 .sr-total b { font-size: 18px; }
@@ -175,6 +175,20 @@
             </article>
             {% endfor %}
         </div>
+        {# 業種別の入口（2026-12-24 社長ご指示）。⛔ まとめ価格（3編・4編・5編）には入れない #}
+        <article class="sr-card" id="sr-landlord" style="max-width:980px;margin:28px auto 0;">
+            <div class="sr-head" style="background:linear-gradient(135deg, #0c2a35, #1f6f88)">
+                <div class="sr-no">業種別</div>
+                <h3>大家さん編</h3>
+                <div class="sr-lead">離れていても、大家の仕事が回る</div>
+                <div class="sr-status">申込受付中</div>
+            </div>
+            <div class="sr-body">
+                <p>入居者の連絡、家賃の確認、修理の手配、契約の期日をAI社員に持たせる講座です。架空のアパート8戸を題材に、6時間で自分の物件用の仕組みを組み上げます。</p>
+                <div class="sr-take">1名 ¥{{ '{:,}'.format(price) }}{{ price_suffix }}。上の「まとめて」の値段には含まれません。</div>
+                <a href="/solo-ceo/landlord" class="sr-apply">大家さん編の詳しい内容と申込 →</a>
+            </div>
+        </article>
         <div style="text-align:center;margin-top:36px;">
             <a href="/solo-ceo" class="sc-btn-primary" style="background:#2563eb;color:#fff;">総論（入門・実践・夜間）を見る →</a>
         </div>
